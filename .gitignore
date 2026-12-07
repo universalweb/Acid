@@ -47,3 +47,4 @@ ehthumbs.db
 Thumbs.db
 
 .claude/*
+.playwright-mcp/

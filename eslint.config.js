@@ -1,12 +1,9 @@
-import * as ts_api_utils from 'ts-api-utils';
-import { LanguageVariant } from 'typescript';
-import globals from 'globals';
-import jsdoc from 'eslint-plugin-jsdoc';
 import json from '@eslint/json';
 import markdown from '@eslint/markdown';
-import security from 'eslint-plugin-security';
-import sonarjs from 'eslint-plugin-sonarjs';
 import stylisticJs from '@stylistic/eslint-plugin';
+import jsdoc from 'eslint-plugin-jsdoc';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
+import globals from 'globals';
 const globalsObject = {};
 const customGlobals = {
 	globalThis: 'readonly',
@@ -37,6 +34,25 @@ const globalsArray = [
 globalsArray.forEach(addGlobals);
 Object.assign(globalsObject, customGlobals);
 export default [
+	/* Global ignores: a block carrying only `ignores` stops ESLint from walking these folders at all,
+	   where `ignores` beside `files` only withholds that block's rules. Each entry is generated output,
+	   a published copy of it, the vendored UWC drop, or tooling state. docs/*.js are the bundle copies. */
+	{
+		ignores: [
+			'node_modules/*',
+			'.eslintignore',
+			'.installation0/**',
+			'build/**',
+			'docs/*.js',
+			'docs/data/**',
+			'docs/vendor/**',
+			'github/**',
+			'npm/**',
+			'package/**',
+			'target/**',
+			'utilitylib/**',
+		],
+	},
 	{
 		files: ['**/*.json'],
 		language: 'json/json',
@@ -48,41 +64,14 @@ export default [
 		},
 	},
 	{
-		files: ['**/*.{ts,tsx}'],
-		ignores: [
-			'node_modules/*',
-			'.eslintignore',
-			'**/*.mjs',
-		],
-		languageOptions: {
-			parser: '@typescript-eslint/parser',
-			parserOptions: {
-				ecmaVersion: 'latest',
-				sourceType: 'module',
-			},
-		},
-		plugins: {
-			'@typescript-eslint': ts_api_utils,
-		},
-	},
-	{
 		files: ['**/*.md'],
-		language: 'markdown/markdown',
+		language: 'markdown/commonmark',
 		plugins: {
 			markdown,
 		},
 	},
 	{
-		ignores: [
-			'node_modules/*',
-			'.eslintignore',
-			'**/*.mjs',
-		],
-		files: [
-			'**/*.js',
-			'**/*.umm',
-			'**/*.uml',
-		],
+		files: ['**/*.js'],
 		languageOptions: {
 			parserOptions: {
 				requireConfigFile: true,
@@ -94,12 +83,9 @@ export default [
 		plugins: {
 			jsdoc,
 			'@stylistic': stylisticJs,
-			sonarjs,
-			security,
+			'simple-import-sort': simpleImportSort,
 		},
 		rules: {
-			'sonarjs/cognitive-complexity': 'warn',
-			'security/detect-object-injection': 'off',
 			'@stylistic/array-bracket-newline': [
 				'error',
 				{
@@ -321,7 +307,7 @@ export default [
 				},
 			],
 			'@stylistic/template-curly-spacing': ['error', 'never'],
-			'@stylistic/template-tag-spacing': ['error', 'always'],
+			'@stylistic/template-tag-spacing': ['error', 'never'],
 			'@stylistic/wrap-iife': ['error', 'any'],
 			'@stylistic/wrap-regex': 'error',
 			'@stylistic/yield-star-spacing': ['error', 'after'],
@@ -337,7 +323,12 @@ export default [
 			],
 			'block-scoped-var': 'error',
 			'callback-return': 'off',
-			camelcase: 'off',
+			camelcase: [
+				'error',
+				{
+					properties: 'never',
+				},
+			],
 			complexity: 'off',
 			'consistent-return': 'off',
 			'consistent-this': 'off',
@@ -352,12 +343,7 @@ export default [
 			'guard-for-in': 'error',
 			'handle-callback-err': 'error',
 			'id-blacklist': 'off',
-			'id-length': [
-				'error',
-				{
-					min: 1,
-				},
-			],
+			'id-length': 'off',
 			'id-match': 'off',
 			'init-declarations': 'off',
 			'jsdoc/check-access': 1,
@@ -384,7 +370,7 @@ export default [
 			'jsdoc/no-undefined-types': 0,
 			'jsdoc/require-asterisk-prefix': 1,
 			'jsdoc/require-description': 1,
-			'jsdoc/require-description-complete-sentence': 1,
+			'jsdoc/require-description-complete-sentence': 0,
 			'jsdoc/require-example': 0,
 			'jsdoc/require-file-overview': 0,
 			'jsdoc/require-hyphen-before-param-description': 1,
@@ -412,6 +398,13 @@ export default [
 					position: 'above',
 				},
 			],
+			'logical-assignment-operators': [
+				'warn',
+				'always',
+				{
+					enforceForIfStatements: true,
+				},
+			],
 			'max-depth': 'off',
 			'max-nested-callbacks': ['error', 3],
 			'max-params': 'off',
@@ -431,7 +424,13 @@ export default [
 			'no-console': 'off',
 			'no-const-assign': 'error',
 			'no-constant-binary-expression': 'error',
-			'no-constant-condition': 'error',
+			/* Default checkLoops is allExceptWhileTrue, which allows while (true). */
+			'no-constant-condition': [
+				'error',
+				{
+					checkLoops: 'all',
+				},
+			],
 			'no-continue': 'off',
 			'no-control-regex': 'off',
 			'no-debugger': 'error',
@@ -444,7 +443,12 @@ export default [
 			'no-duplicate-case': 'error',
 			'no-duplicate-imports': 'error',
 			'no-else-return': 'off',
-			'no-empty': 'off',
+			'no-empty': [
+				'warn',
+				{
+					allowEmptyCatch: false,
+				},
+			],
 			'no-empty-character-class': 'error',
 			'no-empty-function': 'off',
 			'no-empty-pattern': 'error',
@@ -500,7 +504,7 @@ export default [
 			'no-process-env': 'off',
 			'no-process-exit': 'error',
 			'no-proto': 'error',
-			'no-prototype-builtins': 'off',
+			'no-prototype-builtins': 'error',
 			'no-redeclare': [
 				'error',
 				{
@@ -508,7 +512,23 @@ export default [
 				},
 			],
 			'no-regex-spaces': 'error',
-			'no-restricted-globals': 'error',
+			'no-restricted-globals': [
+				'error',
+				'status',
+				'name',
+				'type',
+				'event',
+				'alert',
+				'confirm',
+				'prompt',
+				'fetch',
+				'location',
+				'history',
+				'open',
+				'find',
+				'parent',
+				'length',
+			],
 			'no-restricted-imports': 'off',
 			'no-restricted-modules': 'off',
 			'no-restricted-syntax': [
@@ -548,13 +568,25 @@ export default [
 			'no-unused-expressions': [
 				'error',
 				{
+					allowTaggedTemplates: true,
+					ignoreDirectives: true,
 					allowShortCircuit: true,
 					allowTernary: true,
 				},
 			],
 			'no-unused-labels': 'error',
 			'no-unused-vars': 'off',
-			'no-use-before-define': 'error',
+			'no-use-before-define': [
+				'error', {
+					functions: false,
+					classes: true,
+					variables: true,
+					allowNamedExports: false,
+					enums: true,
+					typedefs: true,
+					ignoreTypeReferences: true,
+				},
+			],
 			'no-useless-call': 'error',
 			'no-useless-computed-key': 'error',
 			'no-useless-concat': 'error',
@@ -569,6 +601,8 @@ export default [
 			'operator-assignment': 'off',
 			'prefer-arrow-callback': 'error',
 			'prefer-const': 'error',
+			'prefer-object-has-own': 'warn',
+			'prefer-object-spread': 'warn',
 			'prefer-reflect': 'off',
 			'prefer-rest-params': 'error',
 			'prefer-spread': 'error',
@@ -576,21 +610,24 @@ export default [
 			radix: 'error',
 			'require-yield': 'error',
 			semi: ['error', 'always'],
-			'sort-imports': [
+			'sort-imports': 'off',
+			// Single group (no blank-line separators) so the sort never fights
+			// `@stylistic/no-multiple-empty-lines: { max: 0 }` — a group-separator
+			// blank line would loop (sort adds it, no-multiple-empty-lines strips
+			// it) and eslint aborts with "circular fixes". One group keeps the
+			// dense zero-blank-line style AND lets imports auto-sort. Order within:
+			// side-effect → node builtins → external → absolute → relative.
+			'simple-import-sort/imports': [
 				'error',
 				{
-					allowSeparatedGroups: false,
-					ignoreCase: false,
-					ignoreDeclarationSort: false,
-					ignoreMemberSort: false,
-					memberSyntaxSortOrder: [
-						'none',
-						'all',
-						'multiple',
-						'single',
+					groups: [
+						[
+							'^\\u0000', '^node:', '^@?\\w', '^', '^\\.',
+						],
 					],
 				},
 			],
+			'simple-import-sort/exports': 'error',
 			'sort-keys': 'off',
 			'sort-vars': 'off',
 			'unicode-bom': 'off',
