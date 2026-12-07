@@ -1,4 +1,6 @@
-const { round, floor, ceil } = Math;
+const {
+	round, floor, ceil,
+} = Math;
 function withPrecision(method, value, decimals) {
 	if (!decimals) {
 		return method(value);

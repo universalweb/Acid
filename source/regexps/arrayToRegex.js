@@ -1,5 +1,5 @@
-import { escapeRegex } from './escapeRegex.js';
 import { mapArray } from '../arrays/map.js';
+import { escapeRegex } from './escapeRegex.js';
 /**
  * Convert array of strings to regex.
  *

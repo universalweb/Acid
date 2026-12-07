@@ -1,6 +1,6 @@
+import { forEach } from '../utilities/forEach.js';
 import { difference } from './difference.js';
 import { eachArray } from './each.js';
-import { forEach } from '../utilities/forEach.js';
 /**
  * Creates an array that is the symmetric difference of the provided arrays.
  *
@@ -28,7 +28,7 @@ export function xor(...sources) {
 				childRoot = {
 					count: 1,
 					parentIndex,
-					child
+					child,
 				};
 				xorMap.set(child, childRoot);
 			} else if (childRoot.parentIndex === parentIndex) {

@@ -20,7 +20,9 @@ import path from 'node:path';
 export async function walkDir(root, { skip } = {}) {
 	const out = [];
 	async function recurse(dir) {
-		const entries = await readdir(dir, { withFileTypes: true });
+		const entries = await readdir(dir, {
+			withFileTypes: true,
+		});
 		for (const entry of entries) {
 			const fullPath = path.join(dir, entry.name);
 			if (skip?.(entry.name, fullPath)) {

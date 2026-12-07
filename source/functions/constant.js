@@ -13,5 +13,7 @@
  * assert(always7(), 7);
  */
 export function constant(value) {
-	return () => value;
+	return () => {
+		return value;
+	};
 }

@@ -1,5 +1,5 @@
-import { eachObject } from './each.js';
 import { hasValue } from '../types/hasValue.js';
+import { eachObject } from './each.js';
 import { mapAsyncObject } from './mapAsync.js';
 /**
  * Iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.

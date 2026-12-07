@@ -29,7 +29,7 @@ export function set(target, propertyString, value) {
 		const key = pathArray[index];
 		if (link[key] === undefined || link[key] === null) {
 			const nextKey = pathArray[index + 1];
-			link[key] = /^\d+$/.test(nextKey) ? [] : {};
+			link[key] = (/^\d+$/).test(nextKey) ? [] : {};
 		}
 		link = link[key];
 	}

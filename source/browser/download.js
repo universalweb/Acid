@@ -15,7 +15,9 @@
  * download('hello world', 'hello.txt', 'text/plain');
  */
 export function download(source, filename, mime = 'application/octet-stream') {
-	const blob = source instanceof Blob ? source : new Blob([source], { type: mime });
+	const blob = source instanceof Blob ? source : new Blob([source], {
+		type: mime,
+	});
 	const url = URL.createObjectURL(blob);
 	const link = document.createElement('a');
 	link.href = url;

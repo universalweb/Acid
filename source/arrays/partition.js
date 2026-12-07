@@ -30,7 +30,7 @@ export function partition(array, predicate) {
 			}
 			rejected.push(item);
 		}),
-		rejected
+		rejected,
 	];
 }
 

@@ -1,5 +1,5 @@
-import { isString } from '../types/isString.js';
 import { mapArray } from '../arrays/map.js';
+import { isString } from '../types/isString.js';
 /**
  * Returns an array of the plucked sources from the object. Sources are plucked in the order given by the array.
  *

@@ -41,7 +41,10 @@ export async function forOfMapAsync(source, iteratee = returnValue, resultsObjec
 		return results;
 	}
 	const hasSetMethod = isFunction(results.set);
-	for await (const [key, value] of source) {
+	for await (const [
+		key,
+		value,
+	] of source) {
 		const result = await iteratee(value, key, results, source);
 		if (hasSetMethod) {
 			results.set(key, result);

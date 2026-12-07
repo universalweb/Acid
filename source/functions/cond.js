@@ -21,7 +21,10 @@
  */
 export function cond(pairs) {
 	return function(...args) {
-		for (const [predicate, handler] of pairs) {
+		for (const [
+			predicate,
+			handler,
+		] of pairs) {
 			if (predicate.apply(this, args)) {
 				return handler.apply(this, args);
 			}

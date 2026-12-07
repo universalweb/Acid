@@ -23,8 +23,8 @@ export function clear(source) {
 			return clearArray(source);
 		} else if (source.clear) {
 			source.clear();
-		} else if (source.length) {
-			source.length = 0;
+		} else {
+			source.length &&= 0;
 		}
 	}
 	return source;

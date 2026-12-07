@@ -1,5 +1,5 @@
-import { isEqual } from './isEqual.js';
 import { isFalse } from '../types/isFalse.js';
+import { isEqual } from './isEqual.js';
 /**
  * Performs a deep comparison between two objects & determines if they're different using strict comparison.
  *

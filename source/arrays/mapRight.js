@@ -1,6 +1,6 @@
-import { eachArray } from './each.js';
 import { hasValue } from '../types/hasValue.js';
 import { returnValue } from '../utilities/returnValue.js';
+import { eachArray } from './each.js';
 /**
  * Iterates through the calling array and creates an object with the results of the iteratee on every element in the calling array in reverse.
  *
@@ -22,7 +22,7 @@ import { returnValue } from '../utilities/returnValue.js';
 export function mapRightArray(source, iteratee, results = [], additionalArgument) {
 	let trueIndex = 0;
 	const arrayLength = source.length;
-	for (let index = arrayLength - 1;index >= 0;index--) {
+	for (let index = arrayLength - 1; index >= 0; index--) {
 		results[trueIndex] = iteratee(source[index], index, source, arrayLength, additionalArgument);
 		trueIndex++;
 	}

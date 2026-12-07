@@ -265,61 +265,33 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return results;
 	}
 
-// source/numbers/isNegative.js
+// source/arrays/concurrentEach.js
 /**
-	* Checks if a number is negative & returns true or false.
+	* Iterates through an array, invokes the async iteratee, and adds the promises to a queue. Then uses & returns the Promise.all on the queue returning the values from each promise. Does not await on the async iteratee.
 	*
-	* @function isNegative
-	* @category number
-	* @type {Function}
-	* @param {Number} source - Number to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isNegative, assert } from '@universalweb/acid';
-	* assert(isNegative(-1), true);
-	*/
-	const { sign: sign$1 } = Math;
-	function isNegative(source) {
-		return sign$1(source) === -1;
-	}
-
-// source/arrays/range.js
-	function rangeUp(start, end, step, sourceArray) {
-		let position = start;
-		while (position < end) {
-			sourceArray.push(position);
-			position += step;
-		}
-		return sourceArray;
-	}
-	function rangeDown(start, end, step, sourceArray) {
-		let position = start;
-		while (position > end) {
-			sourceArray.push(position);
-			position -= step;
-		}
-		return sourceArray;
-	}
-	/**
-	* Create a numbered list of integers.
-	*
-	* @function range
+	* @function concurrentEachArray
 	* @category array
 	* @type {Function}
-	* @param {Number} start - Value which determines the start of the range.
-	* @param {Number} end - Value which determines the end of the range.
-	* @param {Number} step - Value used to step between integers.
-	* @returns {Array} - An array of integers.
+	* @async
+	* @param {Array} source - Array that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
+	* @param {*} thisBind - Object to use as the "this" within the function.
+	* @returns {Promise|Array|undefined} - An array of the same calling array's type.
 	*
 	* @example
-	* import { range, assert } from '@universalweb/acid';
-	* assert(range(0, 30, 5), [0, 5, 10, 15, 20, 25]);
+	* import { concurrentEachArray, has, assert } from '@universalweb/acid';
+	* const results = await concurrentEachArray([1, 2, 3], async (item) => {
+	*   return item * 2;
+	* });
+	* assert(has(results, [2, 4, 6]), true);
 	*/
-	function range(start, end, step = 1, sourceArray = []) {
-		if (isNegative(step)) return sourceArray;
-		if (start < end) return rangeUp(start, end, step, sourceArray);
-		else return rangeDown(start, end, step, sourceArray);
+	async function concurrentEachArray(source, iteratee, thisBind) {
+		if (!source) return;
+		const results = [];
+		const arrayLength = source.length;
+		if (thisBind) for (let index = 0; index < arrayLength; index++) results[index] = iteratee.call(thisBind, source[index], index, results, arrayLength);
+		else for (let index = 0; index < arrayLength; index++) results[index] = iteratee(source[index], index, results, arrayLength);
+		return Promise.all(results);
 	}
 
 // source/utilities/forEach.js
@@ -686,6 +658,33 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return source.flat(1e400);
 	}
 
+// source/arrays/getNumberInsertIndex.js
+/**
+	* What index should the number be inserted at to keep a sorted array still sorted.
+	*
+	* @function getNumberInsertIndex
+	* @category array
+	* @type {Function}
+	* @param {Array} source - Array to be checked.
+	* @param {Number} target - Number to check where to be inserted.
+	* @returns {Number} - The index at which to insert.
+	*
+	* @example
+	* import { getNumberInsertIndex, assert } from '@universalweb/acid';
+	* assert(getNumberInsertIndex([30, 39, 50], 40), 2);
+	*/
+	function getNumberInsertIndex(source, target) {
+		let insertIndex = 0;
+		everyArray(source, (item, index) => {
+			insertIndex = index;
+			if (target >= item) {
+				insertIndex = index + 1;
+				return true;
+			} else return false;
+		});
+		return insertIndex;
+	}
+
 // source/arrays/initial.js
 /**
 	* Takes all but the last item in the array.
@@ -762,6 +761,24 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		if (hasValue(thisCall)) for (let index = 0; index < arrayLength; index++) source[index].call(thisCall, additionalArg);
 		else for (let index = 0; index < arrayLength; index++) source[index](additionalArg);
 		return source;
+	}
+
+// source/objects/keys.js
+/**
+	* Get object's keys.
+	*
+	* @function keys
+	* @category object
+	* @param {*} source - The source object to pull keys from.
+	* @returns {Array} - Array of keys.
+	*
+	* @example
+	* import { keys, assert } from '@universalweb/acid';
+	* assert(keys({a: 1, b: 2}), ['a', 'b']);
+	*/
+	const objectKeys = Object.keys;
+	function keys(source) {
+		if (source) return objectKeys(source);
 	}
 
 // source/types/isBuffer.js
@@ -899,24 +916,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return false;
 	}
 
-// source/objects/keys.js
-/**
-	* Get object's keys.
-	*
-	* @function keys
-	* @category object
-	* @param {*} source - The source object to pull keys from.
-	* @returns {Array} - Array of keys.
-	*
-	* @example
-	* import { keys, assert } from '@universalweb/acid';
-	* assert(keys({a: 1, b: 2}), ['a', 'b']);
-	*/
-	const objectKeys = Object.keys;
-	function keys(source) {
-		if (source) return objectKeys(source);
-	}
-
 // source/utilities/isEqual.js
 /**
 	* Performs a deep comparison between two values.
@@ -1049,35 +1048,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return results;
 	}
 
-// source/arrays/concurrentEach.js
-/**
-	* Iterates through an array, invokes the async iteratee, and adds the promises to a queue. Then uses & returns the Promise.all on the queue returning the values from each promise. Does not await on the async iteratee.
-	*
-	* @function concurrentEachArray
-	* @category array
-	* @type {Function}
-	* @async
-	* @param {Array} source - Array that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
-	* @param {*} thisBind - Object to use as the "this" within the function.
-	* @returns {Promise|Array|undefined} - An array of the same calling array's type.
-	*
-	* @example
-	* import { concurrentEachArray, has, assert } from '@universalweb/acid';
-	* const results = await concurrentEachArray([1, 2, 3], async (item) => {
-	*   return item * 2;
-	* });
-	* assert(has(results, [2, 4, 6]), true);
-	*/
-	async function concurrentEachArray(source, iteratee, thisBind) {
-		if (!source) return;
-		const results = [];
-		const arrayLength = source.length;
-		if (thisBind) for (let index = 0; index < arrayLength; index++) results[index] = iteratee.call(thisBind, source[index], index, results, arrayLength);
-		else for (let index = 0; index < arrayLength; index++) results[index] = iteratee(source[index], index, results, arrayLength);
-		return Promise.all(results);
-	}
-
 // source/arrays/mapAsync.js
 /**
 	* Asynchronously iterates through the calling array and creates an array with the results of the iteratee (invoked and awaited one at a time) on every element in the calling array. If you want things happenign in parallel, use mapAllAsyncArray.
@@ -1162,42 +1132,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return results;
 	}
 
-// source/math/subtract.js
-/**
-	* Subtracts the subtrahend (second argument) from the minuend (first argument).
-	*
-	* @function subtract
-	* @category math
-	* @type {Function}
-	* @param {Number} minuend - The minuend.
-	* @param {Number} subtrahend - The subtrahend.
-	* @returns {Number} - Returns the difference.
-	*
-	* @example
-	* import { subtract, assert } from '@universalweb/acid';
-	* assert(subtract(3, 1), 2);
-	*/
-	function subtract(minuend, subtrahend) {
-		return minuend - subtrahend;
-	}
-
-// source/arrays/sortNumberAscending.js
-/**
-	* Sorts an array of numbers in ascending order. Smallest to largest.
-	*
-	* @function sortNumberAscending
-	* @category array
-	* @param {Array} numberList - Array of numbers.
-	* @returns {Array} - The array this method was called on.
-	*
-	* @example
-	* import { sortNumberAscending, assert } from '@universalweb/acid';
-	* assert(sortNumberAscending([10, 0, 2, 1]),  [0, 1, 2, 10]);
-	*/
-	function sortNumberAscending(numberList) {
-		return numberList.sort(subtract);
-	}
-
 // source/arrays/partition.js
 /**
 	* Split array into two arrays: one whose elements all satisfy predicate and one whose elements all do not satisfy predicate.
@@ -1229,40 +1163,61 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		}), rejected];
 	}
 
-// source/math/subtractReverse.js
+// source/numbers/isNegative.js
 /**
-	* Subtracts the subtrahend (first argument) from the minuend (second argument). The arguments are reversed compared to the subtract function.
+	* Checks if a number is negative & returns true or false.
 	*
-	* @function subtractReverse
-	* @category math
+	* @function isNegative
+	* @category number
 	* @type {Function}
-	* @param {Number} subtrahend - The subtrahend.
-	* @param {Number} minuend - The minuend.
-	* @returns {Number} - Returns the difference.
+	* @param {Number} source - Number to be checked.
+	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { subtractReverse, assert } from '@universalweb/acid';
-	* assert(subtractReverse(1, 3), 2);
+	* import { isNegative, assert } from '@universalweb/acid';
+	* assert(isNegative(-1), true);
 	*/
-	function subtractReverse(subtrahend, minuend) {
-		return minuend - subtrahend;
+	const { sign: sign$1 } = Math;
+	function isNegative(source) {
+		return sign$1(source) === -1;
 	}
 
-// source/arrays/sortNumberDescending.js
-/**
-	* Sorts an array of numbers in descending order. Largest to smallest.
+// source/arrays/range.js
+	function rangeUp(start, end, step, sourceArray) {
+		let position = start;
+		while (position < end) {
+			sourceArray.push(position);
+			position += step;
+		}
+		return sourceArray;
+	}
+	function rangeDown(start, end, step, sourceArray) {
+		let position = start;
+		while (position > end) {
+			sourceArray.push(position);
+			position -= step;
+		}
+		return sourceArray;
+	}
+	/**
+	* Create a numbered list of integers.
 	*
-	* @function sortNumberDescending
+	* @function range
 	* @category array
-	* @param {Array} numberList - Array of numbers.
-	* @returns {Array} - The array this method was called on.
+	* @type {Function}
+	* @param {Number} start - Value which determines the start of the range.
+	* @param {Number} end - Value which determines the end of the range.
+	* @param {Number} step - Value used to step between integers.
+	* @returns {Array} - An array of integers.
 	*
 	* @example
-	* import { sortNumberDescending, assert } from '@universalweb/acid';
-	* assert(sortNumberDescending([10, 0, 2, 1]), [10, 2, 1, 0]);
+	* import { range, assert } from '@universalweb/acid';
+	* assert(range(0, 30, 5), [0, 5, 10, 15, 20, 25]);
 	*/
-	function sortNumberDescending(numberList) {
-		return numberList.sort(subtractReverse);
+	function range(start, end, step = 1, sourceArray = []) {
+		if (isNegative(step)) return sourceArray;
+		if (start < end) return rangeUp(start, end, step, sourceArray);
+		else return rangeDown(start, end, step, sourceArray);
 	}
 
 // source/arrays/remove.js
@@ -1480,31 +1435,76 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return mathNativeMin(...array);
 	}
 
-// source/arrays/getNumberInsertIndex.js
+// source/math/subtract.js
 /**
-	* What index should the number be inserted at to keep a sorted array still sorted.
+	* Subtracts the subtrahend (second argument) from the minuend (first argument).
 	*
-	* @function getNumberInsertIndex
-	* @category array
+	* @function subtract
+	* @category math
 	* @type {Function}
-	* @param {Array} source - Array to be checked.
-	* @param {Number} target - Number to check where to be inserted.
-	* @returns {Number} - The index at which to insert.
+	* @param {Number} minuend - The minuend.
+	* @param {Number} subtrahend - The subtrahend.
+	* @returns {Number} - Returns the difference.
 	*
 	* @example
-	* import { getNumberInsertIndex, assert } from '@universalweb/acid';
-	* assert(getNumberInsertIndex([30, 39, 50], 40), 2);
+	* import { subtract, assert } from '@universalweb/acid';
+	* assert(subtract(3, 1), 2);
 	*/
-	function getNumberInsertIndex(source, target) {
-		let insertIndex = 0;
-		everyArray(source, (item, index) => {
-			insertIndex = index;
-			if (target >= item) {
-				insertIndex = index + 1;
-				return true;
-			} else return false;
-		});
-		return insertIndex;
+	function subtract(minuend, subtrahend) {
+		return minuend - subtrahend;
+	}
+
+// source/arrays/sortNumberAscending.js
+/**
+	* Sorts an array of numbers in ascending order. Smallest to largest.
+	*
+	* @function sortNumberAscending
+	* @category array
+	* @param {Array} numberList - Array of numbers.
+	* @returns {Array} - The array this method was called on.
+	*
+	* @example
+	* import { sortNumberAscending, assert } from '@universalweb/acid';
+	* assert(sortNumberAscending([10, 0, 2, 1]),  [0, 1, 2, 10]);
+	*/
+	function sortNumberAscending(numberList) {
+		return numberList.sort(subtract);
+	}
+
+// source/math/subtractReverse.js
+/**
+	* Subtracts the subtrahend (first argument) from the minuend (second argument). The arguments are reversed compared to the subtract function.
+	*
+	* @function subtractReverse
+	* @category math
+	* @type {Function}
+	* @param {Number} subtrahend - The subtrahend.
+	* @param {Number} minuend - The minuend.
+	* @returns {Number} - Returns the difference.
+	*
+	* @example
+	* import { subtractReverse, assert } from '@universalweb/acid';
+	* assert(subtractReverse(1, 3), 2);
+	*/
+	function subtractReverse(subtrahend, minuend) {
+		return minuend - subtrahend;
+	}
+
+// source/arrays/sortNumberDescending.js
+/**
+	* Sorts an array of numbers in descending order. Largest to smallest.
+	*
+	* @function sortNumberDescending
+	* @category array
+	* @param {Array} numberList - Array of numbers.
+	* @returns {Array} - The array this method was called on.
+	*
+	* @example
+	* import { sortNumberDescending, assert } from '@universalweb/acid';
+	* assert(sortNumberDescending([10, 0, 2, 1]), [10, 2, 1, 0]);
+	*/
+	function sortNumberDescending(numberList) {
+		return numberList.sort(subtractReverse);
 	}
 
 // source/arrays/take.js
@@ -1864,25 +1864,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		});
 	}
 
-// source/buffers/ensure.js
-/**
-	* Ensures the source is a Buffer if not the source is used to create a buffer using Buffer.from else if there's no source an empty Buffer is returned with Buffer.alloc(0). Keep in mind not all objects can be used to create a Buffer.
-	*
-	* @function ensureBuffer
-	* @category buffer
-	* @type {Function}
-	* @param {*} source - Object to be checked.
-	* @returns {Array} - Returns an array.
-	*
-	* @example
-	* import { isBuffer, ensureBuffer, assert } from '@universalweb/acid';
-	* assert(isBuffer(ensureBuffer('test')), true);
-	*/
-	function ensureBuffer(source) {
-		if (!globalThis.Buffer) return Error("Buffer is not available in this environment");
-		return isBuffer(source) && source || hasValue(source) && Buffer.from(source) || Buffer.alloc(0);
-	}
-
 // source/buffers/clear.js
 /**
 	* Zero-fills a Buffer in place and returns it.
@@ -1900,6 +1881,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function clearBuffer(source) {
 		if (isBuffer(source) || source?.fill) source.fill(0);
 		return source;
+	}
+
+// source/buffers/ensure.js
+/**
+	* Ensures the source is a Buffer if not the source is used to create a buffer using Buffer.from else if there's no source an empty Buffer is returned with Buffer.alloc(0). Keep in mind not all objects can be used to create a Buffer.
+	*
+	* @function ensureBuffer
+	* @category buffer
+	* @type {Function}
+	* @param {*} source - Object to be checked.
+	* @returns {Array} - Returns an array.
+	*
+	* @example
+	* import { isBuffer, ensureBuffer, assert } from '@universalweb/acid';
+	* assert(isBuffer(ensureBuffer('test')), true);
+	*/
+	function ensureBuffer(source) {
+		if (!globalThis.Buffer) return Error("Buffer is not available in this environment");
+		return isBuffer(source) && source || hasValue(source) && Buffer.from(source) || Buffer.alloc(0);
 	}
 
 // source/classes/Emitter.js
@@ -1950,7 +1950,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				this.listeners.delete(eventName);
 				return this;
 			}
-			const remaining = handlers.filter((registered) => registered !== handler);
+			const remaining = handlers.filter((registered) => {
+				return registered !== handler;
+			});
 			if (remaining.length) this.listeners.set(eventName, remaining);
 			else this.listeners.delete(eventName);
 			return this;
@@ -2057,31 +2059,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return !isString(source);
 	}
 
-// source/types/isType.js
-/**
-	* Checks to see if the constructor is that of a native object.
-	*
-	* @function isType
-	* @category type
-	* @param {Object} target - The object to be checked.
-	* @param {Object} source - The source constructor object.
-	* @returns {Object} - Returns the target object.
-	*
-	* @example
-	* import { isType, assert } from '@universalweb/acid';
-	* assert(isType(2, Number), true);
-	*/
-	function isType(target, source) {
-		const constructorObject = getType(target);
-		return constructorObject && constructorObject === source || false;
-	}
-	function isTypeNameFactory(source) {
-		return (target) => {
-			const constructorNameString = getTypeName(target);
-			return constructorNameString && constructorNameString === source || false;
-		};
-	}
-
 // source/objects/assign.js
 	const objectAssign = Object.assign;
 	function assignToObject(target, source) {
@@ -2111,6 +2088,31 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const sourceLength = sources.length;
 		for (let index = 0; index < sourceLength; index++) assignToObject(target, sources[index]);
 		return target;
+	}
+
+// source/types/isType.js
+/**
+	* Checks to see if the constructor is that of a native object.
+	*
+	* @function isType
+	* @category type
+	* @param {Object} target - The object to be checked.
+	* @param {Object} source - The source constructor object.
+	* @returns {Object} - Returns the target object.
+	*
+	* @example
+	* import { isType, assert } from '@universalweb/acid';
+	* assert(isType(2, Number), true);
+	*/
+	function isType(target, source) {
+		const constructorObject = getType(target);
+		return constructorObject && constructorObject === source || false;
+	}
+	function isTypeNameFactory(source) {
+		return (target) => {
+			const constructorNameString = getTypeName(target);
+			return constructorNameString && constructorNameString === source || false;
+		};
 	}
 
 // source/classes/extendClass.js
@@ -2223,7 +2225,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		let result;
 		eachArray(collection, (item) => {
 			result = iteratee(item);
-			if (!object[result]) object[result] = 0;
+			object[result] ||= 0;
 			object[result]++;
 		});
 		return object;
@@ -2399,60 +2401,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return insertIndex;
 	}
 
-// source/collection/sortCollectionDescending.js
-	function sortCollectionDescendingFilter(previous, next, propertyName, ifMatch) {
-		const previousKey = previous[propertyName];
-		const nextKey = next[propertyName];
-		if (previousKey === nextKey && ifMatch) return ifMatch(previous, next, propertyName);
-		if (!nextKey) return -1;
-		else if (!previousKey) return 1;
-		else if (previousKey < nextKey) return 1;
-		else if (previousKey > nextKey) return -1;
-		return 0;
-	}
-	/**
-	* Sorts an array in place using a key in descending order.
-	*
-	* @function sortCollectionDescending
-	* @category collection
-	* @type {Function}
-	* @param {Array} collection - Collection to be sorted.
-	* @param {String} propertyName - The property name to sort by based on it's value.
-	* @param {Function} ifMatch - A function which returns a number for the sort function if two object properties match.
-	* @returns {Array} - The sorted array and or a clone of the array sorted.
-	*
-	* @example
-	* import { sortCollectionDescending, assert } from '@universalweb/acid';
-	* const result = [{id: 1}, {id: 0}];
-	* const collect = [{id: 0}, {id: 1}];
-	* const prop = 'id';
-	* assert(sortCollectionDescending(collect, prop), result);
-	*/
-	function sortCollectionDescending(collection, propertyName = "id", ifMatch) {
-		return collection.sort((previous, next) => {
-			return sortCollectionDescendingFilter(previous, next, propertyName, ifMatch);
-		});
-	}
-
-// source/collection/getLowest.js
-/**
-	* Sorts an array in place using a key from newest to oldest and returns the latest. Does not mutate the array.
-	*
-	* @function getLowest
-	* @category collection
-	* @type {Function}
-	* @param {Array} collection - Collection to be sorted.
-	* @param {String} propertyName - The property name to sort by based on it's value.
-	* @returns {Object} - The newest object in the collection.
-	*
-	* @example
-	* import { getLowest, assert } from '@universalweb/acid';
-	* assert(getLowest([{id: 1}, {id: 0}], 'id'), {id: 1});
-	*/
-	function getLowest(collection, propertyName) {
-		return sortCollectionDescending(collection, propertyName, false)[0];
-	}
-
 // source/collection/sortCollectionAscending.js
 	function sortCollectionAscendingFilter(previous, next, propertyName, ifMatch) {
 		const previousKey = previous[propertyName];
@@ -2505,6 +2453,60 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function getHighest(collection, propertyName = "id") {
 		return sortCollectionAscending(collection, propertyName)[0];
+	}
+
+// source/collection/sortCollectionDescending.js
+	function sortCollectionDescendingFilter(previous, next, propertyName, ifMatch) {
+		const previousKey = previous[propertyName];
+		const nextKey = next[propertyName];
+		if (previousKey === nextKey && ifMatch) return ifMatch(previous, next, propertyName);
+		if (!nextKey) return -1;
+		else if (!previousKey) return 1;
+		else if (previousKey < nextKey) return 1;
+		else if (previousKey > nextKey) return -1;
+		return 0;
+	}
+	/**
+	* Sorts an array in place using a key in descending order.
+	*
+	* @function sortCollectionDescending
+	* @category collection
+	* @type {Function}
+	* @param {Array} collection - Collection to be sorted.
+	* @param {String} propertyName - The property name to sort by based on it's value.
+	* @param {Function} ifMatch - A function which returns a number for the sort function if two object properties match.
+	* @returns {Array} - The sorted array and or a clone of the array sorted.
+	*
+	* @example
+	* import { sortCollectionDescending, assert } from '@universalweb/acid';
+	* const result = [{id: 1}, {id: 0}];
+	* const collect = [{id: 0}, {id: 1}];
+	* const prop = 'id';
+	* assert(sortCollectionDescending(collect, prop), result);
+	*/
+	function sortCollectionDescending(collection, propertyName = "id", ifMatch) {
+		return collection.sort((previous, next) => {
+			return sortCollectionDescendingFilter(previous, next, propertyName, ifMatch);
+		});
+	}
+
+// source/collection/getLowest.js
+/**
+	* Sorts an array in place using a key from newest to oldest and returns the latest. Does not mutate the array.
+	*
+	* @function getLowest
+	* @category collection
+	* @type {Function}
+	* @param {Array} collection - Collection to be sorted.
+	* @param {String} propertyName - The property name to sort by based on it's value.
+	* @returns {Object} - The newest object in the collection.
+	*
+	* @example
+	* import { getLowest, assert } from '@universalweb/acid';
+	* assert(getLowest([{id: 1}, {id: 0}], 'id'), {id: 1});
+	*/
+	function getLowest(collection, propertyName) {
+		return sortCollectionDescending(collection, propertyName, false)[0];
 	}
 
 // source/collection/groupBy.js
@@ -2965,6 +2967,37 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return onlyBefore;
 	}
 
+// source/objects/each.js
+/**
+	* Iterates through the given object.
+	*
+	* @function eachObject
+	* @category object
+	* @type {Function}
+	* @param {Object|Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, calling object, key count, and array of keys.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Object|Function|undefined} - Returns the calling object.
+	*
+	* @example
+	* import { eachObject, assert } from '@universalweb/acid';
+	* assert(eachObject({a: 1, b: 2, c: 3}, (item) => {
+	*   console.log(item);
+	* }), {a: 1, b: 2, c: 3});
+	*/
+	function eachObject(source, iteratee, thisCall, additionalArg) {
+		if (!source) return;
+		const objectKeys = keys(source);
+		if (hasValue(thisCall)) eachArray(objectKeys, (key, index, objectKeysArray, propertyCount) => {
+			iteratee.call(thisCall, source[key], key, source, propertyCount, objectKeysArray, additionalArg);
+		});
+		else eachArray(objectKeys, (key, index, objectKeysArray, propertyCount) => {
+			iteratee(source[key], key, source, propertyCount, objectKeysArray, additionalArg);
+		});
+		return source;
+	}
+
 // source/objects/eachAsync.js
 /**
 	* Asynchronously iterates through the given object.
@@ -2994,37 +3027,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		});
 		else await eachAsyncArray(objectKeys, (key, index, array, propertyCount) => {
 			return iteratee(source[key], key, source, propertyCount, objectKeys, additionalArg);
-		});
-		return source;
-	}
-
-// source/objects/each.js
-/**
-	* Iterates through the given object.
-	*
-	* @function eachObject
-	* @category object
-	* @type {Function}
-	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, calling object, key count, and array of keys.
-	* @param {*} thisCall - An object to be given each time to the iteratee.
-	* @param {*} additionalArg - An object to be given each time to the iteratee.
-	* @returns {Object|Function|undefined} - Returns the calling object.
-	*
-	* @example
-	* import { eachObject, assert } from '@universalweb/acid';
-	* assert(eachObject({a: 1, b: 2, c: 3}, (item) => {
-	*   console.log(item);
-	* }), {a: 1, b: 2, c: 3});
-	*/
-	function eachObject(source, iteratee, thisCall, additionalArg) {
-		if (!source) return;
-		const objectKeys = keys(source);
-		if (hasValue(thisCall)) eachArray(objectKeys, (key, index, objectKeysArray, propertyCount) => {
-			iteratee.call(thisCall, source[key], key, source, propertyCount, objectKeysArray, additionalArg);
-		});
-		else eachArray(objectKeys, (key, index, objectKeysArray, propertyCount) => {
-			iteratee(source[key], key, source, propertyCount, objectKeysArray, additionalArg);
 		});
 		return source;
 	}
@@ -3546,7 +3548,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(always7(), 7);
 	*/
 	function constant(value) {
-		return () => value;
+		return () => {
+			return value;
+		};
 	}
 
 // source/functions/curry.js
@@ -3700,6 +3704,63 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return onlyOnce;
 	}
 
+// source/objects/mapAsync.js
+/**
+	* Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
+	*
+	* @function mapObjectAsync
+	* @category object
+	* @type {Function}
+	* @param {Object|Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
+	* @returns {Object|Function|undefined} - An object of the same calling object's type.
+	*
+	* @example
+	* import { mapAsyncObject, assert } from '@universalweb/acid';
+	* assert(await mapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
+	*   return item;
+	* }), {a: 1, b: undefined, c: 3});
+	*/
+	async function mapAsyncObject(source, iteratee, results = {}) {
+		if (!source) return;
+		await eachAsyncObject(source, async (item, key, thisObject, propertyCount, objectKeys) => {
+			results[key] = await iteratee(item, key, results, thisObject, propertyCount, objectKeys);
+		});
+		return results;
+	}
+
+// source/objects/map.js
+/**
+	* Iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
+	*
+	* @function mapObject
+	* @category object
+	* @type {Function}
+	* @param {Object|Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Object|Function|undefined} - An object of the same calling object's type.
+	*
+	* @example
+	* import { mapObject, assert } from '@universalweb/acid';
+	* assert(mapObject({a: 1, b: undefined, c: 3}, (item) => {
+	*   return item;
+	* }), {a: 1, b: undefined, c: 3});
+	*/
+	function mapObject(source, iteratee, results = {}, thisCall, additionalArg) {
+		if (!source) return;
+		if (hasValue(thisCall)) eachObject(source, (item, key, original, propertyCount, objectKeys) => {
+			results[key] = iteratee.call(thisCall, item, key, results, original, propertyCount, objectKeys, additionalArg);
+		});
+		else eachObject(source, (item, key, original, propertyCount, objectKeys) => {
+			results[key] = iteratee(item, key, results, original, propertyCount, objectKeys, additionalArg);
+		});
+		return results;
+	}
+
 // source/types/cloneType.js
 /**
 	* Returns a new empty object of the same type.
@@ -3798,63 +3859,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return results;
 	}
 
-// source/objects/mapAsync.js
-/**
-	* Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
-	*
-	* @function mapObjectAsync
-	* @category object
-	* @type {Function}
-	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
-	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
-	* @returns {Object|Function|undefined} - An object of the same calling object's type.
-	*
-	* @example
-	* import { mapAsyncObject, assert } from '@universalweb/acid';
-	* assert(await mapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
-	*   return item;
-	* }), {a: 1, b: undefined, c: 3});
-	*/
-	async function mapAsyncObject(source, iteratee, results = {}) {
-		if (!source) return;
-		await eachAsyncObject(source, async (item, key, thisObject, propertyCount, objectKeys) => {
-			results[key] = await iteratee(item, key, results, thisObject, propertyCount, objectKeys);
-		});
-		return results;
-	}
-
-// source/objects/map.js
-/**
-	* Iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
-	*
-	* @function mapObject
-	* @category object
-	* @type {Function}
-	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
-	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
-	* @param {*} thisCall - An object to be given each time to the iteratee.
-	* @param {*} additionalArg - An object to be given each time to the iteratee.
-	* @returns {Object|Function|undefined} - An object of the same calling object's type.
-	*
-	* @example
-	* import { mapObject, assert } from '@universalweb/acid';
-	* assert(mapObject({a: 1, b: undefined, c: 3}, (item) => {
-	*   return item;
-	* }), {a: 1, b: undefined, c: 3});
-	*/
-	function mapObject(source, iteratee, results = {}, thisCall, additionalArg) {
-		if (!source) return;
-		if (hasValue(thisCall)) eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-			results[key] = iteratee.call(thisCall, item, key, results, original, propertyCount, objectKeys, additionalArg);
-		});
-		else eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-			results[key] = iteratee(item, key, results, original, propertyCount, objectKeys, additionalArg);
-		});
-		return results;
-	}
-
 // source/utilities/map.js
 /**
 	* Iterates through the calling object and creates a new object based on the calling object's type with the results of the iteratee on every element in the calling object.
@@ -3921,32 +3925,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		};
 	}
 
-// source/objects/everyAsync.js
-/**
-	* Iterates through the given object while the iteratee returns true.
-	*
-	* @function everyAsyncObject
-	* @category object
-	* @type {Function}
-	* @param {Object} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
-	* @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
-	*
-	* @example
-	* import { everyAsyncObject, assert } from '@universalweb/acid';
-	* const result =  await everyAsyncObject({a: true, b: true, c: true}, (item) => {
-	*   return item;
-	* });
-	* assert(result, true);
-	*/
-	async function everyAsyncObject(source, iteratee) {
-		if (!source) return;
-		const objectKeys = keys(source);
-		return everyAsyncArray(objectKeys, (key, index, original, propertyCount) => {
-			return iteratee(source[key], key, source, propertyCount, original);
-		});
-	}
-
 // source/objects/every.js
 /**
 	* Iterates through the given object while the iteratee returns true.
@@ -3969,6 +3947,32 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		if (!source) return;
 		const objectKeys = keys(source);
 		return everyArray(objectKeys, (key, index, original, propertyCount) => {
+			return iteratee(source[key], key, source, propertyCount, original);
+		});
+	}
+
+// source/objects/everyAsync.js
+/**
+	* Iterates through the given object while the iteratee returns true.
+	*
+	* @function everyAsyncObject
+	* @category object
+	* @type {Function}
+	* @param {Object} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
+	* @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
+	*
+	* @example
+	* import { everyAsyncObject, assert } from '@universalweb/acid';
+	* const result =  await everyAsyncObject({a: true, b: true, c: true}, (item) => {
+	*   return item;
+	* });
+	* assert(result, true);
+	*/
+	async function everyAsyncObject(source, iteratee) {
+		if (!source) return;
+		const objectKeys = keys(source);
+		return everyAsyncArray(objectKeys, (key, index, original, propertyCount) => {
 			return iteratee(source[key], key, source, propertyCount, original);
 		});
 	}
@@ -4129,7 +4133,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(property('a.b')({a: {b: 5}}), 5);
 	*/
 	function property(path) {
-		return (object) => get(path, object);
+		return (object) => {
+			return get(path, object);
+		};
 	}
 	/**
 	* Creates a function that returns the value at `path` from a fixed `object`.
@@ -4145,7 +4151,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(propertyOf({a: {b: 5}})('a.b'), 5);
 	*/
 	function propertyOf(object) {
-		return (path) => get(path, object);
+		return (path) => {
+			return get(path, object);
+		};
 	}
 
 // source/functions/rearged.js
@@ -4607,7 +4615,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function median(numbers) {
 		if (!numbers?.length) return;
-		const sorted = [...numbers].sort((a, b) => a - b);
+		const sorted = [...numbers].sort((a, b) => {
+			return a - b;
+		});
 		const mid = sorted.length >> 1;
 		if (sorted.length % 2) return sorted[mid];
 		return (sorted[mid - 1] + sorted[mid]) / 2;
@@ -4628,7 +4638,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(subtractAll([10, 1, 2, 3]), 4);
 	*/
 	function subtractAll(source) {
-		return source.reduce((a, b) => a - b);
+		return source.reduce((a, b) => {
+			return a - b;
+		});
 	}
 
 // source/math/sumAll.js
@@ -4649,6 +4661,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return source.reduce((a, b) => {
 			return a + b;
 		}, 0);
+	}
+
+// source/numbers/isEven.js
+/**
+	* Checks if `source` is an even integer. Non-integers, NaN, and Infinity all return false.
+	*
+	* @function isEven
+	* @category number
+	* @type {Function}
+	* @param {Number} source - Number to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isEven, assert } from '@universalweb/acid';
+	* assert(isEven(2), true);
+	* assert(isEven(1), false);
+	* assert(isEven(1.5), false);
+	*/
+	function isEven(source) {
+		return Number.isInteger(source) && (source & 1) === 0;
 	}
 
 // source/numbers/isNumberEqual.js
@@ -4712,6 +4744,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return source < start || source > end;
 	}
 
+// source/numbers/isOdd.js
+/**
+	* Checks if `source` is an odd integer. Non-integers, NaN, and Infinity all return false.
+	*
+	* @function isOdd
+	* @category number
+	* @type {Function}
+	* @param {Number} source - Number to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isOdd, assert } from '@universalweb/acid';
+	* assert(isOdd(1), true);
+	* assert(isOdd(2), false);
+	* assert(isOdd(1.5), false);
+	*/
+	function isOdd(source) {
+		return Number.isInteger(source) && (source & 1) === 1;
+	}
+
 // source/numbers/isPositive.js
 /**
 	* Checks if a number is negative & returns true or false.
@@ -4747,46 +4799,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function isZero(source) {
 		return source === 0;
-	}
-
-// source/numbers/isOdd.js
-/**
-	* Checks if `source` is an odd integer. Non-integers, NaN, and Infinity all return false.
-	*
-	* @function isOdd
-	* @category number
-	* @type {Function}
-	* @param {Number} source - Number to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isOdd, assert } from '@universalweb/acid';
-	* assert(isOdd(1), true);
-	* assert(isOdd(2), false);
-	* assert(isOdd(1.5), false);
-	*/
-	function isOdd(source) {
-		return Number.isInteger(source) && (source & 1) === 1;
-	}
-
-// source/numbers/isEven.js
-/**
-	* Checks if `source` is an even integer. Non-integers, NaN, and Infinity all return false.
-	*
-	* @function isEven
-	* @category number
-	* @type {Function}
-	* @param {Number} source - Number to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isEven, assert } from '@universalweb/acid';
-	* assert(isEven(2), true);
-	* assert(isEven(1), false);
-	* assert(isEven(1.5), false);
-	*/
-	function isEven(source) {
-		return Number.isInteger(source) && (source & 1) === 0;
 	}
 
 // source/objects/compactKeys.js
@@ -4864,7 +4876,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/objects/consolidate.js
-	const objectAssign$2 = Object.assign;
+	const objectAssign$1 = Object.assign;
 	/**
 	* Copy the values (which are not undefined or null) of all enumerable own properties from one or more source objects to a new object. It will return a new object.
 	*
@@ -4878,12 +4890,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(consolidate({b: 2}, {a: 1}), {b: 2, a: 1});
 	*/
 	function consolidate(...sources) {
-		return objectAssign$2({}, ...sources);
+		return objectAssign$1({}, ...sources);
 	}
 
 // source/objects/copy.js
-	const objectAssign$1 = Object.assign;
-	/**
+/**
 	* Shallow copy a source plain object and return the new copy.
 	*
 	* @function copy
@@ -4897,7 +4908,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function copy(target) {
 		if (!target) return;
-		return objectAssign$1({}, target);
+		return { ...target };
 	}
 
 // source/objects/defaults.js
@@ -5371,8 +5382,27 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase$3, " ").trim().toLowerCase().replace(space$1, "-");
 	}
 
-// source/strings/snakeCase.js
+// source/strings/lowerCase.js
 	const normalizeCase$2 = /[ _-]+/g;
+	/**
+	* Converts a string into single space sepperated words in lowerCase.
+	*
+	* @function lowerCase
+	* @category string
+	* @type {Function}
+	* @param {String} source - String to be converted into upper case.
+	* @returns {String} - Converted string in upper case.
+	*
+	* @example
+	* import { lowerCase, assert } from '@universalweb/acid';
+	* assert(lowerCase('lower-CASE'), 'lower case');
+	*/
+	function lowerCase(source) {
+		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase$2, " ").trim().toLowerCase();
+	}
+
+// source/strings/snakeCase.js
+	const normalizeCase$1 = /[ _-]+/g;
 	const space = /[ ]+/g;
 	/**
 	* Converts a string into single space sepperated words in snake case.
@@ -5388,11 +5418,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(snakeCase('snake case'), 'snake_case');
 	*/
 	function snakeCase(source) {
-		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase$2, " ").trim().toLowerCase().replace(space, "_");
+		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase$1, " ").trim().toLowerCase().replace(space, "_");
 	}
 
 // source/strings/upperCase.js
-	const normalizeCase$1 = /[ _-]+/g;
+	const normalizeCase = /[ _-]+/g;
 	/**
 	* Converts a string into single space sepperated words in uppercase.
 	*
@@ -5408,26 +5438,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(upperCase('upper_case'), 'UPPER CASE');
 	*/
 	function upperCase(source) {
-		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase$1, " ").trim().toUpperCase();
-	}
-
-// source/strings/lowerCase.js
-	const normalizeCase = /[ _-]+/g;
-	/**
-	* Converts a string into single space sepperated words in lowerCase.
-	*
-	* @function lowerCase
-	* @category string
-	* @type {Function}
-	* @param {String} source - String to be converted into upper case.
-	* @returns {String} - Converted string in upper case.
-	*
-	* @example
-	* import { lowerCase, assert } from '@universalweb/acid';
-	* assert(lowerCase('lower-CASE'), 'lower case');
-	*/
-	function lowerCase(source) {
-		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase, " ").trim().toLowerCase();
+		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase, " ").trim().toUpperCase();
 	}
 
 // source/strings/randomString.js
@@ -6654,25 +6665,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return sortedObject;
 	}
 
-// source/utilities/notEqual.js
-/**
-	* Performs a deep comparison between two objects & determines if they're different using strict comparison.
-	*
-	* @function notEqual
-	* @type {Function}
-	* @category utility
-	* @param {*} source - Source object.
-	* @param {*} target - Object to be compared.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { notEqual, assert } from '@universalweb/acid';
-	* assert(notEqual({a: [1,2,3]}, {a: [1,3,3]}), true);
-	*/
-	function notEqual(source, target) {
-		return isFalse(isEqual(source, target));
-	}
-
 // source/utilities/json.js
 	const jsonNative = JSON;
 	const jsonParseNative = jsonNative.parse;
@@ -6731,6 +6723,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(stringify({a: 1}), '{"a":1}');
 	*/
 	const stringify = jsonNative.stringify;
+
+// source/utilities/notEqual.js
+/**
+	* Performs a deep comparison between two objects & determines if they're different using strict comparison.
+	*
+	* @function notEqual
+	* @type {Function}
+	* @category utility
+	* @param {*} source - Source object.
+	* @param {*} target - Object to be compared.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { notEqual, assert } from '@universalweb/acid';
+	* assert(notEqual({a: [1,2,3]}, {a: [1,3,3]}), true);
+	*/
+	function notEqual(source, target) {
+		return isFalse(isEqual(source, target));
+	}
 
 // source/utilities/assert.js
 	function createAssertError(source, expected, localOptions) {
@@ -6874,7 +6885,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			if (isBuffer(source)) return clearBuffer(source);
 			else if (isArray(source)) return clearArray(source);
 			else if (source.clear) source.clear();
-			else if (source.length) source.length = 0;
+			else source.length &&= 0;
 		}
 		return source;
 	}
@@ -7138,7 +7149,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function delay(ms, value) {
 		return new Promise((resolve) => {
-			setTimeout(() => resolve(value), ms);
+			setTimeout(() => {
+				return resolve(value);
+			}, ms);
 		});
 	}
 	/**
@@ -7156,8 +7169,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	const raf = globalThis.requestAnimationFrame;
 	function nextFrame() {
-		if (raf) return new Promise((resolve) => raf(resolve));
-		return new Promise((resolve) => setTimeout(resolve, 0));
+		if (raf) return new Promise((resolve) => {
+			return raf(resolve);
+		});
+		return new Promise((resolve) => {
+			return setTimeout(resolve, 0);
+		});
 	}
 
 // source/utilities/everyArg.js
@@ -8009,7 +8026,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function withTimeout(target, ms, message = "Timed out") {
 		const targetPromise = typeof target === "function" ? target() : target;
 		return new Promise((resolve, reject) => {
-			const id = setTimeout(() => reject(new Error(message)), ms);
+			const id = setTimeout(() => {
+				return reject(new Error(message));
+			}, ms);
 			targetPromise.then((value) => {
 				clearTimeout(id);
 				resolve(value);
@@ -9652,7 +9671,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* const ActiveBuffer = installBufferPolyfill();
 	*/
 	function installBufferPolyfill() {
-		if (!globalThis.Buffer) globalThis.Buffer = BUFFER;
+		globalThis.Buffer ||= BUFFER;
 		return globalThis.Buffer;
 	}
 	installBufferPolyfill();

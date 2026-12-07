@@ -24,7 +24,7 @@ export function eachRight(source, iteratee, additionalArgument) {
 		return;
 	}
 	const arrayLength = source.length;
-	for (let index = arrayLength - 1;index >= 0;index--) {
+	for (let index = arrayLength - 1; index >= 0; index--) {
 		iteratee(source[index], index, source, arrayLength, additionalArgument);
 	}
 	return source;

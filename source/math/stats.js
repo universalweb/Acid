@@ -76,7 +76,9 @@ export function median(numbers) {
 	if (!numbers?.length) {
 		return;
 	}
-	const sorted = [...numbers].sort((a, b) => a - b);
+	const sorted = [...numbers].sort((a, b) => {
+		return a - b;
+	});
 	const mid = sorted.length >> 1;
 	if (sorted.length % 2) {
 		return sorted[mid];

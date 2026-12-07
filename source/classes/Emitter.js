@@ -50,7 +50,9 @@ export class Emitter {
 			this.listeners.delete(eventName);
 			return this;
 		}
-		const remaining = handlers.filter((registered) => registered !== handler);
+		const remaining = handlers.filter((registered) => {
+			return registered !== handler;
+		});
 		if (remaining.length) {
 			this.listeners.set(eventName, remaining);
 		} else {

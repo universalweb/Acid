@@ -1,11 +1,11 @@
 import { everyArray } from '../arrays/every.js';
+import { keys } from '../objects/keys.js';
 import { isArray } from '../types/isArray.js';
 import { isBuffer } from '../types/isBuffer.js';
 import { isDate } from '../types/isDate.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 import { isRegex } from '../types/isRegex.js';
 import { isTypedArray } from '../types/isTypedArray.js';
-import { keys } from '../objects/keys.js';
 /**
  * Performs a deep comparison between two values.
  * Supports plain objects, arrays, typed arrays, buffers, dates, and regexes.

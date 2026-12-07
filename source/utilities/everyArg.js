@@ -1,5 +1,5 @@
-import { every } from './every.js';
 import { isAsync } from '../types/isAsync.js';
+import { every } from './every.js';
 /**
  * Returns a function that, given a set of arguments, returns true only when every supplied method evaluates truthy against every argument. The returned function is async when any of the methods is async.
  *

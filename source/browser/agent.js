@@ -1,8 +1,8 @@
 import { eachArray } from '../arrays/each.js';
 import { eachObject } from '../objects/each.js';
+import { keys } from '../objects/keys.js';
 import { hasValue } from '../types/hasValue.js';
 import { isBoolean } from '../types/isBoolean.js';
-import { keys } from '../objects/keys.js';
 /**
  * Checks to see of the browser agent has a string.
  *

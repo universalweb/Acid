@@ -1,5 +1,5 @@
-import { eachAsyncObject } from './eachAsync.js';
 import { hasValue } from '../types/hasValue.js';
+import { eachAsyncObject } from './eachAsync.js';
 /**
  * Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
  *

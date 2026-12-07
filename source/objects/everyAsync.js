@@ -1,5 +1,5 @@
-import { each } from '../utilities/each.js';
 import { everyAsyncArray } from '../arrays/everyAsync.js';
+import { each } from '../utilities/each.js';
 import { keys } from './keys.js';
 /**
  * Iterates through the given object while the iteratee returns true.

@@ -1,4 +1,3 @@
-import { every } from './every.js';
 import { everyArray } from '../arrays/every.js';
 import { everyObject } from '../objects/every.js';
 import { isArray } from '../types/isArray.js';
@@ -7,6 +6,7 @@ import { isPlainObject } from '../types/isPlainObject.js';
 import { isRegex } from '../types/isRegex.js';
 import { isString } from '../types/isString.js';
 import { noValue } from '../types/noValue.js';
+import { every } from './every.js';
 /**
  * Checks if an object contains something. For basic searches.
  *

@@ -1,5 +1,5 @@
-import { eachArray } from './each.js';
 import { forEach } from '../utilities/forEach.js';
+import { eachArray } from './each.js';
 /**
  * Checks for primitive differences between a source array to other arrays, then returns a new array containing those differences.
  *
@@ -23,7 +23,7 @@ export function difference(...sources) {
 				childRoot = {
 					count: 1,
 					parentIndex,
-					child
+					child,
 				};
 				differencesMap.set(child, childRoot);
 			} else if (childRoot.parentIndex === parentIndex) {

@@ -1,7 +1,7 @@
 import { compactMapArray } from '../arrays/compactMap.js';
 import { compactMapAsyncArray } from '../arrays/compactMapAsync.js';
-import { compactMapAsyncObject } from '../objects/compactMapAsync.js';
 import { compactMapObject } from '../objects/compactMap.js';
+import { compactMapAsyncObject } from '../objects/compactMapAsync.js';
 import { forOfCompactMap } from './forOfCompactMap.js';
 import { forOfCompactMapAsync } from './forOfCompactMapAsync.js';
 import { generateLoop } from './generateLoop.js';

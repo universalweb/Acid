@@ -1,6 +1,6 @@
 const {
 	floor,
-	random
+	random,
 } = Math;
 /**
  * Produces a random whole number between min (included) and max (excluded). Do not use for security or encryption.

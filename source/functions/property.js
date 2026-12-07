@@ -13,7 +13,9 @@ import { get } from '../utilities/get.js';
  * assert(property('a.b')({a: {b: 5}}), 5);
  */
 export function property(path) {
-	return (object) => get(path, object);
+	return (object) => {
+		return get(path, object);
+	};
 }
 /**
  * Creates a function that returns the value at `path` from a fixed `object`.
@@ -29,5 +31,7 @@ export function property(path) {
  * assert(propertyOf({a: {b: 5}})('a.b'), 5);
  */
 export function propertyOf(object) {
-	return (path) => get(path, object);
+	return (path) => {
+		return get(path, object);
+	};
 }

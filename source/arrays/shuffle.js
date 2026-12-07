@@ -1,5 +1,5 @@
-import { randomInt } from '../math/randomInt.js';
 import { toArray } from '../internal/array.js';
+import { randomInt } from '../math/randomInt.js';
 /**
  * Shuffle an array and return a new array.
  *

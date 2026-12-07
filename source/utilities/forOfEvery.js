@@ -27,7 +27,10 @@ export function forOfEvery(source, iteratee = returnValue) {
 			}
 		}
 	} else {
-		for (const [key, value] of source) {
+		for (const [
+			key,
+			value,
+		] of source) {
 			const result = iteratee(value, key, source);
 			if (result === false) {
 				return false;

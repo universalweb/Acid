@@ -257,9 +257,7 @@ export class BUFFER extends Uint8Array {
  * const ActiveBuffer = installBufferPolyfill();
  */
 export function installBufferPolyfill() {
-	if (!globalThis.Buffer) {
-		globalThis.Buffer = BUFFER;
-	}
+	globalThis.Buffer ||= BUFFER;
 	return globalThis.Buffer;
 }
 installBufferPolyfill();

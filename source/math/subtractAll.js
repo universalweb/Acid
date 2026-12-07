@@ -12,6 +12,8 @@
  * assert(subtractAll([10, 1, 2, 3]), 4);
  */
 export function subtractAll(source) {
-	return source.reduce((a, b) => a - b);
+	return source.reduce((a, b) => {
+		return a - b;
+	});
 }
 

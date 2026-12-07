@@ -1,8 +1,8 @@
-import { append } from './append.js';
-import { eventAdd } from './event.js';
 import { hasDot } from '../utilities/hasDot.js';
-import { nodeAttribute } from './attribute.js';
 import { promise } from '../utilities/promise.js';
+import { append } from './append.js';
+import { nodeAttribute } from './attribute.js';
+import { eventAdd } from './event.js';
 import { querySelector } from './selector.js';
 function createScriptElement() {
 	return document.createElement('script');
@@ -34,7 +34,7 @@ export function importjs(url) {
 	const src = hasDot(url) && url || `${url}.js`;
 	const node = nodeAttribute(createScriptElement(), {
 		async: '',
-		src
+		src,
 	});
 	return nodeAttachLoadingEvents(node);
 }

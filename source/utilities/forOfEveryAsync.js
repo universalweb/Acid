@@ -35,7 +35,10 @@ export async function forOfEveryAsync(source, iteratee = returnValue, generatorA
 			}
 		}
 	} else {
-		for (const [key, value] of source) {
+		for (const [
+			key,
+			value,
+		] of source) {
 			const result = await iteratee(value, key, source);
 			if (result === false) {
 				return false;

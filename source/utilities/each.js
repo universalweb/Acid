@@ -1,7 +1,7 @@
 import { eachArray } from '../arrays/each.js';
 import { eachAsyncArray } from '../arrays/eachAsync.js';
-import { eachAsyncObject } from '../objects/eachAsync.js';
 import { eachObject } from '../objects/each.js';
+import { eachAsyncObject } from '../objects/eachAsync.js';
 import { forEach } from './forEach.js';
 import { forEachAsync } from './forEachAsync.js';
 import { forOf } from './forOf.js';

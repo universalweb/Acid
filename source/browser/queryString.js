@@ -17,7 +17,10 @@ export function parseQuery(source) {
 	const input = source ?? globalThis.location?.search ?? '';
 	const result = {};
 	const params = new URLSearchParams(input.startsWith('?') ? input.slice(1) : input);
-	for (const [key, value] of params) {
+	for (const [
+		key,
+		value,
+	] of params) {
 		if (key in result) {
 			const existing = result[key];
 			result[key] = Array.isArray(existing) ? [...existing, value] : [existing, value];

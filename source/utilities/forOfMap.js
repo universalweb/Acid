@@ -33,7 +33,10 @@ export function forOfMap(source, iteratee = returnValue, resultsObject) {
 		return results;
 	}
 	const hasSetMethod = isFunction(results.set);
-	for (const [key, value] of source) {
+	for (const [
+		key,
+		value,
+	] of source) {
 		const result = iteratee(value, key, results, source);
 		if (hasSetMethod) {
 			results.set(key, result);

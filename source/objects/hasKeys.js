@@ -1,7 +1,7 @@
 import { everyArray } from '../arrays/every.js';
 import { get } from '../utilities/get.js';
-import { keys } from './keys.js';
 import { toPath } from '../utilities/toPath.js';
+import { keys } from './keys.js';
 const hasOwn = Object.hasOwn;
 /**
  * Checks to see if an object has all of the given property names.

@@ -1,7 +1,7 @@
-import { eachObject } from '../objects/each.js';
-import { isArray } from '../types/isArray.js';
 import { mapArray } from '../arrays/map.js';
+import { eachObject } from '../objects/each.js';
 import { zipObject } from '../objects/zip.js';
+import { isArray } from '../types/isArray.js';
 /**
  * Assign attributes to a DOM node.
  *

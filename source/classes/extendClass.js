@@ -1,9 +1,9 @@
+import { objectAssign } from '../objects/assign.js';
 import { isFunction } from '../types/isFunction.js';
 import { isNumber } from '../types/isNumber.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 import { isString } from '../types/isString.js';
 import { isType } from '../types/isType.js';
-import { objectAssign } from '../objects/assign.js';
 export function assignToClass(target, source) {
 	if (isPlainObject(source)) {
 		objectAssign(target.prototype, source);

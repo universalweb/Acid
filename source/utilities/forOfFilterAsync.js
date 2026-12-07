@@ -44,7 +44,10 @@ export async function forOfFilterAsync(source, iteratee = returnValue, resultsOb
 		}
 	} else {
 		const hasSetMethod = isFunction(results.set);
-		for await (const [key, value] of source) {
+		for await (const [
+			key,
+			value,
+		] of source) {
 			const result = await iteratee(value, key, results, source);
 			if (result === true) {
 				if (hasSetMethod) {

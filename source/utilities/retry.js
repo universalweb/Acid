@@ -23,7 +23,9 @@ import { delay } from './delay.js';
  * }, { attempts: 5, wait: 1 });
  * assert(result, 'ok');
  */
-export async function retry(method, { attempts = 3, wait = 0, factor = 1 } = {}) {
+export async function retry(method, {
+	attempts = 3, wait = 0, factor = 1,
+} = {}) {
 	let lastError;
 	let currentWait = wait;
 	for (let attempt = 0; attempt < attempts; attempt++) {
@@ -58,10 +60,18 @@ export async function retry(method, { attempts = 3, wait = 0, factor = 1 } = {})
 export function withTimeout(target, ms, message = 'Timed out') {
 	const targetPromise = typeof target === 'function' ? target() : target;
 	return new Promise((resolve, reject) => {
-		const id = setTimeout(() => reject(new Error(message)), ms);
+		const id = setTimeout(() => {
+			return reject(new Error(message));
+		}, ms);
 		targetPromise.then(
-			(value) => { clearTimeout(id); resolve(value); },
-			(error) => { clearTimeout(id); reject(error); }
+			(value) => {
+				clearTimeout(id);
+				resolve(value);
+			},
+			(error) => {
+				clearTimeout(id);
+				reject(error);
+			}
 		);
 	});
 }

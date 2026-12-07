@@ -1,4 +1,3 @@
-const objectAssign = Object.assign;
 /**
  * Shallow copy a source plain object and return the new copy.
  *
@@ -15,5 +14,7 @@ export function copy(target) {
 	if (!target) {
 		return;
 	}
-	return objectAssign({}, target);
+	return {
+		...target,
+	};
 }

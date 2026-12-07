@@ -12,12 +12,12 @@ const hostname = globalThis.location?.hostname;
  */
 export const info = {
 	hardware: {
-		cores: globalThis.navigator?.hardwareConcurrency
+		cores: globalThis.navigator?.hardwareConcurrency,
 	},
 	host: {
 		name: hostname,
 		protocol,
 		protocolSocket,
-	}
+	},
 };
 

@@ -8,7 +8,7 @@ export function forOf(source, iteratee) {
 	}
 	for (const [
 		key,
-		value
+		value,
 	] of source) {
 		iteratee(value, key, source);
 	}

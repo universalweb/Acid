@@ -1,11 +1,11 @@
 import { arrayToRegex } from '../regexps/arrayToRegex.js';
-import { filterObject } from './filter.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
 import { isNumber } from '../types/isNumber.js';
 import { isRegex } from '../types/isRegex.js';
 import { isString } from '../types/isString.js';
 import { objectAssign } from './assign.js';
+import { filterObject } from './filter.js';
 /**
  * Returns a clone of the given object without the given properties.
  *

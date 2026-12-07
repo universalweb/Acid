@@ -1,8 +1,8 @@
 import { isFunction } from '../types/isFunction.js';
 import { isKindAsync } from '../types/isKindAsync.js';
 import { isPromise } from '../types/isPromise.js';
-import { notEqual } from './notEqual.js';
 import { stringify } from './json.js';
+import { notEqual } from './notEqual.js';
 function createAssertError(source, expected, localOptions) {
 	const options = globalThis.options || localOptions;
 	let errorTitle;
@@ -13,7 +13,7 @@ function createAssertError(source, expected, localOptions) {
 	}
 	return new Error(
 		`Test Failed: ${errorTitle}\n\t\t\tResult: ${stringify(source)}\n\t\t\tExpected: ${stringify(expected)}`,
-		options,
+		options
 	);
 }
 async function unwrap(value) {

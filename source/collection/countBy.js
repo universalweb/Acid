@@ -19,9 +19,7 @@ export function countBy(collection, iteratee) {
 	let result;
 	eachArray(collection, (item) => {
 		result = iteratee(item);
-		if (!object[result]) {
-			object[result] = 0;
-		}
+		object[result] ||= 0;
 		object[result]++;
 	});
 	return object;

@@ -12,7 +12,10 @@ export async function forOfAsync(source, iteratee, generatorArgs) {
 			await iteratee(item, source);
 		}
 	}
-	for (const [key, value] of source) {
+	for (const [
+		key,
+		value,
+	] of source) {
 		await iteratee(value, key, source);
 	}
 	return source;

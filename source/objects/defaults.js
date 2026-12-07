@@ -14,7 +14,9 @@
  * assert(defaults({a: 1}, {a: 2, b: 2}), {a: 1, b: 2});
  */
 export function defaults(target, ...sources) {
-	const result = { ...target };
+	const result = {
+		...target,
+	};
 	const sourceCount = sources.length;
 	for (let sourceIndex = 0; sourceIndex < sourceCount; sourceIndex++) {
 		const source = sources[sourceIndex];

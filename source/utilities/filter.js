@@ -1,7 +1,7 @@
 import { filterArray } from '../arrays/filter.js';
 import { filterAsyncArray } from '../arrays/filterAsync.js';
-import { filterAsyncObject } from '../objects/filterAsync.js';
 import { filterObject } from '../objects/filter.js';
+import { filterAsyncObject } from '../objects/filterAsync.js';
 import { forOfFilter } from './forOfFilter.js';
 import { forOfFilterAsync } from './forOfFilterAsync.js';
 import { generateLoop } from './generateLoop.js';

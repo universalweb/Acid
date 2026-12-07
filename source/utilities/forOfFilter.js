@@ -34,7 +34,10 @@ export function forOfFilter(source, iteratee = returnValue, resultsObject) {
 		}
 	} else {
 		const hasSetMethod = isFunction(results.set);
-		for (const [key, value] of source) {
+		for (const [
+			key,
+			value,
+		] of source) {
 			const result = iteratee(value, key, results, source);
 			if (result === true) {
 				if (hasSetMethod) {

@@ -1,6 +1,6 @@
 import { everyArray } from '../arrays/every.js';
-import { isEqual } from './isEqual.js';
 import { keys } from '../objects/keys.js';
+import { isEqual } from './isEqual.js';
 /**
  * Using a deep comparison it checks if properties of two objects using an array are equal.
  *

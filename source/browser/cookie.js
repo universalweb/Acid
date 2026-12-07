@@ -45,13 +45,27 @@ export function getCookie(cookieName) {
  */
 export function setCookie(cookieName, cookieValue, options = {}) {
 	let cookieString = `${cookieName}=${encodeURIComponent(cookieValue)}`;
-	const { maxAge, expires, path = '/', domain, sameSite, secure } = options;
-	if (maxAge !== undefined) cookieString += `; Max-Age=${maxAge}`;
-	if (expires) cookieString += `; Expires=${expires.toUTCString()}`;
-	if (path) cookieString += `; Path=${path}`;
-	if (domain) cookieString += `; Domain=${domain}`;
-	if (sameSite) cookieString += `; SameSite=${sameSite}`;
-	if (secure) cookieString += '; Secure';
+	const {
+		maxAge, expires, path = '/', domain, sameSite, secure,
+	} = options;
+	if (maxAge !== undefined) {
+		cookieString += `; Max-Age=${maxAge}`;
+	}
+	if (expires) {
+		cookieString += `; Expires=${expires.toUTCString()}`;
+	}
+	if (path) {
+		cookieString += `; Path=${path}`;
+	}
+	if (domain) {
+		cookieString += `; Domain=${domain}`;
+	}
+	if (sameSite) {
+		cookieString += `; SameSite=${sameSite}`;
+	}
+	if (secure) {
+		cookieString += '; Secure';
+	}
 	document.cookie = cookieString;
 }
 /**
@@ -70,5 +84,8 @@ export function setCookie(cookieName, cookieValue, options = {}) {
  * removeCookie('session');
  */
 export function removeCookie(cookieName, options = {}) {
-	setCookie(cookieName, '', { ...options, maxAge: 0 });
+	setCookie(cookieName, '', {
+		...options,
+		maxAge: 0,
+	});
 }

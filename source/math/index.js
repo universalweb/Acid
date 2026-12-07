@@ -11,6 +11,6 @@ export * from './remainder.js';
 export * from './roundTo.js';
 export * from './stats.js';
 export * from './subtract.js';
-export * from './subtractReverse.js';
 export * from './subtractAll.js';
+export * from './subtractReverse.js';
 export * from './sumAll.js';

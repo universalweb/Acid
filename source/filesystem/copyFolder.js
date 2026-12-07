@@ -2,10 +2,10 @@ import {
 	copyFile,
 	mkdir,
 	readdir,
-	stat
+	stat,
 } from 'node:fs/promises';
-import { eachAsyncArray } from '../arrays/eachAsync.js';
 import path from 'node:path';
+import { eachAsyncArray } from '../arrays/eachAsync.js';
 async function copyToPath(sourceFolder, destinationFolder, file) {
 	const sourcePath = path.join(sourceFolder, file);
 	const destinationPath = path.join(destinationFolder, file);
@@ -19,7 +19,7 @@ export async function copyFolder(sourceFolder, destinationFolder) {
 		if (filestats.isDirectory()) {
 			const folderDestination = path.join(destinationFolder, file.replace(sourceFolder, ''));
 			await mkdir(folderDestination, {
-				recursive: true
+				recursive: true,
 			});
 			await copyFolder(sourcePath, folderDestination);
 		} else {

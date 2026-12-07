@@ -47,7 +47,10 @@ export async function forOfCompactMapAsync(source, iteratee = returnValue, resul
 		return results;
 	}
 	const hasSetMethod = isFunction(results.set);
-	for await (const [key, value] of source) {
+	for await (const [
+		key,
+		value,
+	] of source) {
 		const result = await iteratee(value, key, results, source);
 		if (hasValue(result)) {
 			if (hasSetMethod) {

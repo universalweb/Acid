@@ -1,5 +1,6 @@
 import {
-	isRelated, construct, assert
+	assert,
+	construct, isRelated,
 } from '../build/module/index.js';
 class parentClass {}
 class otherClass {}

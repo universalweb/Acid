@@ -1,5 +1,5 @@
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 /**
  * Resolves the absolute file path of the calling ESM module. Pass `import.meta` from the caller.
  *

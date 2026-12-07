@@ -1,5 +1,5 @@
-import { everyArray } from './every.js';
 import { isEqual } from '../utilities/isEqual.js';
+import { everyArray } from './every.js';
 /**
  * Performs a shallow strict comparison between two objects.
  *
