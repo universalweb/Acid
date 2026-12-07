@@ -6054,11 +6054,11 @@
       },
       {
         "tag": "example",
-        "description": "import { writeText } from '@universalweb/acid';\nawait writeText('./out.txt', 'hi');"
+        "description": "import { tmpdir } from 'node:os';\nimport { join } from 'node:path';\nimport { assert, readText, writeText } from '@universalweb/acid';\nconst filePath = join(tmpdir(), 'acid-writeText.txt');\nawait writeText(filePath, 'hi');\nassert(await readText(filePath), 'hi');"
       }
     ],
     "examples": [
-      "import { writeText } from '@universalweb/acid';\nawait writeText('./out.txt', 'hi');"
+      "import { tmpdir } from 'node:os';\nimport { join } from 'node:path';\nimport { assert, readText, writeText } from '@universalweb/acid';\nconst filePath = join(tmpdir(), 'acid-writeText.txt');\nawait writeText(filePath, 'hi');\nassert(await readText(filePath), 'hi');"
     ],
     "path": "filesystem/file.js"
   },
@@ -6109,11 +6109,11 @@
       },
       {
         "tag": "example",
-        "description": "import { writeJSON } from '@universalweb/acid';\nawait writeJSON('./out.json', {ok: true});"
+        "description": "import { tmpdir } from 'node:os';\nimport { join } from 'node:path';\nimport { assert, readJSON, writeJSON } from '@universalweb/acid';\nconst filePath = join(tmpdir(), 'acid-writeJSON.json');\nawait writeJSON(filePath, {ok: true});\nassert(await readJSON(filePath), {ok: true});"
       }
     ],
     "examples": [
-      "import { writeJSON } from '@universalweb/acid';\nawait writeJSON('./out.json', {ok: true});"
+      "import { tmpdir } from 'node:os';\nimport { join } from 'node:path';\nimport { assert, readJSON, writeJSON } from '@universalweb/acid';\nconst filePath = join(tmpdir(), 'acid-writeJSON.json');\nawait writeJSON(filePath, {ok: true});\nassert(await readJSON(filePath), {ok: true});"
     ],
     "path": "filesystem/file.js"
   },

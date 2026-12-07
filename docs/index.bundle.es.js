@@ -8698,8 +8698,12 @@ async function readJSON(path) {
 * @returns {Promise<void>}
 *
 * @example
-* import { writeText } from '@universalweb/acid';
-* await writeText('./out.txt', 'hi');
+* import { tmpdir } from 'node:os';
+* import { join } from 'node:path';
+* import { assert, readText, writeText } from '@universalweb/acid';
+* const filePath = join(tmpdir(), 'acid-writeText.txt');
+* await writeText(filePath, 'hi');
+* assert(await readText(filePath), 'hi');
 */
 function writeText(path, contents) {
 	return writeFile(path, contents, "utf8");
@@ -8717,8 +8721,12 @@ function writeText(path, contents) {
 * @returns {Promise<void>}
 *
 * @example
-* import { writeJSON } from '@universalweb/acid';
-* await writeJSON('./out.json', {ok: true});
+* import { tmpdir } from 'node:os';
+* import { join } from 'node:path';
+* import { assert, readJSON, writeJSON } from '@universalweb/acid';
+* const filePath = join(tmpdir(), 'acid-writeJSON.json');
+* await writeJSON(filePath, {ok: true});
+* assert(await readJSON(filePath), {ok: true});
 */
 function writeJSON(path, value, indent = 2) {
 	return writeFile(path, JSON.stringify(value, null, indent), "utf8");
