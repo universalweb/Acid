@@ -9,22 +9,8 @@
  * @example
  * import { isDate, assert } from '@universalweb/acid';
  * assert(isDate(new Date()), true);
+ * assert([new Date(), null].filter(isDate).length, 1);
  */
-export function isDateCall(target) {
-	return target?.constructor === Date || false;
-}
-export function isDate(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isDateCall(primarySource);
-	}
-	if (!isDateCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isDateCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isDate(source) {
+	return source?.constructor === Date;
 }

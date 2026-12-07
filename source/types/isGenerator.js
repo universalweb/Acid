@@ -10,22 +10,8 @@ import { getTypeName } from './getTypeName.js';
  * @example
  * import { isGenerator, assert } from '@universalweb/acid';
  * assert(isGenerator(function* (){}), true);
+ * assert([function* (){}, null].filter(isGenerator).length, 1);
  */
-export function isGeneratorCall(target) {
-	return getTypeName(target) === 'GeneratorFunction';
-}
-export function isGenerator(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isGeneratorCall(primarySource);
-	}
-	if (!isGeneratorCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isGeneratorCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isGenerator(source) {
+	return getTypeName(source) === 'GeneratorFunction';
 }

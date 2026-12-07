@@ -1,5 +1,5 @@
 /**
- * Checks if an object or objects are a ArrayBuffer.
+ * Checks if the value is an ArrayBuffer.
  *
  * @function isArrayBuffer
  * @category type
@@ -9,22 +9,8 @@
  * @example
  * import { isArrayBuffer, assert } from '@universalweb/acid';
  * assert(isArrayBuffer(new ArrayBuffer()), true);
+ * assert([new ArrayBuffer(), null].filter(isArrayBuffer).length, 1);
  */
-export function isArrayBufferCall(target) {
-	return target?.constructor === ArrayBuffer || false;
-}
-export function isArrayBuffer(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isArrayBufferCall(primarySource);
-	}
-	if (!isArrayBufferCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isArrayBufferCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isArrayBuffer(source) {
+	return source?.constructor === ArrayBuffer;
 }

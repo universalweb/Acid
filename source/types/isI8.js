@@ -1,5 +1,5 @@
 /**
- * Checks if an object or objects are a Int8Array.
+ * Checks if the value is an Int8Array.
  *
  * @function isI8
  * @category type
@@ -9,22 +9,8 @@
  * @example
  * import { isI8, assert } from '@universalweb/acid';
  * assert(isI8(new Int8Array()), true);
+ * assert([new Int8Array(), null].filter(isI8).length, 1);
  */
-export function isI8Call(target) {
-	return target?.constructor === Int8Array || false;
-}
-export function isI8(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isI8Call(primarySource);
-	}
-	if (!isI8Call(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isI8Call(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isI8(source) {
+	return source?.constructor === Int8Array;
 }

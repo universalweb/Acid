@@ -1,5 +1,5 @@
 /**
- * Checks if an object or objects are a BigInt.
+ * Checks if the value is a BigInt.
  *
  * @function isBigInt
  * @category type
@@ -9,22 +9,8 @@
  * @example
  * import { isBigInt, assert } from '@universalweb/acid';
  * assert(isBigInt(BigInt(123)), true);
+ * assert([BigInt(123), null].filter(isBigInt).length, 1);
  */
-export function isBigIntCall(target) {
-	return target?.constructor === BigInt || false;
-}
-export function isBigInt(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isBigIntCall(primarySource);
-	}
-	if (!isBigIntCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isBigIntCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isBigInt(source) {
+	return source?.constructor === BigInt;
 }

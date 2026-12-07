@@ -1,5 +1,5 @@
 /**
- * Checks if an object or objects are a Uint8ClampedArray.
+ * Checks if the value is a Uint8ClampedArray.
  *
  * @function isU8C
  * @category type
@@ -8,23 +8,9 @@
  *
  * @example
  * import { isU8C, assert } from '@universalweb/acid';
- * assert(isU8C(new Uint8ClampedArray()), true)
+ * assert(isU8C(new Uint8ClampedArray()), true);
+ * assert([new Uint8ClampedArray(), null].filter(isU8C).length, 1);
  */
-export function isU8CCall(target) {
-	return target?.constructor === Uint8ClampedArray || false;
-}
-export function isU8C(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isU8CCall(primarySource);
-	}
-	if (!isU8CCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isU8CCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isU8C(source) {
+	return source?.constructor === Uint8ClampedArray;
 }

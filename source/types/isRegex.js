@@ -9,22 +9,8 @@
  * @example
  * import { isRegex, assert } from '@universalweb/acid';
  * assert(isRegex(/test/), true);
+ * assert([/test/, null].filter(isRegex).length, 1);
  */
-export function isRegexCall(target) {
-	return target?.constructor === RegExp || false;
-}
-export function isRegex(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isRegexCall(primarySource);
-	}
-	if (!isRegexCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isRegexCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isRegex(source) {
+	return source?.constructor === RegExp;
 }

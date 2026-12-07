@@ -1,4 +1,3 @@
-const isArrayNative = Array.isArray;
 /**
  * Checks if the value is an array. References Array.isArray.
  *
@@ -10,22 +9,11 @@ const isArrayNative = Array.isArray;
  * @example
  * import { isArray, assert } from '@universalweb/acid';
  * assert(isArray([]), true);
+ * assert([[], null].filter(isArray).length, 1);
  * assert(isArray(2), false);
  */
-export function isArray(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isArrayNative(primarySource);
-	}
-	if (!isArrayNative(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isArrayNative(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isArray(source) {
+	return Array.isArray(source);
 }
 /**
  * Checks if the value is not an array.
@@ -39,7 +27,8 @@ export function isArray(primarySource, ...otherSources) {
  * import { isNotArray, assert } from '@universalweb/acid';
  * assert(isNotArray([]), false);
  * assert(isNotArray(2), true);
+ * assert([[], 2].filter(isNotArray).length, 1);
  */
-export function isNotArray(source, ...args) {
-	return !isArray(source, ...args);
+export function isNotArray(source) {
+	return !isArray(source);
 }

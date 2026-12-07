@@ -9,24 +9,10 @@
  * @example
  * import { isNumber, assert } from '@universalweb/acid';
  * assert(isNumber(1), true);
+ * assert([1, null].filter(isNumber).length, 1);
  */
-export function isNumberCall(target) {
-	return target?.constructor === Number || false;
-}
-export function isNumber(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isNumberCall(primarySource);
-	}
-	if (!isNumberCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isNumberCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isNumber(source) {
+	return source?.constructor === Number;
 }
 /**
  * Checks if the value is not a number.

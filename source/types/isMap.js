@@ -1,5 +1,5 @@
 /**
- * Checks if an object or objects are a Map.
+ * Checks if the value is a Map.
  *
  * @function isMap
  * @category type
@@ -8,23 +8,9 @@
  *
  * @example
  * import { isMap, assert } from '@universalweb/acid';
- * assert(isMap(new Map()), true)
+ * assert(isMap(new Map()), true);
+ * assert([new Map(), null].filter(isMap).length, 1);
  */
-export function isMapCall(target) {
-	return target?.constructor === Map || false;
-}
-export function isMap(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isMapCall(primarySource);
-	}
-	if (!isMapCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isMapCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isMap(source) {
+	return source?.constructor === Map;
 }

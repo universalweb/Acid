@@ -1,6 +1,5 @@
-import { hasValue } from './hasValue.js';
 /**
- * Checks if an object or objects are a plain object.
+ * Checks if the value is a function.
  *
  * @function isFunction
  * @category type
@@ -12,5 +11,5 @@ import { hasValue } from './hasValue.js';
  * assert(isFunction(() => {}), true)
  */
 export function isFunction(source) {
-	return (hasValue(source)) ? source instanceof Function : false;
+	return source instanceof Function;
 }

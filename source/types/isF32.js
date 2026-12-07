@@ -1,5 +1,5 @@
 /**
- * Checks if an object or objects are a Float32Array.
+ * Checks if the value is a Float32Array.
  *
  * @function isF32
  * @category type
@@ -9,22 +9,8 @@
  * @example
  * import { isF32, assert } from '@universalweb/acid';
  * assert(isF32(new Float32Array()), true);
+ * assert([new Float32Array(), null].filter(isF32).length, 1);
  */
-export function isF32Call(target) {
-	return target?.constructor === Float32Array || false;
-}
-export function isF32(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isF32Call(primarySource);
-	}
-	if (!isF32Call(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isF32Call(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isF32(source) {
+	return source?.constructor === Float32Array;
 }

@@ -1,5 +1,5 @@
 /**
- * Checks if an object or objects are a Int16Array.
+ * Checks if the value is an Int16Array.
  *
  * @function isI16
  * @category type
@@ -8,23 +8,9 @@
  *
  * @example
  * import { isI16, assert } from '@universalweb/acid';
- * assert(isI16(new Int16Array()), true)
+ * assert(isI16(new Int16Array()), true);
+ * assert([new Int16Array(), null].filter(isI16).length, 1);
  */
-export function isI16Call(target) {
-	return target?.constructor === Int16Array || false;
-}
-export function isI16(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isI16Call(primarySource);
-	}
-	if (!isI16Call(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isI16Call(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isI16(source) {
+	return source?.constructor === Int16Array;
 }

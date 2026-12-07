@@ -10,22 +10,8 @@ import { getTypeName } from './getTypeName.js';
  * @example
  * import { isAsync, assert } from '@universalweb/acid';
  * assert(isAsync(async() => {}), true);
+ * assert([async() => {}, null].filter(isAsync).length, 1);
  */
-export function isAsyncCall(target) {
-	return getTypeName(target) === 'AsyncFunction';
-}
-export function isAsync(primarySource, ...otherSources) {
-	if (otherSources.length === 0) {
-		return isAsyncCall(primarySource);
-	}
-	if (!isAsyncCall(primarySource)) {
-		return false;
-	}
-	const otherLength = otherSources.length;
-	for (let otherIndex = 0; otherIndex < otherLength; otherIndex++) {
-		if (!isAsyncCall(otherSources[otherIndex])) {
-			return false;
-		}
-	}
-	return true;
+export function isAsync(source) {
+	return getTypeName(source) === 'AsyncFunction';
 }
