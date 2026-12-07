@@ -1,0 +1,96 @@
+/*
+ * A project's banner: the picture fills the box as its background, and the
+ * logo sits in its middle in a rounded frame with the shared art edge
+ * (data-art-edge, effects.css) and a soft drop. Both are backgrounds, so a
+ * press passes through
+ * to what lies under the banner, such as a tile's link. With nothing that
+ * sizes it, the banner is three times as wide as it is tall.
+ */
+:host {
+	/* 1 while the banner's tile is under the pointer or has the keys: ui-tiles sets --tiles-active. */
+	--project-banner-active: var(--tiles-active, 0);
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	min-inline-size: 0;
+	aspect-ratio: 3 / 1;
+	overflow: clip;
+	pointer-events: none;
+}
+/* The pictures lie in the host's box, so their sizes never feed the host's own. */
+.project-banner {
+	position: absolute;
+	inset: 0;
+	background: color-mix(in oklab, var(--text-main) 5%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+}
+/*
+ * Both pictures fill the box they sit in. cover and center are the defaults;
+ * a caller sets --picture-size, --picture-position, or --picture-repeat to
+ * contain, to place, or to tile. The banner fades in once it loads, and
+ * drifts closer while its tile is active.
+ */
+.project-banner-image,
+.project-banner-logo-image {
+	inline-size: 100%;
+	block-size: 100%;
+	background-repeat: var(--picture-repeat, no-repeat);
+	background-position: var(--picture-position, center center);
+	background-size: var(--picture-size, cover);
+}
+.project-banner-image {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	scale: calc(1 + 0.06 * var(--project-banner-active));
+	transition:
+		opacity var(--duration-slow) var(--ease-out),
+		scale var(--duration-slower) var(--ease-out);
+}
+.project-banner-image[data-loaded] {
+	opacity: 1;
+}
+/*
+ * The logo's frame follows the banner's height, within bounds. It grows in
+ * once the logo loads, and rises a step with a brighter inner line while the
+ * tile is active.
+ */
+.project-banner-logo {
+	--art-edge-line: oklch(1 0 0 / calc(0.19 + 0.36 * var(--project-banner-active)));
+	/* The frame's border is the art edge's dark line, so the logo stops inside it and none of it shows past the line at a corner (effects.css). */
+	--art-edge-inset: -1px;
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	block-size: var(--project-banner-logo-size, clamp(2.75rem, 48%, 6.5rem));
+	aspect-ratio: 1;
+	overflow: clip;
+	border: 1px solid;
+	border-radius: var(--radius-lg);
+	background: var(--background-panel);
+	box-shadow: var(--shadow-float);
+	opacity: 0;
+	scale: 0.92;
+	translate: 0 calc(-0.1875rem * var(--project-banner-active));
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-lead),
+		translate var(--stretch-lead);
+}
+.project-banner-logo[data-loaded] {
+	opacity: 1;
+	scale: 1;
+}
+/*
+ * Marks over the banner sit in its top start corner, drawn as art marks
+ * (data-art-marks, effects.css). The banner takes no press, but a mark does,
+ * so its tooltip opens.
+ */
+.project-banner-badges {
+	position: absolute;
+	inset-block-start: var(--space-3);
+	inset-inline: var(--space-3);
+}
+.project-banner-badges ::slotted(*) {
+	pointer-events: auto;
+}

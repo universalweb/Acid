@@ -1,0 +1,616 @@
+/* A column of one item at every level, so a host sized by its parent (a flex
+   item, an explicit height) hands that size to the viewport, which scrolls. */
+:host {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 0;
+	/* The room at the edges is this area's own: set here, it never reaches an
+	   area nested in the content. An owner sets the first three, and the edge
+	   shadows' tone, reach and insets, on the ui-scroll-area; the padding sides
+	   come from the padding state. */
+	--scroll-area-scroll-padding-inline: initial;
+	--scroll-area-scroll-padding-block: initial;
+	--scroll-area-overflow: initial;
+	--scroll-area-padding-block-start: initial;
+	--scroll-area-padding-inline-end: initial;
+	--scroll-area-padding-block-end: initial;
+	--scroll-area-padding-inline-start: initial;
+	--scroll-area-port: initial;
+	--scroll-area-shadow-color: initial;
+	--scroll-area-shadow-size: initial;
+	--scroll-area-shadow-inset-block: initial;
+	--scroll-area-shadow-inset-inline: initial;
+	/*
+	 * The room an arrow over an edge covers: its button and its inset on each
+	 * side. An owner that keeps items clear of the arrows sets
+	 * --scroll-area-scroll-padding-inline (or -block) to it on the area. The box
+	 * is the icon button's step for arrowSize (core elements-buttons.css), read
+	 * from data-arrow-size. The inset reaches the sum as a registered length
+	 * (core properties.css), so an inset written as a bare 0 still adds up.
+	 */
+	--scroll-area-arrow-box: 1.75rem;
+	--scroll-area-arrow-room-inset: var(--scroll-area-arrow-inset, var(--space-2, 0.25rem));
+	--scroll-area-arrow-room: calc(var(--scroll-area-arrow-box) + 2 * var(--scroll-area-arrow-room-inset));
+}
+:host([data-arrow-size='xs']) {
+	--scroll-area-arrow-box: 1.375rem;
+}
+:host([data-arrow-size='md']) {
+	--scroll-area-arrow-box: 2.125rem;
+}
+:host([data-arrow-size='lg']) {
+	--scroll-area-arrow-box: 2.5rem;
+}
+.scroll-area {
+	position: relative;
+	flex: 1 1 auto;
+	min-block-size: 0;
+	border-radius: inherit;
+}
+.scroll-area-viewport {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	/* max-block-size is set INLINE by viewportStyle(). It is not an inherited
+	   property, so it cannot be handed down from `.scroll-area`. */
+	overflow: auto;
+	/* Each axis reads its own containment, below. contain is what an engine
+	   without scroll timelines keeps. */
+	overscroll-behavior-block: var(--scroll-area-contain-block, contain);
+	overscroll-behavior-inline: var(--scroll-area-contain-inline, contain);
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in oklch, var(--text-muted) 45%, transparent) transparent;
+	/* Room kept clear at each end when something scrolls into view: a focused
+	   row, a step, scrollToItem. It is the padding of that side plus the
+	   owner's own length. scrollPaddingStart writes the block start inline. */
+	scroll-padding-block:
+		calc(var(--scroll-area-padding-block-start, 0px) + var(--scroll-area-scroll-padding-block, 0px))
+		calc(var(--scroll-area-padding-block-end, 0px) + var(--scroll-area-scroll-padding-block, 0px));
+	scroll-padding-inline:
+		calc(var(--scroll-area-padding-inline-start, 0px) + var(--scroll-area-scroll-padding-inline, 0px))
+		calc(var(--scroll-area-padding-inline-end, 0px) + var(--scroll-area-scroll-padding-inline, 0px));
+}
+/*
+ * The adaptive fade where the engine has no scroll timelines. The utility then
+ * keeps both edges faded, even on a box with nothing to scroll. Here the area
+ * reads its edges instead (fadesByEdge in index.js) and lists the ones that
+ * can still scroll on the host, and an edge that cannot keeps no fade. It is a
+ * step where the timeline gives a ramp, eased by the transition.
+ */
+@supports not (animation-timeline: scroll()) {
+	.scroll-fade-adaptive {
+		transition:
+			--scroll-fade-start-strength var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+			--scroll-fade-end-strength var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	}
+	:host(:not([data-can-scroll~='block-start'])) .scroll-fade-adaptive:is(.scroll-fade, .scroll-fade-start) {
+		--scroll-fade-start-strength: 0;
+	}
+	:host(:not([data-can-scroll~='block-end'])) .scroll-fade-adaptive:is(.scroll-fade, .scroll-fade-end) {
+		--scroll-fade-end-strength: 0;
+	}
+	:host(:not([data-can-scroll~='inline-start'])) .scroll-fade-adaptive:is(.scroll-fade-inline, .scroll-fade-inline-start) {
+		--scroll-fade-start-strength: 0;
+	}
+	:host(:not([data-can-scroll~='inline-end'])) .scroll-fade-adaptive:is(.scroll-fade-inline, .scroll-fade-inline-end) {
+		--scroll-fade-end-strength: 0;
+	}
+}
+/*
+ * The content box. The content sits flush, so it draws no box of its own
+ * until padding gives it room. Then the room is its own padding, inside the
+ * scrolling box, so the room scrolls with the content. Padding on the
+ * scrolling box would not do it: such padding follows the box of what is
+ * slotted, and a strip's items overflow a track only as wide as the view, so
+ * the end room would land under them.
+ */
+.scroll-area-content {
+	display: contents;
+}
+.scroll-area-viewport[data-padded] > .scroll-area-content {
+	display: block;
+	padding-block: var(--scroll-area-padding-block-start, 0) var(--scroll-area-padding-block-end, 0);
+	padding-inline: var(--scroll-area-padding-inline-start, 0) var(--scroll-area-padding-inline-end, 0);
+}
+/*
+ * A faded strip, or a padded one across the inline axis, lays its content out
+ * at the content's own width, never narrower than the view: it scrolls
+ * sideways and does not wrap, and the inline-end room comes after the last
+ * item, whatever the track is.
+ */
+.scroll-area-viewport:is(.scroll-fade-inline, .scroll-fade-inline-start, .scroll-fade-inline-end) > .scroll-area-content,
+.scroll-area:not([data-orientation='vertical']) .scroll-area-viewport[data-padded] > .scroll-area-content {
+	display: block;
+	inline-size: max-content;
+	min-inline-size: 100%;
+}
+/*
+ * Only the axis the box scrolls keeps the wheel. Contained on the other axis
+ * too, a wheel across the box (down a page, over a strip) never reached the
+ * page: Chrome and Safari hold it on a box that cannot scroll that way.
+ *
+ * --scroll-area-overflow is how the scrolling axis overflows. An owner sets
+ * hidden for a box only its own controls scroll, or scroll to keep the bar.
+ */
+.scroll-area[data-orientation='vertical'] .scroll-area-viewport {
+	overflow: hidden var(--scroll-area-overflow, auto);
+	overscroll-behavior-inline: auto;
+}
+.scroll-area[data-orientation='horizontal'] .scroll-area-viewport {
+	overflow: var(--scroll-area-overflow, auto) hidden;
+	overscroll-behavior-block: auto;
+}
+.scroll-area[data-orientation='both'] .scroll-area-viewport {
+	overflow: var(--scroll-area-overflow, auto);
+}
+/*
+ * synthetic: the box scrolls in script (core/dom/syntheticScroll.js), so the
+ * browser does not scroll it. The axis it scrolls clips; the other stays
+ * visible, so a lift or a shadow that reaches past the box is never cut, and
+ * --scroll-area-clip-margin lets the clip itself reach further. The content
+ * is a box of its own, which the engine moves by translate. A finger pans the
+ * scrolling axis through the engine and the other axis through the page, and
+ * a pinch still zooms. After the orientation rules, which it overrides.
+ */
+.scroll-area[data-synthetic] .scroll-area-viewport {
+	position: relative;
+	overflow: visible;
+	overflow-clip-margin: var(--scroll-area-clip-margin, 0);
+	scrollbar-gutter: auto;
+}
+.scroll-area[data-synthetic][data-orientation='horizontal'] .scroll-area-viewport {
+	overflow-x: clip;
+	touch-action: pan-y pinch-zoom;
+}
+.scroll-area[data-synthetic][data-orientation='vertical'] .scroll-area-viewport {
+	overflow-y: clip;
+	touch-action: pan-x pinch-zoom;
+}
+.scroll-area[data-synthetic][data-orientation='both'] .scroll-area-viewport {
+	overflow: clip;
+	touch-action: pinch-zoom;
+}
+.scroll-area[data-synthetic] .scroll-area-content {
+	display: block;
+}
+.scroll-area[data-synthetic]:not([data-orientation='vertical']) .scroll-area-content {
+	inline-size: max-content;
+	min-inline-size: 100%;
+}
+/*
+ * The box's own rail (synthetic, or scrollbar rail), over its scrolling edge
+ * in place of a platform scrollbar. It shows while the box scrolls, while the
+ * pointer is on it and while it is held, and fades away after. The thumb's
+ * length and place are shares the box writes on the rail, and it moves by
+ * translate. A device with no hover keeps it as a mark that takes no press,
+ * so a touch near the edge stays the content's. Where it takes a press, a
+ * finger on it drags the thumb instead of panning the box. --scroll-area-rail-lift
+ * stands it off the edge, for a box whose foot keeps room its content's
+ * shadows paint in.
+ */
+.scroll-area-rail {
+	position: absolute;
+	z-index: 1;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--duration-slow, 0.4s) var(--ease-in, cubic-bezier(0.4, 0, 1, 1));
+}
+@media (hover: hover) {
+	.scroll-area-rail {
+		pointer-events: auto;
+		touch-action: none;
+	}
+}
+.scroll-area-rail[data-idle] {
+	display: none;
+}
+.scroll-area[data-rail-awake] .scroll-area-rail,
+.scroll-area-rail:hover,
+.scroll-area-rail[data-held] {
+	opacity: 1;
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.scroll-area-rail[data-axis='inline'] {
+	inset-inline: var(--scroll-area-rail-inset, var(--space-2, 0.25rem));
+	inset-block-end: var(--scroll-area-rail-lift, 0);
+	block-size: var(--scroll-area-rail-hit, 0.75rem);
+	container-type: inline-size;
+}
+.scroll-area-rail[data-axis='block'] {
+	inset-block: var(--scroll-area-rail-inset, var(--space-2, 0.25rem));
+	inset-inline-end: var(--scroll-area-rail-lift, 0);
+	inline-size: var(--scroll-area-rail-hit, 0.75rem);
+	container-type: size;
+}
+.scroll-area-thumb {
+	--scroll-area-thumb-length: max(var(--scroll-area-thumb-min, 2rem), calc(var(--scroll-area-thumb-size, 1) * 100%));
+	position: absolute;
+	border-radius: var(--radius-full, 999px);
+	background: var(--scroll-area-thumb-color, color-mix(in oklch, var(--text-muted) 55%, transparent));
+	transition: background-color var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.scroll-area-rail:hover .scroll-area-thumb,
+.scroll-area-rail[data-held] .scroll-area-thumb {
+	background: var(--scroll-area-thumb-hover, color-mix(in oklch, var(--text-muted) 85%, transparent));
+}
+/* Right to left the thumb starts at the right and travels left: --inline-flow crosses the shadow root, where :dir() goes stale. */
+.scroll-area-rail[data-axis='inline'] .scroll-area-thumb {
+	inset-block-end: var(--scroll-area-rail-gap, 0.1875rem);
+	inset-inline-start: 0;
+	block-size: var(--scroll-area-rail-size, 0.3125rem);
+	inline-size: var(--scroll-area-thumb-length);
+	translate:
+		calc(
+			var(--scroll-area-thumb-offset, 0)
+			* (100cqi - max(var(--scroll-area-thumb-min, 2rem), calc(var(--scroll-area-thumb-size, 1) * 100cqi)))
+			* var(--inline-flow)
+		)
+		0;
+}
+.scroll-area-rail[data-axis='block'] .scroll-area-thumb {
+	inset-inline-end: var(--scroll-area-rail-gap, 0.1875rem);
+	inset-block-start: 0;
+	inline-size: var(--scroll-area-rail-size, 0.3125rem);
+	block-size: var(--scroll-area-thumb-length);
+	translate:
+		0
+		calc(
+			var(--scroll-area-thumb-offset, 0)
+			* (100cqb - max(var(--scroll-area-thumb-min, 2rem), calc(var(--scroll-area-thumb-size, 1) * 100cqb)))
+		);
+}
+/*
+ * Edge shadows (shadow). A layer over the scrolling box, never a mask, so glass
+ * inside the box still frosts what lies behind the area and a synthetic box
+ * keeps what reaches past it. With arrows the frame is a grid and the layer
+ * takes the box's own cell (--scroll-area-port); without, the box fills the
+ * frame. Positioned, it sizes nothing. Each edge it lists draws one shade,
+ * which eases in while that edge can still scroll (the host's
+ * data-can-scroll) and away on --ease-in once it is reached. An owner moves
+ * the layer in from the box's sides with --scroll-area-shadow-inset-block and
+ * --scroll-area-shadow-inset-inline, such as to the band its items fill.
+ */
+.scroll-area-shadows {
+	position: absolute;
+	grid-area: var(--scroll-area-port, 1 / 1);
+	inset-block: var(--scroll-area-shadow-inset-block, 0);
+	inset-inline: var(--scroll-area-shadow-inset-inline, 0);
+	z-index: 1;
+	pointer-events: none;
+}
+/* The shade eases out from its edge, so it has no hard line where it ends. */
+.scroll-area-shadow {
+	--scroll-area-shadow-tone: var(--scroll-area-shadow-color, light-dark(oklch(0.3 0.03 260 / 0.22), oklch(0 0 0 / 0.55)));
+	display: none;
+	position: absolute;
+	opacity: 0;
+	background-image: linear-gradient(
+		var(--scroll-area-shadow-angle),
+		var(--scroll-area-shadow-tone) 0%,
+		color-mix(in oklab, var(--scroll-area-shadow-tone) 52%, transparent) 32%,
+		color-mix(in oklab, var(--scroll-area-shadow-tone) 18%, transparent) 64%,
+		transparent 100%
+	);
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-in, cubic-bezier(0.4, 0, 1, 1));
+}
+.scroll-area-shadows[data-edges~='inline-start'] > [data-shadow='inline-start'],
+.scroll-area-shadows[data-edges~='inline-end'] > [data-shadow='inline-end'],
+.scroll-area-shadows[data-edges~='block-start'] > [data-shadow='block-start'],
+.scroll-area-shadows[data-edges~='block-end'] > [data-shadow='block-end'] {
+	display: block;
+}
+.scroll-area-shadow:is([data-shadow='inline-start'], [data-shadow='inline-end']) {
+	inset-block: 0;
+	inline-size: var(--scroll-area-shadow-size, 1.5rem);
+}
+.scroll-area-shadow:is([data-shadow='block-start'], [data-shadow='block-end']) {
+	inset-inline: 0;
+	block-size: var(--scroll-area-shadow-size, 1.5rem);
+}
+/* A gradient takes no logical direction, so an inline shade's angle is 90deg times the inline flow sign, as the edge fade's is. */
+.scroll-area-shadow[data-shadow='inline-start'] {
+	--scroll-area-shadow-angle: calc(var(--inline-flow, 1) * 90deg);
+	inset-inline-start: 0;
+}
+.scroll-area-shadow[data-shadow='inline-end'] {
+	--scroll-area-shadow-angle: calc(var(--inline-flow, 1) * -90deg);
+	inset-inline-end: 0;
+}
+.scroll-area-shadow[data-shadow='block-start'] {
+	--scroll-area-shadow-angle: 180deg;
+	inset-block-start: 0;
+}
+.scroll-area-shadow[data-shadow='block-end'] {
+	--scroll-area-shadow-angle: 0deg;
+	inset-block-end: 0;
+}
+:host([data-can-scroll~='inline-start']) [data-shadow='inline-start'],
+:host([data-can-scroll~='inline-end']) [data-shadow='inline-end'],
+:host([data-can-scroll~='block-start']) [data-shadow='block-start'],
+:host([data-can-scroll~='block-end']) [data-shadow='block-end'] {
+	opacity: 1;
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+/*
+ * Containment follows overflow. Contained while it had nothing to scroll, a
+ * box held the wheel in Chrome and the page under it stood still. Each axis of
+ * the scrolling box has a scroll timeline, and a scroll timeline is active only
+ * while that axis overflows. The frame runs one animation on each, and that
+ * animation is what sets the axis' containment: a short box passes the wheel
+ * on, and a box that overflows keeps it at either end. No script reads a size.
+ *
+ * The animation is the frame's, not the scrolling box's: an adaptive fade
+ * takes that box's whole animation list. The frame also starts each axis at
+ * auto, so an area nested in the content never takes its parent's value.
+ *
+ * Each range ends past the end of the scroll, so neither animation finishes.
+ * A finished animation keeps its value once its timeline goes inactive: a box
+ * scrolled to its end that then stopped overflowing stayed contained.
+ */
+@supports (timeline-scope: --scroll-area-block) and (animation-timeline: scroll()) {
+	.scroll-area {
+		timeline-scope: --scroll-area-block, --scroll-area-inline;
+		--scroll-area-contain-block: auto;
+		--scroll-area-contain-inline: auto;
+		animation:
+			scroll-area-contain-block linear both,
+			scroll-area-contain-inline linear both;
+		animation-timeline: --scroll-area-block, --scroll-area-inline;
+		animation-range: 0% 200%;
+	}
+	.scroll-area-viewport {
+		scroll-timeline: --scroll-area-block block, --scroll-area-inline inline;
+	}
+}
+@keyframes scroll-area-contain-block {
+	from,
+	to {
+		--scroll-area-contain-block: contain;
+	}
+}
+@keyframes scroll-area-contain-inline {
+	from,
+	to {
+		--scroll-area-contain-inline: contain;
+	}
+}
+/* A strip its arrows scroll draws no bar, and keeps no room for one. */
+.scroll-area:is([data-scrollbar='none'], [data-scrollbar='rail']) .scroll-area-viewport {
+	scrollbar-width: none;
+	scrollbar-gutter: auto;
+}
+/*
+ * Arrows. With arrows on, the frame is a grid whose one stretching cell is the
+ * scrolling box, so a host sized by its parent still hands that size to it.
+ * The tracks are the [data-grid] custom properties, because that rule is in a
+ * later layer than this sheet.
+ */
+.scroll-area[data-grid] {
+	--grid-columns: minmax(0, 1fr);
+	--grid-rows: minmax(0, 1fr);
+	--scroll-area-arrow-self: center;
+	/* The cell the scrolling box takes. Its edge shadows share it. */
+	--scroll-area-port: 1 / 1;
+}
+.scroll-area[data-grid] > .scroll-area-viewport {
+	grid-area: var(--scroll-area-port);
+	min-inline-size: 0;
+}
+.scroll-area[data-arrow-align='start'] {
+	--scroll-area-arrow-self: start;
+}
+.scroll-area[data-arrow-align='end'] {
+	--scroll-area-arrow-self: end;
+}
+/*
+ * Over or beside an edge the arrows are the frame's own grid items. A bar is a
+ * group the layout vocabulary lays out.
+ *
+ * Each arrow sits in a cell that is placed and concealed here. The arrow's own
+ * host is left alone: its hop, its press and its ring animate that host, and a
+ * transition or a translate set on it from outside would replace them. Under
+ * reduced motion the duration token is already next to nothing.
+ */
+.scroll-area-arrow {
+	z-index: 1;
+	/* One radius shapes the disc and the button face in it, so a theme that
+	   makes buttons pills through --ui-button-radius keeps the shape asked for. */
+	--arrow-button-radius: var(--scroll-area-arrow-radius, 50%);
+	--ui-button-radius: var(--scroll-area-arrow-radius, 50%);
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+		scale var(--duration-base, 0.3s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+		visibility 0s;
+}
+/* arrowShape. circle is the default; rounded is the mid radius, square has no corner. */
+.scroll-area[data-arrow-shape='rounded'] {
+	--scroll-area-arrow-radius: var(--radius-md, 0.5rem);
+}
+.scroll-area[data-arrow-shape='square'] {
+	--scroll-area-arrow-radius: 0;
+}
+/* Over an edge: the arrow shares the scrolling box's cell, on a tint that reads on any
+   content. An owner on a ground of its own (a dark scrim) sets the tint to suit it. */
+.scroll-area[data-arrow-placement='overlay'] .scroll-area-arrow {
+	grid-area: 1 / 1;
+	margin: var(--scroll-area-arrow-inset, var(--space-2, 0.25rem));
+	--arrow-button-disc: var(--scroll-area-arrow-disc, color-mix(in oklab, var(--background-panel) 72%, transparent));
+}
+/*
+ * An arrow over an edge sizes nothing, so content shorter than the arrow (a
+ * strip of status blocks) keeps its own height and the arrow centres on it.
+ * Across the scroll the cell is no deeper than its margins, and the arrow
+ * hangs from it on the line arrowAlign names, past it on both sides if it must.
+ */
+.scroll-area[data-arrow-placement='overlay'] :is([data-edge='inline-start'], [data-edge='inline-end']) {
+	display: flex;
+	align-items: var(--scroll-area-arrow-self, center);
+	block-size: 0;
+}
+.scroll-area[data-arrow-placement='overlay'] :is([data-edge='block-start'], [data-edge='block-end']) {
+	display: flex;
+	justify-content: var(--scroll-area-arrow-self, center);
+	inline-size: 0;
+}
+/* open: no disc and no frost, so nothing covers what is under the arrow. The
+   chevron casts a shadow in the opposite tone (dark under a light chevron,
+   light under an ink one), which lifts it off any content. */
+.scroll-area[data-arrow-shape='open'] .scroll-area-arrow {
+	filter: drop-shadow(0 1px 2px light-dark(oklch(1 0 0 / 0.9), oklch(0 0 0 / 0.55)));
+	--arrow-button-disc: transparent;
+	--arrow-button-glass: none;
+}
+/* Over or beside an edge, the arrow holds that edge and arrowAlign moves it along it. */
+.scroll-area:is([data-arrow-placement='overlay'], [data-arrow-placement='edges']) [data-edge='inline-start'] {
+	place-self: var(--scroll-area-arrow-self, center) start;
+}
+.scroll-area:is([data-arrow-placement='overlay'], [data-arrow-placement='edges']) [data-edge='inline-end'] {
+	place-self: var(--scroll-area-arrow-self, center) end;
+}
+.scroll-area:is([data-arrow-placement='overlay'], [data-arrow-placement='edges']) [data-edge='block-start'] {
+	place-self: start var(--scroll-area-arrow-self, center);
+}
+.scroll-area:is([data-arrow-placement='overlay'], [data-arrow-placement='edges']) [data-edge='block-end'] {
+	place-self: end var(--scroll-area-arrow-self, center);
+}
+/* Beside an edge: a track of its own on each side. A track with no arrow is zero wide. */
+.scroll-area[data-arrow-placement='edges'] {
+	--grid-columns: auto minmax(0, 1fr) auto;
+	--grid-rows: auto minmax(0, 1fr) auto;
+	--scroll-area-port: 2 / 2;
+}
+.scroll-area[data-arrow-placement='edges'] [data-edge='inline-start'] {
+	grid-area: 2 / 1;
+	margin-inline-end: var(--scroll-area-arrow-gap, var(--space-2, 0.25rem));
+}
+.scroll-area[data-arrow-placement='edges'] [data-edge='inline-end'] {
+	grid-area: 2 / 3;
+	margin-inline-start: var(--scroll-area-arrow-gap, var(--space-2, 0.25rem));
+}
+.scroll-area[data-arrow-placement='edges'] [data-edge='block-start'] {
+	grid-area: 1 / 2;
+	margin-block-end: var(--scroll-area-arrow-gap, var(--space-2, 0.25rem));
+}
+.scroll-area[data-arrow-placement='edges'] [data-edge='block-end'] {
+	grid-area: 3 / 2;
+	margin-block-start: var(--scroll-area-arrow-gap, var(--space-2, 0.25rem));
+}
+/* A bar: the pair together on one side, in a track of its own. */
+.scroll-area[data-arrow-placement='top'] {
+	--grid-rows: auto minmax(0, 1fr);
+	--scroll-area-port: 2 / 1;
+}
+.scroll-area[data-arrow-placement='bottom'] {
+	--grid-rows: minmax(0, 1fr) auto;
+}
+.scroll-area[data-arrow-placement='start'] {
+	--grid-columns: auto minmax(0, 1fr);
+	--scroll-area-port: 1 / 2;
+}
+.scroll-area[data-arrow-placement='end'] {
+	--grid-columns: minmax(0, 1fr) auto;
+}
+.scroll-area[data-arrow-placement='top'] > .scroll-area-arrows {
+	grid-area: 1 / 1;
+	margin-block-end: var(--scroll-area-arrow-gap, var(--space-2, 0.25rem));
+}
+.scroll-area[data-arrow-placement='bottom'] > .scroll-area-arrows {
+	grid-area: 2 / 1;
+	margin-block-start: var(--scroll-area-arrow-gap, var(--space-2, 0.25rem));
+}
+.scroll-area[data-arrow-placement='start'] > .scroll-area-arrows {
+	grid-area: 1 / 1;
+	margin-inline-end: var(--scroll-area-arrow-gap, var(--space-2, 0.25rem));
+}
+.scroll-area[data-arrow-placement='end'] > .scroll-area-arrows {
+	grid-area: 1 / 2;
+	margin-inline-start: var(--scroll-area-arrow-gap, var(--space-2, 0.25rem));
+}
+/*
+ * auto. The host's data-can-scroll lists the edges that can still scroll.
+ * Over an edge, an arrow whose edge is reached fades out; it shares the
+ * scrolling box's cell, so it never held room. Beside an edge, that arrow
+ * leaves its track, so the content sits flush against a reached edge with no
+ * gutter. Focus on it has already moved to the other arrow (writeEdges). In a
+ * bar an arrow at its end stays, disabled, and an axis that does not overflow
+ * at all drops its pair. An arrowLimit replaces the reached-edge treatment
+ * on every placement, and an auto axis with nothing to scroll still drops
+ * its pair.
+ */
+:host(:not([data-can-scroll~='inline-start'])) .scroll-area[data-arrows='auto']:not([data-arrow-limit])[data-arrow-placement='overlay'] [data-edge='inline-start'],
+:host(:not([data-can-scroll~='inline-end'])) .scroll-area[data-arrows='auto']:not([data-arrow-limit])[data-arrow-placement='overlay'] [data-edge='inline-end'],
+:host(:not([data-can-scroll~='block-start'])) .scroll-area[data-arrows='auto']:not([data-arrow-limit])[data-arrow-placement='overlay'] [data-edge='block-start'],
+:host(:not([data-can-scroll~='block-end'])) .scroll-area[data-arrows='auto']:not([data-arrow-limit])[data-arrow-placement='overlay'] [data-edge='block-end'] {
+	opacity: 0;
+	scale: 0.6;
+	visibility: hidden;
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-in, cubic-bezier(0.4, 0, 1, 1)),
+		scale var(--duration-fast, 0.18s) var(--ease-in, cubic-bezier(0.4, 0, 1, 1)),
+		visibility 0s linear var(--duration-fast, 0.18s);
+}
+:host(:not([data-can-scroll~='inline-start'])) .scroll-area[data-arrows='auto']:not([data-arrow-limit])[data-arrow-placement='edges'] [data-edge='inline-start'],
+:host(:not([data-can-scroll~='inline-end'])) .scroll-area[data-arrows='auto']:not([data-arrow-limit])[data-arrow-placement='edges'] [data-edge='inline-end'],
+:host(:not([data-can-scroll~='block-start'])) .scroll-area[data-arrows='auto']:not([data-arrow-limit])[data-arrow-placement='edges'] [data-edge='block-start'],
+:host(:not([data-can-scroll~='block-end'])) .scroll-area[data-arrows='auto']:not([data-arrow-limit])[data-arrow-placement='edges'] [data-edge='block-end'],
+:host(:not([data-can-scroll~='inline-start']):not([data-can-scroll~='inline-end'])) .scroll-area[data-arrows='auto']:is(:not([data-arrow-placement='overlay']), [data-arrow-limit]) :is([data-edge='inline-start'], [data-edge='inline-end']),
+:host(:not([data-can-scroll~='block-start']):not([data-can-scroll~='block-end'])) .scroll-area[data-arrows='auto']:is(:not([data-arrow-placement='overlay']), [data-arrow-limit]) :is([data-edge='block-start'], [data-edge='block-end']) {
+	display: none;
+}
+/*
+ * hide: an arrow whose edge is reached leaves the layout (display none), and
+ * fades back in when its edge can scroll again. Over an edge it fades out
+ * first. Beside an edge or in a bar its track must close at once: a track
+ * held through a fade would narrow the box while the other arrow arrives, and
+ * pull a box that reached its end back off it. remove takes the arrow out of
+ * the DOM (index.js), so it can only fade in when it comes back.
+ */
+.scroll-area[data-arrow-limit='hide'][data-arrow-placement='overlay'] .scroll-area-arrow {
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+		display var(--duration-fast, 0.18s) allow-discrete;
+}
+@starting-style {
+	.scroll-area:is([data-arrow-limit='hide'], [data-arrow-limit='remove']) .scroll-area-arrow {
+		opacity: 0;
+	}
+}
+:host(:not([data-can-scroll~='inline-start'])) .scroll-area[data-arrow-limit='hide'] [data-edge='inline-start'],
+:host(:not([data-can-scroll~='inline-end'])) .scroll-area[data-arrow-limit='hide'] [data-edge='inline-end'],
+:host(:not([data-can-scroll~='block-start'])) .scroll-area[data-arrow-limit='hide'] [data-edge='block-start'],
+:host(:not([data-can-scroll~='block-end'])) .scroll-area[data-arrow-limit='hide'] [data-edge='block-end'] {
+	display: none;
+	opacity: 0;
+}
+/*
+ * Print: paper does not scroll, so the area shows all it holds. The cap that
+ * viewportStyle() sets inline lifts, the clip and the edge fade go, and the
+ * arrows stay on the screen. Important outranks the inline cap and the
+ * utility layer's fade.
+ */
+@media print {
+	.scroll-area-viewport {
+		max-block-size: none !important;
+		overflow: visible !important;
+		mask-image: none !important;
+	}
+	.scroll-area [data-edge],
+	.scroll-area-rail,
+	.scroll-area-shadows {
+		display: none !important;
+	}
+	/* A synthetic box's content prints from its start, not where it was scrolled to. */
+	.scroll-area-content {
+		translate: none !important;
+	}
+	/*
+	 * A strip lays its content out at the page's width, not the content's own,
+	 * so what can wrap does instead of running off the paper. Content sized by
+	 * itself keeps its width.
+	 */
+	.scroll-area-viewport:is(.scroll-fade-inline, .scroll-fade-inline-start, .scroll-fade-inline-end) > .scroll-area-content,
+	.scroll-area:not([data-orientation='vertical']) .scroll-area-viewport[data-padded] > .scroll-area-content,
+	.scroll-area[data-synthetic]:not([data-orientation='vertical']) .scroll-area-content {
+		inline-size: auto;
+	}
+}

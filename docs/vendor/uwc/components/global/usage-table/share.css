@@ -1,0 +1,19 @@
+:host {
+	display: block;
+}
+/*
+ * A hairline bar at the part's share, then the share itself in tabular digits so
+ * the column lines up. A percentage size adds nothing to the column's intrinsic
+ * width, so a wide table grows the bar to its cap from spare room, and a narrow
+ * one gives the room to the labels, down to the floor.
+ */
+.usage-share-bar {
+	inline-size: 100%;
+	min-inline-size: 1.5rem;
+	max-inline-size: var(--usage-table-share-bar-size, 4rem);
+}
+.usage-share-text {
+	min-inline-size: 4ch;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}

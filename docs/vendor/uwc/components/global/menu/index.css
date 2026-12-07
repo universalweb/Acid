@@ -1,0 +1,463 @@
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: inline-block;
+	inline-size: fit-content;
+}
+/* ── Trigger ─────────────────────────────────────────────────────────────── */
+.menu-trigger {
+	--menu-trigger-pad-block: 0.4rem;
+	/* A size step sets the token, so an icon trigger's padding: 0 still wins. */
+	--menu-trigger-pad-inline: 0.7rem;
+	/* A wrapping ui-field variant in / in-fixed hands down room for its label inside the box. */
+	padding-block: calc(var(--menu-trigger-pad-block) + var(--uwc-float-control-pad-block-start, 0px)) var(--menu-trigger-pad-block);
+	padding-inline: var(--menu-trigger-pad-inline);
+	min-block-size: var(--menu-face-block, var(--control-size-md, 2.25rem));
+	min-inline-size: 0;
+	border: 1px solid var(--surface-border, rgb(255 255 255 / 0.14));
+	border-radius: var(--radius-md, 0.5rem);
+	/* A select face is a field: the field veil under the frost, so it reads over a picture. */
+	background: var(--input-bg, var(--field-glass-bg));
+	backdrop-filter: var(--popup-glass-blur);
+	color: currentColor;
+	font: inherit;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition: background var(--duration-fast, 0.18s) var(--ease-out, ease), border-color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.menu-trigger:hover {
+	background: var(--input-bg-hover, var(--field-glass-bg-hover));
+	border-color: var(--surface-border-strong, color-mix(in oklab, var(--text-main) 22%, transparent));
+}
+.menu-trigger:focus-visible {
+	outline: 2px solid var(--color-info, #3b82f6);
+	outline-offset: 2px;
+}
+/* A caret slotted into the trigger turns while the panel is open, never on hover. */
+.menu-trigger[aria-expanded='true'] {
+	--ui-invert-arrow-turn: 180deg;
+}
+/*
+ * An icon trigger is the size step, not the text trigger's hit floor.
+ * Setting --menu-trigger-hit on the element replaces the step. A coarse
+ * pointer floors the box at 44px; a fine pointer keeps the step.
+ */
+.menu-trigger[data-icon] {
+	--menu-icon-step: var(--menu-trigger-hit, 2.75rem);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	/* No fill and no rim at rest. The popup blur stays on the host, so a panel
+	   and a field under it keep their frost. */
+	backdrop-filter: none;
+	inline-size: var(--menu-icon-step);
+	block-size: var(--menu-icon-step);
+	min-inline-size: var(--menu-icon-step);
+	min-block-size: var(--menu-icon-step);
+	justify-content: center;
+	color: inherit;
+	box-shadow: none;
+}
+.menu-face[data-size='xs'] .menu-trigger[data-icon] {
+	--menu-icon-step: var(--menu-trigger-hit, 1.75rem);
+}
+.menu-face[data-size='sm'] .menu-trigger[data-icon] {
+	--menu-icon-step: var(--menu-trigger-hit, 2rem);
+}
+.menu-face[data-size='lg'] .menu-trigger[data-icon] {
+	--menu-icon-step: var(--menu-trigger-hit, 3.25rem);
+}
+@media (pointer: coarse) {
+	.menu-trigger[data-icon] {
+		inline-size: max(var(--menu-icon-step), 44px);
+		block-size: max(var(--menu-icon-step), 44px);
+		min-inline-size: max(var(--menu-icon-step), 44px);
+		min-block-size: max(var(--menu-icon-step), 44px);
+	}
+}
+.menu-trigger[data-icon]:hover {
+	background: var(--menu-icon-hover, transparent);
+	border: 0;
+	backdrop-filter: var(--slight-glass-filter, blur(3px));
+}
+.menu-trigger-icon,
+.menu-trigger-label {
+	display: inline-flex;
+	align-items: center;
+}
+/* The count of an icon face sits on its glyph's corner, not on the hit box's. */
+.menu-icon-badge {
+	--overlay-badge-offset: var(--space-1, 0.125rem);
+}
+.menu-face {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	--menu-face-block: var(--menu-trigger-hit, var(--control-size-md, 2.25rem));
+}
+.menu-face[data-disabled] {
+	opacity: 0.6;
+}
+.menu-trigger[data-invalid] {
+	outline: 2px solid var(--color-danger, #ef4444);
+	outline-offset: 2px;
+}
+/*
+ * Native face. The trigger rules paint it. appearance and display stay
+ * unset here so a fine pointer keeps the base-select picker. A coarse
+ * pointer gets the OS picker; elements-forms would otherwise force
+ * base-select onto every select.
+ */
+select.menu-native {
+	inline-size: 100%;
+}
+@media (pointer: coarse) {
+	select.menu-native {
+		appearance: auto;
+	}
+}
+/*
+ * One cell. Under fixed sizing, hidden sizers set the track to the widest
+ * label. The visible label ellipsizes when the host is narrower than it.
+ */
+/* The trigger is a button, which centres its text; a fixed width's short label starts at the edge. */
+.menu-value {
+	display: inline-grid;
+	min-inline-size: 0;
+	text-align: start;
+}
+.menu-value > * {
+	grid-area: 1 / 1;
+	min-inline-size: 0;
+}
+/* A wrapping float field makes it transparent: its resting label stands in for the placeholder. */
+.menu-value-current[data-placeholder] {
+	color: var(--uwc-float-placeholder, var(--text-muted, rgb(255 255 255 / 0.55)));
+}
+.menu-sizer {
+	visibility: hidden;
+	white-space: nowrap;
+}
+.menu-value-lead,
+.menu-caret {
+	flex: none;
+}
+.menu-value-lead[data-reserved] {
+	visibility: hidden;
+}
+.menu-caret {
+	opacity: 0.6;
+}
+.menu-face[data-variant='text'] .menu-trigger {
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.menu-face[data-variant='text'] .menu-trigger:hover,
+:host([data-open]) .menu-face[data-variant='text'] .menu-trigger {
+	background: var(--surface-tint, rgb(255 255 255 / 0.06));
+	border-color: transparent;
+}
+.menu-face[data-variant='filled'] .menu-trigger {
+	/* The tint over the field veil, so a filled face reads over a picture too. */
+	background: linear-gradient(var(--surface-tint, rgb(255 255 255 / 0.08)) 0 0), var(--input-bg, var(--field-glass-bg));
+	border-color: transparent;
+}
+/*
+ * One block size per face size, the control scale. --menu-trigger-hit
+ * replaces that size on every text trigger. Each face resets it, so a
+ * nested menu does not inherit its parent's size. A combobox shell reads it.
+ */
+.menu-face[data-size='lg'] {
+	--menu-face-block: var(--menu-trigger-hit, var(--control-size-lg, 2.5rem));
+}
+.menu-face[data-size='sm'] {
+	--menu-face-block: var(--menu-trigger-hit, var(--control-size-sm, 2rem));
+}
+.menu-face[data-size='xs'] {
+	--menu-face-block: var(--menu-trigger-hit, var(--control-size-xs, 1.375rem));
+}
+.menu-face[data-size='lg'] .menu-trigger {
+	font-size: var(--text-lg, 1.125rem);
+	/* The lg text line and this padding fit under --control-size-lg, so the floor sets the height. */
+	--menu-trigger-pad-block: 0.4rem;
+	--menu-trigger-pad-inline: 0.9rem;
+	min-block-size: var(--menu-face-block);
+}
+.menu-face[data-size='sm'] .menu-trigger {
+	/* The sm ui-input's text step, so a select and a field of one size read alike. */
+	font-size: var(--text-sm, 0.75rem);
+	/* Fits under --control-size-sm with the text line, like lg. */
+	--menu-trigger-pad-block: 0.25rem;
+	--menu-trigger-pad-inline: 0.7rem;
+	min-block-size: var(--menu-face-block);
+	min-inline-size: 0;
+}
+.menu-face[data-size='xs'] .menu-trigger {
+	font-size: var(--text-sm, 0.75rem);
+	/* The xs line nearly fills --control-size-xs, so the trigger centres it with no block padding.
+	   0px, not 0: the trigger's padding calc adds it to a length. */
+	--menu-trigger-pad-block: 0px;
+	--menu-trigger-pad-inline: 0.55rem;
+	min-block-size: var(--menu-face-block);
+	min-inline-size: 0;
+}
+/*
+ * Compact chip. select.menu-native carries menu-trigger, so this rule
+ * paints the native face in this shadow as well as the button.
+ */
+:host([data-variant='compact']) {
+	--menu-item-font-size: var(--text-2xs, 0.7rem);
+	font-family: var(--font-mono, ui-monospace, monospace);
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+}
+.menu-face[data-variant='compact'] .menu-trigger {
+	min-block-size: 0;
+	min-inline-size: 0;
+	padding: var(--space-2, 0.25rem) var(--space-4, 0.75rem);
+	border: 1px solid var(--select-chip-border, var(--theme-select-chip-border, var(--cyan-glow-medium, rgb(0 229 255 / 0.35))));
+	border-radius: var(--select-chip-radius, var(--theme-select-chip-radius, 20px));
+	background: var(--select-chip-bg, var(--theme-select-chip-bg, var(--cyan-tint-faint, rgb(0 229 255 / 0.08))));
+	color: var(--select-chip-color, var(--theme-select-chip-color, var(--cyan, currentColor)));
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-2xs, 0.7rem);
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transition:
+		border-color var(--duration-base, 0.2s) var(--ease-out, ease),
+		background var(--duration-base, 0.2s) var(--ease-out, ease);
+}
+.menu-face[data-variant='compact'] .menu-trigger:hover {
+	background: var(--select-chip-bg-hover, var(--theme-select-chip-bg-hover, var(--cyan-tint, rgb(0 229 255 / 0.14))));
+	border-color: var(--select-chip-border-hover, var(--theme-select-chip-border-hover, var(--cyan-glow-strong, rgb(0 229 255 / 0.55))));
+}
+/*
+ * A sized host sizes the field. The host is fit-content, so an unsized menu
+ * keeps its content width even where a flex column or a grid would stretch
+ * it. An icon trigger keeps the hit box. fullwidth only stretches the host.
+ */
+.menu-face,
+.menu-control,
+.menu-trigger:not([data-icon]),
+.menu-entry {
+	inline-size: 100%;
+}
+:host([data-fullwidth]) {
+	display: flex;
+	inline-size: 100%;
+}
+/*
+ * In-flow panel. The shared surface is position:fixed and invisible until
+ * popover-open; an inline menu is neither a popover nor taken out of flow.
+ * data-inline is the layout token, so the host flag is data-panel.
+ */
+:host([data-panel='inline']) {
+	display: block;
+	inline-size: 100%;
+}
+:host([hidden]) {
+	display: none;
+}
+:host([data-panel='inline']) .menu-surface {
+	position: static;
+	display: flex;
+	flex-direction: column;
+	gap: var(--select-option-gap, var(--space-2, 0.25rem));
+	inline-size: 100%;
+	max-inline-size: none;
+	opacity: 1;
+	pointer-events: auto;
+	transform: none;
+	overflow: hidden auto;
+}
+/*
+ * Nested accordion. The shared .menu-surface floor is 11rem, and the
+ * popup border, padding, and shadow do not belong under a row.
+ */
+:host(.menu-submenu[data-panel='inline']) .menu-surface {
+	min-inline-size: 0;
+	max-inline-size: none;
+	max-block-size: none;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
+	overflow: visible;
+}
+.menu-control {
+	position: relative;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+/* The clear motion (core forms/clearMotion.js): the words sweep out toward the clear, which turns away. */
+.menu-face[data-clearing] :is(.menu-entry, .menu-value-current) {
+	animation: uwc-clear-text var(--duration-base, 0.3s) var(--ease-in, ease-in) forwards;
+}
+.menu-face[data-clearing] .menu-clear {
+	animation: uwc-clear-press var(--duration-base, 0.3s) var(--ease-in, ease-in) forwards;
+}
+/* Editable face. Focus stays here while arrows move data-roving. */
+.menu-entry {
+	flex: 1 1 auto;
+	min-inline-size: 12rem;
+	cursor: var(--cursor-text);
+	text-align: start;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.menu-caret-cluster {
+	display: inline-flex;
+	align-items: center;
+}
+/* The caret ends the trigger, as a native select's arrow does: a field wider than its words keeps the words at the start. */
+.menu-trigger .menu-caret-cluster {
+	margin-inline-start: auto;
+}
+.menu-caret-hit {
+	position: absolute;
+	inset-inline-end: 0.35rem;
+	inset-block: 0;
+	margin-block: auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.menu-caret-hit[aria-expanded='true'] {
+	--ui-invert-arrow-turn: 180deg;
+}
+.menu-face:has(.menu-caret-hit:not([hidden])) .menu-entry {
+	padding-inline-end: 1.8rem;
+}
+/*
+ * Rail field: a chip field, or any face that shows the clear. One bordered
+ * shell: the chips, the trigger, then the clear trail. The shell clips
+ * overflow, so focus and invalid outlines are drawn on it, inset, instead
+ * of on the trigger. The shell is the surface: its border, fill and glass
+ * sit on one box. The trigger paints none, or with no chips its square
+ * glass showed past the shell's corners.
+ */
+.menu-control.rail-shell {
+	align-items: stretch;
+	min-block-size: var(--menu-face-block, var(--control-size-md, 2.25rem));
+	backdrop-filter: var(--popup-glass-blur);
+}
+.menu-control.rail-shell:hover:not(:has(.menu-entry)) {
+	background: var(--surface-tint, rgb(255 255 255 / 0.06));
+	border-color: var(--surface-border-strong, color-mix(in oklab, var(--text-main) 22%, transparent));
+}
+.menu-control.rail-shell:has(.menu-trigger:focus-visible) {
+	outline: 2px solid var(--color-info, #3b82f6);
+	outline-offset: -2px;
+}
+.menu-control.rail-shell:has(.menu-trigger[data-invalid]) {
+	outline: 2px solid var(--color-danger, #ef4444);
+	outline-offset: -2px;
+}
+.menu-control.rail-shell .menu-chips {
+	flex: 0 1 auto;
+	align-items: center;
+	min-inline-size: 0;
+	padding-block: var(--space-2, 0.25rem);
+	padding-inline: var(--space-3, 0.5rem);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+/*
+ * With chips showing, the trigger holds only the caret. It keeps that width
+ * and the chips wrap instead, so a narrow field never pushes the caret over
+ * the trail's rule.
+ */
+.menu-control.rail-shell > .menu-chips:not([data-measure]) + .menu-trigger {
+	flex-shrink: 0;
+}
+/*
+ * maxSelectedLabels auto, collapsed: ui-multi-select keeps the row laid out
+ * unseen at its one-line width, so it can tell when the chips fit again. It
+ * takes no room and no press.
+ */
+.menu-control.rail-shell .menu-chips[data-measure] {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: max-content;
+	visibility: hidden;
+	pointer-events: none;
+}
+.menu-control.rail-shell .menu-trigger {
+	flex: 1 1 auto;
+	inline-size: auto;
+	min-inline-size: 0;
+	min-block-size: 0;
+	padding-block: 0;
+	padding-inline: var(--space-3, 0.5rem);
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	backdrop-filter: none;
+	box-shadow: none;
+}
+.menu-control.rail-shell .menu-trigger:hover {
+	background: transparent;
+	border-color: transparent;
+}
+.menu-control.rail-shell .menu-entry {
+	min-inline-size: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.menu-control.rail-shell .menu-trigger:focus-visible,
+.menu-control.rail-shell .menu-trigger[data-invalid] {
+	outline: none;
+}
+/*
+ * The chevron stays in the field, before the trail's hairline. The absolute
+ * hit used to land inside the clear cell, so the two glyphs sat together
+ * after the rule.
+ */
+.menu-control.rail-shell .menu-caret-hit {
+	position: static;
+	inset: auto;
+	flex: 0 0 auto;
+	align-self: center;
+	inline-size: auto;
+	block-size: auto;
+	margin: 0;
+	/* The trigger's end inset, so a typed face's chevron sits where a button face's does. */
+	padding-inline-end: var(--space-3, 0.5rem);
+}
+.menu-face:has(.menu-caret-hit:not([hidden])) .menu-control.rail-shell .menu-entry {
+	padding-inline-end: var(--space-3, 0.5rem);
+}
+/*
+ * The clear is always this trail. It is as wide as the face's control size
+ * inside the shell's 1px border, with the rail's hit floor cleared, so it
+ * never stretches the field. A text field locks the shell to that size, so
+ * its clear is a square. A chip field that wraps grows the cell taller,
+ * never wider. The rail centres the glyph and washes this cell on hover.
+ */
+.menu-control.rail-shell .menu-clear {
+	flex: 0 0 auto;
+	align-self: stretch;
+	box-sizing: border-box;
+	inline-size: calc(var(--menu-face-block, var(--control-size-md, 2.25rem)) - 2px);
+	min-inline-size: 0;
+	padding-inline: 0;
+	justify-content: center;
+}
+.menu-control.rail-shell:has(.menu-entry) {
+	block-size: var(--menu-face-block, var(--control-size-md, 2.25rem));
+}
+.menu-control.rail-shell .menu-clear ui-icon {
+	--icon-size: 1rem;
+	flex: none;
+}

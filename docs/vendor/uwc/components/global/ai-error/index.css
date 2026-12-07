@@ -1,0 +1,8 @@
+/*
+ * ui-ai-error is a ui-alert: the frame, the tone, the glyph, the motion and
+ * the dismiss are the alert's. The host is the box in the page's column, so it
+ * is a block that carries the fold gap (applyFoldGap).
+ */
+:host {
+	display: block;
+}

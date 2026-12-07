@@ -1,0 +1,26 @@
+:host {
+	container-type: inline-size;
+	display: block;
+	inline-size: 100%;
+	min-block-size: 12rem;
+	color: var(--text-main);
+}
+/* The steps and the crosshair layer share the stack's one cell and its view box. */
+.chart-stack > .chart-svg {
+	grid-area: 1 / 1;
+	block-size: 100%;
+}
+/* A step and its value label step back together when the legend leaves its kind out. */
+.waterfall-cell {
+	transition: opacity var(--stretch-lead);
+}
+.waterfall-bar {
+	fill: var(--step-fill);
+}
+/* Dashed level lines carry each running total across to the next bar. */
+.waterfall-link {
+	stroke: color-mix(in oklab, var(--text-muted, currentColor) 70%, transparent);
+	stroke-dasharray: 3 3;
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}

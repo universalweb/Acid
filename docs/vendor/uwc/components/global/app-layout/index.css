@@ -1,0 +1,322 @@
+/*
+ * The region contract. The layout owns its edges and corners: it hands each
+ * chrome region the edges it may use through custom properties set on that
+ * region, and the region's own sheet reads them. Every fallback is the
+ * region's standalone value, so chrome outside a layout is unchanged.
+ *   ui-app-bar     --top-bar-edge-inline-start / -end
+ *   ui-sidebar     --sidebar-edge-block-start / -end, --sidebar-clearance,
+ *                  --sidebar-rail-bg, --sidebar-rail-backdrop,
+ *                  --sidebar-shell-radius, --sidebar-shell-shadow
+ *   ui-status-bar  --status-bar-edge-inline-start / -end / -block-end,
+ *                  --status-bar-radius, --status-bar-shadow
+ * The aside is the layout's own region: a column at the end edge that docks
+ * from asideBelow up (data-aside-docked) and leaves the frame below it. Docked,
+ * it stands beside an end rail, and the bar, the status bar and a pinned
+ * control keep clear of it on that side.
+ * data-variant decides who owns the corners:
+ *   standard  the bar spans the top and the status bar the bottom; the rail
+ *             stands between them.
+ *   sidebar   the rail runs the full height of its edge; the bar and the
+ *             status bar span the content beside it.
+ *   floating  every region floats off the walls as its own rounded panel.
+ * The dock takes a track on the frame, outermost on its edge, so no stage
+ * chrome covers it.
+ *
+ * What the page reads. The content publishes where the page's own box starts
+ * inside the scroll root, --app-layout-inset-block-start / -end and
+ * --app-layout-inset-inline-start / -end, and pads by them: a band that bleeds
+ * to the scroll root's edges takes them back as negative margins, and a page
+ * sets one on the layout to change it. It seats a control pinned to a corner
+ * (--floating-inset-*) past the chrome on that side, and --top-bar-offset-live
+ * follows the bar's foot as it docks. Every layout declares all of them, so a
+ * layout inside another never reads the outer one's. A docked aside ends the
+ * scroll root at its own edge, and the page keeps the step past it that it
+ * keeps past a docked rail.
+ */
+:host {
+	display: block;
+	block-size: var(--app-layout-block-size, 100svh);
+	min-inline-size: 0;
+	/* One canvas under every region, so the rail and the bar read on one ground. */
+	background: var(--background-body);
+	color: var(--text-main);
+	/* Chrome paints inside the frame: a closed rail's shadow stays in. */
+	overflow: clip;
+	--app-layout-gutter-size: var(--app-layout-gutter, clamp(1.25rem, 3vw, 2.5rem));
+	/* How far the docked rail reaches from its wall: 0 unless an open flyout rail docks. */
+	--app-layout-rail: 0px;
+	--app-layout-rail-start: var(--app-layout-rail);
+	--app-layout-rail-end: 0px;
+	/* How far the status bar reaches from the bottom wall: 0 without one. */
+	--app-layout-status: 0px;
+	/* The aside's column, and how far it reaches past an end rail: 0 unless it docks. */
+	--app-layout-aside-size: var(--app-layout-aside-width, clamp(14rem, 14vw, 18rem));
+	--app-layout-aside: 0px;
+	/* Where the page starts inside the scroll root. A docked rail pushes its side out to a step past its reach. */
+	--app-layout-inset-block-start: var(--app-layout-gutter-size);
+	--app-layout-inset-block-end: var(--app-layout-gutter-size);
+	--app-layout-inset-inline-start: max(var(--app-layout-gutter-size), calc(var(--app-layout-rail-start) + var(--space-4)));
+	--app-layout-inset-inline-end: max(var(--app-layout-gutter-size), calc(var(--app-layout-rail-end) + var(--space-4)));
+	/* The gap a floating region keeps from the walls and its neighbours. */
+	--app-layout-float: 0px;
+	/* A floating panel's hairline and lift, the bar's own at rest. */
+	--app-layout-panel-shadow:
+		0 0 0 var(--top-bar-border-width) var(--topbar-border, var(--dark-divider)),
+		var(--top-bar-shadow, 0 0.75rem 2.5rem rgb(0 0 0 / 0.18));
+}
+/*
+ * The sidebar resolves where it sits (data-fit) and the density it shows; only
+ * a docked rail takes room. A rail that publishes its size (data-docked-size,
+ * mirrored as --app-layout-docked-size) takes that room, a resized one too.
+ */
+:host([data-sidebar-open][data-sidebar-fit='docked']) {
+	--app-layout-rail: var(--app-layout-docked-size, calc(var(--sidebar-rail-width) + var(--sidebar-float, 0px)));
+}
+:host([data-sidebar-open][data-sidebar-fit='docked'][data-sidebar-density='slim']) {
+	--app-layout-rail: var(--app-layout-docked-size, calc(var(--sidebar-rail-slim) + var(--sidebar-float, 0px)));
+}
+:host([data-sidebar-side='end']) {
+	--app-layout-rail-start: 0px;
+	--app-layout-rail-end: var(--app-layout-rail);
+}
+/*
+ * The content's box ends where the aside starts, so no end rail sits inside it,
+ * and the page keeps a docked rail's step from that edge. With a rail docked
+ * too, the page's column centres on the bar's.
+ */
+:host([data-aside-docked]) {
+	--app-layout-aside: calc(var(--app-layout-aside-size) + var(--app-layout-float));
+	--app-layout-inset-inline-end: var(--space-4);
+}
+:host([data-has-bar]) {
+	--app-layout-inset-block-start: var(--top-bar-clearance);
+}
+:host([data-has-status]) {
+	--app-layout-status: var(--status-bar-height);
+	--app-layout-inset-block-end: var(--bottom-bar-clearance);
+}
+:host([data-variant='floating']) {
+	--app-layout-float: var(--top-bar-gap);
+	--sidebar-float: var(--app-layout-float);
+}
+:host([data-variant='floating'][data-has-status]) {
+	--app-layout-status: calc(var(--status-bar-height) + var(--app-layout-float));
+	--app-layout-inset-block-end: calc(var(--bottom-bar-clearance) + var(--app-layout-float));
+}
+/* An attached rail meets its wall, so no float gap counts in its reach. */
+:host([data-sidebar-variant='attached']) {
+	--sidebar-float: 0px;
+}
+.app-layout-frame {
+	block-size: 100%;
+	--grid-columns: minmax(0, 1fr);
+	--grid-rows: minmax(0, 1fr);
+	--grid-areas: 'content';
+}
+:host([data-has-dock][data-dock-orientation='horizontal']) .app-layout-frame {
+	--grid-rows: minmax(0, 1fr) auto;
+	--grid-areas: 'content' 'dock';
+}
+:host([data-has-dock][data-dock-orientation='vertical']) .app-layout-frame {
+	--grid-columns: auto minmax(0, 1fr);
+	--grid-areas: 'dock content';
+}
+/*
+ * The dock's track. One cell, so the dock's own centring and stretch apply in
+ * it. Not data-grid: that util display would beat the hide below.
+ */
+.app-layout-dock {
+	grid-area: dock;
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+:host(:not([data-has-dock])) .app-layout-dock {
+	display: none;
+}
+/* A dock pill keeps a step from the wall and the content; a stretched dock meets them. */
+:host(:not([data-dock-stretch])) .app-layout-dock {
+	padding: var(--space-3);
+}
+:host([data-variant='floating']:not([data-dock-stretch])) .app-layout-dock {
+	padding: var(--app-layout-float);
+}
+::slotted([slot='dock']) {
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+/* standard: the rail stands between the bar and the status bar. */
+::slotted([slot='sidebar']) {
+	--sidebar-edge-block-end: var(--app-layout-status);
+}
+/*
+ * The room a docked rail's rows keep at its top. A drawer or the screen menu
+ * floats over the whole page, bar included, so it keeps the sidebar's own
+ * room, which clears its close.
+ */
+:host([data-sidebar-fit='docked']:not([data-has-bar])) ::slotted([slot='sidebar']) {
+	--sidebar-clearance: var(--space-4);
+}
+:host([data-variant='sidebar'][data-sidebar-fit='docked']) ::slotted([slot='sidebar']) {
+	--sidebar-clearance: var(--top-bar-gap);
+}
+:host([data-variant='floating'][data-sidebar-fit='docked']) ::slotted([slot='sidebar']) {
+	--sidebar-clearance: var(--space-3);
+}
+/*
+ * Beside a bar, the rail's head row (the brand, a medium control high) centres
+ * on the bar's centre line, at rest and docked, so the brand moves straight
+ * across when it hands over to the bar. The rail adds no room of its own.
+ */
+:host([data-variant='sidebar'][data-has-bar][data-sidebar-fit='docked']) ::slotted([slot='sidebar']) {
+	--sidebar-clearance: calc(var(--top-bar-gap) + (var(--top-bar-block-size) - var(--control-size-md)) / 2);
+	--nav-rail-padding-block-start: 0px;
+}
+:host([data-variant='sidebar'][data-has-bar][data-bar-scrolled][data-sidebar-fit='docked']) ::slotted([slot='sidebar']) {
+	--sidebar-clearance: calc((var(--top-bar-block-size) - var(--control-size-md)) / 2);
+}
+/* sidebar: the rail owns both corners of its edge. */
+:host([data-variant='sidebar']) ::slotted([slot='sidebar']) {
+	--sidebar-edge-block-end: 0px;
+}
+:host([data-variant='sidebar']) ::slotted([slot='bar']) {
+	--top-bar-edge-inline-start: var(--app-layout-rail-start);
+	--top-bar-edge-inline-end: calc(var(--app-layout-rail-end) + var(--app-layout-aside));
+}
+:host([data-variant='sidebar']) ::slotted([slot='status']) {
+	--status-bar-edge-inline-start: var(--app-layout-rail-start);
+	--status-bar-edge-inline-end: calc(var(--app-layout-rail-end) + var(--app-layout-aside));
+}
+/* floating: the rail and the status bar float as panels in the bar's own glass. */
+:host([data-variant='floating']) ::slotted([slot='sidebar']) {
+	--sidebar-edge-block-start: calc(var(--top-bar-offset) + var(--app-layout-float));
+	--sidebar-edge-block-end: calc(var(--app-layout-status) + var(--app-layout-float));
+	--sidebar-rail-bg: var(--topbar-bg);
+	--sidebar-rail-backdrop: var(--popup-glass-blur);
+	--sidebar-shell-radius: var(--top-bar-radius);
+	--sidebar-shell-shadow: var(--app-layout-panel-shadow);
+}
+:host([data-variant='floating']:not([data-has-bar])) ::slotted([slot='sidebar']) {
+	--sidebar-edge-block-start: var(--app-layout-float);
+}
+/*
+ * An attached rail in standard stands under the bar, not behind it, so its
+ * rounded top shows; its own gap holds it off the bar and the status bar, and
+ * its rows start a step into it. A floating frame's edges already keep the
+ * gap, so there it adds none.
+ */
+:host([data-variant='standard'][data-has-bar][data-sidebar-variant='attached']) ::slotted([slot='sidebar']) {
+	--sidebar-edge-block-start: var(--top-bar-offset);
+}
+:host([data-variant='standard'][data-sidebar-variant='attached'][data-sidebar-fit='docked']) ::slotted([slot='sidebar']) {
+	--sidebar-clearance: var(--space-4);
+}
+:host([data-variant='floating'][data-sidebar-variant='attached']) ::slotted([slot='sidebar']) {
+	--sidebar-attached-gap: 0px;
+}
+:host([data-variant='floating']) ::slotted([slot='status']) {
+	--status-bar-edge-inline-start: var(--app-layout-float);
+	--status-bar-edge-inline-end: var(--app-layout-float);
+	--status-bar-edge-block-end: var(--app-layout-float);
+	--status-bar-radius: var(--top-bar-radius);
+	--status-bar-shadow: var(--app-layout-panel-shadow);
+	--status-bar-border: transparent;
+	--status-bar-bg: var(--topbar-bg);
+}
+/*
+ * contain: layout makes the stage the containing block for the fixed bar,
+ * sidebar and status, so they float over the content and never over the
+ * dock track.
+ */
+.app-layout-stage {
+	grid-area: content;
+	contain: layout;
+	min-inline-size: 0;
+	min-block-size: 0;
+	--grid-columns: minmax(0, 1fr);
+	--grid-rows: minmax(0, 1fr);
+}
+/* A docked aside takes a column of its own, so the content's scrollbar stays beside the content. */
+:host([data-aside-docked]) .app-layout-stage {
+	--grid-columns: minmax(0, 1fr) calc(var(--app-layout-aside) + var(--app-layout-rail-end));
+}
+.app-layout-content {
+	grid-area: 1 / 1;
+	min-inline-size: 0;
+	min-block-size: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+	isolation: isolate;
+	box-sizing: border-box;
+	container: app-layout-content / inline-size;
+	padding-block: var(--app-layout-inset-block-start) var(--app-layout-inset-block-end);
+	padding-inline: var(--app-layout-inset-inline-start) var(--app-layout-inset-inline-end);
+	/*
+	 * A control pinned to a corner of the page (ui-floating-button,
+	 * ui-speed-dial) seats a --floating-inset past the chrome on that side:
+	 * under the bar, past a docked rail, above the status bar. With no chrome
+	 * there, the seat is the page's own.
+	 */
+	--floating-inset-block-start: calc(var(--floating-inset, var(--space-7)) + env(safe-area-inset-top, 0px));
+	--floating-inset-block-end: max(
+		calc(var(--floating-inset, var(--space-7)) + env(safe-area-inset-bottom, 0px)),
+		calc(var(--app-layout-status) + var(--floating-inset, var(--space-7)))
+	);
+	--floating-inset-inline-start: max(
+		calc(var(--floating-inset, var(--space-7)) + env(safe-area-inset-left, 0px)),
+		calc(var(--app-layout-rail-start) + var(--floating-inset, var(--space-7)))
+	);
+	--floating-inset-inline-end: max(
+		calc(var(--floating-inset, var(--space-7)) + env(safe-area-inset-right, 0px)),
+		calc(var(--app-layout-rail-end) + var(--app-layout-aside) + var(--floating-inset, var(--space-7)))
+	);
+	/* Sticky chrome in the page stops at the bar's foot: its resting offset, or its height once it docks. */
+	--top-bar-offset-live: var(--top-bar-offset);
+	/*
+	 * The inset moves on the rail's clock. It stays a padding transition: a
+	 * transform here would re-anchor every fixed control inside the content
+	 * (a floating button) for the length of the move.
+	 */
+	transition: padding var(--duration-slow) var(--ease-out);
+}
+:host([data-has-bar]) .app-layout-content {
+	--floating-inset-block-start: var(--top-bar-clearance);
+}
+:host([data-bar-scrolled]) .app-layout-content {
+	--top-bar-offset-live: var(--top-bar-block-size);
+}
+/*
+ * The aside sits on the one canvas beside an end rail. Its rows start on the
+ * page's first line and end above the status bar, keep the page's gutter from
+ * the wall, and scroll on their own.
+ */
+.app-layout-aside {
+	grid-area: 1 / 2;
+	display: none;
+	min-inline-size: 0;
+	min-block-size: 0;
+	box-sizing: border-box;
+	margin-inline-end: var(--app-layout-rail-end);
+	padding-block: var(--app-layout-inset-block-start) var(--app-layout-inset-block-end);
+	padding-inline: var(--space-4) var(--app-layout-gutter-size);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+:host([data-aside-docked]) .app-layout-aside {
+	display: block;
+}
+/* floating: the aside floats as a panel in the bar's own glass, under the bar and above the status bar. */
+:host([data-variant='floating']) .app-layout-aside {
+	margin-block: calc(var(--top-bar-offset) + var(--app-layout-float)) calc(var(--app-layout-status) + var(--app-layout-float));
+	margin-inline-end: calc(var(--app-layout-rail-end) + var(--app-layout-float));
+	padding: var(--surface-padding-block) var(--surface-padding-inline);
+	border-radius: var(--top-bar-radius);
+	background: var(--topbar-bg);
+	backdrop-filter: var(--popup-glass-blur);
+	box-shadow: var(--app-layout-panel-shadow);
+}
+:host([data-variant='floating']:not([data-has-bar])) .app-layout-aside {
+	margin-block-start: var(--app-layout-float);
+}

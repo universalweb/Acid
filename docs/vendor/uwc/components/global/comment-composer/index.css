@@ -1,0 +1,33 @@
+/*
+ * The face, then a row that wraps: the field and the buttons. The field takes
+ * the width that is left, and the buttons drop under it when there is none.
+ */
+:host {
+	display: block;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+.composer,
+.composer-body {
+	min-inline-size: 0;
+}
+/* One line tall until the words need more, with no grip: the field follows its text. */
+.composer-field {
+	--textarea-min-block-size: var(--control-size-md);
+	--textarea-resize: none;
+	inline-size: auto;
+	min-inline-size: 0;
+}
+/*
+ * The face keeps to the field's first line and the buttons to its last, so
+ * neither drifts to the middle of a long draft. Each is inset by what centres
+ * it on a field one line tall: the face is the taller of the two.
+ */
+.composer-face {
+	margin-block-start: var(--space-2);
+}
+.composer-actions {
+	margin-block-end: calc(var(--space-2) + var(--space-1));
+	margin-inline-start: auto;
+}

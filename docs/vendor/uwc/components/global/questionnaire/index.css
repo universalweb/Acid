@@ -1,0 +1,181 @@
+:host {
+	display: block;
+	inline-size: 100%;
+}
+.questionnaire {
+	padding-block: var(--surface-padding-block, 0.75rem);
+	padding-inline: var(--surface-padding-inline, 1rem);
+	border: 1px solid color-mix(in oklch, var(--text-muted) 18%, transparent);
+	border-radius: var(--radius-lg, 0.75rem);
+	background: var(--background-panel);
+	box-shadow: none;
+	color: var(--text-main);
+}
+.questionnaire-head {
+	font-size: var(--text-base, 1rem);
+	font-weight: var(--weight-semibold, 600);
+	line-height: 1.35;
+	letter-spacing: var(--panel-header-letter-spacing, 0.04em);
+	text-transform: var(--panel-header-text-transform, uppercase);
+	color: var(--text-main);
+}
+.questionnaire-description {
+	font-size: var(--text-sm, 0.875rem);
+	line-height: 1.45;
+	color: var(--text-muted);
+}
+.questionnaire ui-tabs,
+.questionnaire ui-input,
+.questionnaire ui-radio-group {
+	display: block;
+	inline-size: 100%;
+}
+/* ui-tabs has no disabled state: a disabled questionnaire makes the strip inert, so it cannot move off the step. */
+.questionnaire ui-tabs[inert] {
+	opacity: 0.55;
+}
+.questionnaire-multi ui-checkbox {
+	display: block;
+	inline-size: 100%;
+}
+/*
+ * The Other field folds open under the choices (the core collapse grid). The
+ * fold carries the column's gap inside it and takes the same back above it,
+ * so a closed fold leaves no gap under the choices. Open, it lets the field's
+ * ring reach past its edges.
+ */
+.questionnaire-other {
+	margin-block-start: calc(-1 * var(--layout-gap, 0px));
+}
+.questionnaire-other > [data-collapse-inner] {
+	padding-block-start: var(--layout-gap, 0);
+}
+.questionnaire-other[data-open],
+.questionnaire-other[data-open] > [data-collapse-inner] {
+	overflow-clip-margin: var(--space-2);
+}
+.questionnaire-start,
+.questionnaire-finish,
+.questionnaire-answers,
+.questionnaire-answer {
+	inline-size: 100%;
+}
+.questionnaire-answer-label {
+	font-size: var(--text-sm, 0.875rem);
+	line-height: 1.4;
+	color: var(--text-muted);
+}
+.questionnaire-answer-value {
+	font-size: var(--text-base, 1rem);
+	line-height: 1.4;
+	color: var(--text-main);
+}
+/* The pager's actions are ui-button: Begin, Next and Finish solid primary, Back and Edit outline. */
+.questionnaire-pager {
+	padding-block-start: var(--space-3, 0.5rem);
+	border-block-start: 1px solid color-mix(in oklch, var(--text-muted) 12%, transparent);
+}
+/*
+ * glassBars: the card's chrome as two frosted strips over its content, the
+ * question tabs on the top bar and the actions on the foot bar. The content
+ * between them scrolls under both once it is taller than
+ * --questionnaire-max-block-size. The frost is the core .header-glass class,
+ * on a ground of the card's own panel colour at the bar's alpha with the
+ * strip fill over it, so a bar reads a shade apart from the content at rest
+ * and what scrolls under it shows through. Each bar lies over the content
+ * and is one small control tall with the header's room around it, so the
+ * content keeps that much room at each end and a focused row stays clear of
+ * both. Each bar carries the card's inner corners.
+ */
+.questionnaire[data-glass-bars] {
+	--questionnaire-bar-size: calc(var(--control-size-sm) + 2 * var(--surface-header-padding-block));
+	--questionnaire-bar-radius: calc(var(--radius-lg, 0.75rem) - 1px);
+	position: relative;
+	padding: 0;
+	overflow: clip;
+}
+.questionnaire[data-glass-bars] .questionnaire-bar {
+	--header-glass-bg:
+		linear-gradient(var(--strip-fill), var(--strip-fill)),
+		color-mix(in oklab, var(--background-panel) calc(var(--header-glass-alpha, 0.6) * 100%), transparent);
+	position: absolute;
+	inset-inline: 0;
+	z-index: 2;
+	min-block-size: var(--questionnaire-bar-size);
+	padding-block: var(--surface-header-padding-block);
+	padding-inline: var(--surface-padding-inline);
+	border-block-start: 0;
+}
+.questionnaire[data-glass-bars] .questionnaire-bar[data-edge='start'] {
+	inset-block-start: 0;
+	box-shadow: 0 1px 0 var(--strip-rule);
+	border-start-start-radius: var(--questionnaire-bar-radius);
+	border-start-end-radius: var(--questionnaire-bar-radius);
+}
+.questionnaire[data-glass-bars] .questionnaire-bar[data-edge='end'] {
+	inset-block-end: 0;
+	box-shadow: 0 -1px 0 var(--strip-rule);
+	border-end-start-radius: var(--questionnaire-bar-radius);
+	border-end-end-radius: var(--questionnaire-bar-radius);
+}
+.questionnaire[data-glass-bars] .questionnaire-body {
+	max-block-size: var(--questionnaire-max-block-size, min(28rem, 70dvh));
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	padding-block: var(--surface-padding-block);
+	padding-inline: var(--surface-padding-inline);
+}
+.questionnaire[data-glass-bars][data-head-bar] .questionnaire-body {
+	padding-block-start: calc(var(--questionnaire-bar-size) + var(--surface-padding-block));
+	scroll-padding-block-start: var(--questionnaire-bar-size);
+}
+.questionnaire[data-glass-bars][data-foot-bar] .questionnaire-body {
+	padding-block-end: calc(var(--questionnaire-bar-size) + var(--surface-padding-block));
+	scroll-padding-block-end: var(--questionnaire-bar-size);
+}
+/*
+ * Metro variant: no panel. The parts float on their own: a display head, the
+ * choices as metro tiles (ui-radio-group and ui-checkbox layout tile) that
+ * fill with the question's bold hue when picked, one glide ring over the
+ * multi tiles, the answers as metro parts, and the actions with no rule
+ * above them. The question's title is display type, in sentence case.
+ */
+.questionnaire[data-variant='metro'] {
+	container-type: inline-size;
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+/* The head scales with the questionnaire's own width, so a narrow column keeps it in proportion. */
+.questionnaire[data-variant='metro'] .questionnaire-head {
+	font-size: clamp(var(--text-xl, 1.25rem), 0.75rem + 3.5cqi, var(--text-3xl, 1.875rem));
+	font-weight: var(--weight-medium, 500);
+	letter-spacing: var(--tracking-display, -0.02em);
+	line-height: 1.15;
+	text-transform: none;
+}
+.questionnaire[data-variant='metro'] .questionnaire-description {
+	font-size: var(--text-base, 1rem);
+}
+.questionnaire[data-variant='metro'] .questionnaire-multi {
+	position: relative;
+}
+/* The tiles sit under the ring, and the ring presses in with a pressed tile. */
+.questionnaire[data-variant='metro'] .questionnaire-multi > ui-checkbox {
+	position: relative;
+	z-index: 1;
+}
+.questionnaire-pill:has(~ ui-checkbox:active) {
+	scale: var(--press-scale, 0.96);
+}
+.questionnaire[data-variant='metro'] .questionnaire-answer {
+	padding: var(--surface-padding-block, 0.75rem) var(--surface-padding-inline, 1rem);
+}
+.questionnaire[data-variant='metro'] .questionnaire-answer-value {
+	font-size: var(--text-lg, 1.125rem);
+	font-weight: var(--weight-medium, 500);
+}
+.questionnaire[data-variant='metro'] .questionnaire-pager {
+	padding-block-start: 0;
+	border-block-start: 0;
+}

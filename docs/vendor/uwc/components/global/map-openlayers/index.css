@@ -1,0 +1,12 @@
+/* The shared map chrome is map/map-phase.css, owned by MapPhase.
+   The engine sheet is unlayered and lands after this one, so it keeps the
+   zoom and attribution fills. The frost is only declared here. */
+.map-canvas .ol-zoom,
+.map-canvas .ol-attribution {
+	backdrop-filter: var(--slight-glass-filter);
+}
+.map-canvas .ol-attribution {
+	background: color-mix(in oklab, var(--background-body) 85%, transparent);
+	color: var(--text-muted, var(--text-main));
+	font-size: var(--text-xs, 0.75rem);
+}

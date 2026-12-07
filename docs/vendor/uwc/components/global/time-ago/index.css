@@ -1,0 +1,14 @@
+/*
+ * Words that sit in a sentence or a meta row and take its type.
+ */
+:host {
+	display: inline;
+}
+/*
+ * A transform needs a box, so the words that change play in on an inline
+ * block. The block also keeps the phrase on one line beside the prefix.
+ */
+.time-ago-phrase {
+	--animation-duration: var(--duration-base);
+	display: inline-block;
+}

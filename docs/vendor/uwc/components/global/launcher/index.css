@@ -1,0 +1,11 @@
+/*
+ * The control center's sheet comes with the parent class and draws the shell:
+ * the open floor plan or the glass panel, its placement and motion, and the
+ * pill with its variants. This sheet sizes the glass panel to its tile columns.
+ */
+:host([data-columns='3']) {
+	--control-center-width: 25rem;
+}
+:host([data-columns='4']) {
+	--control-center-width: 28rem;
+}

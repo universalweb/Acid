@@ -1,0 +1,38 @@
+/*
+ * The red of the hover outline and of the filled heart. The hover rule is
+ * ui-icon-button's; it reads the same colour here.
+ */
+:host {
+	--heart-button-color: var(--color-danger);
+}
+:host([data-hover-tone]) {
+	--icon-button-hover-color: var(--heart-button-color);
+}
+/*
+ * A ghost heart is an outline in the colour of the text around it, so `color`
+ * on the host sets it: a heart on artwork can be white in every theme. The
+ * ::part rules outrank the button colours inside ui-button, and the hover
+ * tone and pressed below outrank this one.
+ */
+:host([data-paint='ghost']) ui-button::part(button),
+:host([data-paint='link']) ui-button::part(button) {
+	color: inherit;
+}
+/* Pressed is the filled heart. */
+:host([data-pressed]) ui-button::part(button) {
+	color: var(--heart-button-color);
+}
+/*
+ * The outline and the filled heart are two glyphs to ui-icon, so a flip is its
+ * swap cross-fade, shaped here. Turning on is one beat: the filled heart
+ * starts small, and the curve carries it past its size and back. Turning off
+ * is the icon's plain cross-fade. The tokens inherit through ui-button into
+ * the icon, and a rule on the host from outside still overrides them.
+ * Reduced motion: ui-icon drops the swap transition, so the heart fills at once.
+ */
+:host([data-pressed]) {
+	--icon-swap-duration: 0.5s;
+	--icon-swap-ease: cubic-bezier(0.34, 2.9, 0.64, 1);
+	--icon-swap-enter-from: scale(0.6);
+	--icon-swap-exit-to: scale(0.6);
+}

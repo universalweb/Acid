@@ -1,0 +1,126 @@
+:host(ui-statistic-table) {
+	display: block;
+	font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
+	font-variant-numeric: tabular-nums;
+}
+/*
+ * Each row's host and its row are subgrids of the table's grid, so a cell
+ * takes its column's track whichever row it is in.
+ */
+:host(ui-statistic-table-row) {
+	display: grid;
+	grid-template-columns: subgrid;
+	grid-column: 1 / -1;
+}
+/*
+ * Scrolls instead of clipping: cells ellipsize on overflow, so a dense table
+ * (the shootout races 10 columns) would silently swallow the very number it
+ * exists to show. A column that declares a min track width (`minmax(…)`) pushes
+ * the grid past the wrap and scrolls here rather than truncating.
+ */
+/*
+ * Density sets the cells' room as properties, which reach into each row's
+ * own shadow root: compact stays smaller than normal (it measured 11.44px
+ * against normal's 11px).
+ */
+.stat-table-wrap {
+	--stat-table-cell-pad-block: var(--space-3, 0.5rem);
+	--stat-table-cell-pad-inline: var(--space-5, 1rem);
+	--stat-table-head-pad-block: var(--space-3, 0.5rem);
+	--stat-table-cell-size: 0.75rem;
+	--stat-table-head-size: 0.6875rem;
+	background: var(--surface-tint-ghost);
+	backdrop-filter: var(--table-glass-filter, var(--slight-glass-filter));
+	border: 1px solid var(--dark-divider);
+	border-radius: var(--radius-md);
+	overflow: auto hidden;
+}
+.stat-table-wrap[data-density='compact'] {
+	--stat-table-cell-pad-block: 0.25rem;
+	--stat-table-cell-pad-inline: var(--space-3, 0.5rem);
+	--stat-table-head-pad-block: 0.3rem;
+	--stat-table-cell-size: 0.6875rem;
+	--stat-table-head-size: 0.625rem;
+}
+/* Title area: heading + hint stack on the start side, the optional icon sits at
+   the top right. Each is out of the DOM while it is empty, the area too. */
+.stat-table-head {
+	padding: var(--space-4, 0.75rem) var(--space-5, 1rem);
+	border-block-end: 1px solid var(--dark-divider-accent);
+	background: transparent;
+}
+.stat-table-titles {
+	min-inline-size: 0;
+}
+.stat-table-head h3 {
+	margin: 0;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.4;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: var(--text-main);
+	text-wrap: balance;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.stat-table-head .hint {
+	margin: 0;
+	font-size: 0.6875rem;
+	line-height: 1.5;
+	/*
+	 * Small text. --text-muted is under 4.5:1 on the light paper themes,
+	 * so the secondary step is --text-offwhite.
+	 */
+	color: var(--text-offwhite, var(--text-main));
+	text-wrap: pretty;
+}
+/* One line of the heading tall, so it sits on the first line at the top right. */
+.stat-table-icon {
+	flex: none;
+	color: var(--cyan, var(--teal, currentColor));
+}
+/* Leaving rows are pinned where they stood while the rows that stay close up. */
+.stat-table-grid {
+	position: relative;
+	font-size: 0.75rem;
+}
+.stat-table-cell {
+	padding: var(--stat-table-cell-pad-block) var(--stat-table-cell-pad-inline);
+	font-size: var(--stat-table-cell-size);
+	line-height: 1.4;
+	display: block;
+	color: var(--text-main);
+	font-variant-numeric: tabular-nums;
+	border-block-end: 1px solid var(--dark-divider-faint);
+}
+.stat-table-cell.stat-table-head-cell {
+	background: transparent;
+	color: var(--text-offwhite, var(--text-main));
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	padding-block: var(--stat-table-head-pad-block);
+	font-size: var(--stat-table-head-size);
+	border-block-end: 1px solid var(--border-light-color);
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.empty {
+	padding: var(--space-5);
+	text-align: center;
+	color: var(--text-offwhite, var(--text-main));
+	grid-column: 1 / -1;
+}
+/* A sortable head lends its padding to its sort button, so the whole cell is the press. */
+.stat-table-cell.stat-table-head-cell[data-sortable] {
+	padding: 0;
+	--sort-button-padding-block: var(--stat-table-head-pad-block);
+	--sort-button-padding-inline: var(--stat-table-cell-pad-inline);
+}
+.stat-table-cell[data-tone='success'],
+.stat-table-cell[data-tone='danger'],
+.stat-table-cell[data-tone='warning'],
+.stat-table-cell[data-tone='accent'],
+.stat-table-cell[data-tone='info'] {
+	color: var(--tone-fill, currentColor);
+}

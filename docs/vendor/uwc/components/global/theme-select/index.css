@@ -1,0 +1,8 @@
+/*
+ * The chip and the menu come from ui-menu. A theme row's lead is
+ * a menu icon with swap spring, so the motion is ui-icon's
+ * --icon-swap-preset-* set. This host does not redeclare --icon-swap-*:
+ * the trigger lead has no glyph (theme items carry no icon) and
+ * ui-invert-arrow morphs its path, not a glyph name. A parent that sets
+ * the public tokens still reaches the rows. Reduced motion lives on the icon.
+ */

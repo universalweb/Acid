@@ -1,0 +1,19 @@
+{
+	"name": "acid-docs",
+	"consumerRepo": "../../Acid",
+	"consumerRoot": "docs/vendor/uwc",
+	"mode": "one-way",
+	"pairedFolders": [
+		"components/core",
+		"components/global",
+		"styles"
+	],
+	"pruneFolders": [
+		"components/core",
+		"components/global",
+		"styles"
+	],
+	"importMapPages": [
+		"../../index.html"
+	]
+}

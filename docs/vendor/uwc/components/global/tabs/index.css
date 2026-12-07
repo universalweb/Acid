@@ -1,0 +1,736 @@
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: block;
+	min-height: 0;
+}
+/*
+ * An icon-only pill is a control. It is as wide as its circles, and no
+ * taller than them. A strip with any word keeps the full box.
+ */
+:host([data-icon-strip]) {
+	inline-size: max-content;
+	max-inline-size: 100%;
+}
+:host([data-icon-strip]) .tabs {
+	inline-size: max-content;
+	max-inline-size: 100%;
+	height: auto;
+}
+:host([data-icon-strip]) .tabs[data-orientation='horizontal'] {
+	grid-template-columns: auto max-content auto;
+}
+.tabs {
+	display: grid;
+	min-height: 0;
+	height: 100%;
+	/* The inset round a pill strip's tabs, which the pill shares. The open style sets it to 0. */
+	--tab-strip-inset: var(--tab-strip-padding, 0.25rem);
+}
+.tabs[data-orientation='horizontal'] {
+	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.tabs[data-orientation='vertical'] {
+	grid-template-columns: var(--tab-strip-width, auto) minmax(0, 1fr);
+	grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-orientation='horizontal'] .tab-nav[data-edge='start'] {
+	grid-column: 1;
+	grid-row: 1;
+}
+[data-orientation='horizontal'] .tab-nav[data-edge='end'] {
+	grid-column: 3;
+	grid-row: 1;
+}
+[data-orientation='horizontal'] .tab-content {
+	grid-column: 1 / -1;
+	grid-row: 2;
+}
+[data-orientation='vertical'] .tab-nav[data-edge='start'] {
+	grid-column: 1;
+	grid-row: 1;
+}
+[data-orientation='vertical'] .tab-nav[data-edge='end'] {
+	grid-column: 1;
+	grid-row: 3;
+}
+[data-orientation='vertical'] .tab-content {
+	grid-column: 2;
+	grid-row: 1 / -1;
+}
+/*
+ * navStyle fixed: each arrow is a ui-arrow-button in a cell that holds an auto
+ * track beside the frame. The cell is what comes and goes. An idle arrow, whose
+ * edge cannot scroll, fades and shrinks out while its track closes, and the
+ * frame takes the room back over that motion, so its outline and fill glide
+ * instead of snapping. An arrow that comes back springs in as its track opens.
+ * Idle, the cell is inert at once and hidden once it has faded.
+ *
+ * The arrow's own host is left alone, so its hop and its press keep their
+ * motion. The cell hands it the radius both ways an arrow reads one, which
+ * keeps it a rounded square in every theme, including the ones that make
+ * buttons pills through --ui-button-radius.
+ */
+.tab-nav {
+	--tab-nav-box: var(--tab-nav-size, 1.375rem);
+	--button-hit: var(--tab-nav-box);
+	align-self: center;
+	border-radius: var(--tab-nav-radius, var(--radius-md));
+	--arrow-button-radius: var(--tab-nav-radius, var(--radius-md));
+	--ui-button-radius: var(--tab-nav-radius, var(--radius-md));
+}
+[data-orientation='horizontal'] .tab-nav {
+	inline-size: var(--tab-nav-box);
+}
+[data-orientation='vertical'] .tab-nav {
+	justify-self: center;
+	block-size: var(--tab-nav-box);
+}
+.tab-nav[data-idle] {
+	opacity: 0;
+	scale: 0.5;
+	visibility: hidden;
+}
+[data-orientation='horizontal'] .tab-nav[data-idle] {
+	inline-size: 0;
+}
+[data-orientation='vertical'] .tab-nav[data-idle] {
+	block-size: 0;
+}
+/*
+ * The arrow comes forward on the lead clock while the frame's edge steps back
+ * on the trail clock. Leaving, the arrow exits fast and the frame's edge
+ * comes forward. Motion is armed once the first edges have painted, so a strip
+ * that loads overflowing shows its arrow at once.
+ */
+.tabs[data-nav-motion] .tab-nav {
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-lead),
+		inline-size var(--stretch-trail),
+		block-size var(--stretch-trail),
+		visibility 0s;
+}
+.tabs[data-nav-motion] .tab-nav[data-idle] {
+	transition:
+		opacity var(--duration-fast) var(--ease-in),
+		scale var(--duration-fast) var(--ease-in),
+		inline-size var(--stretch-lead),
+		block-size var(--stretch-lead),
+		visibility 0s linear var(--duration-fast);
+}
+/*
+ * navStyle float: the arrows are the frame's own. Its ui-scroll-area lays them
+ * over the strip's edges, so an arrow coming or going moves nothing. The disc
+ * is frosted and takes the far end of the scale from the chevron: translucent
+ * black under the light chevron of a dark theme, translucent white under the
+ * dark chevron of a light one. The tab words that scroll under an arrow share
+ * the chevron's ink, and the area's default panel tint is the strip's own
+ * fill, so neither would set the chevron apart. Each arrow sits as far in from
+ * the frame's edge as the tabs do, which puts a circle on a pill concentric with
+ * its end, and a step or a tab brought into view lands clear of it: the strip's
+ * scroll padding is the room the area's arrows cover, --scroll-area-arrow-room
+ * (the sm arrow, or xs on a sized strip, and that inset on each side).
+ */
+.tabs[data-nav-place='float'] .tab-frame {
+	--scroll-area-arrow-disc: var(--tab-nav-disc, light-dark(oklch(1 0 0 / 0.75), oklch(0 0 0 / 0.55)));
+	--scroll-area-arrow-inset: var(--tab-nav-inset, var(--tab-strip-inset));
+}
+[data-orientation='horizontal'][data-nav-place='float'] .tab-frame {
+	--scroll-area-scroll-padding-inline: var(--scroll-area-arrow-room);
+}
+[data-orientation='vertical'][data-nav-place='float'] .tab-frame {
+	--scroll-area-scroll-padding-block: var(--scroll-area-arrow-room);
+}
+/*
+ * The strip is the track of a ui-scroll-area, and the frame is that area's own
+ * host. The area scrolls the strip, fades the edges that overflow and draws no
+ * arrow. The frame does not scroll, so everything that must stay put sits on
+ * it: the outline, the rule, the fill and the corner radius, which it clips
+ * the tabs to. Padding, gap, the tab tokens and the indicator stay on the
+ * strip and scroll with the tabs.
+ *
+ * The fade sits on the scrolling box inside the frame, so the outline stays
+ * whole. It keeps no room at either edge: the strip pads its own tabs.
+ * --tab-strip-overflow reaches the scrolling box through the area's hook.
+ *
+ * No scroll-snap. Proximity snap holds a smooth scroll on a snap point, so
+ * the window jumps and the end tab stops short of the edge.
+ */
+.tab-frame {
+	min-inline-size: 0;
+	min-block-size: 0;
+	overflow: clip;
+	--scroll-area-overflow: var(--tab-strip-overflow, auto);
+}
+.tab-strip {
+	position: relative;
+	font-family: var(--font-mono, monospace);
+}
+/* A time-guide strip stays as wide as the view, so its blocks keep their
+   share of it. The area lays a horizontal track out as wide as its content.
+   Contained, this strip counts as empty there and takes the view's width.
+   Only this strip: any other would spill its tabs past its own padding. */
+:host([data-time-guide]) .tab-strip {
+	contain: inline-size;
+}
+[data-orientation='horizontal'] .tab-frame {
+	grid-column: 2;
+	grid-row: 1;
+}
+[data-orientation='vertical'] .tab-frame {
+	grid-column: 1;
+	grid-row: 2;
+}
+/*
+ * overflow menu: the tabs that do not fit fold into the More menu. A folded
+ * tab stays in the strip's flow, after the shown ones, hidden: the fit
+ * measures it there, and the strip keeps the size of every tab, so the room
+ * its host gives it never follows the fold. The strip is the view's size on
+ * its axis and clips what runs past, so the area has nothing to scroll, and
+ * it keeps no scroll room for arrows. A tab that comes back fades in where
+ * it lands; one that folds goes at once.
+ */
+.tabs[data-overflow='menu'] .tab-frame {
+	--tab-strip-overflow: hidden;
+	--scroll-area-scroll-padding-inline: 0px;
+	--scroll-area-scroll-padding-block: 0px;
+}
+.tabs[data-overflow='menu'] .tab-strip {
+	overflow: clip;
+}
+.tabs[data-overflow='menu'][data-orientation='vertical'] .tab-strip {
+	block-size: 100%;
+}
+.tabs[data-overflow='menu'] .tab-strip > ui-tab-button {
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.tab-strip > ui-tab-button[data-folded] {
+	order: 1;
+	visibility: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+/*
+ * The More cell lies over the frame's end, in the frame's own grid cell, so it
+ * never changes the frame's box: the fit reads where the cell starts and keeps
+ * the shown tabs short of it. It holds its button's size before the menu has
+ * drawn. The button is quiet like the tabs, takes their corner (a circle on a
+ * pill strip) and grows in when the first tab folds.
+ */
+.tab-more {
+	z-index: 1;
+	min-inline-size: 2rem;
+	min-block-size: 2rem;
+	color: var(--tab-button-color, var(--text-muted, rgb(255 255 255 / 0.55)));
+	--menu-icon-hover: color-mix(in oklch, var(--text-main) 8%, transparent);
+	transition: color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/* A pill tab's idle ink, so the More glyph reads as one of the tabs. */
+.tabs[data-variant='pill'] .tab-more {
+	color: var(--tab-button-color, color-mix(in oklch, var(--text-main) 62%, transparent));
+}
+:host([data-size]) .tab-more {
+	min-inline-size: 1.75rem;
+	min-block-size: 1.75rem;
+}
+.tabs .tab-more:is(:hover, :focus-within) {
+	color: var(--text-main);
+}
+[data-orientation='horizontal'] .tab-more {
+	grid-column: 2;
+	grid-row: 1;
+	place-self: center end;
+	margin-inline-end: var(--tab-strip-inset);
+}
+[data-orientation='vertical'] .tab-more {
+	grid-column: 1;
+	grid-row: 2;
+	place-self: end center;
+	margin-block-end: var(--tab-strip-inset);
+}
+.tab-more > ui-menu {
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease),
+		scale var(--duration-base, 0.3s) var(--ease-spring, ease);
+}
+@starting-style {
+	.tab-more > ui-menu {
+		opacity: 0;
+		scale: 0.6;
+	}
+}
+.tab-more ui-menu::part(trigger) {
+	border-radius: var(--radius-sm);
+}
+.tabs[data-variant='pill'][data-orientation='horizontal'] .tab-more ui-menu::part(trigger) {
+	border-radius: var(--tab-pill-radius, 999px);
+}
+.tabs[data-variant='pill'][data-orientation='vertical'] .tab-more ui-menu::part(trigger) {
+	border-radius: 0.5rem;
+}
+[data-orientation='horizontal'] .tab-strip {
+	gap: var(--tab-strip-gap, var(--space-1));
+	padding: 0 var(--tab-strip-padding, var(--space-2));
+	--tab-button-padding: var(--tab-strip-button-padding, var(--space-3) var(--space-5));
+	--tab-button-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+[data-orientation='vertical'] .tab-strip {
+	gap: var(--space-2);
+	--tab-button-padding: var(--space-3) var(--space-4);
+	--tab-button-radius: var(--radius-sm);
+	padding: calc(var(--space-5) + var(--tabs-top-inset, 0px)) var(--space-3) var(--space-5);
+}
+[data-orientation='horizontal'] .tab-frame[data-strip-border] {
+	border-block-end: 1px solid var(--dark-divider, rgb(255 255 255 / 0.08));
+}
+[data-orientation='vertical'] .tab-frame[data-strip-border] {
+	border-inline-end: 1px solid var(--dark-divider, rgb(255 255 255 / 0.08));
+	background: var(--background-dark);
+}
+:host([data-end-cap='start']) .tab-frame {
+	border-start-start-radius: var(--tab-cap-radius, var(--radius-lg, 0.75rem));
+	border-start-end-radius: var(--tab-cap-radius, var(--radius-lg, 0.75rem));
+	border-end-start-radius: 0;
+	border-end-end-radius: 0;
+}
+:host([data-end-cap='end']) .tab-frame {
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+	border-end-start-radius: var(--tab-cap-radius, var(--radius-lg, 0.75rem));
+	border-end-end-radius: var(--tab-cap-radius, var(--radius-lg, 0.75rem));
+}
+/* Pill stadium is HORIZONTAL only. 999px on a vertical stack turns
+   square/icon buttons into circles. */
+/* The track's rim, fill and frost are tokens, so a host (the Metro hub's pivots) can draw it as dark glass without restating the rule. */
+[data-variant='pill'][data-orientation='horizontal'] .tab-frame {
+	border: var(--tab-strip-border, 1px solid color-mix(in oklch, var(--text-main) 10%, transparent));
+	border-radius: 999px;
+	background: var(--tab-frame-fill, color-mix(in oklch, var(--background-panel, Canvas) 72%, transparent));
+	backdrop-filter: var(--tab-frame-blur, var(--slight-glass-filter));
+}
+[data-variant='pill'][data-orientation='horizontal'] .tab-strip {
+	align-items: stretch;
+	padding: var(--tab-strip-inset);
+	gap: 0;
+	/* --tab-pill-radius squares the stadium off: the buttons and the indicator share it. */
+	--tab-button-radius: var(--tab-pill-radius, 999px);
+	--tab-button-padding: var(--tab-button-pad-size, 0.45rem 0.9rem);
+}
+/*
+ * The pill slides inline (x + width). Across the strip it takes its tab's own
+ * edges, measured on every move (the indicator engine writes both block
+ * edges), so padding set any other way than --tab-strip-inset (a two-value
+ * --tab-strip-padding, a host rule on the strip) cannot leave it taller or
+ * shorter than its tab. Before the first measure it keeps the inset.
+ */
+[data-variant='pill'][data-orientation='horizontal'] .tab-indicator {
+	inset-inline-start: var(--indicator-offset-inline, 0);
+	inset-block: var(--indicator-offset-block, var(--tab-strip-inset)) var(--indicator-offset-block-end, var(--tab-strip-inset));
+	width: var(--indicator-width, 0);
+	height: auto;
+	border-radius: var(--tab-pill-radius, 999px);
+	background: var(--tab-indicator-fill, color-mix(in oklch, var(--text-main) 12%, transparent));
+	border: 1px solid var(--tab-indicator-border, color-mix(in oklch, var(--text-main) 10%, transparent));
+	box-shadow: none;
+	/* background-color is in the list so a host swapping --tab-indicator-fill (e.g.
+	   ui-ternary-state changing tone) eases between colours instead of snapping. */
+	transition:
+		inset-inline-start var(--duration-base) var(--ease-out),
+		width var(--duration-base) var(--ease-out),
+		background-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/* Strip chrome is token-driven so a host can opt out of the card treatment
+   without overriding the rule: a nav rail wants the strip to read as part of
+   the page and to scroll with its container, not as a bordered box with its
+   own scrollbar. Defaults reproduce the standalone pill look exactly. */
+[data-variant='pill'][data-orientation='vertical'] .tab-frame {
+	border: var(--tab-strip-border, 1px solid color-mix(in oklch, var(--text-main) 10%, transparent));
+	border-radius: var(--tab-strip-radius, 0.75rem);
+	background: var(--tab-frame-fill, color-mix(in oklch, var(--background-panel, Canvas) 72%, transparent));
+	backdrop-filter: var(--tab-frame-blur, var(--slight-glass-filter));
+}
+[data-variant='pill'][data-orientation='vertical'] .tab-strip {
+	align-items: stretch;
+	inline-size: 100%;
+	padding: var(--tab-strip-inset);
+	gap: var(--space-1, 0.125rem);
+	--tab-button-radius: 0.5rem;
+	--tab-button-padding: var(--tab-button-pad-size, 0.55rem 0.75rem);
+}
+/*
+ * Across the strip the pill takes its tab's own edges, measured on every move
+ * (the indicator engine writes both inline edges) from wherever the strip's
+ * padding put the tabs. Padding set any other way than --tab-strip-inset (a
+ * two-value --tab-strip-padding, a host rule on the strip) then cannot leave
+ * the pill wider or narrower than its tab. Both edges are insets, not a
+ * width, so a strip that changes width carries the pill with it until the
+ * next measure. Before the first measure the pill keeps the inset.
+ */
+[data-variant='pill'][data-orientation='vertical'] .tab-indicator {
+	inset-block-start: var(--indicator-offset-block, 0);
+	inset-inline: var(--indicator-offset-inline, var(--tab-strip-inset)) var(--indicator-offset-inline-end, var(--tab-strip-inset));
+	width: auto;
+	height: var(--indicator-height, 0);
+	border-radius: 0.5rem;
+	background: var(--tab-indicator-fill, color-mix(in oklch, var(--text-main) 12%, transparent));
+	border: 1px solid var(--tab-indicator-border, color-mix(in oklch, var(--text-main) 10%, transparent));
+	box-shadow: none;
+	/* background-color is in the list so a host swapping --tab-indicator-fill (e.g.
+	   ui-ternary-state changing tone) eases between colours instead of snapping. */
+	transition:
+		inset-block-start var(--duration-base) var(--ease-out),
+		height var(--duration-base) var(--ease-out),
+		background-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/*
+ * An icon-only pill is a square, so the stadium radius is a circle and the
+ * indicator is that square on both axes. A labelled pill still fills the
+ * strip on the cross axis. Stretch keeps the travel axis (width or height
+ * auto); this only pins the other one.
+ */
+:host([data-icon-pill]) [data-variant='pill'][data-orientation='horizontal'] .tab-indicator {
+	inset-block: var(--indicator-offset-block, 0) auto;
+	height: var(--indicator-height, 0);
+	border-radius: 999px;
+}
+:host([data-icon-pill]) [data-variant='pill'][data-orientation='vertical'] .tab-indicator {
+	inset-inline: var(--indicator-offset-inline, 0) auto;
+	width: var(--indicator-width, 0);
+	border-radius: 999px;
+}
+[data-variant='blocks'] .tab-frame {
+	border-radius: var(--tab-block-radius, var(--radius-lg, 0.625rem));
+	/*
+	 * SOFT ROUNDED SQUARE. Blocks are status squares, so the corner must stay a
+	 * corner: --radius-lg resolves to 16px under every shipped theme and a 16px
+	 * radius on a ~33px block is a full pill.
+	 *
+	 * It is declared on the frame that reads it, and the tabs inherit it from
+	 * there.
+	 *
+	 * NOTE this declaration SHADOWS anything a host sets on the ui-tabs element
+	 * (it re-declares the property on the frame itself), so this is the only place
+	 * the value can be changed — setting --tab-block-radius from outside silently
+	 * does nothing. That is fine while ui-tracker is the sole `blocks` consumer;
+	 * a second consumer wanting a different radius should turn this back into a
+	 * fallback chain rather than fight it from outside.
+	 */
+	--tab-block-radius: 0.375rem;
+}
+[data-variant='blocks'] .tab-strip {
+	align-items: stretch;
+	gap: var(--tab-strip-gap, 0);
+	padding-block: 0;
+	padding-inline: 0;
+	--tab-button-padding: 0.35rem 0.7rem;
+	--tab-button-radius: 0;
+	/* Status blocks keep the button-size glyph inside their scrim disc. */
+	--tab-button-icon-size: 0.8em;
+	--tab-block-gap: var(--space-3);
+}
+[data-variant='blocks'] .tab-strip ui-tab-button:first-of-type {
+	--tab-button-start-radius: var(--tab-block-radius);
+}
+[data-variant='blocks'] .tab-strip ui-tab-button:last-of-type {
+	--tab-button-end-radius: var(--tab-block-radius);
+}
+[data-variant='blocks'] .tab-strip ui-tab-button[data-edge-start] {
+	--tab-button-start-radius: var(--tab-block-radius);
+}
+[data-variant='blocks'] .tab-strip ui-tab-button[data-edge-end] {
+	--tab-button-end-radius: var(--tab-block-radius);
+}
+/*
+ * Detached: the open block's face pulls in from both neighbours (a clip in
+ * tab-button/index.css), and they round the corners that face it. Both are
+ * paint, so they follow the selection at once, even while a resting pointer
+ * holds the open size on another block. No block takes a margin: the gap sits
+ * inside the open block's own box, so a split moves no block, and under the
+ * time guide every box stays on the times its ticks label.
+ */
+[data-variant='blocks'][data-join='detached'] .tab-strip ui-tab-button:has(+ [data-active]) {
+	--tab-button-end-radius: var(--tab-block-radius);
+}
+[data-variant='blocks'][data-join='detached'] .tab-strip ui-tab-button[data-active] + ui-tab-button {
+	--tab-button-start-radius: var(--tab-block-radius);
+}
+[data-variant='blocks'] .tab-indicator {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	backdrop-filter: none;
+	inset-inline-start: var(--indicator-offset-inline, 0);
+	inset-block-start: var(--indicator-offset-block, 0);
+	width: var(--indicator-width, 0);
+	height: var(--indicator-height, 0);
+}
+.tabs[data-orientation='horizontal'][data-content='remote'] {
+	grid-template-rows: auto;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	height: auto;
+}
+/*
+ * A vertical strip scrolls on the block axis, so it keeps the base height: 100%.
+ * A sized host bounds the minmax(0, 1fr) strip row and the strip scrolls; an
+ * auto-height host still lets the grid take its content height. height: auto
+ * here grew the grid to every tab and painted the strip past the host.
+ */
+.tabs[data-orientation='vertical'][data-content='remote'] {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.tab-indicator {
+	position: absolute;
+	box-sizing: border-box;
+	background: var(--tab-indicator-fill, color-mix(in oklab, var(--teal) 8%, transparent));
+	border: 1px solid var(--tab-indicator-border, color-mix(in oklab, var(--teal) 28%, transparent));
+	backdrop-filter: var(--slight-glass-filter);
+	border-radius: var(--radius-xs);
+	opacity: 0;
+	pointer-events: none;
+	box-shadow: none;
+}
+.tab-indicator.is-visible {
+	opacity: 1;
+}
+.tab-indicator.no-transition {
+	transition: none !important;
+}
+.tab-indicator::after {
+	content: '';
+	position: absolute;
+	background: var(--tab-bar-color, var(--teal));
+	opacity: 0;
+	pointer-events: none;
+	border-radius: 1px;
+	/* A host that recolours the bar (--tab-bar-color) eases it. */
+	transition: background-color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+:host([data-indicator-bar]) .tab-indicator.is-visible::after {
+	opacity: 1;
+}
+/* --tab-bar-inset keeps the bar off the tab's two ends. 0 runs it the tab's whole length. */
+[data-orientation='horizontal'] .tab-indicator::after {
+	inset-inline: var(--tab-bar-inset, 0.35rem);
+	inset-block-end: 0;
+	height: 2px;
+}
+[data-orientation='vertical'] .tab-indicator::after {
+	inset-block: var(--tab-bar-inset, 0.35rem);
+	inset-inline-start: 0;
+	width: 2px;
+}
+/*
+ * Line is generic without the fill, so the two share the geometry. The fill
+ * and the border stay on the base .tab-indicator rule: declared here, the
+ * vertical rule below would outrank line's override on source order and
+ * paint the fill on a vertical line strip.
+ */
+:is([data-variant='generic'], [data-variant='line'])[data-orientation='horizontal'] .tab-indicator {
+	inset-inline-start: var(--indicator-offset-inline, 0);
+	inset-block-start: var(--indicator-offset-block, 0);
+	width: var(--indicator-width, 0);
+	height: var(--indicator-height, 0);
+	/*
+	 * The indicator wears the TAB's shape, not its own. A horizontal strip sits
+	 * on a 1px bottom rule and its buttons are rounded on top / flat on the
+	 * bottom; rounding the indicator's bottom corners lifts it off that rule and
+	 * leaves a lit sliver under each corner. The strip already publishes the
+	 * shape as --tab-button-radius and the indicator is its child, so inheriting
+	 * it keeps the two from ever drifting apart.
+	 */
+	border-radius: var(--tab-button-radius, var(--radius-sm) var(--radius-sm) 0 0);
+	box-shadow: none;
+	transition:
+		inset-inline-start var(--duration-base) var(--ease-spring),
+		inset-block-start var(--duration-base) var(--ease-spring),
+		width var(--duration-base) var(--ease-spring),
+		height var(--duration-base) var(--ease-spring),
+		background-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/*
+ * Line is the active bar alone. The indicator fill and its border
+ * stay off, and the frame draws no outline. Other variants are unchanged.
+ */
+[data-variant='line'] .tab-frame {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+.tabs[data-variant='line'] .tab-indicator {
+	background: transparent;
+	border-color: transparent;
+	box-shadow: none;
+	backdrop-filter: none;
+}
+/*
+ * frame false, the open style: the strip has no frame. No outline, no
+ * stripBorder rule, no fill, no frost and no corner in any variant, so only
+ * the tabs and the indicator stand on what is behind them. The inset that kept a
+ * pill strip's tabs off its outline goes too, so the strip is exactly its
+ * tabs and lines up with what sits beside it. --tab-strip-padding still
+ * sets one. With no room round them, the tabs draw their focus ring inside
+ * the face, where the scrolling box does not clip it.
+ *
+ * These tie the variant, stripBorder and end-cap frame rules on
+ * specificity, so they stay after all of them.
+ */
+.tabs[data-frame='open'] {
+	--tab-strip-inset: var(--tab-strip-padding, 0);
+	--tab-button-ring-offset: -0.25rem;
+}
+.tabs[data-frame='open'] .tab-frame {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	backdrop-filter: none;
+}
+:is([data-variant='generic'], [data-variant='line'])[data-orientation='vertical'] .tab-indicator {
+	inset-block-start: var(--indicator-offset-block, 0);
+	inset-inline-start: var(--indicator-offset-inline, 0);
+	height: var(--indicator-height, 0);
+	width: var(--indicator-width, 0);
+	/* Same rule as the horizontal case — a vertical strip's buttons are rounded
+	   all round, so the indicator follows and resolves to --radius-sm. */
+	border-radius: var(--tab-button-radius, var(--radius-sm));
+	box-shadow: none;
+	transition:
+		inset-block-start var(--duration-base) var(--ease-spring),
+		inset-inline-start var(--duration-base) var(--ease-spring),
+		height var(--duration-base) var(--ease-spring),
+		width var(--duration-base) var(--ease-spring),
+		background-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/*
+ * indicatorMotion stretch. The indicator is placed by both edges instead of
+ * an edge and a size, and each edge runs on its own clock: the edge it
+ * travels toward leads, the other starts late, catches up and settles a
+ * touch past its mark (the stretch tokens in animations.css). MovingIndicator
+ * marks the way each move goes on data-travel-inline and data-travel-block.
+ * Colour and fade keep their own timing, so a ui-ternary-state tone change
+ * still eases. Every geometry time here and above is a duration token, so
+ * reduced motion lands each move at once while the colour still eases.
+ */
+.tabs[data-indicator-motion='stretch'][data-orientation='horizontal'] .tab-indicator {
+	inset-inline-end: var(--indicator-offset-inline-end, 0);
+	width: auto;
+	transition:
+		inset-inline-start var(--stretch-lead),
+		inset-inline-end var(--stretch-trail),
+		background-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.tabs[data-indicator-motion='stretch'][data-orientation='horizontal'] .tab-indicator[data-travel-inline='end'] {
+	transition:
+		inset-inline-end var(--stretch-lead),
+		inset-inline-start var(--stretch-trail),
+		background-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.tabs[data-indicator-motion='stretch'][data-orientation='vertical'] .tab-indicator {
+	inset-block-end: var(--indicator-offset-block-end, 0);
+	height: auto;
+	transition:
+		inset-block-start var(--stretch-lead),
+		inset-block-end var(--stretch-trail),
+		background-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.tabs[data-indicator-motion='stretch'][data-orientation='vertical'] .tab-indicator[data-travel-block='end'] {
+	transition:
+		inset-block-end var(--stretch-lead),
+		inset-block-start var(--stretch-trail),
+		background-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.tab-content {
+	min-width: 0;
+	min-height: 0;
+	/*
+	 * Scroll when a host constrains height (settings modal, fixed panel). Do NOT
+	 * set overscroll-behavior:contain here — that traps wheel events even when
+	 * the pane isn't overflowing, so a parent scroller (preview .stage) freezes
+	 * under the cursor on any ui-tabs demo. Opt into trap via host data-scroll-trap.
+	 */
+	overflow-y: auto;
+}
+/*
+ * Content pane — only when the tabs actually carry content, so a strip-only
+ * ui-tabs (rail nav, tracker blocks in remote mode) never grows an empty box.
+ * Flat: spacing + radius only. No inset bevel, no second fill.
+ */
+.tab-content[data-filled] {
+	margin-block-start: var(--tab-content-gap, 0.75rem);
+	padding: var(--tab-content-padding, 1rem);
+	border-radius: var(--tab-content-radius, 0.75rem);
+	background: var(--tab-content-bg, transparent);
+	box-shadow: none;
+}
+:host([data-scroll-trap]) .tab-content {
+	overscroll-behavior: contain;
+}
+/* SLIDE mode only: clip the travelling panel's transform spill at the grid root
+   so the sideways slide never bleeds past the component or spawns a scrollbar.
+   `clip` (not hidden) adds no scroll container; scoped to slide so fade strips —
+   incl. the settings modal's height chain — are byte-for-byte unaffected. */
+.tabs[data-transition='slide'] {
+	overflow: clip;
+}
+/* Mobile: vertical strip becomes a tight icon rail. Shrink padding so a
+   `--tab-strip-width: 56px` from the consumer leaves real estate for the
+   actual button. The top keeps --tabs-top-inset, so a strip that runs up
+   under a window bar still starts below it. */
+@media (width < 48em) {
+	[data-orientation='vertical'] .tab-strip {
+		padding: calc(var(--space-4) + var(--tabs-top-inset, 0px)) var(--space-2) var(--space-4);
+		gap: var(--space-2);
+	}
+}
+/*
+ * Print: paper does not scroll, so every tab is on the page. The area lays a
+ * strip out at the page's width there, and a horizontal strip wraps its tabs
+ * inside it. A strip sized by its tabs keeps its one row. Nothing is clipped to
+ * the frame on paper.
+ */
+@media print {
+	[data-orientation='horizontal'] .tab-strip {
+		flex-wrap: wrap;
+	}
+	.tab-frame,
+	.tabs[data-overflow='menu'] .tab-strip {
+		overflow: visible;
+	}
+	.tabs[data-overflow='menu'] .tab-strip {
+		block-size: auto;
+	}
+	.tab-strip > ui-tab-button[data-folded] {
+		order: 0;
+		visibility: visible;
+		opacity: 1;
+	}
+	/*
+	 * The sliding indicator is placed for the screen's one row, and the fixed
+	 * arrows and the More menu are screen controls. Important, because the
+	 * layout vocabulary displays their cells.
+	 */
+	.tab-indicator,
+	.tab-nav,
+	.tab-more {
+		display: none !important;
+	}
+	/* The active tab carries its own rule instead. A border, because paper drops backgrounds and shadows. */
+	[data-orientation='horizontal'] .tab-strip > ui-tab-button[data-active] {
+		border-block-end: 2px solid var(--tab-bar-color, var(--teal));
+	}
+	[data-orientation='vertical'] .tab-strip > ui-tab-button[data-active] {
+		border-inline-start: 2px solid var(--tab-bar-color, var(--teal));
+	}
+}

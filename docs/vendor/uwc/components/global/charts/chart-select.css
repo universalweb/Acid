@@ -1,0 +1,126 @@
+/*
+	Click-to-select, shared by every chart. A selectable mark carries data-mark,
+	whose value names its geometry, and the chosen mark also carries data-selected.
+	Once a chart holds a selection the other marks step back, so the chosen one
+	reads without recolouring anything. The scope is the chart's root: .chart-shell,
+	or .chart-select-scope on a chart without the shell.
+*/
+/*
+	The ring's clock. A ring coming forward takes the leading stretch clock and
+	one stepping back the trailing one, so a selection that moves to another mark
+	lands there as it leaves the first. It inherits: a sheet that gives a mark its
+	own transition list, or a part that draws the ring for its mark, moves the
+	stroke on var(--chart-ring-clock) too.
+*/
+:host {
+	--chart-ring-clock: var(--stretch-trail);
+	--chart-cursor-color: var(--chart-cursor-ring, var(--cyan, var(--teal)));
+}
+:where([data-selected], [data-cursor]) {
+	--chart-ring-clock: var(--stretch-lead);
+}
+:where([data-mark]) {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		opacity var(--stretch-lead),
+		stroke var(--chart-ring-clock),
+		stroke-width var(--chart-ring-clock),
+		filter var(--chart-ring-clock),
+		box-shadow var(--chart-ring-clock);
+}
+/*
+	A fill or a point without a stroke of its own rests on a clear ring of no
+	width, so its ring grows in. A stroke of none would only switch.
+*/
+:where([data-mark='fill'], [data-mark='point']) {
+	stroke: transparent;
+	stroke-width: 0;
+}
+:is(.chart-shell, .chart-select-scope):has([data-selected]) [data-mark]:not([data-selected]) {
+	opacity: var(--chart-unselected-opacity, 0.35);
+}
+/* A chart layered with another (ui-combo-chart) steps back whole while the other layer holds the selection; the mark under the keyboard cursor stays lit. */
+:host([data-dimmed]) [data-mark]:not([data-cursor]) {
+	opacity: var(--chart-unselected-opacity, 0.35);
+}
+/*
+	Legend selection: every mark of a series the legend leaves out carries
+	data-legend-muted and steps further back than an unselected mark. A mark
+	going back takes the trailing stretch clock (it starts late and settles a
+	touch past), a mark coming forward the leading one, so a change reads as the
+	toggle-group pill does. Both clocks are duration tokens, so reduced motion
+	lands at once. The second selector only outranks the selection rule above
+	when both apply. A clicked mark, or the wrapper holding it, stays lit.
+*/
+:is(.chart-shell, .chart-select-scope) [data-legend-muted]:not([data-selected], :has([data-selected])),
+:is(.chart-shell, .chart-select-scope):has([data-selected]) [data-legend-muted]:not([data-selected], :has([data-selected])) {
+	opacity: var(--chart-muted-opacity, 0.16);
+	transition:
+		opacity var(--stretch-trail),
+		stroke var(--chart-ring-clock),
+		stroke-width var(--chart-ring-clock),
+		filter var(--chart-ring-clock),
+		box-shadow var(--chart-ring-clock);
+}
+/* The lit lines thicken while the legend holds a selection. */
+:is(.chart-shell, .chart-select-scope):has([data-legend-muted]) .chart-series-stroke:not([data-legend-muted]) {
+	stroke-width: var(--chart-lit-stroke-width, 3);
+}
+/*
+	A filled mark takes a ring in the main text ink. A mark that fills a clipped
+	nested <svg> shows only the inner half of its stroke, so the width is doubled.
+*/
+[data-mark='fill'][data-selected] {
+	stroke: var(--chart-select-ring, var(--text-main));
+	stroke-width: var(--chart-select-ring-width, 4);
+}
+/* A point keeps its own fill and gains the ring. */
+[data-mark='point'][data-selected] {
+	stroke: var(--chart-select-ring, var(--text-main));
+	stroke-width: 2.5;
+}
+/* A stroked mark (a link, an arc) is all stroke, so it glows instead of ringing. */
+[data-mark='stroke'][data-selected] {
+	stroke-opacity: 1;
+	filter: drop-shadow(0 0 0.2rem var(--chart-select-ring, var(--text-main)));
+}
+/*
+	data-mark='group' wraps a mark whose children paint it (a tile and its labels),
+	so the whole group fades together; the chart draws that ring itself.
+*/
+/* An HTML cell rings with a box-shadow: the focus utility resets outline. */
+[data-mark='cell'][data-selected] {
+	box-shadow: 0 0 0 2px var(--chart-select-ring, var(--text-main));
+}
+/*
+	The keyboard cursor. The mark the arrow keys are on carries data-cursor
+	(UICrosshairChart markCursor) and takes a dashed ring in the accent. The
+	dash, not the colour, sets it apart from the selected ring, since a theme's
+	accent can sit near the text colour. On the selected mark the cursor's ring
+	wins, and the stepped-back neighbours still say which mark is chosen. A
+	chart's own sheet gives the cursor the ring width and the lift it gives the
+	selected mark. A mark under the cursor stays lit while another holds the
+	selection. --chart-cursor-ring sets the colour, --chart-cursor-dash the dash.
+*/
+:is(.chart-shell, .chart-select-scope):has([data-selected]) [data-mark][data-cursor]:not([data-selected]) {
+	opacity: 1;
+}
+[data-mark='fill'][data-cursor] {
+	stroke: var(--chart-cursor-color);
+	stroke-width: var(--chart-select-ring-width, 4);
+	stroke-dasharray: var(--chart-cursor-dash, 4 3);
+}
+[data-mark='point'][data-cursor] {
+	stroke: var(--chart-cursor-color);
+	stroke-width: 2.5;
+	stroke-dasharray: var(--chart-cursor-dash, 2 2);
+}
+[data-mark='stroke'][data-cursor] {
+	stroke-opacity: 1;
+	stroke-dasharray: var(--chart-cursor-dash, 6 4);
+}
+/* An HTML cell keeps its selected box-shadow and takes the cursor as an outline: no cell is focused, so the focus utility leaves it. */
+[data-mark='cell'][data-cursor] {
+	outline: 2px dashed var(--chart-cursor-color);
+	outline-offset: 2px;
+}

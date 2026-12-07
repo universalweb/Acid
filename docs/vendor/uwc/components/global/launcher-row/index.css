@@ -1,0 +1,39 @@
+/*
+ * The control-center row's sheet comes with the parent class and draws the
+ * grid, the icon disc and the words. This sheet turns the row into a press:
+ * a link or a button that fills the row, a hover of its own when no owner
+ * draws one, and the selected fill on the page the reader is on.
+ */
+.launcher-row {
+	inline-size: 100%;
+	min-block-size: var(--row-min-block-size, 2rem);
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		background var(--duration-fast) var(--ease-out),
+		opacity var(--duration-fast) var(--ease-out);
+}
+.launcher-row:not([data-glide-hover]):hover {
+	background: color-mix(in oklab, var(--text-main) 6%, transparent);
+}
+.launcher-row[data-current] {
+	background: var(--row-active-fill);
+}
+.launcher-row .control-center-row-row-icon {
+	transition:
+		background var(--duration-fast) var(--ease-out),
+		color var(--duration-fast) var(--ease-out);
+}
+.launcher-row[data-current] .control-center-row-row-icon {
+	background: color-mix(in oklab, var(--teal, #0aa) 28%, transparent);
+	color: var(--cyan, var(--teal));
+}
+.launcher-row-end {
+	justify-self: end;
+}

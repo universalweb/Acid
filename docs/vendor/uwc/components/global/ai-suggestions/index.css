@@ -1,0 +1,16 @@
+:host {
+	display: block;
+}
+.aisug {
+	padding-block: var(--space-4);
+	padding-inline: var(--space-3);
+	text-align: center;
+}
+.aisug-list {
+	max-inline-size: 36rem;
+}
+/* The house button paints the chip. A suggestion reads as a sentence, so it keeps its own case and spacing. */
+.aisug-chip {
+	--ui-button-text-transform: none;
+	--ui-button-letter-spacing: normal;
+}

@@ -1,0 +1,106 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+/* The measuring trail is positioned against the nav. */
+.breadcrumbs {
+	position: relative;
+	min-inline-size: 0;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal, 1.45);
+}
+.breadcrumbs-list,
+.breadcrumbs-measure {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+/* Crumbs keep their width; the current page (last) is the one that gives way
+   when even the shortest collapsed trail does not fit. */
+.breadcrumbs-item {
+	flex-shrink: 0;
+	min-inline-size: 0;
+}
+.breadcrumbs-list > .breadcrumbs-item[data-last] {
+	flex-shrink: 1;
+}
+.breadcrumbs-separator {
+	flex: none;
+	color: var(--text-muted);
+	opacity: 0.7;
+}
+/* A right-to-left trail points the other way. --inline-flow crosses the shadow root; :dir() goes stale in it. */
+.breadcrumbs-separator-icon {
+	scale: var(--inline-flow) 1;
+}
+.breadcrumbs-link,
+.breadcrumbs-current {
+	min-inline-size: 0;
+}
+.breadcrumbs-link {
+	color: inherit;
+	text-decoration: none;
+	transition: color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.breadcrumbs-link:hover {
+	color: var(--text-main);
+}
+.breadcrumbs-current[aria-current='page'] {
+	color: var(--text-main);
+}
+/* Opt-in ramp: each crumb brightens toward the current page. */
+.breadcrumbs[data-ramp] .breadcrumbs-item {
+	color: color-mix(
+		in oklch,
+		var(--text-main) calc((var(--breadcrumbs-index, 0) / var(--breadcrumbs-count, 1)) * 100%),
+		var(--text-muted)
+	);
+}
+/* A dropdown crumb reads as text, not a button: the menu's trigger chrome is
+   dropped through its exported part. */
+.breadcrumbs-menu::part(trigger) {
+	min-block-size: 0;
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	transition: color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.breadcrumbs-menu::part(trigger):hover {
+	color: var(--text-main);
+}
+/* The ellipsis is a compact icon control (spacing.md), not the 44px menu floor. */
+.breadcrumbs-ellipsis-menu {
+	--menu-trigger-hit: var(--control-size-sm, 2rem);
+}
+.breadcrumbs-ellipsis-menu::part(trigger) {
+	border-radius: var(--radius-md, 0.375rem);
+	transition:
+		background-color var(--duration-fast, 0.18s) var(--ease-out, ease),
+		color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.breadcrumbs-ellipsis-menu::part(trigger):hover {
+	background: color-mix(in oklab, currentColor 8%, transparent);
+	color: var(--text-main);
+}
+/* Every crumb at its natural width, invisible and out of flow. A zero-size,
+   clipped box, so it can never widen the page; its crumbs overflow it and keep
+   their widths. */
+.breadcrumbs-measure {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: 0;
+	block-size: 0;
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+	white-space: nowrap;
+}
+.breadcrumbs-ellipsis-box {
+	display: inline-block;
+	inline-size: var(--control-size-sm, 2rem);
+	block-size: 1px;
+}

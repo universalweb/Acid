@@ -1,0 +1,41 @@
+/*
+ * The face paints no focus ring. A light input is painted
+ * by the tree it sits in, and for a normal declaration that tree outranks
+ * ::slotted, whatever the layer. The box properties are important, which
+ * is the one case where this shadow tree wins. font-size, font-family and
+ * color are important for the same reason: the base input rule sets them.
+ *
+ * A pseudo-class sits inside ::slotted(). One written after it is dropped,
+ * and a dropped selector drops its whole rule.
+ *
+ * ::slotted matches only the input assigned to this shadow. A light input
+ * that is forwarded is assigned to the component that forwarded it, so
+ * that component adopts this same sheet.
+ *
+ * The user-agent autofill fill is important in the user-agent origin, so
+ * it beats an author background. A long transition holds the transparent
+ * background. The transition is important because the base input rule
+ * sets one too.
+ */
+::slotted(input[slot='input']) {
+	background: transparent !important;
+	backdrop-filter: none !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	color: inherit !important;
+	font-family: inherit !important;
+	font-size: inherit !important;
+	margin: 0 !important;
+	outline: 0 !important;
+	padding: 0.4rem 0 !important;
+}
+::slotted(input[slot='input']:-webkit-autofill) {
+	caret-color: currentColor;
+	-webkit-text-fill-color: currentColor;
+	transition: background-color 99999s var(--ease-out, ease) !important;
+}
+/* Beats the padding above. The shadow face sets the same padding without importance. */
+::slotted(input[slot='input'][data-type='color']) {
+	padding: 0.15rem !important;
+}

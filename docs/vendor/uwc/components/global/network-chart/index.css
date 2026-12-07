@@ -1,0 +1,45 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+.network-chart,
+.network-chart-body {
+	min-inline-size: 0;
+}
+/* The search takes the room the controls leave, and never less than a host name and an address need. */
+.network-chart-search {
+	flex: 1 1 14rem;
+	min-inline-size: min(14rem, 100%);
+}
+.network-chart-controls {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+}
+/* A filter takes a measure of its own, so it never stretches across the toolbar. */
+.network-chart-controls > ui-multi-select {
+	inline-size: min(16rem, 100%);
+}
+/*
+ * The plane (the popover host round the map) takes the room and the inspector
+ * keeps a working width beside it. When the row cannot hold the plane at 60%
+ * beside the inspector, the inspector wraps under it and each takes the whole
+ * row.
+ */
+.network-chart-plane {
+	flex: 999 1 0%;
+	min-inline-size: 60%;
+}
+.network-chart-inspector {
+	flex: 1 1 20rem;
+	min-inline-size: 0;
+	transition:
+		opacity var(--stretch-lead),
+		translate var(--stretch-lead),
+		display var(--duration-base) allow-discrete;
+}
+@starting-style {
+	.network-chart-inspector {
+		opacity: 0;
+		translate: 0.75rem 0;
+	}
+}

@@ -1,0 +1,22 @@
+/*
+ * The band is the composed ui-section: it runs the full width of whatever
+ * holds it, paints its tone and holds the landmark to its measure. The top
+ * rule is the host's, edge to edge. A page that bleeds the band past its own
+ * padding sets negative margins and hands that padding to --section-gutter-*.
+ */
+:host {
+	display: block;
+	color: var(--text-main);
+	border-block-start: 1px solid color-mix(in oklab, var(--text-muted) 18%, transparent);
+}
+.footer-brand {
+	min-inline-size: 0;
+}
+.footer-columns {
+	min-inline-size: 0;
+}
+.footer-bottom {
+	min-inline-size: 0;
+	padding-block-start: var(--space-4, 0.75rem);
+	border-block-start: 1px solid color-mix(in oklab, var(--text-muted) 14%, transparent);
+}

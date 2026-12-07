@@ -1,0 +1,92 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+.source-list {
+	min-inline-size: 0;
+	padding: 0;
+	list-style: none;
+}
+.source-list-item {
+	min-inline-size: 0;
+}
+/*
+ * A row is the house ghost button, a link and a button alike, so the hover
+ * wash and the press ripple are the framework's. It takes the row padding,
+ * and its words keep their own case. It is as tall as its line, because the
+ * list sits in dense places such as a card; a roomier host sets
+ * --source-list-row-size.
+ */
+.source-list-row {
+	--ui-button-text-transform: none;
+	--ui-button-letter-spacing: normal;
+	--ui-button-radius: var(--radius-sm, 0.25rem);
+	inline-size: 100%;
+	min-block-size: var(--source-list-row-size, auto);
+	padding-block: var(--row-padding-block, 0.25rem);
+	padding-inline: var(--row-padding-inline, 0.5rem);
+	font-size: var(--source-list-font-size, var(--text-sm));
+	text-align: start;
+}
+/* The kind's glyph is the accent, so a row reads as something to follow. */
+.source-list-icon {
+	color: var(--cyan, var(--teal));
+}
+/*
+ * A muted row's glyph takes the row's ink, so it rests muted and lights with
+ * the words. So does an unavailable row's broken link.
+ */
+.source-list-row:is([data-tone='muted'], [data-unavailable]) .source-list-icon {
+	color: inherit;
+}
+/*
+ * A link leaves the page. Its arrow rests faint at the row's end and leans
+ * out toward where it goes under a pointer or focus.
+ */
+.source-list-go {
+	color: var(--text-muted);
+	opacity: 0.6;
+	transition:
+		translate var(--stretch-lead),
+		opacity var(--stretch-lead),
+		color var(--stretch-lead);
+}
+.source-list-row:is(:hover, :focus-visible) .source-list-go {
+	translate: 0.125em -0.125em;
+	opacity: 1;
+	color: var(--cyan, var(--teal));
+}
+/*
+ * A source that cannot be followed is words, not a control: a broken link,
+ * the label, and the word that says so, all muted. It keeps the button's
+ * border box, so a row that stops being live does not change height.
+ */
+.source-list-row[data-unavailable] {
+	border: var(--ui-button-border-width, 1px) solid transparent;
+	color: var(--text-muted);
+	cursor: var(--cursor-override, var(--cursor-default));
+}
+.source-list-note {
+	font-size: var(--text-xs);
+}
+/*
+ * A live row's detail, such as a file's size, follows the label in small
+ * muted figures. The label gives way first when the row is narrow.
+ */
+.source-list-detail {
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+/*
+ * Paper cannot show a cut label's rest, so a label prints whole. Important
+ * outranks the truncate utility, whose layer comes after the component's.
+ */
+@media print {
+	.source-list-label {
+		overflow: visible !important;
+		overflow-wrap: anywhere;
+		text-overflow: clip !important;
+		white-space: normal !important;
+	}
+}

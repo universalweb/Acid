@@ -1,0 +1,125 @@
+/*
+ * The look of the window grips (windowGrips.js) and of a window frame's drag
+ * (core/gestures/windowFrame.js). A component opts in through static styles,
+ * ahead of its own sheet so its own rules win:
+ *   windowGrips: '../../core/partials/window-grips.css'
+ * --window-grip-edge is how far in from the window's edge a press resizes,
+ * on the four edge grips; --window-grip-corner is the size of the four
+ * corner grips.
+ * Author: Thomas Marchi
+ */
+/*
+ * Eight grips on the window's edge, inside its border box and above its bar,
+ * so a top corner can be grabbed beside the controls. Edges are thin strips
+ * and corners small squares. They are physical: a window is resized toward
+ * the screen's sides in any writing direction. The window is positioned, so
+ * it is their containing block.
+ */
+.window-grips {
+	display: contents;
+}
+.window-grips[hidden] {
+	display: none;
+}
+.window-grip {
+	position: absolute;
+	z-index: 4;
+	touch-action: none;
+}
+.window-grip[data-grip='n'],
+.window-grip[data-grip='s'] {
+	left: var(--window-grip-corner, 0.875rem);
+	right: var(--window-grip-corner, 0.875rem);
+	block-size: var(--window-grip-edge, 0.3125rem);
+	cursor: var(--cursor-override, var(--cursor-ns-resize));
+}
+.window-grip[data-grip='n'] {
+	top: 0;
+}
+.window-grip[data-grip='s'] {
+	bottom: 0;
+}
+.window-grip[data-grip='e'],
+.window-grip[data-grip='w'] {
+	top: var(--window-grip-corner, 0.875rem);
+	bottom: var(--window-grip-corner, 0.875rem);
+	inline-size: var(--window-grip-edge, 0.3125rem);
+	cursor: var(--cursor-override, var(--cursor-ew-resize));
+}
+.window-grip[data-grip='e'] {
+	right: 0;
+}
+.window-grip[data-grip='w'] {
+	left: 0;
+}
+.window-grip:is([data-grip='ne'], [data-grip='nw'], [data-grip='se'], [data-grip='sw']) {
+	inline-size: var(--window-grip-corner, 0.875rem);
+	block-size: var(--window-grip-corner, 0.875rem);
+}
+.window-grip[data-grip='ne'] {
+	top: 0;
+	right: 0;
+	cursor: var(--cursor-override, var(--cursor-nesw-resize));
+}
+.window-grip[data-grip='nw'] {
+	top: 0;
+	left: 0;
+	cursor: var(--cursor-override, var(--cursor-nwse-resize));
+}
+.window-grip[data-grip='se'] {
+	bottom: 0;
+	right: 0;
+	cursor: var(--cursor-override, var(--cursor-nwse-resize));
+}
+.window-grip[data-grip='sw'] {
+	bottom: 0;
+	left: 0;
+	cursor: var(--cursor-override, var(--cursor-nesw-resize));
+}
+/* The bottom-right grip shows itself, as a window's corner does: two short
+   diagonal strokes, lit under a pointer and while the arrow keys hold it. */
+.window-grip[data-grip='se']::after {
+	content: '';
+	position: absolute;
+	right: 0.1875rem;
+	bottom: 0.1875rem;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	background: linear-gradient(135deg, transparent 0 48%, currentColor 48% 58%, transparent 58% 74%, currentColor 74% 84%, transparent 84%);
+	color: var(--text-muted);
+	opacity: 0.7;
+	transition: color var(--duration-fast, 0.18s) var(--ease-out, ease), opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.window-grip[data-grip='se']:is(:hover, :focus-visible)::after {
+	color: var(--cyan, var(--teal));
+	opacity: 1;
+}
+/*
+ * While a drag runs, the host carries data-dragging ('move' or the grip's
+ * name, written by its frameDragging), and the drag's cursor holds wherever
+ * the pointer goes: everything under the host that sets no cursor inherits
+ * it, and a movable title bar, which sets the move cursor on itself, gives
+ * its own up.
+ */
+:host([data-dragging]) ui-window-title-bar {
+	cursor: inherit;
+}
+:host([data-dragging='move']) {
+	cursor: var(--cursor-override, var(--cursor-move));
+}
+:host([data-dragging='n']),
+:host([data-dragging='s']) {
+	cursor: var(--cursor-override, var(--cursor-ns-resize));
+}
+:host([data-dragging='e']),
+:host([data-dragging='w']) {
+	cursor: var(--cursor-override, var(--cursor-ew-resize));
+}
+:host([data-dragging='ne']),
+:host([data-dragging='sw']) {
+	cursor: var(--cursor-override, var(--cursor-nesw-resize));
+}
+:host([data-dragging='nw']),
+:host([data-dragging='se']) {
+	cursor: var(--cursor-override, var(--cursor-nwse-resize));
+}

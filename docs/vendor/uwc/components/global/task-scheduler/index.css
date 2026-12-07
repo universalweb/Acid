@@ -1,0 +1,18 @@
+/*
+ * The cells meet on the rows' hairlines. Compact on the board resets the
+ * lane gap, and it is the same specificity as :host([data-density]), so both
+ * have to set the gap or the compact rule wins.
+ */
+:host,
+:host([data-density]) {
+	--task-board-gap: 0px;
+	--task-column-min-inline-size: 12rem;
+	--task-column-status-done: var(--color-success);
+}
+/* A band label shares the cards' text edge, and the header's rules continue down the rows. */
+.task-board-group {
+	padding-inline: var(--task-column-pad-inline);
+}
+.task-board-group + .task-board-group {
+	border-inline-start: 1px solid var(--strip-rule, color-mix(in oklab, var(--text-main) 10%, transparent));
+}

@@ -1,0 +1,24 @@
+/*
+ * The hover player is ui-video-player's hover card, and that sheet comes with
+ * the class. This one gives it a bigger pop than the player's lift and a play
+ * mark on the still at rest. A card that pops paints over its neighbours in a
+ * grid instead of being clipped beneath them.
+ */
+:host {
+	--video-player-hover-scale: 1.14;
+}
+:host(:hover),
+:host(:focus-within) {
+	position: relative;
+	z-index: 1;
+}
+/* The play mark a stopped preview shows also sits on the still at rest. */
+.video-player-card:is([data-preview='rest'], [data-preview='intent']) .video-player-held {
+	visibility: visible;
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-lead),
+		visibility 0s;
+}

@@ -1,0 +1,199 @@
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: inline-flex;
+	/* Painted disc. Hit floor is `--close-hit-minimum` (defaults to `--hit-minimum`). */
+	--close-size: 2rem;
+}
+/*
+ * The disc lives on `.close-button-face` at `--close-size`; the TAP TARGET is `--close-hit-minimum`
+ * (≥44px) and is painted by `.close-button::before` rather than by the button's own box.
+ *
+ * WHY: the floor used to be `min-inline-size` on `.close-button` itself, so every close
+ * button OCCUPIED 44px of layout no matter how small its disc was. In a dense
+ * header — ui-tracker's detail pane pairs it with a 0.65rem swatch and ~12px
+ * title — that made the button roughly 3.6x the height of the text beside it,
+ * and `data-size='sm'` could not help because the floor outranked it. A centred
+ * overlay keeps the full 44px touch area while the button lays out at its disc
+ * size, so density and accessibility stop fighting. The hit area is never
+ * shrunk, only lifted out of flow.
+ *
+ * `::part(close)` + inheriting `--close-hit-minimum` / `--close-size` are the consumer
+ * hatches (shadow encapsulation otherwise blocks overrides).
+ */
+.close-button {
+	aspect-ratio: 1;
+	padding: 0;
+	inline-size: auto;
+	block-size: auto;
+	margin: 0;
+	background: transparent;
+	border: 0;
+	border-radius: 999px;
+	color: var(--text-muted, oklch(0.7 0 0 / 0.7));
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	line-height: 0;
+	position: relative;
+	isolation: isolate;
+	overflow: visible;
+	-webkit-tap-highlight-color: transparent;
+	transition: color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/* The tap target. Centred on the disc, extends past it, costs no layout. */
+.close-button::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 50%;
+	inset-block-start: 50%;
+	translate: -50% -50%;
+	inline-size: var(--close-hit-minimum, var(--hit-minimum, max(2.75rem, 44px)));
+	block-size: var(--close-hit-minimum, var(--hit-minimum, max(2.75rem, 44px)));
+	border-radius: 999px;
+}
+.close-button-face {
+	position: relative;
+	display: grid;
+	place-items: center;
+	/* content-box so `--close-size` 2rem + 1px border matches the previous
+	   30px painted disc (min 2rem + transparent border). */
+	box-sizing: content-box;
+	inline-size: var(--close-size);
+	block-size: var(--close-size);
+	border-radius: 999px;
+	border: 1px solid transparent;
+	/* The disc at rest. A parent whose own box is the control (the page slide's tab) clears it with --close-face-fill. */
+	background: var(--close-face-fill, color-mix(in oklab, var(--text-main) 8%, transparent));
+	backdrop-filter: var(--slight-glass-filter);
+	overflow: hidden;
+	isolation: isolate;
+	transition: background var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.close-button-face::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: currentColor;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.close-button-face::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(circle at center, currentColor 0%, transparent 68%);
+	opacity: 0;
+	pointer-events: none;
+	transform: scale(0.35);
+	transition:
+		transform 0s linear var(--duration-base, 0.3s),
+		opacity var(--duration-base, 0.3s) var(--ease-out, ease);
+}
+/*
+ * Size steps. `sm` was 1.8rem against a 2rem default — a 10% delta nobody could
+ * see, which is why it read as "not working". The scale now moves in real
+ * increments; the tap target is unaffected at every step.
+ */
+.close-button[data-size='xs'] {
+	--close-size: 1.15rem;
+}
+.close-button[data-size='sm'] {
+	--close-size: 1.5rem;
+}
+.close-button[data-size='lg'] {
+	--close-size: 2.5rem;
+}
+.close-button-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition:
+		transform var(--duration-slow, 0.4s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+		color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/* square and butt cut the cross's ends flat. square also carries each arm half a stroke past its end. */
+.close-button[data-linecap='square'] .close-button-icon {
+	--icon-stroke-linecap: square;
+}
+.close-button[data-linecap='butt'] .close-button-icon {
+	--icon-stroke-linecap: butt;
+}
+/*
+ * The host is the hover, not only the disc. A parent that paints a larger
+ * tab (the page slide) is the same control: the pointer on the tab runs
+ * this animation, and a press on the tab is a press on the button.
+ */
+:host(:hover) .close-button {
+	color: var(--text-main);
+}
+:host(:hover) .close-button-face {
+	background: color-mix(in oklab, var(--text-main) 10%, transparent);
+}
+:host(:hover) .close-button-icon {
+	transform: rotate(90deg);
+	color: var(--color-danger);
+}
+:host(:hover) .close-button-face::after {
+	opacity: 0.08;
+}
+:host(:active) .close-button-face::after {
+	opacity: 0.1;
+	transition-duration: var(--duration-instant, 0.1s);
+}
+:host(:active) .close-button-face::before {
+	opacity: 0.16;
+	transform: scale(2.4);
+	transition:
+		transform var(--duration-base, 0.3s) var(--ease-out, ease),
+		opacity var(--duration-instant, 0.1s) linear;
+}
+:host(:active) .close-button-icon {
+	transform: rotate(180deg);
+	transition-duration: var(--duration-instant, 0.1s);
+}
+/*
+ * Iris (hoverVariant 'iris') is the core iris hover: the behavior marks the button
+ * data-iris and effects.css paints the circle in .close-button-iris. The
+ * circle is the hover, so the disc drops its wash and its frost (a blur would
+ * draw the circle's edge twice), and the cross takes the ink the core sets on
+ * the button.
+ */
+.close-button[data-iris] .close-button-face {
+	backdrop-filter: none;
+}
+:host(:hover) .close-button[data-iris] .close-button-face {
+	background: transparent;
+}
+:host(:hover) .close-button[data-iris] .close-button-face::after {
+	opacity: 0;
+}
+:host(:hover) .close-button[data-iris] .close-button-icon {
+	color: inherit;
+}
+.close-button:focus-visible {
+	outline: 1px solid var(--focus-ring-color, var(--teal));
+	outline-offset: 2px;
+}
+.close-button:focus-visible .close-button-face {
+	background: color-mix(in oklab, var(--cyan) 16%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+	.close-button,
+	.close-button-face,
+	.close-button-icon,
+	.close-button-face::before,
+	.close-button-face::after {
+		transition: none;
+	}
+	.close-button-face::before {
+		transform: none;
+		opacity: 0;
+	}
+	:host(:hover) .close-button-icon,
+	:host(:active) .close-button-icon {
+		transform: none;
+	}
+}

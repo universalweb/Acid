@@ -1,0 +1,14 @@
+/*
+ * The outlet of a modal dialog (core/partials/layerOutlet.js). It is a box
+ * out of the dialog's flow, so a part that is not defined yet takes no cell
+ * of the dialog's grid or flex; its parts open in the top layer. A dialog
+ * that takes no pointer itself must not take it from them either, so the
+ * outlet gives it back to its parts, and each part keeps its own.
+ */
+.layer-outlet {
+	position: fixed;
+	inset: 0 auto auto 0;
+	inline-size: 0;
+	block-size: 0;
+	pointer-events: auto;
+}

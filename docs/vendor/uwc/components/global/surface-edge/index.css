@@ -1,0 +1,45 @@
+/*
+ * The host covers its positioned parent. A shadow host is featureless outside
+ * :host(), so the side is read on the span. The colour is that side's border,
+ * not a filled strip: a strip is square and runs past the frame's rounded
+ * corners, and the border follows the radius. The host takes the parent's
+ * radius unless a consumer sets its own. Nothing here clips, so a focus ring,
+ * a drag preview or a fold can still leave the frame.
+ */
+:host {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+:where(:host) {
+	border-radius: inherit;
+}
+.surface-edge {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	border-style: solid;
+	border-color: transparent;
+	border-width: 0;
+	pointer-events: none;
+	transition: border-color var(--stretch-lead);
+}
+/* A tone paints the shared tone fill; a colour paints itself, over the tone.
+   A tone the map does not know paints nothing, never the text colour. */
+.surface-edge:is([data-tone], [data-color])[data-side='top'] {
+	border-block-start-width: var(--surface-edge-size, 2px);
+	border-block-start-color: var(--surface-edge-color, var(--tone-fill, transparent));
+}
+.surface-edge:is([data-tone], [data-color])[data-side='bottom'] {
+	border-block-end-width: var(--surface-edge-size, 2px);
+	border-block-end-color: var(--surface-edge-color, var(--tone-fill, transparent));
+}
+.surface-edge:is([data-tone], [data-color])[data-side='start'] {
+	border-inline-start-width: var(--surface-edge-size, 2px);
+	border-inline-start-color: var(--surface-edge-color, var(--tone-fill, transparent));
+}
+.surface-edge:is([data-tone], [data-color])[data-side='end'] {
+	border-inline-end-width: var(--surface-edge-size, 2px);
+	border-inline-end-color: var(--surface-edge-color, var(--tone-fill, transparent));
+}

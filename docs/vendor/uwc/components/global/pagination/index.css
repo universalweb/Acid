@@ -1,0 +1,29 @@
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: block;
+	--pagination-hit: var(--hit-minimum, max(2.75rem, 44px));
+}
+/*
+ * Every control is a house button, so this sheet sets only a box. The four
+ * fixed controls are icon faces and take the size through the button's own
+ * property. A page is a face with words: its host takes the minimum and the
+ * inner control fills the host.
+ */
+.pagination-nav {
+	--button-hit: var(--pagination-hit);
+}
+.pagination-page {
+	min-inline-size: var(--pagination-hit);
+	min-block-size: var(--pagination-hit);
+}
+/* The step arrows turn themselves where text runs right to left. The double chevrons are plain icons and are turned here: --inline-flow crosses the shadow root, where :dir() goes stale. */
+:is(.pagination-first, .pagination-last) {
+	--ui-button-icon-rotate: calc((1 - var(--inline-flow)) * 90deg);
+}
+.pagination-gap {
+	min-inline-size: 2rem;
+	block-size: 2rem;
+	color: var(--text-muted, rgb(255 255 255 / 0.5));
+}

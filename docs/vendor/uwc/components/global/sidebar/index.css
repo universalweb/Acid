@@ -1,0 +1,261 @@
+/*
+ * ui-sidebar is a ui-drawer preset, and the dialog's sheet lays it out: the
+ * host, the stage that holds the card off its wall, the card, the scrim, the
+ * edge strip and the one drag. This sheet keeps the sidebar's own look on the
+ * dialog's parts, read from the host's data-fit (docked, drawer or screen,
+ * which the component resolves from its kind, the viewport and the width
+ * ladder) and data-density (the density the rail shows, the ladder's fold
+ * included):
+ * - the width of each fit: --sidebar-rail-width and --sidebar-rail-slim
+ *   docked, --sidebar-width as a drawer, the whole width as the screen menu;
+ * - --sidebar-float, the gap that holds any look off its wall; float, which
+ *   also lifts the rail off the top and the bottom; and attached, which keeps
+ *   the rail on its wall, off the top and the bottom, rounded on its open
+ *   side;
+ * - the body's room under a top bar, and the close's placements in the
+ *   drawer fit.
+ * --sidebar-float inherits: a design that wants the sidebar off the wall sets
+ * it on an ancestor the sidebar and the page share, so ui-app-layout and the
+ * docs stage clear the same gap. The rail's ends and its shell are hooks a
+ * layout that owns the corners sets (ui-app-layout): --sidebar-edge-block-start
+ * and -end move a docked rail's ends, --sidebar-clearance is the room the body
+ * keeps at its top, and --sidebar-shell-radius and --sidebar-shell-shadow
+ * round and lift the docked rail as a panel. The fill is the dialog's style,
+ * glass by default, in every fit and look.
+ */
+:host {
+	--sidebar-inline-padding: var(--space-3);
+	/* Painted close chrome. Hit floor is `--close-hit-minimum` (defaults to `--hit-minimum`). */
+	--close-size: 2.25rem;
+	/* A closed card travels past the gap that holds it off its wall, so neither it nor its drop shows at the edge. */
+	--drawer-closed-gap: calc(var(--sidebar-float, 0px) + var(--space-6));
+}
+:host([data-fit='screen']) {
+	--sidebar-inline-padding: var(--space-5);
+}
+/*
+ * The docked rail is the host's fixed box, in the page under the dock (the
+ * dialog ranks a docked host, and a page that ranks the sidebar host ranks
+ * the rail). A layout that owns the corners moves its ends, and the rail's
+ * card follows them.
+ */
+:host([data-fit='docked']) {
+	--sidebar-inline-padding: 0px;
+	inset-block: var(--sidebar-edge-block-start, 0) var(--sidebar-edge-block-end, 0);
+	transition:
+		inset-block-start var(--duration-slow) var(--ease-out),
+		inset-block-end var(--duration-slow) var(--ease-out);
+}
+/* ── Card ──────────────────────────────────────────────────────────────────── */
+/*
+ * The card slides and drags the sidebar, and the dialog's style fills it. It
+ * clips nothing, so the close can sit on or past its edge and still move with
+ * it, and the body inside it pads and scrolls. Its reach is --drawer-size,
+ * which each fit sets below; a size the reader resizes to wins over it, and
+ * the screen menu reaches across the whole width (edgeSize).
+ */
+.modal {
+	--drawer-size: var(--sidebar-width, min(100dvw, 26.25rem));
+	--drawer-size-min: 0px;
+	--sidebar-body-start: var(--sidebar-clearance, var(--top-bar-clearance));
+	--sidebar-body-end: var(--space-12);
+	--drawer-body-padding: var(--sidebar-body-start) var(--sidebar-inline-padding) var(--sidebar-body-end);
+	overflow: visible;
+	cursor: var(--cursor-override, auto);
+	/* The slide keeps the clock the content inset beside it eases on, and the width follows ui-nav-rail's density fold. */
+	transition:
+		transform var(--sidebar-move-dur, var(--duration-slow)) var(--sidebar-move-ease, var(--ease-out)),
+		width var(--duration-slow) var(--ease-out);
+}
+/* Every fit starts with no wall line, corner or drop. The drawer fit and the float add theirs. */
+:host([data-placement='edge'][data-side]) dialog[data-variant] .modal {
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+:host([data-fit='docked']) .modal {
+	--drawer-size: var(--sidebar-rail-width);
+}
+/* The slim rail, docked or as an icon drawer. */
+:host([data-density='slim']) .modal {
+	--drawer-size: var(--sidebar-rail-slim);
+}
+/* The drawer floats over the content: a hairline on its open edge and a drop shadow. */
+:host([data-fit='drawer'][data-side='end']) dialog[data-variant] .modal {
+	border-inline-start: 1px solid var(--dark-divider, rgb(255 255 255 / 0.08));
+	box-shadow: var(--sidebar-shadow-right, -8px 0 24px rgb(0 0 0 / 0.35));
+}
+:host([data-fit='drawer'][data-side='start']) dialog[data-variant] .modal {
+	border-inline-end: 1px solid var(--dark-divider, rgb(255 255 255 / 0.08));
+	box-shadow: var(--sidebar-shadow-left, 8px 0 24px rgb(0 0 0 / 0.35));
+}
+/*
+ * The stage holds the card where the fit puts it, whatever the look.
+ * --sidebar-float holds a docked rail or a drawer off its wall; unset, it sits
+ * flush. The screen menu sits flush.
+ */
+:host([data-placement='edge']) dialog[data-variant] .modal-stage {
+	padding: 0;
+}
+:host(:is([data-fit='docked'], [data-fit='drawer'])[data-side='end']) dialog[data-variant] .modal-stage {
+	padding-inline-end: var(--sidebar-float, 0);
+}
+:host(:is([data-fit='docked'], [data-fit='drawer'])[data-side='start']) dialog[data-variant] .modal-stage {
+	padding-inline-start: var(--sidebar-float, 0);
+}
+/*
+ * The shell: a docked rail, and a float or attached drawer, take their
+ * corners and their lift from the shell tokens. A layout that owns the
+ * corners sets them for a docked rail (ui-app-layout), and float and attached
+ * give them their panel values below. Density owns a docked rail's width.
+ */
+:host(:is([data-fit='docked'], [data-variant='float'][data-fit='drawer'], [data-variant='attached'][data-fit='drawer'])[data-side]) dialog[data-variant] .modal {
+	border-radius: var(--sidebar-shell-radius, 0);
+	box-shadow: var(--sidebar-shell-shadow, none);
+}
+:host([data-fit='docked'][data-side]) dialog[data-variant] .modal {
+	touch-action: auto;
+}
+/*
+ * Float and attached lift the rail off the page as a rounded panel, docked or
+ * as a drawer: the card wears the dialog's panel, with the top bar's corners
+ * and the floor row's soft lift as its shell. Opening comes forward on the
+ * floor tile's slow spring; closing takes the shorter ease-in. The gap and the
+ * shell tokens are what the docked rail already reads, so a layout can still
+ * override any one of them. The screen menu stays flush.
+ */
+:host(:is([data-variant='float'], [data-variant='attached'])) {
+	--sidebar-shell-radius: var(--top-bar-radius, 0.875rem);
+	--sidebar-shell-shadow: 0 1.25rem 2.5rem -1.5rem light-dark(oklch(0.3 0.03 260 / 0.2), rgb(0 0 0 / 0.55));
+	--sidebar-move-dur: var(--duration-base);
+	--sidebar-move-ease: var(--ease-in);
+}
+:host(:is([data-variant='float'], [data-variant='attached'])[data-open]) {
+	--sidebar-move-dur: var(--duration-slower);
+	--sidebar-move-ease: var(--ease-spring-subtle);
+}
+/* Float holds the card off its wall, the top and the bottom. */
+:host([data-variant='float']) {
+	--sidebar-float: var(--space-4);
+}
+/*
+ * Attached keeps the card on its wall and holds it off the top and the
+ * bottom by --sidebar-attached-gap. Each corner is its own token, named by
+ * its side (open or wall) and its end (top or bottom): the open side rounds
+ * and the wall side meets the wall square, and a design can round any of the
+ * four.
+ */
+:host([data-variant='attached']) {
+	--sidebar-float: 0px;
+	--sidebar-attached-gap: var(--space-4);
+	--sidebar-corner-open-top: var(--sidebar-shell-radius);
+	--sidebar-corner-open-bottom: var(--sidebar-shell-radius);
+	--sidebar-corner-wall-top: 0px;
+	--sidebar-corner-wall-bottom: 0px;
+}
+:host(:is([data-variant='float'], [data-variant='attached']):is([data-fit='docked'], [data-fit='drawer'])) dialog[data-variant] .modal-stage {
+	padding-block: var(--sidebar-float, 0);
+}
+:host([data-variant='attached']:is([data-fit='docked'], [data-fit='drawer'])) dialog[data-variant] .modal-stage {
+	padding-block: var(--sidebar-attached-gap, 0);
+}
+:host([data-variant='attached']:is([data-fit='docked'], [data-fit='drawer'])[data-side='start']) dialog[data-variant] .modal {
+	border-start-start-radius: var(--sidebar-corner-wall-top, 0);
+	border-end-start-radius: var(--sidebar-corner-wall-bottom, 0);
+	border-start-end-radius: var(--sidebar-corner-open-top, 0);
+	border-end-end-radius: var(--sidebar-corner-open-bottom, 0);
+}
+:host([data-variant='attached']:is([data-fit='docked'], [data-fit='drawer'])[data-side='end']) dialog[data-variant] .modal {
+	border-start-end-radius: var(--sidebar-corner-wall-top, 0);
+	border-end-end-radius: var(--sidebar-corner-wall-bottom, 0);
+	border-start-start-radius: var(--sidebar-corner-open-top, 0);
+	border-end-start-radius: var(--sidebar-corner-open-bottom, 0);
+}
+/* A lifted drawer is the same panel: no wall hairline, the lift over the side shadow. */
+:host(:is([data-variant='float'], [data-variant='attached'])[data-fit='drawer'][data-side='end']) dialog[data-variant] .modal {
+	border: 0;
+	box-shadow: var(--sidebar-shell-shadow, none), var(--sidebar-shadow-right, -8px 0 24px rgb(0 0 0 / 0.35));
+}
+:host(:is([data-variant='float'], [data-variant='attached'])[data-fit='drawer'][data-side='start']) dialog[data-variant] .modal {
+	border: 0;
+	box-shadow: var(--sidebar-shell-shadow, none), var(--sidebar-shadow-left, 8px 0 24px rgb(0 0 0 / 0.35));
+}
+/* ── Body ──────────────────────────────────────────────────────────────────── */
+/* The body pads whether or not the slot holds anything: the rail is the sidebar's own content, ahead of the slot. */
+.modal-body {
+	padding: var(--drawer-body-padding);
+	overflow: hidden auto;
+	border-radius: inherit;
+	/* The room at the top follows a layout's bar as it docks, on the bar's own clock. */
+	transition: padding-block-start var(--duration-slow) var(--ease-out);
+}
+/* The rail scrolls itself, so the body holds it whole and keeps a short foot. */
+.modal:has(ui-nav-rail:not([hidden])) {
+	--sidebar-body-end: 0.75rem;
+}
+dialog[data-variant] .modal-body:has(> ui-nav-rail:not([hidden])) {
+	overflow-y: hidden;
+}
+.modal-body > ui-nav-rail:not([hidden]) {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	align-self: stretch;
+}
+:host(:not([data-fit='docked'])) .modal-body > ::slotted(*) {
+	inline-size: 100%;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+}
+/* ── Close ─────────────────────────────────────────────────────────────────── */
+/*
+ * The close is the card's disc, sized by the sidebar's --close-size: the
+ * close button declares one of its own, so it inherits here. A docked rail
+ * has none: the top-bar toggle and the swipe close it.
+ */
+.modal-close {
+	--close-size: inherit;
+}
+:host([data-fit='docked']) .modal-close {
+	display: none;
+}
+/*
+ * closePlacement edge or outside, in the drawer fit only. The close leaves
+ * the drawer's top, so the content moves up, and sits on or past the
+ * drawer's open edge as a knob of its own frost, --sidebar-shell-bg and
+ * --sidebar-shell-blur. It is the
+ * card's child, so it slides and drags with the drawer. It fades out as the
+ * drawer leaves, so a closing drawer does not park it at the screen edge,
+ * and fades in once the drawer has come forward.
+ */
+:host([data-fit='drawer']) dialog:is([data-close-placement='edge'], [data-close-placement='outside']) .modal {
+	--sidebar-body-start: var(--space-4);
+}
+:host([data-fit='drawer']) dialog:is([data-close-placement='edge'], [data-close-placement='outside']) .modal-close {
+	opacity: 0;
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-in, ease-in);
+}
+:host([data-fit='drawer'][data-open]) dialog:is([data-close-placement='edge'], [data-close-placement='outside']) .modal:not(.is-exiting) .modal-close {
+	opacity: 1;
+	transition: opacity var(--duration-base, 0.3s) var(--ease-out, ease) var(--duration-fast, 0.18s);
+}
+:host([data-fit='drawer']) dialog:is([data-close-placement='edge'], [data-close-placement='outside']) .modal-close::part(close) {
+	background: var(--sidebar-shell-bg, color-mix(in oklab, var(--background-body, #080a10) 88%, transparent));
+	backdrop-filter: var(--sidebar-shell-blur, blur(1.25rem));
+	box-shadow: 0 0.5rem 1.5rem light-dark(oklch(0.3 0.03 260 / 0.16), rgb(0 0 0 / 0.35));
+}
+/* edge: mostly past the open edge, a little of it still over the drawer. */
+:host([data-fit='drawer'][data-side='end']) dialog[data-close-placement='edge'] .modal-close {
+	inset-inline: 0 auto;
+	translate: -70% 0;
+}
+:host([data-fit='drawer'][data-side='start']) dialog[data-close-placement='edge'] .modal-close {
+	inset-inline: auto 0;
+	translate: 70% 0;
+}
+/* outside: past the open edge, a step clear of it, over the page. */
+:host([data-fit='drawer'][data-side='end']) dialog[data-close-placement='outside'] .modal-close {
+	inset-inline: auto calc(100% + var(--space-3));
+}
+:host([data-fit='drawer'][data-side='start']) dialog[data-close-placement='outside'] .modal-close {
+	inset-inline: calc(100% + var(--space-3)) auto;
+}

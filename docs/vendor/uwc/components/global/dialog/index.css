@@ -1,0 +1,1627 @@
+/*
+ * Host MUST generate a box. `display: contents` on a shadow host that owns a
+ * native <dialog> breaks Chromium top-layer hit-testing: the open dialog still
+ * paints and reports geometry, but elementsFromPoint / click / focus never
+ * reach it (or its slotted light DOM). Fixed inset + pointer-events:none keeps
+ * the host out of layout and out of the pointer path; the dialog re-enables
+ * hits on itself.
+ */
+/*
+ * A modal dialog and a floating one, a manual popover, show in the top layer,
+ * above everything on the page. A docked one shows in the page, so its host
+ * takes the dock's paint order: over the page, under the dock itself.
+ */
+:host {
+	display: block;
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	--dialog-closed-gap: var(--drawer-closed-gap, var(--space-6));
+	--dialog-arrow-size: 0.625rem;
+}
+:host([data-docked]) {
+	z-index: calc(var(--z-index-dock) - 10);
+}
+:host(:not([data-open], [data-trigger])) {
+	/* Closed overlay must not occupy the viewport. A PE-none inset:0 layer
+     still intercepts hits in Chromium (fall-through lands on body).
+     Open dialogs keep the host box — required for top-layer hit-testing.
+     Host data-open tracks state.open OR the native dialog.open so a stale
+     parent bag cannot display:none the host under a live showModal(). */
+	display: none;
+}
+/*
+ * A preset that draws its own trigger (hasTrigger) is that trigger in the
+ * page: the host sits inline in the flow, takes presses, and stays while the
+ * dialog is closed; the dialog still shows in the top layer. The rule ties
+ * the hide rule's (0,2,0), so a preset's own host display wins after it.
+ */
+:host([data-trigger]) {
+	display: inline-block;
+	position: static;
+	inset: auto;
+	pointer-events: auto;
+}
+/*
+ * A preset's framed trigger (.dialog-trigger): the dark fill and the popup's
+ * rim, the mono face on the small text, and micro-feedback, a spring scale on
+ * hover (1.05) and press (0.95), teal on hover and while its dialog is open.
+ * --dialog-trigger-padding-inline sets its inline room. A framework button
+ * face (data-variant) is elements-buttons.css's, and a plain trigger is the
+ * strip's below, so neither matches.
+ */
+.dialog-trigger:not([data-variant]):not([data-plain]) {
+	padding: var(--space-2) var(--dialog-trigger-padding-inline, var(--space-4));
+	background: var(--background-dark, color-mix(in oklab, var(--popup-bg) 80%, black));
+	border: 1px solid var(--popup-border, color-mix(in oklab, var(--teal) 22%, transparent));
+	border-radius: var(--radius-md);
+	color: var(--text-main);
+	font-family: var(--font-mono, 'JetBrains Mono', monospace);
+	font-size: var(--text-xs);
+	letter-spacing: 0.04em;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		transform var(--duration-fast) var(--ease-spring-subtle),
+		border-color var(--duration-fast) var(--ease-out, ease),
+		color var(--duration-fast) var(--ease-out, ease),
+		background var(--duration-fast) var(--ease-out, ease);
+}
+.dialog-trigger:not([data-variant]):not([data-plain]):is(:hover, [aria-expanded='true']) {
+	border-color: var(--teal, var(--cyan));
+	color: var(--teal, var(--cyan));
+}
+.dialog-trigger:not([data-variant]):not([data-plain]):hover {
+	transform: scale(1.05);
+}
+.dialog-trigger:not([data-variant]):not([data-plain]):active {
+	transform: scale(0.95);
+}
+.dialog-trigger:not([data-variant]):not([data-plain]):focus-visible {
+	outline: none;
+	border-color: var(--focus-ring-color, var(--cyan));
+	box-shadow: 0 0 0 2px color-mix(in oklab, var(--focus-ring-color, var(--cyan)) 45%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+	.dialog-trigger:not([data-variant]):not([data-plain]) {
+		transition:
+			border-color var(--duration-fast) ease,
+			color var(--duration-fast) ease,
+			background var(--duration-fast) ease;
+	}
+	.dialog-trigger:not([data-variant]):not([data-plain]):is(:hover, :active) {
+		transform: none;
+	}
+}
+/*
+ * A plain trigger (plainTrigger). The slotted face is the whole look: an icon,
+ * a chip, a gauge. The button keeps focus, Enter and Space, and
+ * aria-expanded, and drops the chrome a trigger draws (padding, border, fill,
+ * hover scale). It fills the host's inline size, so a block host gives a
+ * full-width face. The button selector outranks a preset's trigger class on
+ * each state.
+ */
+button[data-plain],
+button[data-plain]:is(:hover, :active, :focus-visible, [aria-expanded='true']) {
+	inline-size: 100%;
+	padding: 0;
+	background: none;
+	border: 0;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-align: start;
+	transform: none;
+}
+.modal {
+	--modal-bar-height: 2.75rem;
+	--modal-bar-width: 15rem;
+	/*
+   * The corner of whatever lies inside the card's 1px border: the bar, the
+   * foot and the edge. CONCENTRIC, not equal: one pixel tighter than the
+   * card's own curve. A maximized card zeroes it here, and each reader
+   * resolves it from the card, so they square off together.
+   */
+	--modal-inner-radius: calc(var(--radius-lg, 12px) - 1px);
+	/* The grips are the shared ones (core/partials/window-grips.css). The
+     modal's own names set them; unset, each falls back to the shared size. */
+	--window-grip-edge: var(--modal-grip-edge);
+	--window-grip-corner: var(--modal-grip-corner);
+	/* The card is the frame, so a ui-section anywhere in it is a column: it
+     paints and pads nothing, and fills the body, wherever the modal sits in
+     the page. A band's gutter and measure would double the body's padding. */
+	--section-inside: 1;
+	box-sizing: border-box;
+	margin: auto;
+	/* The card centres. A host that sets --modal-inset-block-start hangs it that
+     far below the top instead, so a card whose content grows or shrinks keeps
+     its top edge still. */
+	margin-block-start: var(--modal-inset-block-start, auto);
+	padding: 0;
+	border-radius: var(--radius-lg, 12px);
+	color: var(--popup-text);
+	box-shadow: var(--modal-shadow,
+	0 24px 64px rgb(0 0 0 / 0.6),
+	0 0 0 1px color-mix(in oklab, var(--teal) 8%, transparent));
+	max-width: var(--ui-modal-max-width, min(640px, calc(100vw - 32px)));
+	/* `100dvh` accounts for mobile browser chrome (URL bar showing/hiding)
+     where `100vh` either reports the largest possible value and clips, or
+     locks to the initial value and leaves dead space. `100dvh` shrinks the
+     ceiling so the modal never extends past the visible viewport. */
+	max-height: var(--ui-modal-max-height, calc(100dvh - 32px));
+	overflow: hidden;
+	position: relative;
+	/* Host is pointer-events:none — re-enable hits on the dialog surface. */
+	display: flex;
+	flex-direction: column;
+	pointer-events: auto;
+	opacity: 1;
+	transform: scale(1) translateY(0);
+	transform-origin: center;
+	/* Where the user moved the window, from its centred place. The translate
+     property, not transform: the open and close motion own transform. */
+	translate: var(--modal-offset-x, 0) var(--modal-offset-y, 0);
+	will-change: transform, translate, opacity;
+	/* The card's box changes at once: the modal morphs it between the boxes
+     (the core box morph), so the size the frame reads is always the real
+     one. Only the minimized strip below eases its size, between content-sized
+     (auto) and its lengths. */
+	interpolate-size: allow-keywords;
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease),
+		transform var(--duration-slow, 0.4s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+		overlay var(--duration-fast, 0.18s) var(--ease-out, ease) allow-discrete,
+		display var(--duration-fast, 0.18s) var(--ease-out, ease) allow-discrete;
+	anchor-name: --dialog-card;
+}
+/*
+ * The card's rim and its fill. The arrow of a card beside its anchor
+ * (.modal-arrow) stands beside the card and wears both, so the rim runs on
+ * round its tip.
+ *
+ * The opaque fill is SCOPED so `style: 'glass'` can replace it. `.glass` lives
+ * in uwc.util, the last cascade layer, so it already outranks anything declared
+ * here — but leaving an unconditional `background` on `.modal` would still make
+ * two rules claim the same surface, and the next person to read it cannot tell
+ * which one wins. `:not(.glass)` makes the handover explicit instead.
+ */
+:is(.modal, .modal-arrow) {
+	border: 1px solid var(--popup-border, color-mix(in oklab, var(--teal) 22%, transparent));
+}
+:is(.modal, .modal-arrow):not(.glass) {
+	background: var(--popup-bg);
+	backdrop-filter: var(--popup-glass-blur);
+}
+/*
+ * The card's parts as one root (#built), which a lazy dialog builds as it
+ * opens. It has no box, so the edge, the bar, the body, the foot and the grips
+ * are still the card's own flex items and positioned children, and a part that
+ * inherits the card's round gets it through the root.
+ */
+.modal-built {
+	display: contents;
+	border-radius: inherit;
+}
+/*
+ * The dialog is the top-layer box: full viewport, no paint. The scrim is
+ * ui-backdrop; the card is .modal; both sit in the stage. pointer-events stay
+ * off the box so a floating dialog does not catch the page. Open as a modal
+ * ([open]) or floating (:popover-open) is the only place display is set, so a
+ * closed dialog keeps the UA display:none.
+ *
+ * The UA gives a modal dialog and a popover overflow: auto, so a window moved
+ * past the view made this box scroll under a wheel, and the window jumped.
+ * clip makes it no scroller at all: no wheel, key or focus move scrolls it.
+ */
+dialog.modal-layer {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	box-shadow: none;
+	inline-size: 100%;
+	block-size: 100%;
+	max-inline-size: none;
+	max-block-size: none;
+	overflow: clip;
+	pointer-events: none;
+	transition:
+		overlay var(--duration-fast, 0.18s) var(--ease-out, ease) allow-discrete,
+		display var(--duration-fast, 0.18s) var(--ease-out, ease) allow-discrete;
+}
+dialog.modal-layer:is([open], :popover-open) {
+	display: flex;
+}
+/*
+ * The exit above keeps the closed dialog painted a moment, where a host that
+ * hides cuts it short. A trigger's host stays on the page, so that moment
+ * would paint the card after its leave pose is gone. Here the dialog leaves
+ * the top layer as it closes: the card's leave has played by then.
+ */
+:host([data-trigger]) dialog.modal-layer {
+	transition: none;
+}
+dialog.modal-layer::backdrop {
+	background: transparent;
+}
+/*
+ * The stage fills the dialog and centres the card. It is the box the window
+ * takes the whole screen in, because a dialog can never be the fullscreen
+ * element, and it already fills the dialog, so going on the whole screen
+ * moves nothing: the card grows into it as it maximizes. As the page's own
+ * screen (core/dom/fullscreen.js) it is a manual popover, so the UA popover
+ * look (the Canvas fill and text, its own scroll) is undone here, and its
+ * backdrop is clear on both paths, where the platform's is black. Like the
+ * dialog it takes no pointer: the card and the scrim take their own.
+ */
+.modal-stage {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 0;
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	overflow: visible;
+	pointer-events: none;
+}
+.modal-stage::backdrop {
+	background: transparent;
+}
+.modal-body {
+	/* The body is a ui-scroll-area. Two-part behavior:
+     1. When content fits inside the modal's `max-height`, the body is
+        sized to its content (no `flex-grow` → no stretching into empty
+        flex space). The dialog's `height: fit-content` (UA default) then
+        shrink-wraps around it, so the modal stays content-sized and the
+        backdrop reveals real space above/below — the modal looks
+        properly *centered* on tall viewports.
+     2. When content is taller than the modal's `max-height`, the body
+        shrinks (`flex-shrink: 1` + `min-height: 0` to override flex's
+        default `min-height: auto`) to fit inside the capped modal, and
+        its scroll area scrolls the overflow.
+     The room around the content is the dialog content inset: three
+     lengths this sheet sets for each way the card is drawn, which the
+     scroll area pads inside its scrolling box (bodyScroll), so the room
+     scrolls with the content and a field reached by Tab lands clear of
+     it. Media that runs to the card's edges takes bleed (below). */
+	flex: 0 1 auto;
+	min-height: 0;
+	--dialog-body-padding-inline: var(--modal-body-padding-inline, var(--dialog-content-padding, var(--space-5)));
+	--dialog-body-padding-block-end: var(--modal-body-padding-block-end, var(--dialog-content-padding, var(--space-5)));
+}
+.modal:not(.has-bar) .modal-body {
+	--dialog-body-padding-block-start: var(--modal-body-padding-block-start, var(--dialog-content-padding, var(--space-5)));
+}
+/* Window bar — ui-window-title-bar owns frost/heading/layout. This sheet only
+   pins it to the dialog top when `.has-bar` is set (a control or a title
+   exists), so a plain content modal shows no phantom bar. Body top padding
+   (below) is the SINGLE source of top clearance. */
+.modal:not(.has-bar) ui-window-title-bar {
+	display: none;
+}
+/* The bar is laid over the card and adds no width to it, so a short body would
+   leave the window narrower than its own controls. The floor is the width a
+   minimized window keeps. */
+.modal.has-bar {
+	min-inline-size: min(var(--modal-bar-width), 100%);
+}
+.modal.has-bar ui-window-title-bar {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: 0;
+	z-index: 3;
+	/*
+   * CONCENTRIC, not equal. The bar sits INSIDE the dialog's 1px border, so its
+   * corner is one pixel closer to the centre than the dialog's own. Handing it
+   * the same --radius-lg drew a 14px curve inside a 13px one: the bar's corner
+   * bulged past the parent's curve, overflow:hidden sliced the bulge off, and
+   * the result read as a square corner escaping a rounded box. The value is
+   * read from the card, so a maximized card's 0 reaches it.
+   */
+	--window-title-bar-radius: var(--modal-inner-radius);
+}
+.modal.has-bar .modal-body {
+	/* Single source of bar clearance for normal modals. A modal whose content
+     paints its OWN full-height background (e.g. the settings tabs sidebar) sets
+     --modal-body-pad-top:0 and insets its inner areas instead, so the background
+     flows up under the frosted bar seamlessly rather than starting below a gap.
+     The clearance is the bar's measured height (--modal-head-height, written by
+     the modal), so a heading that wraps keeps the body clear; the bar's own
+     height stands in until the measure lands, and they agree on one line. The
+     content scrolls up under the bar's frost, and a field reached by Tab
+     stops clear of it. */
+	--dialog-body-padding-block-start: var(--modal-body-pad-top, calc(var(--modal-head-height, var(--modal-bar-height)) + var(--space-5)));
+}
+/*
+ * headStyle clear: the bar sits above the body in the card's column, on the
+ * card's own fill (the bar's style clear), and nothing scrolls under it. The
+ * body keeps the plain top inset, as with no bar, and under bleed none.
+ */
+.modal.has-bar[data-head='clear'] ui-window-title-bar {
+	position: relative;
+	flex: none;
+}
+.modal.has-bar[data-head='clear'] .modal-body {
+	--dialog-body-padding-block-start: var(--modal-body-padding-block-start, var(--dialog-content-padding, var(--space-5)));
+}
+/*
+ * Footer bar: ui-window-footer-bar at the card's foot, in the window bar's
+ * glass. It stays in the flow, so the card is as wide as its controls and a
+ * maximized or resized card keeps it on its bottom edge. It then rises its
+ * own measured height (--modal-foot-height, written by the modal) over the
+ * body, and the body keeps that much room under its content: the content
+ * scrolls under the frost and its last line still clears the bar. Before
+ * the measure lands the bar sits under the body, and the card's height is
+ * the same either way, so the measure never moves the card. The bar owns its
+ * fill, frost, hairline, corner and clip; the card hands it the body's inset
+ * and its inner corner, so the bar is concentric with the card.
+ */
+.modal-foot {
+	position: relative;
+	z-index: 3;
+	flex: none;
+	margin-block-start: calc(-1 * var(--modal-foot-height, 0px));
+	--window-footer-bar-padding-block: var(--modal-foot-padding-block, var(--surface-header-padding-block));
+	--window-footer-bar-padding-inline: var(--modal-foot-padding-inline, var(--dialog-content-padding, var(--space-5)));
+	--window-footer-bar-radius: var(--modal-inner-radius);
+}
+:host([data-footer]) .modal-body {
+	--dialog-body-padding-block-end: var(
+		--modal-body-pad-bottom, calc(var(--modal-foot-height, 0px) + var(--modal-body-padding-block-end, var(--dialog-content-padding, var(--space-5))))
+	);
+}
+/*
+ * A body that fills (bodyFills) is a column the card's size. What it holds
+ * fills it and scrolls itself, and only what runs past the column scrolls it.
+ * It pads its own box while it holds something: the body's room, or
+ * --drawer-body-padding, one shorthand. The foot sits under it in the card's
+ * flow, never raised over it, so the column keeps no room for the foot.
+ */
+.modal-body[data-body='fill'] {
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+}
+:host([data-has-body]) .modal-body[data-body='fill'] {
+	padding: var(--drawer-body-padding, var(--dialog-body-padding-block-start) var(--dialog-body-padding-inline) var(--dialog-body-padding-block-end));
+}
+:host([data-footer]) .modal-body[data-body='fill'] {
+	--dialog-body-padding-block-end: var(--modal-body-padding-block-end, var(--dialog-content-padding, var(--space-5)));
+}
+.modal-body[data-body='fill'] + .modal-foot {
+	margin-block-start: 0;
+}
+/*
+ * bleed: the body pads nothing, so media runs to the card's sides and to its
+ * foot. Its scroll area keeps no room of its own (bodyScroll), so media sized
+ * to the body fills the scrolling box. A bar keeps its room on the body's own
+ * box, the window bar's measured height and the footer bar's, so the media
+ * starts under the window bar, never behind its frost, and ends over the
+ * footer bar.
+ */
+.modal[data-bleed].has-bar .modal-body {
+	padding-block-start: var(--modal-head-height, var(--modal-bar-height));
+}
+:host([data-footer]) .modal[data-bleed] .modal-body {
+	padding-block-end: var(--modal-foot-height, 0);
+}
+.modal[data-bleed][data-head='clear'] .modal-body {
+	padding-block-start: 0;
+}
+/*
+ * Placement. The dialog writes data-placement and data-side on the host, and
+ * this sheet lays the card out. center is the middle of the stage. top hangs
+ * the card --modal-inset-block-start below the top, so a card whose content
+ * grows or shrinks keeps its top edge still. edge sets it along one side of
+ * the view, --space-4 in from it and --dialog-size deep, as a drawer's panel
+ * sits; the side holds it, so a place from another placement waits. The size
+ * key writes --dialog-size on the card; unset, a page's --drawer-size or
+ * 24rem. The stage is the query container there, so the card's bounds are
+ * lengths the engine resolves to px, which a resize from the inner edge reads.
+ * over and anchor put it at the place the dialog measured from its anchor
+ * (--dialog-anchor-top and --dialog-anchor-left on the card), over at least
+ * as wide as the anchor. A maximized window fills the view whatever its
+ * placement, so every rule here leaves it alone.
+ */
+:host([data-placement='top']:not([data-window='maximized'])) .modal {
+	--dialog-inset-top: var(--modal-inset-block-start, clamp(1rem, 15dvh, 8rem));
+	margin-block-start: var(--dialog-inset-top);
+	max-height: var(--ui-modal-max-height, calc(100dvh - var(--dialog-inset-top) - 1rem));
+}
+:host([data-placement='edge']) .modal-stage {
+	container-type: size;
+}
+:host([data-placement='edge']:not([data-window='maximized'])) .modal-stage {
+	padding: var(--space-4);
+}
+:host([data-placement='edge'][data-side='start']) .modal-stage {
+	justify-content: flex-start;
+}
+:host([data-placement='edge'][data-side='end']) .modal-stage {
+	justify-content: flex-end;
+}
+:host([data-placement='edge'][data-side='block-start']) .modal-stage {
+	align-items: flex-start;
+}
+:host([data-placement='edge'][data-side='block-end']) .modal-stage {
+	align-items: flex-end;
+}
+:host([data-placement='edge'][data-window='normal'][data-side='start']) .modal,
+:host([data-placement='edge'][data-window='normal'][data-side='end']) .modal {
+	width: var(--dialog-size, var(--drawer-size, 24rem));
+	min-width: min(var(--dialog-size-min, var(--drawer-size-min, 16rem)), 100cqi);
+	max-width: 100cqi;
+	height: 100%;
+	max-height: 100%;
+}
+:host([data-placement='edge'][data-window='normal'][data-side='block-start']) .modal,
+:host([data-placement='edge'][data-window='normal'][data-side='block-end']) .modal {
+	width: 100%;
+	max-width: 100%;
+	height: var(--dialog-size, var(--drawer-size, 24rem));
+	min-height: min(var(--dialog-size-min, var(--drawer-size-min, 16rem)), 100cqb);
+	max-height: 100cqb;
+}
+/*
+ * The inner edge of a resizable card at the edge: a strip along the edge that
+ * faces the page, the window frame's grip of that side (data-grip, physical).
+ * At rest it draws nothing, so the card's own rim is the edge. Under the
+ * pointer, in focus or held, an accent line grows out from the middle of that
+ * edge on the lead clock and folds back on the trail clock. It sits above the
+ * bar, as the frame's grips do.
+ */
+.modal-resize {
+	--resize-fold: 1 0.3;
+	position: absolute;
+	z-index: 4;
+	touch-action: none;
+	outline: none;
+}
+.modal-resize:is([data-grip='w'], [data-grip='e']) {
+	top: 0;
+	bottom: 0;
+	inline-size: var(--space-3);
+	cursor: var(--cursor-override, var(--cursor-ew-resize));
+}
+.modal-resize:is([data-grip='n'], [data-grip='s']) {
+	--resize-fold: 0.3 1;
+	left: 0;
+	right: 0;
+	block-size: var(--space-3);
+	cursor: var(--cursor-override, var(--cursor-ns-resize));
+}
+.modal-resize[data-grip='w'],
+.modal-resize[data-grip='w']::before {
+	left: 0;
+}
+.modal-resize[data-grip='e'],
+.modal-resize[data-grip='e']::before {
+	right: 0;
+}
+.modal-resize[data-grip='n'],
+.modal-resize[data-grip='n']::before {
+	top: 0;
+}
+.modal-resize[data-grip='s'],
+.modal-resize[data-grip='s']::before {
+	bottom: 0;
+}
+.modal-resize::before {
+	content: '';
+	position: absolute;
+	border-radius: var(--radius-pill, 999px);
+	background: var(--cyan, var(--teal));
+	opacity: 0;
+	scale: var(--resize-fold);
+	transition:
+		opacity var(--stretch-trail),
+		scale var(--stretch-trail);
+}
+.modal-resize:is([data-grip='w'], [data-grip='e'])::before {
+	top: var(--radius-lg, 12px);
+	bottom: var(--radius-lg, 12px);
+	inline-size: 2px;
+}
+.modal-resize:is([data-grip='n'], [data-grip='s'])::before {
+	left: var(--radius-lg, 12px);
+	right: var(--radius-lg, 12px);
+	block-size: 2px;
+}
+.modal-resize:is(:hover, :focus-visible)::before,
+:host([data-dragging]) .modal-resize::before {
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-lead);
+}
+.modal-resize:focus-visible::before {
+	box-shadow: 0 0 0 3px color-mix(in oklab, var(--cyan, var(--teal)) 35%, transparent);
+}
+:host([data-placement='edge'][data-window='normal']) .modal-body {
+	flex: 1 1 auto;
+}
+/*
+ * The edge's motion: the card slides in from its side and back out. Its
+ * closed pose is past its side by its own size and --dialog-closed-gap, where
+ * the enter starts (@starting-style) and the leave ends (is-exiting), a touch
+ * translucent, both on the slow ease-out. --inline-flow turns an inline side
+ * in a right-to-left page. A drag writes the same pose inline (closedPose in
+ * edge.js), so a release lands where the leave does. A page closes along its
+ * own path instead (below), so these rules leave it out.
+ */
+:host([data-placement='edge'][data-side='end']) .modal {
+	--dialog-closed: translateX(calc(var(--inline-flow) * (100% + var(--dialog-closed-gap))));
+}
+:host([data-placement='edge'][data-side='start']) .modal {
+	--dialog-closed: translateX(calc(var(--inline-flow) * (-100% - var(--dialog-closed-gap))));
+}
+:host([data-placement='edge'][data-side='block-start']) .modal {
+	--dialog-closed: translateY(calc(-100% - var(--dialog-closed-gap)));
+}
+:host([data-placement='edge'][data-side='block-end']) .modal {
+	--dialog-closed: translateY(calc(100% + var(--dialog-closed-gap)));
+}
+:host([data-placement='edge']) .modal,
+:host([data-placement='edge']) dialog:not([data-variant='page']) .modal.is-exiting {
+	transition:
+		transform var(--duration-slow, 0.4s) var(--ease-out, ease),
+		opacity var(--duration-base, 0.3s) var(--ease-out, ease),
+		overlay var(--duration-slow, 0.4s) var(--ease-out, ease) allow-discrete,
+		display var(--duration-slow, 0.4s) var(--ease-out, ease) allow-discrete;
+}
+:host([data-placement='edge']) dialog:not([data-variant='page']) .modal.is-exiting {
+	opacity: 0.92;
+	transform: var(--dialog-closed);
+}
+@starting-style {
+	:host([data-animate-open][data-placement='edge']:not([data-growing])) dialog.modal-layer:not([data-variant='page']):is([open], :popover-open) .modal {
+		opacity: 0.92;
+		transform: var(--dialog-closed);
+	}
+}
+/*
+ * panel: the card held off its side by the stage's --space-4, as an edge
+ * sheet sits: the larger round, and a drop that is soft and cool on paper
+ * and deep on a dark ground. Its fill is the style's.
+ */
+:host([data-placement='edge']) .modal {
+	margin: 0;
+	translate: 0 0;
+	--dialog-drop-color: var(--drawer-drop-color, light-dark(oklch(0.3 0.03 260 / 0.18), rgb(0 0 0 / 0.45)));
+	--modal-inner-radius: calc(var(--radius-xl, 1.125rem) - 1px);
+	border-radius: var(--radius-xl, 1.125rem);
+	box-shadow:
+		0 24px 64px var(--dialog-drop-color),
+		inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
+}
+/* plain and page sit on their wall, so the stage holds them off nothing. */
+:host([data-placement='edge']) dialog:is([data-variant='plain'], [data-variant='page']) .modal-stage {
+	padding: 0;
+}
+/*
+ * plain: flush to its wall along the whole side, square, with a rim on the
+ * edge that faces the page and the drop under it.
+ */
+:host([data-placement='edge']) dialog[data-variant='plain'] .modal {
+	--dialog-rim: 1px solid var(--popup-border, color-mix(in oklab, var(--teal) 26%, transparent));
+	--modal-inner-radius: 0px;
+	border: 0;
+	border-radius: 0;
+	box-shadow: var(--modal-shadow, 0 0 64px var(--dialog-drop-color));
+}
+:host([data-placement='edge'][data-side='end']) dialog[data-variant='plain'] .modal {
+	border-inline-start: var(--dialog-rim);
+}
+:host([data-placement='edge'][data-side='start']) dialog[data-variant='plain'] .modal {
+	border-inline-end: var(--dialog-rim);
+}
+:host([data-placement='edge'][data-side='block-start']) dialog[data-variant='plain'] .modal {
+	border-block-end: var(--dialog-rim);
+}
+:host([data-placement='edge'][data-side='block-end']) dialog[data-variant='plain'] .modal {
+	border-block-start: var(--dialog-rim);
+}
+/*
+ * floor: the card is a column that paints nothing, with room around and
+ * between its parts. The bar floats as glass of its own (data-head float) and
+ * casts no drop, and the body and the foot pad nothing: what they hold paints
+ * itself, its shadows included. The body is the column that fills
+ * (bodyFills), so it clips nothing, and its pieces sit --space-4 apart.
+ */
+:host([data-placement='edge']) dialog[data-variant='floor'] .modal {
+	gap: var(--space-4);
+	padding: var(--space-4);
+	border: 0;
+	background: transparent;
+	backdrop-filter: none;
+	box-shadow: none;
+	opacity: 1;
+	overflow: visible;
+}
+.modal.has-bar[data-head='float'] ui-window-title-bar {
+	position: relative;
+	flex: none;
+	--window-bar-bg: var(--popup-glass-bg);
+	--modal-bar-shadow: none;
+}
+:host([data-placement='edge']) dialog[data-variant='floor'] .modal-body {
+	gap: var(--space-4);
+	overflow: visible;
+	--dialog-body-padding-block-start: 0px;
+	--dialog-body-padding-inline: 0px;
+	--dialog-body-padding-block-end: 0px;
+	--drawer-body-padding: 0;
+}
+:host([data-placement='edge']) dialog[data-variant='floor'] .modal-foot {
+	margin-block-start: 0;
+	border-block-start: 0;
+	--window-footer-bar-padding-block: 0;
+	--window-footer-bar-padding-inline: 0;
+}
+/*
+ * centerContent: the body runs as tall as its content and sits in the middle
+ * of the card while it fits. Taller, it shrinks to the card, the margins
+ * fall to nothing and it scrolls from the top, so nothing is cut above.
+ */
+:host([data-placement='edge']) dialog[data-center-content] .modal-body {
+	flex: 0 1 auto;
+	margin-block: auto;
+}
+/*
+ * page: a document over the view that leaves a rail of the page behind on
+ * the far side. The slot is the page, so a ui-section in it is a page band,
+ * and the body pads nothing. The page holds its wall and runs --dialog-size
+ * along its side, else the view less the rail. Its close is the tab, hung off
+ * its leading edge into the rail, so the card does not clip. Every closed
+ * value is a function of --page-closed (core properties.css): 0 while it
+ * shows, 1 where the enter starts and the leave ends, so the transitions and
+ * a drag trace one path. The arrival comes forward on the slower spring and
+ * the way back is the shorter ease-in. --page-fill is the page's fill,
+ * resolved once for the card, the strips that cover its spring and the tab.
+ */
+:host([data-placement='edge']) dialog[data-variant='page'] {
+	--page-fill: var(--dialog-page, var(--drawer-page, var(--background-panel, var(--background-body))));
+}
+:host([data-placement='edge']) dialog[data-variant='page'] .modal {
+	--section-inside: 0;
+	--page-closed: 0;
+	--page-tab: var(--dialog-page-tab, var(--drawer-page-tab, 5rem));
+	--page-rail-size: var(--dialog-page-rail, var(--drawer-page-rail, 8rem));
+	--page-tab-share: var(--page-tab);
+	--modal-inner-radius: 0px;
+	border: 0;
+	border-radius: 0;
+	background: var(--page-fill);
+	backdrop-filter: none;
+	box-shadow: none;
+	opacity: calc(1 - var(--page-closed));
+	overflow: visible;
+	scale: calc(1 - 0.04 * var(--page-closed));
+	transition:
+		transform var(--duration-slower, 0.7s) var(--ease-spring-subtle, cubic-bezier(0.34, 1.3, 0.64, 1)),
+		scale var(--duration-slower, 0.7s) var(--ease-spring-subtle, cubic-bezier(0.34, 1.3, 0.64, 1)),
+		opacity var(--duration-slow, 0.4s) var(--ease-out, ease),
+		overlay var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete,
+		display var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete;
+}
+:host([data-placement='edge']) dialog[data-variant='page'] .modal.is-exiting {
+	--page-closed: 1;
+	transition:
+		transform var(--duration-base, 0.3s) var(--ease-in, ease-in),
+		scale var(--duration-base, 0.3s) var(--ease-in, ease-in),
+		opacity var(--duration-fast, 0.18s) var(--ease-in, ease-in),
+		overlay var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete,
+		display var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete;
+}
+@starting-style {
+	:host([data-animate-open][data-placement='edge']:not([data-growing])) dialog.modal-layer[data-variant='page']:is([open], :popover-open) .modal {
+		--page-closed: 1;
+	}
+}
+:host([data-placement='edge'][data-window='normal']:is([data-side='start'], [data-side='end'])) dialog[data-variant='page'] .modal {
+	width: var(--dialog-size, var(--drawer-size, calc(100cqi - var(--page-rail-size))));
+}
+:host([data-placement='edge'][data-window='normal']:is([data-side='block-start'], [data-side='block-end'])) dialog[data-variant='page'] .modal {
+	height: var(--dialog-size, var(--drawer-size, calc(100cqb - var(--page-rail-size))));
+}
+/*
+ * The page keeps a strip along its leading edge as deep as the part of the tab
+ * over it: the tab less what hangs into the rail. Edge and inside set the tab
+ * over the page, and so does a rail narrower than the tab, so the caller's
+ * content never runs under the tab, at any closeAlign. --dialog-page-room or
+ * --drawer-page-room sets the strip, 0 for content that runs under the tab.
+ * A margin's percentage is of the inline run, the page's run on an inline
+ * side, as in the tab's insets; a block side reads its rail from the size.
+ */
+:host([data-placement='edge']) dialog[data-variant='page'] .modal-body {
+	--dialog-body-padding-block-start: 0px;
+	--dialog-body-padding-inline: 0px;
+	--dialog-body-padding-block-end: 0px;
+	--drawer-body-padding: 0;
+	--page-rail: max(0px, 100cqi - 100%);
+	--page-room: var(--dialog-page-room, var(--drawer-page-room, calc(var(--page-tab) - min(var(--page-tab-share), var(--page-rail)))));
+}
+:host([data-placement='edge']:is([data-side='block-start'], [data-side='block-end'])) dialog[data-variant='page'] .modal-body {
+	--page-rail: max(0px, 100cqb - var(--dialog-size, var(--drawer-size, calc(100cqb - var(--page-rail-size)))));
+}
+:host([data-placement='edge'][data-side='end']) dialog[data-variant='page'] .modal-body {
+	margin-inline-start: var(--page-room);
+}
+:host([data-placement='edge'][data-side='start']) dialog[data-variant='page'] .modal-body {
+	margin-inline-end: var(--page-room);
+}
+:host([data-placement='edge'][data-side='block-start']) dialog[data-variant='page'] .modal-body {
+	margin-block-end: var(--page-room);
+}
+:host([data-placement='edge'][data-side='block-end']) dialog[data-variant='page'] .modal-body {
+	margin-block-start: var(--page-room);
+}
+:host([data-placement='edge']) dialog[data-variant='page'] .modal-foot {
+	border-block-start: 0;
+}
+/* The slide and the drop face the rail, turned by --inline-flow in a right-to-left page. */
+:host([data-placement='edge'][data-side='end']) dialog[data-variant='page'] .modal {
+	transform: translateX(calc(var(--inline-flow) * var(--page-closed) * (100% + var(--page-tab))));
+	box-shadow: calc(var(--inline-flow) * -1.5rem) 0 3rem -1.25rem var(--dialog-drop-color);
+}
+:host([data-placement='edge'][data-side='start']) dialog[data-variant='page'] .modal {
+	transform: translateX(calc(var(--inline-flow) * var(--page-closed) * (-100% - var(--page-tab))));
+	box-shadow: calc(var(--inline-flow) * 1.5rem) 0 3rem -1.25rem var(--dialog-drop-color);
+}
+:host([data-placement='edge'][data-side='block-start']) dialog[data-variant='page'] .modal {
+	transform: translateY(calc(var(--page-closed) * (-100% - var(--page-tab))));
+	box-shadow: 0 1.5rem 3rem -1.25rem var(--dialog-drop-color);
+}
+:host([data-placement='edge'][data-side='block-end']) dialog[data-variant='page'] .modal {
+	transform: translateY(calc(var(--page-closed) * (100% + var(--page-tab))));
+	box-shadow: 0 -1.5rem 3rem -1.25rem var(--dialog-drop-color);
+}
+/*
+ * The open spring peaks at 1.03, so the page travels about 3% of its run past
+ * its wall. A strip of the page's fill a little past that hangs off the wall
+ * edge: at rest it sits off the screen, and on the bounce it fills the gap the
+ * overshoot would open, so the page never looks narrower than the wall.
+ */
+:host([data-placement='edge']) dialog[data-variant='page'] .modal::after {
+	content: '';
+	position: absolute;
+	background: var(--page-fill);
+	pointer-events: none;
+}
+:host([data-placement='edge'][data-side='end']) dialog[data-variant='page'] .modal::after {
+	inset-block: 0;
+	inset-inline-start: 100%;
+	inline-size: calc((100% + var(--page-tab)) * 0.036);
+}
+:host([data-placement='edge'][data-side='start']) dialog[data-variant='page'] .modal::after {
+	inset-block: 0;
+	inset-inline-end: 100%;
+	inline-size: calc((100% + var(--page-tab)) * 0.036);
+}
+:host([data-placement='edge'][data-side='block-end']) dialog[data-variant='page'] .modal::after {
+	inset-inline: 0;
+	inset-block-start: 100%;
+	block-size: calc((100% + var(--page-tab)) * 0.036);
+}
+:host([data-placement='edge'][data-side='block-start']) dialog[data-variant='page'] .modal::after {
+	inset-inline: 0;
+	inset-block-end: 100%;
+	block-size: calc((100% + var(--page-tab)) * 0.036);
+}
+/*
+ * The tab hangs off the page's leading edge into the rail by --page-tab-out,
+ * never past the rail, so a narrow rail draws it in toward the page and a
+ * page with no rail holds it inside. In its own insets 100% is the page's
+ * run, so the rail reads true however the page is sized. It is a solid of
+ * the accent, so the mark reads the page's ground; its iris opens the page's
+ * fill over it and the mark takes the accent. A touch drag on it carries the
+ * page, so the browser takes no pan from it.
+ */
+.modal-page-tab {
+	--page-rail: max(0px, 100cqi - 100%);
+	--page-tab-out: min(var(--page-tab-share), var(--page-rail));
+	--page-tab-fill: var(--dialog-page-close, var(--drawer-page-close, var(--cyan, var(--teal))));
+	--text-main: var(--background-body);
+	--text-muted: var(--background-body);
+	--iris-fill: var(--page-fill);
+	--iris-ink: var(--page-tab-fill);
+	--close-size: 3rem;
+	--close-face-fill: transparent;
+	position: absolute;
+	z-index: 4;
+	display: grid;
+	place-items: center;
+	inline-size: var(--page-tab);
+	block-size: var(--page-tab);
+	background: var(--page-tab-fill);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	touch-action: none;
+}
+.modal-page-tab::part(close) {
+	inline-size: 100%;
+	block-size: 100%;
+	display: grid;
+	place-items: center;
+	border-radius: 0;
+}
+:host([data-side='end']) .modal-page-tab {
+	inset-block-start: 0;
+	inset-inline-start: calc(-1 * var(--page-tab-out));
+}
+:host([data-side='start']) .modal-page-tab {
+	inset-block-start: 0;
+	inset-inline-end: calc(-1 * var(--page-tab-out));
+}
+:host([data-side='block-start']) .modal-page-tab {
+	inset-inline-start: 0;
+	inset-block-end: calc(-1 * var(--page-tab-out));
+}
+:host([data-side='block-end']) .modal-page-tab {
+	inset-inline-start: 0;
+	inset-block-start: calc(-1 * var(--page-tab-out));
+}
+:host(:is([data-side='block-start'], [data-side='block-end'])) .modal-page-tab {
+	--page-rail: max(0px, 100cqb - 100%);
+}
+/* closePlacement: how much of the tab may hang into the rail. outside hangs all of it, edge half across the leading edge, inside none. */
+:host([data-placement='edge']) dialog[data-variant='page'][data-close-placement='edge'] .modal {
+	--page-tab-share: calc(var(--page-tab) / 2);
+}
+:host([data-placement='edge']) dialog[data-variant='page'][data-close-placement='inside'] .modal {
+	--page-tab-share: 0px;
+}
+/* closeAlign: where along the leading edge the tab sits; start is the tab's own rule. */
+:host(:is([data-side='end'], [data-side='start'])) dialog[data-close-align='center'] .modal-page-tab {
+	inset-block: 0;
+	margin-block: auto;
+}
+:host(:is([data-side='end'], [data-side='start'])) dialog[data-close-align='end'] .modal-page-tab {
+	inset-block: auto 0;
+}
+:host(:is([data-side='block-start'], [data-side='block-end'])) dialog[data-close-align='center'] .modal-page-tab {
+	inset-inline: 0;
+	margin-inline: auto;
+}
+:host(:is([data-side='block-start'], [data-side='block-end'])) dialog[data-close-align='end'] .modal-page-tab {
+	inset-inline: auto 0;
+}
+/*
+ * The page is a scroller, and a scroller takes back every pan a touch makes.
+ * Where a touch may grab the page, it keeps only the pans along its scroll,
+ * and the pans across it go to the drag. A block side scrolls along its drag
+ * axis, so there the scroll wins and the tab is the touch handle.
+ */
+:host(:is([data-side='end'], [data-side='start'])) dialog[data-variant='page'][data-grab-page]:not([data-grab-page='never']) .modal-body {
+	touch-action: pan-y pinch-zoom;
+}
+/*
+ * The page's entrances. The page, the rail, the tab and the spring are the
+ * rules above; these change only the closed travel, each a function of
+ * --page-closed. The entrance is motion only: every one lands on the page of
+ * the side it arrives on (sheetSide), a corner entrance on its corner's
+ * inline side, rise on block-end.
+ *
+ * diagonal: translate along a true screen angle from `from`.
+ * swing: hinge at `from` and turn through `angle` onto the page.
+ * tilt: the edge page, cocked by `angle`, straightening as it lands.
+ * iris: a circle opens from `from` until the page is covered.
+ * rise: the block-end page, lifted whole with no bounce, its content
+ * following it up.
+ */
+dialog[data-entrance='diagonal'] {
+	--page-x-logical: 1;
+	--page-y-sign: -1;
+	--page-x-sign: calc(var(--page-x-logical) * var(--inline-flow));
+}
+dialog[data-entrance='diagonal']:is([data-from='top-start'], [data-from='bottom-start']) {
+	--page-x-logical: -1;
+}
+dialog[data-entrance='diagonal']:is([data-from='bottom-end'], [data-from='bottom-start']) {
+	--page-y-sign: 1;
+}
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='diagonal'] .modal {
+	--page-tx: max(100cqw, 100cqh / tan(var(--page-angle, 45deg)));
+	--page-ty: max(100cqh, 100cqw * tan(var(--page-angle, 45deg)));
+	--page-cover-x: calc(var(--page-tx) * 0.05);
+	--page-cover-y: calc(var(--page-ty) * 0.05);
+	scale: 1;
+	transform: translate(calc(var(--page-closed) * 100% * var(--page-x-sign, 1)), calc(var(--page-closed) * 100% * var(--page-y-sign, -1)));
+	transform: translate(
+		calc(var(--page-closed) * var(--page-tx) * var(--page-x-sign, 1)), calc(var(--page-closed) * var(--page-ty) * var(--page-y-sign, -1))
+	);
+}
+/* Strips of the page's fill hang off the two sides it arrives on, each past the corner, so the pocket where they meet stays filled on the spring. */
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='diagonal'] .modal::before,
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='diagonal'] .modal::after {
+	content: '';
+	position: absolute;
+	background: var(--page-fill);
+	pointer-events: none;
+	inset: auto;
+	inline-size: auto;
+	block-size: auto;
+}
+:host([data-placement='edge']) dialog[data-entrance='diagonal']:is([data-from='top-end'], [data-from='top-start']) .modal::before {
+	inset-block-end: 100%;
+	block-size: var(--page-cover-y);
+}
+:host([data-placement='edge']) dialog[data-entrance='diagonal'][data-from='top-end'] .modal::before,
+:host([data-placement='edge']) dialog[data-entrance='diagonal'][data-from='bottom-end'] .modal::before {
+	inset-inline: 0 calc(var(--page-cover-x) * -1);
+}
+:host([data-placement='edge']) dialog[data-entrance='diagonal'][data-from='top-start'] .modal::before,
+:host([data-placement='edge']) dialog[data-entrance='diagonal'][data-from='bottom-start'] .modal::before {
+	inset-inline: calc(var(--page-cover-x) * -1) 0;
+}
+:host([data-placement='edge']) dialog[data-entrance='diagonal']:is([data-from='bottom-end'], [data-from='bottom-start']) .modal::before {
+	inset-block-start: 100%;
+	block-size: var(--page-cover-y);
+}
+:host([data-placement='edge']) dialog[data-entrance='diagonal']:is([data-from='top-end'], [data-from='bottom-end']) .modal::after {
+	inset-inline-start: 100%;
+	inline-size: var(--page-cover-x);
+}
+:host([data-placement='edge']) dialog[data-entrance='diagonal']:is([data-from='top-start'], [data-from='bottom-start']) .modal::after {
+	inset-inline-end: 100%;
+	inline-size: var(--page-cover-x);
+}
+:host([data-placement='edge']) dialog[data-entrance='diagonal']:is([data-from='top-end'], [data-from='top-start']) .modal::after {
+	inset-block: calc(var(--page-cover-y) * -1) 0;
+}
+:host([data-placement='edge']) dialog[data-entrance='diagonal']:is([data-from='bottom-end'], [data-from='bottom-start']) .modal::after {
+	inset-block: 0 calc(var(--page-cover-y) * -1);
+}
+/* The logical corner turns physical through --inline-flow: a right-to-left page takes the origin from the other edge and turns the other way. */
+dialog:is([data-entrance='swing'], [data-entrance='tilt'], [data-entrance='iris']) {
+	--page-ox-logical: 100%;
+	--page-oy: 0%;
+	--page-turn-logical: 1;
+	--page-ox: calc(50% - var(--inline-flow) * (50% - var(--page-ox-logical)));
+	--page-turn: calc(var(--page-turn-logical) * var(--inline-flow));
+}
+dialog:is([data-entrance='swing'], [data-entrance='tilt'], [data-entrance='iris'])[data-from='top-start'] {
+	--page-ox-logical: 0%;
+	--page-turn-logical: -1;
+}
+dialog:is([data-entrance='swing'], [data-entrance='tilt'], [data-entrance='iris'])[data-from='bottom-end'] {
+	--page-oy: 100%;
+	--page-turn-logical: -1;
+}
+dialog:is([data-entrance='swing'], [data-entrance='tilt'], [data-entrance='iris'])[data-from='bottom-start'] {
+	--page-ox-logical: 0%;
+	--page-oy: 100%;
+}
+:host([data-placement='edge']) dialog[data-variant='page']:is([data-entrance='swing'], [data-entrance='tilt']) .modal {
+	rotate: calc(var(--page-closed) * var(--page-angle, 45deg) * var(--page-turn, 1));
+	transform-origin: var(--page-ox, 100%) var(--page-oy, 0%);
+	transition:
+		transform var(--duration-slower, 0.7s) var(--ease-spring-subtle, cubic-bezier(0.34, 1.3, 0.64, 1)),
+		rotate var(--duration-slower, 0.7s) var(--ease-spring-subtle, cubic-bezier(0.34, 1.3, 0.64, 1)),
+		scale var(--duration-slower, 0.7s) var(--ease-spring-subtle, cubic-bezier(0.34, 1.3, 0.64, 1)),
+		opacity var(--duration-slow, 0.4s) var(--ease-out, ease),
+		overlay var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete,
+		display var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete;
+}
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='swing'] .modal {
+	transform: none;
+}
+:host([data-placement='edge']) dialog[data-variant='page']:is([data-entrance='swing'], [data-entrance='tilt']) .modal.is-exiting {
+	transition:
+		transform var(--duration-base, 0.3s) var(--ease-in, ease-in),
+		rotate var(--duration-base, 0.3s) var(--ease-in, ease-in),
+		scale var(--duration-base, 0.3s) var(--ease-in, ease-in),
+		opacity var(--duration-fast, 0.18s) var(--ease-in, ease-in),
+		overlay var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete,
+		display var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete;
+}
+/* The iris stays pinned at its corner and only the circle grows, out to the sheet's far corner, so the tab in the rail is inside it too. 150% is the fallback without hypot(). */
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='iris'] .modal {
+	transform: none;
+	scale: 1;
+	opacity: 1;
+	transform-origin: var(--page-ox, 100%) var(--page-oy, 0%);
+	clip-path: circle(calc((1 - var(--page-closed)) * 150%) at var(--page-ox, 100%) var(--page-oy, 0%));
+	clip-path: circle(calc((1 - var(--page-closed)) * hypot(100cqw, 100cqh)) at var(--page-ox, 100%) var(--page-oy, 0%));
+	transition:
+		transform var(--duration-slower, 0.7s) var(--ease-spring-subtle, cubic-bezier(0.34, 1.3, 0.64, 1)),
+		clip-path var(--duration-slower, 0.7s) var(--ease-spring-subtle, cubic-bezier(0.34, 1.3, 0.64, 1)),
+		scale var(--duration-slower, 0.7s) var(--ease-spring-subtle, cubic-bezier(0.34, 1.3, 0.64, 1)),
+		opacity var(--duration-slow, 0.4s) var(--ease-out, ease),
+		overlay var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete,
+		display var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete;
+}
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='iris'] .modal.is-exiting {
+	transition:
+		transform var(--duration-base, 0.3s) var(--ease-in, ease-in),
+		clip-path var(--duration-base, 0.3s) var(--ease-in, ease-in),
+		scale var(--duration-base, 0.3s) var(--ease-in, ease-in),
+		opacity var(--duration-fast, 0.18s) var(--ease-in, ease-in),
+		overlay var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete,
+		display var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete;
+}
+/*
+ * rise comes up from the bottom (sheetSide is block-end) and, unless the page
+ * names a rail or a size, covers the screen, so the tab holds inside it. It
+ * travels whole, with no fade and no shrink, and slows into place on the
+ * ease-out: a full-height page on the spring would pass the top. Once it is
+ * nearly there, its content follows it up from a little lower, as a grow's
+ * does. The leave falls away on the page's ease-in.
+ */
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='rise'] {
+	--content-rise-from: 0 2rem;
+}
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='rise'] .modal {
+	--page-rail-size: var(--dialog-page-rail, var(--drawer-page-rail, 0px));
+	opacity: 1;
+	scale: 1;
+}
+:host([data-placement='edge']) dialog[data-variant='page'][data-entrance='rise'] .modal:not(.is-exiting) {
+	transition:
+		transform var(--duration-slower, 0.7s) var(--ease-out, ease-out),
+		overlay var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete,
+		display var(--duration-base, 0.3s) var(--ease-in, ease-in) allow-discrete;
+}
+:host([data-placement='edge']:not([data-growing])) dialog[data-variant='page'][data-entrance='rise']:is([open], :popover-open) :is(.modal-body, .modal-foot) {
+	animation: content-rise var(--duration-slow) var(--ease-out) backwards;
+	animation-delay: calc(var(--duration-slower) * 0.45);
+}
+/*
+ * A drag moves the card along its side or its path and keeps it whole: no
+ * fade, no shrink. A drag and a change of way hold every transition off,
+ * whatever look or entrance the card wears, so the hold is important.
+ */
+.modal.is-dragging,
+:host([data-swap]) .modal {
+	transition: none !important;
+}
+.modal.is-dragging {
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+}
+:host([data-placement='edge']) dialog[data-variant='page'] .modal.is-dragging {
+	scale: 1;
+	opacity: 1;
+}
+/*
+ * The card's own drag closes it at the edge (dragToClose). The card shows the
+ * grab cursor, and a touch leaves the browser only the pans across the drag,
+ * so an inline side's content still scrolls and a block side's drag takes
+ * the vertical pan. A page is a document: it keeps the reading cursor, and
+ * its tab is the grab. The drag's grabbing cursor outranks both, on the tab
+ * too.
+ */
+:where(dialog[data-drag-close]) .modal {
+	cursor: var(--cursor-override, var(--cursor-grab));
+	touch-action: pan-y;
+}
+:host(:is([data-side='block-start'], [data-side='block-end'])) :where(dialog[data-drag-close]) .modal {
+	touch-action: pan-x;
+}
+:where(dialog[data-drag-close][data-variant='page']) .modal {
+	cursor: var(--cursor-override, auto);
+}
+.modal.is-dragging .modal-page-tab,
+.modal.is-dragging .modal-page-tab::part(close) {
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+}
+/*
+ * The edge swipe: a thin strip at the screen edge on the card's side, drawn
+ * outside the dialog while it is closed. A drag on it brings the card in. It
+ * is edge chrome, so it sits on the dock layer, and it takes the press the
+ * host lets through. A closed host keeps a box of no size (data-swipe), so
+ * the strip can draw and nothing else of the dialog stands in the page.
+ */
+:host([data-swipe]:not([data-open], [data-trigger])) {
+	display: block;
+	inset: auto;
+	inline-size: 0;
+	block-size: 0;
+}
+.dialog-swipe {
+	position: fixed;
+	z-index: var(--z-index-dock);
+	pointer-events: auto;
+	touch-action: none;
+}
+.dialog-swipe:is([data-side='end'], [data-side='start']) {
+	inset-block: 0;
+	inline-size: var(--dialog-swipe-size, var(--drawer-edge-size, 1.125rem));
+}
+.dialog-swipe:is([data-side='block-start'], [data-side='block-end']) {
+	inset-inline: 0;
+	block-size: var(--dialog-swipe-size, var(--drawer-edge-size, 1.125rem));
+}
+.dialog-swipe[data-side='end'] {
+	inset-inline-end: 0;
+}
+.dialog-swipe[data-side='start'] {
+	inset-inline-start: 0;
+}
+.dialog-swipe[data-side='block-start'] {
+	inset-block-start: 0;
+}
+.dialog-swipe[data-side='block-end'] {
+	inset-block-end: 0;
+}
+/*
+ * The disc: the close of a card with no bar that is no page. It sits in the
+ * card's top corner on its wall, over the content, and a preset moves it with
+ * closePlacement.
+ */
+.modal-close {
+	position: absolute;
+	z-index: 4;
+	inset-block-start: var(--space-4);
+	inset-inline-end: var(--space-4);
+}
+:host([data-side='start']) .modal-close {
+	inset-inline: var(--space-4) auto;
+}
+/*
+ * The grab handle: a bar on the card's inner edge, facing the page, or its
+ * outer edge, against the screen's. The card keeps the handle's room on that
+ * edge, and a bar over the body starts below it.
+ */
+.modal-handle {
+	position: absolute;
+	z-index: 4;
+	cursor: var(--cursor-override, var(--cursor-grab));
+	touch-action: none;
+}
+.modal-handle::before {
+	content: '';
+	border-radius: var(--radius-pill);
+	background: var(--dialog-handle-color, var(--drawer-handle-color, color-mix(in oklab, var(--text-main) 32%, transparent)));
+}
+:host(:is([data-side='block-start'], [data-side='block-end'])) .modal-handle {
+	inset-inline: 0;
+	block-size: var(--handle-room);
+}
+:host(:is([data-side='block-start'], [data-side='block-end'])) .modal-handle::before {
+	inline-size: var(--dialog-handle-width, var(--drawer-handle-width, 2.5rem));
+	block-size: var(--dialog-handle-thickness, var(--drawer-handle-thickness, 0.25rem));
+}
+:host(:is([data-side='start'], [data-side='end'])) .modal-handle {
+	inset-block: 0;
+	inline-size: var(--handle-room);
+}
+:host(:is([data-side='start'], [data-side='end'])) .modal-handle::before {
+	inline-size: var(--dialog-handle-thickness, var(--drawer-handle-thickness, 0.25rem));
+	block-size: var(--dialog-handle-width, var(--drawer-handle-width, 2.5rem));
+}
+/* The handle's room, resolved once on the card from the page's token. */
+dialog[data-handle] .modal {
+	--handle-room: var(--dialog-handle-size, var(--drawer-handle-size, 1.75rem));
+}
+:host([data-side='block-end']) dialog[data-handle='outer'] .modal-handle,
+:host([data-side='block-start']) dialog[data-handle='inner'] .modal-handle {
+	inset-block-end: 0;
+}
+:host([data-side='block-end']) dialog[data-handle='inner'] .modal-handle,
+:host([data-side='block-start']) dialog[data-handle='outer'] .modal-handle {
+	inset-block-start: 0;
+}
+:host([data-side='start']) dialog[data-handle='outer'] .modal-handle,
+:host([data-side='end']) dialog[data-handle='inner'] .modal-handle {
+	inset-inline-start: 0;
+}
+:host([data-side='start']) dialog[data-handle='inner'] .modal-handle,
+:host([data-side='end']) dialog[data-handle='outer'] .modal-handle {
+	inset-inline-end: 0;
+}
+:host([data-side='block-end']) dialog[data-handle='outer'] .modal,
+:host([data-side='block-start']) dialog[data-handle='inner'] .modal {
+	padding-block-end: var(--handle-room);
+}
+:host([data-side='block-end']) dialog[data-handle='inner'] .modal,
+:host([data-side='block-start']) dialog[data-handle='outer'] .modal {
+	padding-block-start: var(--handle-room);
+}
+:host([data-side='start']) dialog[data-handle='outer'] .modal,
+:host([data-side='end']) dialog[data-handle='inner'] .modal {
+	padding-inline-start: var(--handle-room);
+}
+:host([data-side='start']) dialog[data-handle='inner'] .modal,
+:host([data-side='end']) dialog[data-handle='outer'] .modal {
+	padding-inline-end: var(--handle-room);
+}
+:host([data-side='block-end']) dialog[data-handle='inner'] .modal.has-bar[data-head='glass'] ui-window-title-bar,
+:host([data-side='block-start']) dialog[data-handle='outer'] .modal.has-bar[data-head='glass'] ui-window-title-bar {
+	inset-block-start: var(--handle-room);
+}
+:host([data-side='start']) dialog[data-handle='outer'] .modal.has-bar[data-head='glass'] ui-window-title-bar,
+:host([data-side='end']) dialog[data-handle='inner'] .modal.has-bar[data-head='glass'] ui-window-title-bar {
+	inset-inline-start: var(--handle-room);
+}
+:host([data-side='start']) dialog[data-handle='inner'] .modal.has-bar[data-head='glass'] ui-window-title-bar,
+:host([data-side='end']) dialog[data-handle='outer'] .modal.has-bar[data-head='glass'] ui-window-title-bar {
+	inset-inline-end: var(--handle-room);
+}
+/*
+ * floorPlan: the page as an open floor plan. It paints no fill, leaves no
+ * rail and casts no drop, and its tab gives way to the bar, worn as glass.
+ * The bar and the content float over the dimmed, blurred backdrop, and the
+ * content brings its own fill. The card takes no hits, so a press on the open
+ * floor lands on the backdrop, while the bar, the body and the foot take
+ * their own.
+ *
+ * barWidth and contentWidth: measure holds the bar or the content to the
+ * page's measure inside the page gutter, fill keeps the gutter and drops the
+ * measure, and full runs edge to edge. The floor covers the screen, so it
+ * centres on the screen. The sides of a narrow column are open floor, so the
+ * column is sized and never padded: padding would take the press.
+ */
+:host([data-placement='edge']) dialog[data-floor-plan] {
+	--page-fill: transparent;
+	--dialog-page-rail: 0px;
+}
+:host([data-placement='edge']) dialog[data-floor-plan] .modal {
+	--section-inside: 1;
+	--dialog-plan-gutter: var(--section-gutter, clamp(1rem, 4vw, 2.5rem));
+	--dialog-plan-measure: min(100% - 2 * var(--dialog-plan-gutter), var(--section-measure, 72rem));
+	--dialog-plan-fill: calc(100% - 2 * var(--dialog-plan-gutter));
+	gap: var(--space-4);
+	padding: 0 env(safe-area-inset-right, 0) max(var(--space-5), env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0);
+	box-shadow: none;
+	pointer-events: none;
+}
+:host([data-placement='edge']) dialog[data-floor-plan][data-content-width='full'] .modal {
+	padding-block-end: env(safe-area-inset-bottom, 0);
+}
+:host([data-placement='edge']) dialog[data-floor-plan] .modal.has-bar ui-window-title-bar {
+	inline-size: var(--dialog-plan-measure);
+	align-self: center;
+	margin-block-start: max(var(--space-5), env(safe-area-inset-top, 0px));
+	pointer-events: auto;
+}
+:host([data-placement='edge']) dialog[data-floor-plan][data-bar-width='fill'] .modal.has-bar ui-window-title-bar {
+	inline-size: var(--dialog-plan-fill);
+}
+/* A full bar is flush with the top of the screen, square and ruled only along its foot. It grows by the notch and is padded clear of it. */
+:host([data-placement='edge']) dialog[data-floor-plan][data-bar-width='full'] .modal.has-bar ui-window-title-bar {
+	inline-size: auto;
+	align-self: stretch;
+	margin-block-start: 0;
+	block-size: calc(var(--modal-bar-height) + env(safe-area-inset-top, 0px));
+	padding-block-start: env(safe-area-inset-top, 0);
+}
+:host([data-placement='edge']) dialog[data-floor-plan] :is(.modal-body, .modal-foot) {
+	inline-size: var(--dialog-plan-measure);
+	align-self: center;
+	pointer-events: auto;
+}
+:host([data-placement='edge']) dialog[data-floor-plan][data-content-width='fill'] :is(.modal-body, .modal-foot) {
+	inline-size: var(--dialog-plan-fill);
+}
+:host([data-placement='edge']) dialog[data-floor-plan][data-content-width='full'] :is(.modal-body, .modal-foot) {
+	inline-size: auto;
+	align-self: stretch;
+}
+/* The body runs as tall as its content, so the floor under a short one stays open. centerContent sets it in the middle of the room under the bar. */
+:host([data-placement='edge']) dialog[data-floor-plan] .modal-body {
+	flex: 0 1 auto;
+}
+:host([data-placement='edge']) dialog[data-floor-plan] .modal-foot {
+	margin-block-start: 0;
+	--window-footer-bar-padding-block: 0;
+	--window-footer-bar-padding-inline: 0;
+}
+:host([data-placement='over']:not([data-window='maximized'])) .modal,
+:host([data-placement='anchor']:not([data-window='maximized'])) .modal {
+	position: absolute;
+	top: var(--dialog-anchor-top, 0);
+	left: var(--dialog-anchor-left, 0);
+	margin: 0;
+}
+:host([data-placement='over'][data-window='normal']) .modal {
+	min-inline-size: min(var(--dialog-anchor-width, 0px), 100%);
+}
+:host([data-placement='over'][data-window='normal']) .modal.has-bar {
+	min-inline-size: min(max(var(--dialog-anchor-width, 0px), var(--modal-bar-width)), 100%);
+}
+/*
+ * Back and Forward outside the card (showNavigation, place backdrop or side).
+ * The stage takes no pointer, so the buttons take their own. The backdrop's
+ * group stands at the screen's top end corner. The side's control area
+ * hangs from the card's top end edge, a row beside it: the card is its anchor,
+ * so it keeps that edge as the card moves, sizes or enters. With no room past
+ * the end edge it takes the start edge, then the space over the card's top
+ * end corner. A card that holds the whole screen has no room beside it, so
+ * the area steps out. The buttons fade in and out with the card.
+ */
+.modal-navigation {
+	position: absolute;
+	pointer-events: auto;
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.modal.is-exiting ~ .modal-navigation {
+	opacity: 0;
+}
+@starting-style {
+	:host([data-animate-open]) dialog.modal-layer:is([open], :popover-open) .modal-navigation {
+		opacity: 0;
+	}
+}
+.modal-navigation[data-place='backdrop'] {
+	inset-block-start: var(--space-4, 1rem);
+	inset-inline-end: var(--space-4, 1rem);
+}
+.modal-navigation[data-place='side'] {
+	position-anchor: --dialog-card;
+	inset-block-start: anchor(top);
+	inset-inline-start: calc(anchor(end) + var(--space-3, 0.75rem));
+	position-try-fallbacks: flip-inline, --dialog-navigation-above;
+}
+@position-try --dialog-navigation-above {
+	inset-block: auto calc(anchor(top) + var(--space-3, 0.75rem));
+	inset-inline: auto anchor(end);
+}
+:host(:is([data-window='maximized'], [data-window='minimized'])) .modal-navigation[data-place='side'] {
+	display: none;
+}
+/*
+ * The arrow of a card beside its anchor (showArrow): a square turned an
+ * eighth, half out of the card's edge that faces the anchor, pointing at the
+ * anchor's middle. The card clips, so the arrow stands beside it in the
+ * stage, centred on the point placeCard measured (--dialog-arrow-left and
+ * --dialog-arrow-top) on the inside of the card's rim. It paints only its
+ * outer half, which covers the rim between its two sides, so nothing of the
+ * card under it takes a second tint. data-anchor-side on the host is the side
+ * of the anchor the card took after any flip, physical as the viewport
+ * coordinates are; the host has it only while the card sits beside its anchor.
+ */
+.modal-arrow {
+	display: none;
+	position: absolute;
+	top: calc(var(--dialog-arrow-top, 0px) - (var(--dialog-arrow-size) / 2));
+	left: calc(var(--dialog-arrow-left, 0px) - (var(--dialog-arrow-size) / 2));
+	inline-size: var(--dialog-arrow-size);
+	block-size: var(--dialog-arrow-size);
+	border-radius: 0.125rem;
+	rotate: 45deg;
+	pointer-events: none;
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+:host([data-window='normal'][data-anchor-side]) .modal-arrow {
+	display: block;
+}
+:host([data-anchor-side='bottom']) .modal-arrow {
+	border-right-width: 0;
+	border-bottom-width: 0;
+	clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+:host([data-anchor-side='top']) .modal-arrow {
+	border-top-width: 0;
+	border-left-width: 0;
+	clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+:host([data-anchor-side='right']) .modal-arrow {
+	border-top-width: 0;
+	border-right-width: 0;
+	clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+:host([data-anchor-side='left']) .modal-arrow {
+	border-bottom-width: 0;
+	border-left-width: 0;
+	clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+/*
+ * A card beside its anchor scales out of the point its arrow stands on
+ * (--dialog-arrow along the facing edge), so the arrow stays on the card's
+ * edge through the enter and the leave.
+ */
+:host([data-anchor-side='bottom']) .modal {
+	transform-origin: var(--dialog-arrow, 50%) 0%;
+}
+:host([data-anchor-side='top']) .modal {
+	transform-origin: var(--dialog-arrow, 50%) 100%;
+}
+:host([data-anchor-side='right']) .modal {
+	transform-origin: 0% var(--dialog-arrow, 50%);
+}
+:host([data-anchor-side='left']) .modal {
+	transform-origin: 100% var(--dialog-arrow, 50%);
+}
+/* Maximized — fill the viewport. `100dvh` for the same mobile-chrome
+   reason as the default `max-height` above. The width is a percent of the
+   viewport-sized stage, which leaves out a classic scrollbar; 100vw would
+   not. A window on the whole screen reads maximized too, so it fills the
+   screen the same way and gives it back to its own state. */
+:host([data-window='maximized']) .modal {
+	width: 100%;
+	height: 100dvh;
+	/* Lengths, not `none`: a window that minimizes from here eases its size
+     into the strip, and `none` cannot interpolate. At full size the auto
+     margin resolves to 0. */
+	max-width: 100%;
+	max-height: 100dvh;
+	border-radius: 0;
+	/* The bar, the foot and the edge go square with the card. */
+	--modal-inner-radius: 0px;
+	/* A moved window fills the viewport from its corner, and comes back to its place. */
+	translate: 0 0;
+}
+/* Maximized body MUST grow to fill the 100dvh dialog. The base rule keeps it
+   `flex: 0 1 auto` (content-sized, so a short modal shrink-wraps + centers) — but
+   that leaves the body's height INDEFINITE, so a slotted child's `height: 100%`
+   collapses to `auto` and the dialog shows dead space below the content. Growing
+   the body makes its block size definite (the dialog's IS definite at 100dvh),
+   and so its scroll area's scrolling box. Under bleed the scroll area draws no
+   content box, so the `100%` chain resolves through the `display: contents`
+   slots to that box (the media lightbox's set); padded content is a block as
+   tall as itself. */
+:host([data-window='maximized']) .modal-body {
+	flex: 1 1 auto;
+}
+/*
+ * Resized — the size the user gave the window, in the normal state only, so
+ * maximize and minimize keep their own sizes and come back to this one. The
+ * default 640px cap is lifted to the viewport, as lengths rather than `none`
+ * so a restore still eases. The body grows into a taller window, as it does
+ * maximized.
+ */
+:host([data-window='normal']) .modal[data-sized] {
+	width: var(--modal-width, auto);
+	height: var(--modal-height, auto);
+	max-width: 100%;
+	max-height: 100%;
+}
+:host([data-window='normal']) .modal[data-sized] .modal-body {
+	flex: 1 1 auto;
+}
+/*
+ * Minimized — collapse the body and the footer bar so only the control strip
+ * remains. The card eases into the strip by its size and place: the content
+ * is gone at once, so there is nothing to scale, and the box morph that
+ * carries every other change of the window sits this one out. Leaving the
+ * strip is a box morph again, since the after-change rule's list has no size.
+ */
+:host([data-window='minimized']) :is(.modal-body, .modal-foot) { display: none; }
+:host([data-window='minimized']) .modal {
+	width: var(--modal-bar-width);
+	height: var(--modal-bar-height);
+	max-height: var(--modal-bar-height);
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease),
+		transform var(--duration-slow, 0.4s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+		translate var(--duration-base, 0.3s) var(--ease-in-out, cubic-bezier(0.65, 0, 0.35, 1)),
+		border-radius var(--duration-fast, 0.18s) var(--ease-out, ease),
+		width var(--duration-base, 0.3s) var(--ease-in-out, cubic-bezier(0.65, 0, 0.35, 1)),
+		height var(--duration-base, 0.3s) var(--ease-in-out, cubic-bezier(0.65, 0, 0.35, 1)),
+		max-width var(--duration-base, 0.3s) var(--ease-in-out, cubic-bezier(0.65, 0, 0.35, 1)),
+		max-height var(--duration-base, 0.3s) var(--ease-in-out, cubic-bezier(0.65, 0, 0.35, 1)),
+		overlay var(--duration-fast, 0.18s) var(--ease-out, ease) allow-discrete,
+		display var(--duration-fast, 0.18s) var(--ease-out, ease) allow-discrete;
+}
+/*
+ * edge: a tone or a colour along the card's top, drawn by ui-surface-edge
+ * above the bar, with the card's border tinted to match. The card carries
+ * the tone for its own border, so what it holds is given none: a toned card
+ * must not tone its content. A colour rides --dialog-edge-color inline and
+ * wins over the tone. The arrow carries the same tone and colour, so its rim
+ * matches the card's.
+ */
+:is(.modal, .modal-arrow)[data-tone] {
+	--dialog-edge-color: var(--tone-fill);
+}
+.modal[data-tone] > * {
+	--tone-fill: initial;
+}
+/* A tone the map does not know leaves --dialog-edge-color unset: the border
+   keeps a faint rim, never the text colour. */
+:is(.modal, .modal-arrow)[data-edge] {
+	border-color: color-mix(in oklab, var(--dialog-edge-color, var(--popup-border, var(--teal))) 45%, transparent);
+}
+.modal-edge {
+	z-index: 5;
+	border-radius: var(--modal-inner-radius);
+}
+/*
+ * While a drag runs the window follows the pointer at once, a minimized one
+ * too, whose place eases otherwise. The drag's cursor is the shared sheet's
+ * (core/partials/window-grips.css).
+ */
+:host([data-dragging]) .modal {
+	transition: none;
+}
+/*
+ * A change of way takes the dialog out of the top layer and puts it back in
+ * one task, which would play the card's enter and the scrim's again. The host
+ * holds their transitions off until the dialog has read its new style.
+ */
+:host([data-swap]) :is(dialog.modal-layer, .modal, .modal-arrow, .modal-navigation, ui-backdrop) {
+	transition: none;
+}
+/* Leave. `is-exiting` is the framework leave class close() plays on the
+   still-open dialog; `:not([open])` covers a native close the component did
+   not route (a form with method="dialog"). */
+.modal.is-exiting {
+	opacity: 0;
+	transform: scale(0.92) translateY(14px);
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease),
+		transform var(--duration-fast, 0.18s) var(--ease-in),
+		overlay var(--duration-fast, 0.18s) var(--ease-out, ease) allow-discrete,
+		display var(--duration-fast, 0.18s) var(--ease-out, ease) allow-discrete;
+}
+:host(:not([data-animate-close])) .modal.is-exiting {
+	transition: none;
+}
+/*
+ * Enter, gated on the animateOpen option. A card that grows out of its anchor
+ * (data-growing) takes none: the grow is a script animation, and a transition
+ * from a starting style would outrank it. A card at the edge starts from its
+ * own closed pose (the edge's rules), so it takes none of this one.
+ */
+@starting-style {
+	:host([data-animate-open]:not([data-growing], [data-placement='edge'])) dialog.modal-layer:is([open], :popover-open) .modal {
+		opacity: 0;
+		transform: scale(0.92) translateY(14px);
+	}
+}
+/*
+ * The arrow fades with the card: in from the enter's start, out with the
+ * leave or the shrink. A grow holds it out of sight until the card lands
+ * (holdArrow).
+ */
+.modal.is-exiting ~ .modal-arrow,
+:host([data-shrinking]) .modal-arrow {
+	opacity: 0;
+}
+@starting-style {
+	:host([data-animate-open]:not([data-growing])) dialog.modal-layer:is([open], :popover-open) .modal-arrow {
+		opacity: 0;
+	}
+}
+/*
+ * Growing out of its anchor, the card's head, body and foot rise in over the
+ * grow, one step apart, which hides the content stretching mid-morph (the
+ * core content rise). data-growing stays on only until every part has risen.
+ */
+:host([data-growing]) [data-rise] {
+	animation: var(--content-rise);
+}
+/*
+ * A card beside its anchor scales in and out without the drop: a drop would
+ * take its edge off the arrow, which stands still beside it. Keyed on the
+ * placement, which lands before the dialog shows, so the enter starts from
+ * this pose.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	:host([data-placement='anchor']) .modal.is-exiting {
+		transform: scale(0.92);
+	}
+	@starting-style {
+		:host([data-animate-open][data-placement='anchor']:not([data-growing])) dialog.modal-layer:is([open], :popover-open) .modal {
+			transform: scale(0.92);
+		}
+	}
+}
+/* Mobile: a taller window bar, so the bar's 44px control targets fit (WCAG).
+   The body clearance tracks --modal-bar-height, so it scales automatically. */
+@media (width < 48em) {
+	.modal { --modal-bar-height: 3.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.modal,
+	:host([data-window='minimized']) .modal {
+		transition: opacity 0.12s ease, overlay 0.12s ease allow-discrete, display 0.12s ease allow-discrete;
+		transform: none;
+	}
+	.modal.is-exiting {
+		transform: none;
+		transition: opacity 0.12s ease, overlay 0.12s ease allow-discrete, display 0.12s ease allow-discrete;
+	}
+	.modal-arrow {
+		transition: opacity 0.12s ease;
+	}
+	@starting-style {
+		:host([data-animate-open]:not([data-growing])) dialog.modal-layer:is([open], :popover-open) .modal { transform: none; }
+	}
+}

@@ -1,0 +1,44 @@
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: block;
+	flex: none;
+}
+/*
+ * A square part that sizes its glyph from its own width, so the toolbar
+ * scales every tile with one token. The glyph sits bare on the tile's face.
+ */
+.toolbar-tile {
+	appearance: none;
+	inline-size: var(--toolbar-tile-size, 3rem);
+	aspect-ratio: 1;
+	padding: 0;
+	font: inherit;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	container-type: inline-size;
+}
+.toolbar-tile-glyph {
+	--icon-size: clamp(1rem, 40cqi, 1.375rem);
+	color: inherit;
+	pointer-events: none;
+	transition:
+		color var(--duration-fast) var(--ease-out),
+		scale var(--duration-base) var(--ease-spring);
+}
+/* Under the pointer or the keys the glyph swells a touch. */
+.toolbar-tile:not(:disabled):is(:hover, :focus-visible) .toolbar-tile-glyph {
+	scale: 1.1;
+}
+/*
+ * The house press depth, while a pointer holds the tile. The owner's glide
+ * ring presses in with the tile on the same token, and the owner sees only the
+ * host: a pointer press makes the host active, a key press does not.
+ */
+:host(:active) .toolbar-tile:not(:disabled) {
+	scale: var(--press-scale, 0.96);
+}
+.toolbar-tile:disabled {
+	opacity: 0.45;
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+}

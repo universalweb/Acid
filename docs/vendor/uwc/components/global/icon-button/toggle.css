@@ -1,0 +1,25 @@
+/*
+ * link is a text link: it inherits font-size and line-height, and it
+ * underlines. On a glyph the underline is a second mark, and 1.05em of
+ * the inherited font is a different glyph than the ghost face at the same
+ * size. The steps below are the button's own. data-glyph is this face.
+ * data-size is the step. The background stays clear in every state.
+ */
+:host([data-glyph]) ui-button::part(button) {
+	font-size: var(--text-lg);
+	text-decoration: none;
+	background-color: transparent;
+}
+:host([data-glyph][data-size='xs']) ui-button::part(button) {
+	font-size: var(--text-sm);
+}
+:host([data-glyph][data-size='sm']) ui-button::part(button) {
+	font-size: var(--text-md);
+}
+:host([data-glyph][data-size='lg']) ui-button::part(button) {
+	font-size: var(--text-xl);
+}
+:host([data-glyph]) ui-button::part(button):is(:hover, :active) {
+	text-decoration: none;
+	background-color: transparent;
+}

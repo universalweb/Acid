@@ -1,0 +1,102 @@
+:host {
+	display: flex;
+	height: 100%;
+	flex-shrink: 0;
+}
+.status-cell {
+	padding: 0 var(--status-cell-padding-inline, var(--space-4));
+	height: 100%;
+	white-space: nowrap;
+	transition:
+		background-color var(--duration-fast, 0.18s) var(--ease-out, ease),
+		border-color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/* Trailing separator between cells — positional, never after the last cell.
+   The bar sets `--status-cell-divider: none` (via [data-flat]) to disable. */
+:host(:not(:last-child)) .status-cell {
+	border-inline-end: var(--status-cell-divider, 1px solid var(--dark-divider));
+}
+.status-cell-key {
+	font-family: var(--font-display);
+	font-size: var(--text-sm);
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--dark-text-dim);
+}
+.status-cell-val {
+	font-family: var(--font-mono);
+	font-size: var(--text-sm);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--dark-text-medium);
+	transition: color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/*
+ * tone is a data-tone on the cell. It resolves --status-cell-tone, the
+ * badge colour token for that tone; the value takes it, and so do the fill
+ * and the dot.
+ */
+.status-cell[data-tone='neutral'] {
+	--status-cell-tone: var(--badge-neutral-text, currentColor);
+}
+.status-cell[data-tone='success'] {
+	--status-cell-tone: var(--color-success);
+}
+.status-cell[data-tone='warning'] {
+	--status-cell-tone: var(--color-warning);
+}
+.status-cell[data-tone='danger'] {
+	--status-cell-tone: var(--color-danger);
+}
+.status-cell:is([data-tone='info'], [data-tone='accent']) {
+	--status-cell-tone: var(--color-info);
+}
+.status-cell[data-tone] .status-cell-val {
+	color: var(--status-cell-tone);
+}
+/*
+ * fill: the whole cell reads as the status, the viat API badge look. A faint
+ * tint of the tone across the cell and a stronger start edge; the value keeps
+ * the full tone colour. A cell that sits on its frame's own edge sets
+ * --status-cell-fill-edge to none, so that edge is not drawn twice.
+ */
+.status-cell[data-variant='fill'] {
+	background-color: color-mix(in oklab, var(--status-cell-tone, currentColor) 7%, transparent);
+	border-inline-start: var(--status-cell-fill-edge, 1px solid color-mix(in oklab, var(--status-cell-tone, currentColor) 34%, transparent));
+}
+/*
+ * A glyph slotted into icon sits before the label in the tone colour. The
+ * slot is a flex child with display: contents, so an empty one adds no box
+ * and no gap. ::slotted comes from this tree, so it outranks the glyph's own
+ * :host colour.
+ */
+::slotted([slot='icon']) {
+	flex: none;
+	color: var(--status-cell-tone, currentColor);
+	transition: filter var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/* The icon key draws the slot's default glyph, in the same place and colour. */
+.status-cell-icon {
+	flex: none;
+	color: var(--status-cell-tone, currentColor);
+	transition: filter var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/*
+ * glow lights the glyph in the tone colour, the halo the dot casts. A
+ * drop-shadow follows the glyph's strokes, where a box-shadow would ring its box.
+ */
+.status-cell[data-glow] .status-cell-icon,
+.status-cell[data-glow] ::slotted([slot='icon']) {
+	filter: drop-shadow(0 0 4px var(--status-cell-tone, currentColor));
+}
+.status-cell-dot {
+	flex: none;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	border-radius: 50%;
+	background-color: var(--status-cell-tone, currentColor);
+	box-shadow: 0 0 6px var(--status-cell-tone, currentColor);
+	transition:
+		background-color var(--duration-fast, 0.18s) var(--ease-out, ease),
+		box-shadow var(--duration-fast, 0.18s) var(--ease-out, ease);
+}

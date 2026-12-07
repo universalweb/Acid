@@ -1,0 +1,56 @@
+:host {
+	display: block;
+}
+.meta-list {
+	/* The room on each side of a separator, and the separator's own box by mode. */
+	--meta-list-separator-room: var(--space-3, 0.5rem);
+	--meta-list-separator-box: 1ch;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.6875rem;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	color: var(--text-muted, oklch(0.7 0 0));
+	column-gap: calc(2 * var(--meta-list-separator-room) + var(--meta-list-separator-size, var(--meta-list-separator-box)));
+}
+.meta-list[data-separator='icon'] {
+	--meta-list-separator-box: var(--icon-size, 1rem);
+}
+.meta-list[data-separator='html'] {
+	--meta-list-separator-box: 1em;
+}
+.meta-list[data-separator='none'] {
+	column-gap: var(--meta-list-separator-room);
+}
+/*
+ * A separator belongs to the gap before its item, never to a line start. It
+ * sits in the column gap, out of the item's flow, centred with the room on
+ * each side. The list clips its own start edge and nothing else, so the
+ * separator of an item that starts a wrapped line lies past that edge and is
+ * not drawn. --inline-flow turns the clip to the right edge under dir="rtl".
+ */
+.meta-list:not([data-separator='none']) {
+	clip-path: inset(-100vmax calc((-1 - var(--inline-flow, 1)) * 50vmax) -100vmax calc((var(--inline-flow, 1) - 1) * 50vmax));
+}
+.meta-list-item {
+	position: relative;
+}
+.meta-list-separator {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: calc(100% + var(--meta-list-separator-room));
+	display: grid;
+	place-items: center;
+	inline-size: var(--meta-list-separator-size, var(--meta-list-separator-box));
+}
+.meta-list-separator-icon {
+	color: var(--text-muted, oklch(0.7 0 0));
+	opacity: 0.7;
+}
+.meta-list-separator-char {
+	color: var(--text-muted, oklch(0.7 0 0));
+	opacity: 0.55;
+}
+.meta-list-label {
+	color: inherit;
+}

@@ -1,0 +1,87 @@
+/*
+ * Disclosure chrome for every AI block that opens and closes. No :host
+ * rules; component class names stay on the component. Two mechanisms
+ * share it:
+ *   - chat-row components (ui-terminal-output, ui-ai-changed-files,
+ *     ui-ai-plan collapsible): a toggle button and an animated grid body;
+ *   - <details> components (ui-ai-tool-call, ui-ai-reasoning,
+ *     ui-ai-settings): the <summary> is the toggle, and the UA hides the
+ *     body.
+ * Sizes are the spacing standard (components/core/styles/spacing.md):
+ * one header floor for both mechanisms keeps a mixed chat log even.
+ *
+ * Markup shape:
+ *   [data-chat-row][data-expanded]       the surface; <details open> also works
+ *     [data-chat-summary]                header row, holds the floor
+ *       [data-chat-toggle]               full-size button, or the <summary> itself
+ *         [data-chat-chevron]
+ *     [data-chat-body][data-collapse]    shared 0fr grid; 1fr when the row is expanded
+ *       [data-chat-body-inner][data-collapse-inner]
+ *         [data-chat-pad]                padding lives here, never on the 0fr grid item
+ */
+[data-chat-row] {
+	--chat-row-border-width: 1px;
+	--chat-row-radius: var(--radius-md, 0.375rem);
+	/* The corner the frame's content meets: its radius less its border. */
+	--chat-row-inner-radius: calc(var(--chat-row-radius) - var(--chat-row-border-width));
+	border: var(--chat-row-border-width) solid var(--dark-divider, color-mix(in oklab, var(--text-main) 12%, transparent));
+	border-radius: var(--chat-row-radius);
+	background: var(--background-panel, transparent);
+	overflow: hidden;
+}
+/*
+ * The header keeps the frame's inner corners as its own. A header that paints
+ * a fill or a frost cannot count on the frame's clip in every engine, and a
+ * square corner must never show past the frame's. Open, the header is the top
+ * of the row. Closed, it is the whole row and takes all four.
+ */
+[data-chat-summary] {
+	min-block-size: var(--surface-header-min-block-size, 2.5rem);
+	border-start-start-radius: var(--chat-row-inner-radius);
+	border-start-end-radius: var(--chat-row-inner-radius);
+}
+[data-chat-row]:not([data-expanded], [open]) > [data-chat-summary] {
+	border-end-start-radius: var(--chat-row-inner-radius);
+	border-end-end-radius: var(--chat-row-inner-radius);
+}
+/* A header is a toggle, so on touch every one grows to the tap floor together. */
+@media (pointer: coarse) {
+	[data-chat-summary] {
+		min-block-size: max(var(--surface-header-min-block-size, 2.5rem), var(--hit-minimum, max(2.75rem, 44px)));
+	}
+}
+[data-chat-toggle] {
+	min-inline-size: 0;
+	padding-block: var(--surface-header-padding-block, 0.5rem);
+	padding-inline: var(--surface-padding-inline, 1rem);
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	list-style: none;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+summary[data-chat-toggle]::-webkit-details-marker {
+	display: none;
+}
+[data-chat-chevron] {
+	color: var(--text-muted);
+	transition-property: rotate;
+	transition-duration: var(--duration-fast, 0.18s);
+	transition-timing-function: var(--ease-out, ease);
+}
+[data-chat-row][data-expanded] [data-chat-chevron],
+details[data-chat-row][open] [data-chat-chevron] {
+	rotate: 180deg;
+}
+/* No divider under the header: its block padding separates the two. */
+[data-chat-pad] {
+	padding-block: 0 var(--surface-padding-block, 0.75rem);
+	padding-inline: var(--surface-padding-inline, 1rem);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-chat-chevron] {
+		transition: none;
+	}
+}

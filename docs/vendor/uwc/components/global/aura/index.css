@@ -1,0 +1,80 @@
+/* ui-aura — a light on the element it holds. The ring is the core flowing
+   border, moved out into a band just outside the held element's box; the glow
+   is the core glow, just outside that box on the same corner. Either way the aura
+   takes no room of its own. */
+:host {
+	--aura-radius: var(--radius-md, 0.5rem);
+	display: inline-grid;
+	max-inline-size: 100%;
+}
+:host([hidden]) {
+	display: none;
+}
+.aura {
+	/* The band and the glow's reach. A page's --aura-size and --aura-spread win over the step. */
+	--aura-band: var(--aura-size, var(--aura-size-step, 0.1875rem));
+	--aura-reach: var(--aura-spread, var(--aura-spread-step, 1rem));
+	/* The glow takes the aura's light: a colour the page sets, then the tone. With neither it keeps the theme's own. */
+	--glow-tone: var(--aura-color, var(--aura-tone));
+	--glow-reach: var(--aura-reach);
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	border-radius: var(--aura-radius);
+	/* Its own stacking context, so the ring stays with the held element. */
+	isolation: isolate;
+}
+::slotted(*) {
+	grid-area: 1 / 1;
+	min-inline-size: 0;
+}
+.aura[data-size='xs'] {
+	--aura-size-step: 1px;
+	--aura-spread-step: 0.5rem;
+}
+.aura[data-size='sm'] {
+	--aura-size-step: 0.125rem;
+	--aura-spread-step: 0.75rem;
+}
+.aura[data-size='md'] {
+	--aura-size-step: 0.1875rem;
+	--aura-spread-step: 1rem;
+}
+.aura[data-size='lg'] {
+	--aura-size-step: 0.25rem;
+	--aura-spread-step: 1.5rem;
+}
+.aura[data-size='xl'] {
+	--aura-size-step: 0.375rem;
+	--aura-spread-step: 2rem;
+}
+.aura[data-tone] {
+	--aura-tone: var(--tone-fill);
+}
+/* ── The ring ──
+   The core ring's band, laid on the aura's band. rainbow, holo, gold and
+   silver are the core's own stops. beam, dual and pair name the aura's light
+   outright, so a tone or a colour wins over a theme's pair, and the tails run
+   over the band's ground: --aura-fill, or a faint track. */
+.aura::after {
+	--flow-border-box-inset: calc(-1 * var(--aura-band));
+	--flow-border-box-width: var(--aura-band);
+	--flow-border-box-radius: calc(var(--aura-radius) + var(--aura-band));
+	--aura-from: var(--aura-color, var(--aura-tone, var(--flow-border-paint-from)));
+	--aura-to: var(--aura-color, var(--aura-tone, var(--flow-border-paint-to)));
+	--aura-ground: var(--aura-fill, color-mix(in oklab, var(--text-main) 8%, transparent));
+}
+.aura[data-ring='beam']::after {
+	--flow-border-stops: var(--aura-ground) 0 70%, var(--aura-from);
+}
+.aura[data-ring='dual']::after {
+	--flow-border-stops: var(--aura-ground) 0 20%, var(--aura-from) 50%, var(--aura-ground) 50% 70%, var(--aura-to);
+}
+.aura[data-ring='pair']::after {
+	--flow-border-stops:
+		var(--aura-from) 0deg,
+		var(--aura-to) 110deg,
+		color-mix(in oklab, var(--aura-from) 10%, transparent) 180deg,
+		var(--aura-from) 250deg,
+		color-mix(in oklab, var(--aura-to) 14%, transparent) 320deg,
+		var(--aura-from) 360deg;
+}

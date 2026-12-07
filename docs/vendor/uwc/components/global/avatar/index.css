@@ -1,0 +1,289 @@
+:host {
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+.avatar {
+	/* --avatar-group-size is set by ui-avatar-group on the container. Prefer
+	   it so group size is inherited, not copied onto every item. */
+	--avatar-size: var(--avatar-group-size, 2.5rem);
+	block-size: var(--avatar-size);
+	inline-size: var(--avatar-size);
+	font-size: var(--avatar-group-font, var(--text-sm));
+	position: relative;
+	flex: 0 0 auto;
+}
+.avatar[data-size='xs'] {
+	--avatar-size: var(--avatar-group-size, 1.5rem);
+	font-size: var(--avatar-group-font, var(--text-2xs));
+}
+.avatar[data-size='sm'] {
+	--avatar-size: var(--avatar-group-size, 2rem);
+	font-size: var(--avatar-group-font, var(--text-xs));
+}
+.avatar[data-size='md'] {
+	--avatar-size: var(--avatar-group-size, 2.5rem);
+	font-size: var(--avatar-group-font, var(--text-sm));
+}
+.avatar[data-size='lg'] {
+	--avatar-size: var(--avatar-group-size, 3.25rem);
+	font-size: var(--avatar-group-font, var(--text-lg));
+}
+.avatar[data-size='xl'] {
+	--avatar-size: var(--avatar-group-size, 4.5rem);
+	font-size: var(--avatar-group-font, var(--text-2xl));
+}
+/* The ring is drawn on the face, so it takes the face's radius. --avatar-ring
+   is inherited: ui-avatar-group sets it on its host for every face, and ring
+   sets it here. */
+.avatar[data-ring] {
+	--avatar-ring: var(--avatar-ring-width, 0.1875rem);
+}
+.avatar-layers,
+.avatar-image,
+.avatar-initials {
+	block-size: 100%;
+	inline-size: 100%;
+	border-radius: inherit;
+}
+.avatar-image,
+.avatar-initials {
+	display: flex;
+}
+/* The ring goes round the face, never on a photo layer that moves. */
+.avatar-layers,
+.avatar-initials {
+	box-shadow: 0 0 0 var(--avatar-ring, 0) var(--avatar-ring-color, var(--background-panel, canvas));
+}
+/* Two photo layers share one face-shaped clip, so a photo change moves inside the face. */
+.avatar-layers {
+	display: grid;
+	overflow: clip;
+}
+.avatar-layer {
+	grid-area: 1 / 1;
+	display: grid;
+	min-inline-size: 0;
+	min-block-size: 0;
+	border-radius: inherit;
+}
+.avatar-image {
+	object-fit: cover;
+}
+.avatar-initials {
+	align-items: center;
+	/* Chip background is a fixed-lightness oklch (theme-independent), so the text
+	   is an absolute light value, not a theme token that could go dark. */
+	color: oklch(0.98 0 0);
+	font-weight: var(--weight-semibold);
+	justify-content: center;
+	letter-spacing: 0.02em;
+	line-height: 1;
+	text-transform: uppercase;
+}
+.avatar-status {
+	position: absolute;
+	inset-block-end: 0;
+	inset-inline-end: 0;
+	block-size: 30%;
+	inline-size: 30%;
+	min-block-size: 0.5rem;
+	min-inline-size: 0.5rem;
+	border-radius: 50%;
+	border: 2px solid var(--background-panel);
+	/* Tone comes from the shared `[data-tone]` fill map (util-surface.css). */
+	background: var(--tone-fill, var(--text-muted));
+	z-index: 1;
+}
+/* Role badge — opposite the status dot so both can show at once. */
+.avatar-badge {
+	--icon-size: 0.55rem;
+	position: absolute;
+	inset-block-start: -0.05rem;
+	inset-inline-start: -0.05rem;
+	display: grid;
+	place-items: center;
+	block-size: 38%;
+	inline-size: 38%;
+	min-block-size: 0.7rem;
+	min-inline-size: 0.7rem;
+	border-radius: 50%;
+	border: 2px solid var(--background-panel);
+	background: var(--tone-fill, var(--text-muted));
+	color: oklch(0.98 0 0);
+	z-index: 1;
+	pointer-events: auto;
+}
+.avatar[data-size='xs'] .avatar-badge {
+	--icon-size: 0.4rem;
+	min-block-size: 0.55rem;
+	min-inline-size: 0.55rem;
+	border-width: 1px;
+}
+.avatar[data-size='sm'] .avatar-badge {
+	--icon-size: 0.48rem;
+}
+.avatar[data-size='lg'] .avatar-badge {
+	--icon-size: 0.7rem;
+}
+.avatar[data-size='xl'] .avatar-badge {
+	--icon-size: 0.9rem;
+}
+.avatar-badge ui-icon {
+	display: grid;
+	place-items: center;
+	color: inherit;
+}
+/* The corner radii ui-button names. The image, the initials and the phase ring inherit them. */
+.avatar[data-radius='circle'] {
+	border-radius: 50%;
+}
+.avatar[data-radius='rounded'] {
+	border-radius: var(--radius-md);
+}
+.avatar[data-radius='square'] {
+	border-radius: 0;
+}
+/*
+ * A face with an href is a link, and an interactive face without one is a
+ * button. Its cover takes the face's corners, so a press beside a round face
+ * does not take it, and the face rises a little under the pointer to say it
+ * can be pressed. The button has no box of its own: its cover is the same
+ * stretched ::after as the link's.
+ */
+.avatar-link,
+.avatar-link::after {
+	border-radius: inherit;
+}
+button.avatar-link {
+	appearance: none;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.avatar:has(> .avatar-link) {
+	transition: translate var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+@media (hover: hover) {
+	.avatar:has(> .avatar-link):hover {
+		translate: 0 -0.125rem;
+	}
+}
+.avatar-icon {
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+	block-size: 100%;
+	color: var(--text-main);
+	transition: color var(--duration-base, 0.3s) var(--ease-out, ease);
+}
+.avatar-activity-mark {
+	position: absolute;
+	inset-inline-end: -0.15rem;
+	inset-block-end: -0.15rem;
+	padding: 0.05rem;
+	border-radius: 999px;
+	background: var(--background-panel, var(--background-body));
+	color: var(--avatar-activity-mark, var(--avatar-phase-mark, var(--text-main)));
+	transition: color var(--duration-base, 0.3s) var(--ease-out, ease);
+	z-index: 1;
+}
+/*
+ * A phase is a ring on the face and maybe a corner mark. Presence status
+ * stays the corner dot. data-tone on the face is the phase's tone, and the
+ * core [data-tone] map turns it into --tone-fill. The ring, the mark and an
+ * icon face are ink until tintBorder (the ring) and tintIcon (the face and
+ * the mark) paint them in that tone. Each phase keeps its own ring style, so
+ * the phases stay apart without colour. --avatar-activity-ring and
+ * --avatar-activity-mark on the host win over both.
+ */
+.avatar[data-face] {
+	--avatar-phase-ink: var(--text-main);
+	--avatar-phase-strength: 100%;
+	--avatar-phase-ring: color-mix(in oklab, var(--avatar-phase-ink) var(--avatar-phase-strength), transparent);
+	--avatar-phase-mark: var(--text-main);
+}
+/* Idle and closing are neutral: the muted tone at their faint strength would all but vanish, so they keep ink. */
+.avatar[data-face][data-tint-border]:not([data-tone='neutral']) {
+	--avatar-phase-ink: var(--tone-fill, var(--text-main));
+}
+.avatar[data-face][data-tint-icon] {
+	--avatar-phase-mark: var(--tone-fill, var(--text-main));
+}
+.avatar[data-face][data-tint-icon] .avatar-icon {
+	color: var(--tone-fill, var(--text-main));
+}
+.avatar[data-face]::before {
+	--avatar-phase-line: var(--avatar-activity-ring, var(--avatar-phase-ring));
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	border: 2px solid var(--avatar-phase-line);
+	transition: border-color var(--duration-base, 0.3s) var(--ease-out, ease);
+	pointer-events: none;
+}
+.avatar[data-face='idle'] {
+	--avatar-phase-strength: 28%;
+}
+.avatar[data-face='busy']::before {
+	border-color: transparent;
+	border-block-start-color: var(--avatar-phase-line);
+	animation: avatar-activity-spin 0.8s linear infinite;
+}
+/*
+ * A rounded or square face would swing its corners outside the face if it
+ * turned, so the lit edge walks round the frame instead.
+ */
+.avatar[data-face='busy']:not([data-radius='circle'])::before {
+	animation-name: avatar-activity-chase;
+}
+.avatar[data-face='thinking']::before {
+	border-style: dashed;
+}
+.avatar[data-face='starting']::before {
+	animation: avatar-activity-pulse 1.2s ease infinite;
+}
+/* Dotted, so destroying and thinking differ in ink too. */
+.avatar[data-face='destroying']::before {
+	border-style: dotted;
+}
+.avatar[data-face='closing'] {
+	--avatar-phase-strength: 18%;
+}
+.avatar[data-face='closing']::before {
+	opacity: 0.45;
+}
+@keyframes avatar-activity-spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+/* Physical edges: the walk turns clockwise on screen, as the spin does, in either direction. */
+@keyframes avatar-activity-chase {
+	0%,
+	100% {
+		border-color: var(--avatar-phase-line) transparent transparent transparent;
+	}
+	25% {
+		border-color: transparent var(--avatar-phase-line) transparent transparent;
+	}
+	50% {
+		border-color: transparent transparent var(--avatar-phase-line) transparent;
+	}
+	75% {
+		border-color: transparent transparent transparent var(--avatar-phase-line);
+	}
+}
+@keyframes avatar-activity-pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.avatar[data-face='busy']::before,
+	.avatar[data-face='busy']:not([data-radius='circle'])::before,
+	.avatar[data-face='starting']::before {
+		animation: none;
+	}
+}

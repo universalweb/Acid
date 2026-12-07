@@ -1,0 +1,40 @@
+:host {
+	display: inline-flex;
+}
+:host([hidden]) {
+	display: none;
+}
+/*
+ * A url must not run the width of the row. The cap is --ai-context-item-max
+ * set on ui-ai-context; declaring it here would hide that set. The fallback
+ * is 24ch of the row's font, which holds more of the smaller chip text.
+ */
+ui-ai-context-item {
+	max-inline-size: var(--ai-context-item-max, 24ch);
+	min-inline-size: 0;
+}
+/*
+ * A disclosure reports aria-expanded. An interactive chip is a selection
+ * toggle, so the control is a button around a plain chip. The neutral face
+ * reads --chip-neutral-bg; currentColor keeps the wash in every theme.
+ */
+.ai-context-more {
+	appearance: none;
+	margin: 0;
+	border: none;
+	padding: 0;
+	background: transparent;
+	font: inherit;
+	color: inherit;
+	display: inline-flex;
+	border-radius: 999px;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	--chip-neutral-bg: color-mix(in oklab, currentColor 8%, transparent);
+}
+.ai-context-more:hover {
+	--chip-neutral-bg: color-mix(in oklab, currentColor 14%, transparent);
+}
+.ai-context-more:focus-visible {
+	outline: 1px solid var(--focus-ring-color, var(--teal));
+	outline-offset: 2px;
+}

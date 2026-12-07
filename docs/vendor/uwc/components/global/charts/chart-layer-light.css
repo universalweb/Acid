@@ -1,0 +1,112 @@
+/*
+	Light mini-SVG series + hit layers (componentPartial / this.partial).
+	Replaces ui-chart-hit / ui-chart-series-layer :host stacking rules.
+	The parent .chart-stack (chart-marks.css) places every root on its one cell.
+*/
+.chart-series-svg,
+.chart-candle-svg,
+.chart-hit-svg {
+	display: block;
+	grid-area: 1 / 1;
+	inline-size: 100%;
+	block-size: 100%;
+	min-block-size: 0;
+	min-inline-size: 0;
+	overflow: visible;
+	pointer-events: none;
+}
+/* A candle steps back whole (wick and body) when the legend leaves its series out, and eases back on the leading clock. */
+.chart-candle-svg {
+	transition: opacity var(--stretch-lead);
+}
+.chart-series-area {
+	fill: color-mix(in oklab, var(--chart-series-color, currentColor) 22%, transparent);
+	pointer-events: none;
+	stroke: none;
+	transition: opacity var(--stretch-lead);
+}
+/* Stacked bands never overlap, so they can carry a stronger fill than overlaid areas. */
+.chart-series-area[data-stacked] {
+	fill: color-mix(in oklab, var(--chart-series-color, currentColor) 58%, transparent);
+}
+.chart-series-area[hidden] {
+	display: none !important;
+}
+.chart-series-stroke {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	fill: none;
+	/* Edge hit so vertex hits above can win */
+	pointer-events: stroke;
+	stroke: var(--chart-series-color, currentColor);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+	transition:
+		opacity var(--stretch-lead),
+		stroke-width var(--stretch-lead);
+}
+/* The series that owns the selected point stays lit; the other series step back with the other marks, as does every series of a dimmed layer. */
+:is(.chart-shell, .chart-select-scope):has([data-selected]) :is(.chart-series-stroke, .chart-series-area):not([data-selected]),
+:host([data-dimmed]) :is(.chart-series-stroke, .chart-series-area) {
+	opacity: var(--chart-unselected-opacity, 0.35);
+}
+.chart-series-stroke[data-variant='line'] {
+	stroke-width: 2;
+}
+.chart-series-stroke[data-variant='radar'] {
+	stroke-width: 2.5;
+}
+.chart-series-stroke:hover,
+.chart-series-stroke:focus-visible {
+	filter: brightness(1.08);
+}
+.chart-hit-target {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	fill: transparent;
+	pointer-events: all;
+	stroke: transparent;
+	stroke-width: 0;
+	transition:
+		fill var(--duration-fast, 0.12s) var(--ease-out, ease),
+		stroke var(--duration-fast, 0.12s) var(--ease-out, ease),
+		stroke-width var(--duration-fast, 0.12s) var(--ease-out, ease),
+		opacity var(--stretch-lead);
+}
+.chart-hit-target[data-marker='hover']:not([data-selected]):hover,
+.chart-hit-target[data-marker='hover']:not([data-selected]):focus-visible {
+	fill: color-mix(in oklab, var(--chart-mark-color, currentColor) 22%, transparent);
+	stroke: color-mix(in oklab, var(--chart-mark-color, currentColor) 45%, transparent);
+	stroke-width: 2;
+}
+.chart-hit-target[data-marker='always'] {
+	fill: var(--chart-mark-color, currentColor);
+	stroke: color-mix(in oklab, var(--background-body, Canvas) 55%, transparent);
+	stroke-width: 1;
+}
+.chart-hit-target[data-marker='always']:not([data-selected]):hover,
+.chart-hit-target[data-marker='always']:not([data-selected]):focus-visible {
+	fill: color-mix(in oklab, var(--chart-mark-color, currentColor) 85%, white);
+	stroke: var(--chart-mark-color, currentColor);
+	stroke-width: 1.5;
+}
+.chart-hit-target[data-marker='never'] {
+	fill: transparent;
+	stroke: transparent;
+}
+/* A selected point, or the one under the keyboard cursor, shows even where markers stay hidden until hover; chart-select.css adds the ring. */
+.chart-hit-target:is([data-selected], [data-cursor]) {
+	fill: var(--chart-mark-color, currentColor);
+}
+/* A hover or hidden marker's circle is its hit area, so that dot draws at marker size. */
+.chart-hit-target:is([data-marker='hover'], [data-marker='never']):is([data-selected], [data-cursor]) {
+	r: 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.chart-hit-target {
+		transition: none;
+	}
+	.chart-series-stroke:hover,
+	.chart-series-stroke:focus-visible {
+		filter: none;
+	}
+}

@@ -1,0 +1,8 @@
+/*
+	This host is light-DOM inside ui-table-row's shadow. Its scoped sheet is
+	adopted into that shadow root, so this rule reaches it; table-row.css
+	sets the same display on `.table-row > ui-table-cell`.
+*/
+:host {
+	display: contents;
+}

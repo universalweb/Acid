@@ -1,0 +1,12 @@
+/*
+ * The tokens are the shared inline-token sheet. This sheet only sets the
+ * paragraph they sit in.
+ * Author: Thomas Marchi
+ */
+:host {
+	display: block;
+	max-inline-size: 65ch;
+}
+.inline-text-block {
+	margin: 0;
+}

@@ -1,0 +1,82 @@
+:host {
+	display: block;
+}
+.tree {
+	min-inline-size: 0;
+}
+.tree[data-disabled] {
+	opacity: 0.55;
+	pointer-events: none;
+}
+.tree-search {
+	inline-size: 100%;
+	min-block-size: 2.125rem;
+	padding-inline: 0.7rem;
+	border: 1px solid var(--input-border, color-mix(in oklch, var(--text-muted) 28%, transparent));
+	border-radius: var(--radius-md, 0.5rem);
+	background: var(--input-bg, var(--field-glass-bg));
+	backdrop-filter: var(--slight-glass-filter);
+	color: inherit;
+	font: inherit;
+}
+.tree-search:focus-visible {
+	outline: 2px solid var(--focus-ring-color, var(--teal, var(--cyan)));
+	outline-offset: 2px;
+}
+.tree-root {
+	min-inline-size: 0;
+	padding: var(--tree-root-padding, 0.2rem);
+	border: var(--tree-root-border, 1px solid color-mix(in oklch, var(--text-muted) 18%, transparent));
+	border-radius: var(--radius-md, 0.5rem);
+	background: var(--tree-root-background, var(--background-panel, transparent));
+}
+.tree-empty {
+	padding: 0.65rem 0.75rem;
+	color: var(--text-muted);
+	font-size: 0.8125rem;
+}
+.tree-node {
+	min-block-size: 1.85rem;
+	padding-block: 0.15rem;
+	padding-inline: calc(0.35rem + (var(--depth, 0) * 1.05rem)) 0.5rem;
+	border-radius: var(--select-option-radius, var(--radius-sm, 0.25rem));
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	color: var(--text-main, inherit);
+}
+.tree-node:hover {
+	background: color-mix(in oklch, currentColor 7%, transparent);
+}
+.tree-node[data-selected] {
+	background: color-mix(in oklch, var(--teal, var(--cyan, oklch(0.75 0.12 195))) 18%, transparent);
+}
+.tree-node[data-focused] {
+	outline: 2px solid var(--focus-ring-color, var(--teal, var(--cyan)));
+	outline-offset: -2px;
+}
+.tree-node[data-disabled] {
+	opacity: 0.45;
+	pointer-events: none;
+}
+/* The caret is part of the row's press: it takes no focus, and a leaf keeps its room. */
+.tree-node-caret {
+	flex: none;
+	inline-size: 1.15rem;
+	block-size: 1.15rem;
+	color: var(--text-muted);
+}
+.tree-node-caret[data-leaf] {
+	visibility: hidden;
+}
+.tree-node-icon {
+	flex: none;
+	color: var(--text-muted);
+}
+.tree-node-label {
+	font-size: 0.875rem;
+	line-height: 1.35;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tree-node {
+		transition: none;
+	}
+}

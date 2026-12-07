@@ -1,0 +1,86 @@
+:host {
+	display: inline-block;
+	max-inline-size: 100%;
+}
+:host([hidden]) {
+	display: none;
+}
+.inplace {
+	display: block;
+	min-inline-size: 0;
+}
+.inplace-display {
+	display: inline-flex;
+	align-items: center;
+	inline-size: 100%;
+	margin: 0;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+}
+button.inplace-display {
+	padding: 0.35rem 0.5rem;
+	border: 0;
+	border-radius: var(--radius-sm, 6px);
+	background: transparent;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+button.inplace-display:hover:not(:disabled) {
+	background: var(--input-bg-hover, var(--field-glass-bg-hover));
+}
+button.inplace-display:focus-visible {
+	outline: 2px solid var(--focus-ring-color, var(--teal));
+	outline-offset: 2px;
+}
+button.inplace-display:disabled {
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+	opacity: 0.55;
+}
+.inplace-plain {
+	padding: 0;
+	cursor: inherit;
+	min-inline-size: 0;
+}
+.inplace-editor {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+.inplace-editor ::slotted(textarea) {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 3lh;
+	margin: 0;
+	font: inherit;
+	field-sizing: content;
+}
+/*
+ * The base form rule paints these faces with --popup-bg, which is translucent.
+ * The face draws its own border, so the slight glass sits on the same box.
+ */
+.inplace-editor ::slotted(input),
+.inplace-editor ::slotted(textarea) {
+	backdrop-filter: var(--slight-glass-filter, blur(3px));
+}
+/* An editable div is plain text: keep the line breaks it writes. */
+.inplace-editor ::slotted([contenteditable]:not([contenteditable='false'])) {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 1lh;
+	margin: 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	cursor: var(--cursor-text);
+}
+.inplace-editor[hidden],
+.inplace-display[hidden] {
+	display: none;
+}
+.inplace-actions {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	margin-block-start: 0.25rem;
+}

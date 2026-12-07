@@ -1,0 +1,244 @@
+/*
+ * A grid or a flex row stretches the cell to its row. A block-size of 100%
+ * here would size the row without the rule ui-grid draws on the cell's end
+ * edge, and the tallest tile of a row would run one hairline past that rule.
+ */
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+/*
+ * A cell's regions take the surface's padding, so every line of copy starts
+ * on one edge. A title and its lines sit closer than the regions of a card.
+ */
+.tile-cell {
+	block-size: 100%;
+	--card-padding-inline: var(--surface-padding-inline);
+	--card-header-padding-block-start: var(--surface-padding-block);
+	--card-body-padding-block: var(--surface-padding-block);
+}
+.tile-cell::part(body) {
+	padding-block-start: var(--space-3);
+}
+/*
+ * The text look has no stage and one room on every side, so the title, the
+ * badges, the line and the foot row share the room's edge.
+ */
+.tile-cell[data-variant='text'] {
+	--card-padding-inline: var(--tiles-text-room, var(--space-6));
+	--card-header-padding-block-start: var(--card-padding-inline);
+	--card-body-padding-block: var(--card-padding-inline);
+}
+.tile-cell[data-variant='text']::part(media) {
+	display: none;
+}
+/*
+ * The stage: the card's media region. The card closes it when nothing
+ * reaches the media slot, so a cell with no picture has no stage. One
+ * definite track, so a picture has a box to cover and a component centres
+ * in it.
+ */
+.tile-cell::part(media) {
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	place-items: center;
+	block-size: var(--tiles-stage-size, 8.5rem);
+	padding: var(--surface-padding-block) var(--surface-padding-inline);
+	overflow: clip;
+	background: color-mix(in oklab, currentColor 4%, transparent);
+}
+.tile-cell[data-full-width~='media']::part(media) {
+	place-items: stretch;
+	padding: 0;
+	background: none;
+}
+/*
+ * A slotted picture covers the stage at its own shape: it keeps its ratio and
+ * the stage crops what overflows, from the centre. The sizes are important:
+ * the page's own img sizing is the outer tree, which outranks a plain
+ * ::slotted rule. A <picture> cannot reach its inner img from here, so an
+ * item's image is the way to a picture it covers.
+ */
+.tile-cell > slot[name='media']::slotted(:is(img, video)) {
+	inline-size: 100% !important;
+	block-size: 100% !important;
+	object-fit: cover;
+}
+/* A full stage runs a component edge to edge too: a chart or a banner fills it. */
+.tile-cell[data-full-width~='media'] > slot[name='media']::slotted(*),
+.tile-cell[data-full-width~='media'] > .tiles-media > * {
+	inline-size: 100%;
+	block-size: 100%;
+}
+/* The item's component lays out as the stage's own content, as a slotted one does. */
+.tiles-media {
+	display: contents;
+}
+/* A live component keeps its own press above the title's cover. A picture does not need it. */
+.tile-cell > slot[name='media']::slotted(:not(img, picture, video, svg)),
+.tiles-media > * {
+	position: relative;
+	z-index: 2;
+	pointer-events: auto;
+}
+/* --tiles-active is 1 while the cell is under the pointer or holds the keys: the stage's content can answer it. */
+@media (hover: hover) {
+	:host(:hover) .tile-cell::part(media) {
+		--tiles-active: 1;
+	}
+}
+:host(:focus-within) .tile-cell::part(media) {
+	--tiles-active: 1;
+}
+.tile-cell[data-full-width~='header']::part(header),
+.tile-cell[data-full-width~='body']::part(body) {
+	padding-inline: 0;
+}
+.tiles-code {
+	position: relative;
+	z-index: 2;
+}
+.tile-cell::part(actions) {
+	justify-content: space-between;
+	flex-wrap: wrap;
+	padding-inline: calc(var(--card-padding-inline) - var(--space-3));
+	pointer-events: none;
+}
+slot[name='actions']::slotted(*) {
+	pointer-events: auto;
+}
+/* Marks such as partner logos read as quiet as the line under them. */
+.tiles-badges {
+	color: var(--text-muted);
+}
+/*
+ * The foot row is words under the title's cover, not a control: a press on it
+ * follows the tile. The body becomes a column only in a tile that has one, so
+ * the row keeps to the foot and the rows of a grid line up.
+ */
+.tile-cell[data-cta]::part(body) {
+	display: flex;
+	flex-direction: column;
+}
+.tiles-cta {
+	margin-block-start: auto;
+	padding-block-start: var(--card-body-padding-block);
+	color: var(--text-muted);
+	transition: color var(--duration-base) var(--ease-out);
+}
+/* On a solid fill the hairline mixes from the ink that reads on it. */
+.tiles-copy[data-ink] ui-divider {
+	--divider-color: color-mix(in oklab, var(--surface-ink) 28%, transparent);
+}
+/* A tile's own color paints the title. The rest of the words stay the face's. */
+.tiles-title {
+	color: var(--tiles-title-color, inherit);
+}
+.tiles-link {
+	color: inherit;
+	text-decoration: none;
+}
+/*
+ * Every tile draws two titles: the link, and the button that opens its
+ * detail. Host data-expandable picks the button; otherwise the link shows.
+ */
+:host(:not([data-expandable])) .tiles-trigger,
+:host([data-expandable]) .tiles-link:not(.tiles-trigger) {
+	display: none;
+}
+.tiles-trigger {
+	appearance: none;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	letter-spacing: inherit;
+	word-spacing: inherit;
+	text-align: start;
+	text-transform: inherit;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.tiles-arrow {
+	margin-inline-start: var(--space-1);
+	vertical-align: middle;
+	transition: translate var(--duration-base, 0.3s) var(--ease-spring-subtle, ease);
+}
+.tiles-demo,
+.tiles-demo-stage {
+	position: relative;
+	z-index: 2;
+}
+.tiles-demo-stage {
+	min-block-size: 2.25rem;
+}
+.tiles-copy {
+	--tiles-hover-tint-color: var(--tiles-hover-tint, var(--cyan, var(--teal)));
+}
+.tiles-copy[data-ink] {
+	--text-main: var(--surface-ink);
+	--text-muted: var(--surface-ink-muted);
+	--tiles-hover-tint-color: var(--surface-ink);
+}
+.tiles-link:is([href], button) {
+	text-decoration-line: underline;
+	text-decoration-color: transparent;
+	text-decoration-thickness: max(1px, 0.08em);
+	text-underline-offset: 0.45em;
+	transition:
+		color var(--duration-base, 0.3s) var(--ease-out, ease),
+		text-decoration-color var(--duration-base, 0.3s) var(--ease-out, ease),
+		text-underline-offset var(--duration-slow, 0.4s) var(--ease-out, ease);
+}
+.tiles-link:is([href], button)::after {
+	background-image: linear-gradient(110deg,
+	color-mix(in oklab, var(--tiles-hover-tint-color) 20%, transparent) 0%,
+	color-mix(in oklab, var(--tiles-hover-tint-color) 9%, transparent) 38%,
+	color-mix(in oklab, var(--tiles-hover-tint-color) 3%, transparent) 62%,
+	transparent 82%);
+	background-repeat: no-repeat;
+	background-size: 260% 100%;
+	background-position: 100% 0;
+	opacity: 0;
+	transition:
+		opacity var(--duration-base, 0.3s) var(--ease-out, ease),
+		background-position var(--duration-slower, 0.6s) var(--ease-out, ease);
+}
+.tiles-link:is([href], button):focus-visible {
+	color: var(--tiles-hover-tint-color);
+	text-decoration-color: currentColor;
+	text-underline-offset: 0.2em;
+}
+.tiles-link:is([href], button):focus-visible::after {
+	opacity: 1;
+	background-position: 0% 0;
+}
+.tiles-link:is([href], button):focus-visible .tiles-arrow {
+	translate: 0.2em 0;
+}
+/* The foot row tints with the title, and its arrow steps forward with the title's. */
+.tile-cell:has(.tiles-link:is([href], button):focus-visible) .tiles-cta {
+	color: var(--tiles-hover-tint-color);
+}
+.tile-cell:has(.tiles-link:is([href], button):focus-visible) .tiles-cta .tiles-arrow {
+	translate: 0.2em 0;
+}
+@media (hover: hover) {
+	.tiles-link:is([href], button):hover {
+		color: var(--tiles-hover-tint-color);
+		text-decoration-color: currentColor;
+		text-underline-offset: 0.2em;
+	}
+	.tiles-link:is([href], button):hover::after {
+		opacity: 1;
+		background-position: 0% 0;
+	}
+	.tiles-link:is([href], button):hover .tiles-arrow {
+		translate: 0.2em 0;
+	}
+	.tile-cell:has(.tiles-link:is([href], button):hover) .tiles-cta {
+		color: var(--tiles-hover-tint-color);
+	}
+	.tile-cell:has(.tiles-link:is([href], button):hover) .tiles-cta .tiles-arrow {
+		translate: 0.2em 0;
+	}
+}

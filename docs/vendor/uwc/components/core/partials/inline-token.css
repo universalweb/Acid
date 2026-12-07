@@ -1,0 +1,66 @@
+/*
+ * The look of the inline-token partial (inlineToken.js): the #hashtags and
+ * @mentions it paints inside running text. No :host rules, so a component
+ * opts in through static styles, ahead of its own sheet so its own rules win:
+ *   inlineToken: '../../core/partials/inline-token.css'
+ * A token is a button that reads as part of its sentence. It keeps the
+ * text's font, size and line height and takes the accent ink. A hashtag
+ * wears a faint underline, which fills under the pointer, so it reads as a
+ * link even where the accent is the text's own ink. A mention is a soft
+ * accent pill, so a person reads apart from a tag. --inline-token-ink
+ * recolours both.
+ * Author: Thomas Marchi
+ */
+/*
+ * A line may break on either side of a button, so the run that holds a token
+ * and the marks beside it does not wrap: (#hvac). never splits.
+ */
+.inline-token-run {
+	white-space: nowrap;
+}
+.inline-token {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-sm, 0.25rem);
+	background-color: transparent;
+	color: var(--inline-token-ink, var(--cyan, var(--teal)));
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	/*
+	 * A token selects with the text around it, where that text selects at
+	 * all: a copy of the sentence keeps its tags and names. The reset makes
+	 * every other button unselectable.
+	 */
+	user-select: auto;
+	-webkit-user-select: auto;
+	/* A token longer than its line still breaks inside itself. */
+	white-space: normal;
+	text-decoration-line: underline;
+	text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+	text-underline-offset: 0.2em;
+	vertical-align: baseline;
+	transition:
+		text-decoration-color var(--duration-fast) var(--ease-out),
+		background-color var(--duration-fast) var(--ease-out);
+}
+.inline-token:hover {
+	text-decoration-color: currentColor;
+}
+.inline-token:focus-visible {
+	outline: 1px solid var(--focus-ring-color, var(--teal));
+	outline-offset: 2px;
+}
+/* The pill is the mark and answers the pointer itself, so a mention takes no underline. */
+.inline-token[data-kind='mention'] {
+	padding-inline: 0.25em;
+	background-color: color-mix(in oklch, currentColor 16%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+	font-weight: var(--weight-semibold, 600);
+	text-decoration-color: transparent;
+}
+.inline-token[data-kind='mention']:hover {
+	background-color: color-mix(in oklch, currentColor 26%, transparent);
+	text-decoration-color: transparent;
+}

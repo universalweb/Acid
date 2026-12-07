@@ -1,0 +1,20 @@
+:host {
+	display: block;
+}
+/* The frame, header floor, summary toggle and body padding come from chat-row.css. */
+.ai-settings-summary {
+	color: var(--text-muted, rgb(255 255 255 / 0.6));
+}
+.ai-settings-title {
+	font-size: var(--text-xs);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.ai-settings-chevron {
+	margin-inline-start: auto;
+}
+.ai-settings-field ui-slider {
+	inline-size: 100%;
+}

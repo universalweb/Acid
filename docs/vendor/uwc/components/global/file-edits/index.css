@@ -1,0 +1,223 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+	color: var(--text-main);
+}
+/*
+ * The frame, toggle and body padding come from chat-row.css. The summary and
+ * the body share one grid cell: the summary lies over the top of the body as
+ * glass, and a closed body leaves the cell as tall as the summary.
+ * --file-edits-head-size is the summary's height. The rows start that far
+ * down and a focused row stays that far clear, so the three never drift.
+ */
+.file-edits {
+	--file-edits-added: var(--color-success, oklch(0.78 0.16 155));
+	--file-edits-removed: var(--color-danger, oklch(0.68 0.2 25));
+	--file-edits-head-size: var(--surface-header-min-block-size, 2.5rem);
+	--file-edits-head-fill: var(--strip-fill);
+	--file-edits-head-rule: var(--strip-rule);
+	--file-edits-head-shadow:
+		0 1px 0 color-mix(in oklab, var(--text-main) 10%, transparent),
+		0 0.5rem 1rem -0.5rem light-dark(oklch(0.3 0.03 260 / 0.16), oklch(0 0 0 / 0.45));
+	/* Room between the list and the frame, and between the list and the strip above it. */
+	--file-edits-body-inset: calc(var(--surface-padding-block, 0.75rem) - var(--row-padding-block, 0.25rem));
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+/* A header is a toggle, so on touch it grows to the tap floor, as every chat row's does. */
+@media (pointer: coarse) {
+	.file-edits {
+		--file-edits-head-size: max(var(--surface-header-min-block-size, 2.5rem), var(--hit-minimum, max(2.75rem, 44px)));
+	}
+}
+.file-edits-summary,
+.file-edits-body {
+	grid-area: 1 / 1;
+	align-self: start;
+}
+/*
+ * The glass is the core .header-glass class. Its ground is this row's own
+ * colour at the bar's alpha, so a closed row matches its neighbours in a chat
+ * log, and rows passing under it show through the frost. Its corners are the
+ * frame's, from chat-row.css.
+ */
+.file-edits-summary {
+	--file-edits-head-ground: color-mix(in oklab, var(--background-panel, transparent) calc(var(--header-glass-alpha, 0.6) * 100%), transparent);
+	--header-glass-bg: var(--file-edits-head-ground);
+	z-index: 1;
+	block-size: var(--file-edits-head-size);
+	transition: box-shadow var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/*
+ * Open, the summary is a strip over the list: the strip fill lies on the
+ * glass and a hairline parts it from the rows, so the header reads a shade
+ * apart from the list before anything has scrolled.
+ */
+.file-edits[data-expanded] .file-edits-summary {
+	--header-glass-bg: linear-gradient(var(--file-edits-head-fill), var(--file-edits-head-fill)), var(--file-edits-head-ground);
+	box-shadow: 0 1px 0 var(--file-edits-head-rule);
+}
+/* Rows are under the glass once the list has left its start: the summary casts a shadow on them. */
+.file-edits[data-expanded]:has(.file-edits-scroll[data-can-scroll~='block-start']) .file-edits-summary {
+	box-shadow: var(--file-edits-head-shadow);
+}
+.file-edits-mark {
+	color: var(--text-muted);
+}
+.file-edits-heading {
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-sm);
+	color: var(--text-main);
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.file-edits[data-empty] .file-edits-heading {
+	color: var(--text-muted);
+}
+.file-edits-totals,
+.file-edits-counts,
+.file-edits-tool {
+	font-size: var(--text-xs);
+	white-space: nowrap;
+}
+.file-edits-tool {
+	color: var(--text-muted);
+	letter-spacing: 0.04em;
+}
+.file-edits-added {
+	color: var(--file-edits-added);
+	font-variant-numeric: tabular-nums;
+}
+.file-edits-removed {
+	color: var(--file-edits-removed);
+	font-variant-numeric: tabular-nums;
+}
+/* Rows carry their own padding, so the pad gives back that much and a row's
+   text keeps the header's edge (spacing.md rule 3). The first row starts one
+   summary down, clear of the glass, and as far from the strip as the last row
+   is from the frame (spacing.md rule 8). */
+.file-edits-body-pad {
+	padding-block: calc(var(--file-edits-head-size) + var(--file-edits-body-inset)) var(--file-edits-body-inset);
+	padding-inline: calc(var(--surface-padding-inline, 1rem) - var(--row-padding-inline, 0.5rem));
+}
+.file-edits-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	min-inline-size: 0;
+}
+.file-edits-item {
+	min-inline-size: 0;
+}
+/*
+ * The row is a ui-copy-button, as wide as the list. Its hit is the standard
+ * interactive row, and the copy glyph trails the row's own content.
+ */
+.file-edits-row {
+	display: flex;
+	min-inline-size: 0;
+}
+/* A deleted file's row keeps the open button's room, unseen and out of reach. */
+.file-edits-open[data-void] {
+	visibility: hidden;
+}
+.file-edits-row::part(hit) {
+	min-block-size: var(--row-min-block-size, 2rem);
+	padding-block: var(--row-padding-block, 0.25rem);
+	padding-inline: var(--row-padding-inline, 0.5rem);
+	border-radius: var(--radius-sm, 0.25rem);
+	text-align: start;
+	overflow: hidden;
+	transition: background-color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.file-edits-row::part(hit):hover {
+	background: color-mix(in oklab, currentColor 7%, transparent);
+}
+/*
+ * One file is its own row, edge to edge in the frame where the summary would
+ * be. It takes the header's floor, padding and inner corners, so a one-file
+ * block stands as tall as a closed list and every other header in a chat log,
+ * its text starts on the header's edge, and its hover wash never shows past
+ * the frame's radius.
+ */
+/*
+ * The body of one file is a plain box, so its grid rows are never drawn. They
+ * rest closed all the same: when a second file arrives in an open list, the
+ * body opens from nothing on the collapse clock under the new summary, rather
+ * than standing at its full height at once. The rule reads the body's own
+ * attribute, so the rest holds whatever order the frame and the body change in.
+ */
+.file-edits-body:not([data-collapse]) {
+	grid-template-rows: 0fr;
+}
+.file-edits[data-single] .file-edits-body-pad {
+	padding: 0;
+}
+.file-edits[data-single] .file-edits-row::part(hit) {
+	min-block-size: var(--file-edits-head-size);
+	padding-block: var(--surface-header-padding-block, 0.5rem);
+	padding-inline: var(--surface-padding-inline, 1rem);
+	border-radius: var(--chat-row-inner-radius);
+}
+/*
+ * A lone row with an open button keeps a list row's insets at its end: the
+ * button stands in from the frame as the row's words do from the start, and
+ * sits as far from the copy glyph as in the list.
+ */
+.file-edits[data-single] .file-edits-item:has(> .file-edits-open:not([hidden])) {
+	padding-inline-end: calc(var(--surface-padding-inline, 1rem) - var(--row-padding-inline, 0.5rem));
+}
+.file-edits[data-single] .file-edits-item:has(> .file-edits-open:not([hidden])) .file-edits-row::part(hit) {
+	padding-inline-end: var(--row-padding-inline, 0.5rem);
+}
+.file-edits-row[data-action='created'] .file-edits-action {
+	color: var(--file-edits-added);
+}
+.file-edits-row[data-action='edited'] .file-edits-action {
+	color: var(--color-warning, oklch(0.82 0.14 85));
+}
+.file-edits-row[data-action='deleted'] .file-edits-action {
+	color: var(--file-edits-removed);
+}
+.file-edits-row[data-action='renamed'] .file-edits-action {
+	color: var(--cyan, oklch(0.8 0.13 200));
+}
+.file-edits-kind {
+	color: var(--text-muted);
+}
+/*
+ * Each path is one .truncate-start line: a long one loses its start, so its
+ * last folders and the file name stay. A move cuts both paths alike, so where
+ * the file was stays in view; a rename keeps its new name whole and the old
+ * path takes the cut.
+ */
+.file-edits-path {
+	min-inline-size: 0;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-sm);
+}
+.file-edits-from,
+.file-edits-to {
+	flex: 0 1 auto;
+}
+.file-edits-to[data-name-only] {
+	flex-shrink: 0;
+}
+.file-edits-dir {
+	color: var(--text-muted);
+}
+.file-edits-base {
+	color: var(--text-main);
+	font-weight: 650;
+}
+.file-edits-arrow {
+	color: var(--text-muted);
+}
+.file-edits-from[hidden],
+.file-edits-to[hidden],
+.file-edits-counts[hidden],
+.file-edits-added[hidden],
+.file-edits-removed[hidden],
+.file-edits-tool[hidden] {
+	display: none;
+}

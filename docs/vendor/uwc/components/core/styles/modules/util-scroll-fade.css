@@ -1,0 +1,165 @@
+/* uwc.util — scroll containers: the edge fades, and the wheel hand-off at a
+   scroller's ends. Each edge's mask reads
+   --scroll-fade-start-strength / --scroll-fade-end-strength (properties.css):
+   1 is a full fade, 0 none. The static classes leave both at 1. */
+@layer uwc.util {
+	/*
+	 * The wheel hand-off. A scroller marked data-scroll-chain lets the wheel go
+	 * on to the scroller around it, the page, at either end of its block axis,
+	 * so a box in a page never holds the page still. ui-scroll-area and
+	 * ui-collection write it from their scrollChain option. It is a plain
+	 * declaration on the scroller in the last layer, so it outranks the
+	 * component's own containment: ui-scroll-area animates a custom property
+	 * on its frame, which a host value can never reach.
+	 */
+	[data-scroll-chain] {
+		overscroll-behavior-block: auto;
+	}
+	/*
+	 * EVERY variant is standalone. The size token and the mask plumbing
+	 * (mask-size / mask-repeat) belong to all of them, not only to the plain
+	 * `.scroll-fade` — a directional class used on its own set a mask-image with
+	 * no size and no repeat, which computes to no mask at all. So
+	 * `class="scroll-fade-inline"` silently did nothing unless `.scroll-fade` also
+	 * happened to be present, and the directional classes read as broken.
+	 */
+	.scroll-fade,
+	.scroll-fade-inline,
+	.scroll-fade-start,
+	.scroll-fade-end,
+	[data-scroll-fade] {
+		--scroll-fade-size: 1.5rem;
+		mask-size: 100% 100%;
+		mask-repeat: no-repeat;
+	}
+	.scroll-fade,
+	[data-scroll-fade] {
+		mask-image: linear-gradient(
+			to bottom,
+			rgb(0 0 0 / calc(1 - var(--scroll-fade-start-strength, 1))) 0,
+			#000 var(--scroll-fade-size),
+			#000 calc(100% - var(--scroll-fade-size)),
+			rgb(0 0 0 / calc(1 - var(--scroll-fade-end-strength, 1))) 100%
+		);
+	}
+	/*
+	 * The inline fades run toward inline-end, so 0% is the start edge in either
+	 * writing direction. A gradient takes no logical direction (Chromium 150
+	 * rejects `to inline-end`, and with a var() in the value the whole mask
+	 * computes to none), so the angle is 90deg (to right) times the inline flow
+	 * sign, which turns it round in right-to-left text.
+	 */
+	[data-scroll-fade='inline'],
+	.scroll-fade-inline {
+		mask-image: linear-gradient(
+			calc(var(--inline-flow) * 90deg),
+			rgb(0 0 0 / calc(1 - var(--scroll-fade-start-strength, 1))) 0,
+			#000 var(--scroll-fade-size),
+			#000 calc(100% - var(--scroll-fade-size)),
+			rgb(0 0 0 / calc(1 - var(--scroll-fade-end-strength, 1))) 100%
+		);
+	}
+	[data-scroll-fade='start'],
+	.scroll-fade-start {
+		mask-image: linear-gradient(
+			to bottom,
+			rgb(0 0 0 / calc(1 - var(--scroll-fade-start-strength, 1))) 0,
+			#000 var(--scroll-fade-size),
+			#000 100%
+		);
+	}
+	[data-scroll-fade='end'],
+	.scroll-fade-end {
+		mask-image: linear-gradient(
+			to bottom,
+			#000 0,
+			#000 calc(100% - var(--scroll-fade-size)),
+			rgb(0 0 0 / calc(1 - var(--scroll-fade-end-strength, 1))) 100%
+		);
+	}
+	/*
+	 * Single-edge fades on the INLINE axis. `start`/`end` above run down the
+	 * block axis, so a horizontally scrolling box could fade both edges
+	 * (.scroll-fade-inline) or neither — never just the trailing one.
+	 */
+	[data-scroll-fade='inline-start'],
+	.scroll-fade-inline-start {
+		--scroll-fade-size: 1.5rem;
+		mask-size: 100% 100%;
+		mask-repeat: no-repeat;
+		mask-image: linear-gradient(
+			calc(var(--inline-flow) * 90deg),
+			rgb(0 0 0 / calc(1 - var(--scroll-fade-start-strength, 1))) 0,
+			#000 var(--scroll-fade-size),
+			#000 100%
+		);
+	}
+	[data-scroll-fade='inline-end'],
+	.scroll-fade-inline-end {
+		--scroll-fade-size: 1.5rem;
+		mask-size: 100% 100%;
+		mask-repeat: no-repeat;
+		mask-image: linear-gradient(
+			calc(var(--inline-flow) * 90deg),
+			#000 0,
+			#000 calc(100% - var(--scroll-fade-size)),
+			rgb(0 0 0 / calc(1 - var(--scroll-fade-end-strength, 1))) 100%
+		);
+	}
+	/*
+	 * Adaptive: pair with a fade class. Each edge's fade follows the distance
+	 * to that edge. At the start the start edge has no fade and fades in over
+	 * --scroll-fade-ramp of scrolling; nearing the end, the end edge fades out
+	 * over the same distance. A box that does not overflow shows neither edge.
+	 * The strengths ride the scroller's own scroll timeline, so no script runs.
+	 * An engine without scroll timelines keeps the static fade.
+	 *
+	 * A strength is its edge's level times --scroll-fade-overflowing. The two
+	 * levels are the ramps. A ramp finishes (the start one everywhere past it),
+	 * and a finished animation keeps a value once its timeline goes inactive: a
+	 * box that stopped overflowing while it sat there kept its fade. The
+	 * overflowing animation never finishes, because its range ends past the end
+	 * of the scroll. So it is 1 only while the box overflows, and a box with
+	 * nothing to scroll has no fade whatever its ramps kept.
+	 */
+	@supports (animation-timeline: scroll()) {
+		.scroll-fade-adaptive {
+			--scroll-fade-start-strength: calc(var(--scroll-fade-start-level, 0) * var(--scroll-fade-overflowing, 0));
+			--scroll-fade-end-strength: calc(var(--scroll-fade-end-level, 0) * var(--scroll-fade-overflowing, 0));
+			animation:
+				uwc-scroll-fade-overflowing linear both,
+				uwc-scroll-fade-start linear both,
+				uwc-scroll-fade-end linear both;
+			animation-timeline: scroll(self block), scroll(self block), scroll(self block);
+			animation-range:
+				0% 200%,
+				0 var(--scroll-fade-ramp, 4rem),
+				calc(100% - var(--scroll-fade-ramp, 4rem)) 100%;
+		}
+		.scroll-fade-adaptive:is(.scroll-fade-inline, .scroll-fade-inline-start, .scroll-fade-inline-end) {
+			animation-timeline: scroll(self inline), scroll(self inline), scroll(self inline);
+		}
+	}
+	@keyframes uwc-scroll-fade-overflowing {
+		from,
+		to {
+			--scroll-fade-overflowing: 1;
+		}
+	}
+	@keyframes uwc-scroll-fade-start {
+		from {
+			--scroll-fade-start-level: 0;
+		}
+		to {
+			--scroll-fade-start-level: 1;
+		}
+	}
+	@keyframes uwc-scroll-fade-end {
+		from {
+			--scroll-fade-end-level: 1;
+		}
+		to {
+			--scroll-fade-end-level: 0;
+		}
+	}
+}

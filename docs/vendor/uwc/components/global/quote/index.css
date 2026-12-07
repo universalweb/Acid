@@ -1,0 +1,179 @@
+/*
+ * An article quotation. The blockquote is a grid, so the opening mark takes a
+ * start gutter beside the words and a pull quote stacks and centres. One
+ * colour, --quote-accent, paints the rule, the pull bar and the mark.
+ */
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+.quote {
+	--quote-line: var(--quote-accent, var(--cyan, var(--teal)));
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: var(--space-4);
+	margin: 0;
+	padding-block: var(--space-2);
+	padding-inline-start: var(--space-6);
+	border-inline-start: var(--border-width-thick, 2px) solid var(--quote-line);
+	color: var(--text-main);
+}
+.quote-body {
+	min-inline-size: 0;
+	max-inline-size: 65ch;
+	font-size: var(--text-lg);
+	line-height: var(--leading-loose);
+	text-wrap: pretty;
+}
+/*
+ * Slotted paragraphs keep one gap between them and none at either end. The
+ * page's own paragraph rule outranks a slotted rule, so these are important.
+ */
+::slotted(p) {
+	margin: 0 !important;
+}
+::slotted(p:not(:first-child)) {
+	margin-block-start: var(--space-4) !important;
+}
+.quote-credit {
+	min-inline-size: 0;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal);
+}
+.quote-attribution {
+	font-style: normal;
+}
+/* The dash belongs to the name. A credit with only a copy button draws none. */
+.quote-attribution::before {
+	content: '';
+	display: inline-block;
+	inline-size: 1.25rem;
+	block-size: 1px;
+	margin-inline-end: var(--space-3);
+	vertical-align: middle;
+	background: currentColor;
+}
+.quote-source {
+	color: inherit;
+	text-decoration-line: underline;
+	text-decoration-style: dotted;
+	text-decoration-color: color-mix(in oklab, currentColor 55%, transparent);
+	text-underline-offset: 0.2em;
+	transition: text-decoration-color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.quote-source:hover {
+	text-decoration-style: solid;
+	text-decoration-color: currentColor;
+}
+/*
+ * Where a pointer can hover, the copy button waits at rest and comes forward
+ * with the pointer or focus. Touch has no hover, so there it stays at full
+ * strength.
+ */
+@media (hover: hover) {
+	.quote-copy {
+		opacity: 0.6;
+		transition: opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+	}
+	.quote:hover .quote-copy,
+	.quote-copy:focus-within {
+		opacity: 1;
+	}
+}
+/*
+ * The mark hangs at the top of the start gutter, beside the body and the
+ * credit. It replaces the rule: one device, not two. The glyph is drawn as a
+ * closing mark, so a half turn makes it the opening one.
+ */
+.quote-mark {
+	--icon-size: 1.75rem;
+	grid-row: 1 / span 2;
+	align-self: start;
+	color: var(--quote-line);
+	rotate: 180deg;
+}
+.quote[data-ornament] {
+	grid-template-columns: auto minmax(0, 1fr);
+	column-gap: var(--space-5);
+	padding-inline-start: 0;
+	border-inline-start: 0;
+}
+/* With no credit there is no second row. Spanning one would still add its gap. */
+.quote:not(:has(> .quote-credit)) .quote-mark {
+	grid-row: auto;
+}
+/* Tones colour the words. The rule, the bar and the mark follow them. */
+.quote[data-tone='muted'] {
+	--quote-line: currentColor;
+	color: var(--text-muted);
+}
+.quote[data-tone='accent'] {
+	--quote-line: currentColor;
+	color: var(--cyan, var(--teal));
+}
+.quote:is([data-tone='muted'], [data-tone='accent']) .quote-credit {
+	color: inherit;
+}
+/*
+ * Pull: display type, stacked and centred. A short bar opens it, and the
+ * mark takes the bar's place when ornament is set.
+ */
+.quote[data-variant='pull'] {
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	row-gap: var(--space-5);
+	padding-block: var(--space-6);
+	padding-inline-start: 0;
+	border-inline-start: 0;
+	text-align: center;
+}
+.quote[data-variant='pull']:not([data-ornament])::before {
+	content: '';
+	inline-size: 2.5rem;
+	block-size: var(--border-width-thick, 2px);
+	border-radius: var(--radius-pill);
+	background: var(--quote-line);
+}
+.quote[data-variant='pull'] .quote-mark {
+	--icon-size: 2.25rem;
+	grid-row: auto;
+}
+.quote[data-variant='pull'] .quote-body {
+	max-inline-size: 22ch;
+	font-family: var(--font-display, inherit);
+	font-size: var(--text-3xl);
+	font-weight: var(--weight-semibold);
+	line-height: var(--leading-tight);
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+.quote[data-variant='pull'] .quote-attribution {
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+.quote[data-variant='pull'] .quote-attribution::before {
+	content: none;
+}
+/*
+ * Epigraph: a narrow italic measure set at the inline end, with no rule. The
+ * credit closes it on the same edge.
+ */
+.quote[data-variant='epigraph'] {
+	inline-size: fit-content;
+	max-inline-size: min(100%, 38ch);
+	margin-inline-start: auto;
+	row-gap: var(--space-3);
+	padding-inline-start: 0;
+	border-inline-start: 0;
+}
+.quote[data-variant='epigraph'] .quote-body {
+	font-size: var(--text-md);
+	font-style: italic;
+	line-height: var(--leading-normal);
+}
+.quote[data-variant='epigraph'] .quote-credit {
+	justify-content: flex-end;
+}

@@ -1,0 +1,151 @@
+:host {
+	display: block;
+	position: sticky;
+	inset-block-start: var(--space-4, 0.75rem);
+	align-self: start;
+	min-inline-size: 0;
+	/*
+	 * Spy targets are light-DOM headings, often nested under a wrapper, so a
+	 * slotted rule cannot reach them. The stamp in index.js writes this token
+	 * onto each target as scroll-margin-block-start.
+	 */
+	--outline-scroll-margin: var(--space-4, 0.75rem);
+}
+:host([hidden]) {
+	display: none;
+}
+/*
+ * align-self start on :host shrink-wraps a lone rail. With a body, that
+ * pins the whole row to the left and the old 36% track ate the examples.
+ * The nav track is the label width. The examples take the rest.
+ */
+:host([data-has-body]) {
+	display: grid;
+	align-self: stretch;
+	inline-size: 100%;
+	grid-template-columns: minmax(0, 1fr) max-content;
+	align-items: start;
+	gap: var(--space-6, 1.25rem);
+	position: static;
+}
+.outline-body {
+	min-inline-size: 0;
+}
+.outline-nav {
+	min-inline-size: max-content;
+	inline-size: max-content;
+	padding-inline: 0;
+	margin: 0;
+}
+/*
+ * The rail scrolls once it is taller than its room. index.js writes the room
+ * on the nav (--outline-rail-room: from the rail's top to the bottom of the
+ * view) and bounds the scroll area by it, less --outline-rail-inset. Its fades
+ * are off while nothing overflows, and a row brought into view lands clear of
+ * them.
+ */
+.outline-rail {
+	--scroll-area-scroll-padding-block: var(--space-7, 1.5rem);
+}
+.outline-track {
+	/* The mark is placed against the track, and index.js reads the rows' offsets from it. */
+	position: relative;
+	border-inline-start: 1px solid color-mix(in oklab, var(--text-main) 14%, transparent);
+	/* A row rises into place as it enters. Left to overflow, the last row's rise
+	   would give a rail that fits a few pixels to scroll. The mark sits over the
+	   rule on the inline axis, which stays open. */
+	overflow-y: clip;
+}
+/*
+ * The mark: one bar on the rail for the section in view. index.js writes its
+ * offset and height (--outline-mark-offset, --outline-mark-scale) from the
+ * active row, and from the next row as the view scrolls toward it. The first
+ * placement lands as it is; once the host is data-mark-ready the bar eases to
+ * each new place. Reduced motion zeroes the duration token.
+ *
+ * The bar is one pixel tall and scaled to the row, so its height eases on the
+ * GPU with its offset. It is a plain fill with square ends: a scale squashes
+ * no corner and blurs no edge.
+ */
+.outline-mark {
+	position: absolute;
+	inset-block-start: 0;
+	/* On the 1px track, 1px wider than it on the inside. */
+	inset-inline-start: -1px;
+	inline-size: 2px;
+	block-size: 1px;
+	background: var(--outline-mark-color, var(--cyan, var(--teal)));
+	transform-origin: center top;
+	translate: 0 var(--outline-mark-offset, 0);
+	scale: 1 var(--outline-mark-scale, 0);
+	pointer-events: none;
+}
+:host([data-mark-ready]) .outline-mark {
+	transition:
+		translate var(--outline-mark-duration, var(--duration-fast, 0.18s)) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+		scale var(--outline-mark-duration, var(--duration-fast, 0.18s)) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+:host([data-position='start']) .outline-mark {
+	inset-inline: auto -1px;
+}
+/*
+ * Phone flag, or the xs/sm width buckets the viewport service writes.
+ * Either one drops the nav so the body fills the row. A lone rail has
+ * no body and stays. A rail with fewer than two rows (data-no-rail) is
+ * dropped everywhere: there is nothing to move between.
+ */
+:host([data-has-body]:is([data-mobile], [data-viewport-width='xs'], [data-viewport-width='sm'], [data-no-rail])) {
+	grid-template-columns: minmax(0, 1fr);
+}
+:host([data-has-body]:is([data-mobile], [data-viewport-width='xs'], [data-viewport-width='sm'])) .outline-nav,
+:host([data-no-rail]) .outline-nav {
+	display: none;
+}
+:host([data-has-body]) .outline-nav {
+	position: sticky;
+	inset-block-start: var(--space-4, 0.75rem);
+}
+:host([data-position='start']) .outline-track {
+	border-inline-start: 0;
+	border-inline-end: 1px solid color-mix(in oklab, var(--text-main) 14%, transparent);
+}
+.outline-link {
+	appearance: none;
+	display: block;
+	/* auto + stretch: the nav sizes to the longest label, then the row fills it.
+	   A 100% width here is cyclic and inflates the max-content track. */
+	inline-size: auto;
+	align-self: stretch;
+	box-sizing: border-box;
+	margin-block: 0;
+	margin-inline: -1px 0;
+	/* The 2px edge is the room the mark draws in; pulled onto the 1px track. */
+	padding-block: var(--space-2, 0.25rem);
+	padding-inline: var(--space-3, 0.5rem);
+	border: 0;
+	border-inline-start: 2px solid transparent;
+	border-radius: 0;
+	background: transparent;
+	color: var(--text-muted, color-mix(in oklab, var(--text-main) 62%, transparent));
+	font: inherit;
+	font-size: var(--text-sm, 0.875rem);
+	text-align: start;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+:host([data-position='start']) .outline-link {
+	border-inline-start: 0;
+	border-inline-end: 2px solid transparent;
+	margin-inline: 0 -1px;
+}
+.outline-link[data-level='3'] {
+	padding-inline-start: var(--space-6, 1.25rem);
+}
+.outline-link[data-level='4'],
+.outline-link[data-level='5'],
+.outline-link[data-level='6'] {
+	padding-inline-start: var(--space-7, 1.5rem);
+}
+/* The row in view takes the text colour; the bar beside it is .outline-mark. */
+.outline-link[aria-current='location'] {
+	color: var(--text-main, inherit);
+}

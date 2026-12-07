@@ -1,0 +1,246 @@
+/*
+ * Thumb position rides --slider-val / --slider-low / --slider-high.
+ * Those properties are registered in core/styles/modules/properties.css.
+ * A part centred on an inline point shifts by --inline-flow, so under an
+ * app's dir="rtl" it stays on the point its inset-inline-start names.
+ */
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: block;
+	/* Theme surface — every visual knob defaulted so a bare <ui-slider> looks
+	   right and a consumer can retheme without touching the shadow. */
+	--slider-track-size: 0.375rem;
+	--slider-thumb-size: 1.125rem;
+	--slider-radius: 999px;
+	--slider-fill: var(--teal);
+	--slider-track-color: var(--border-light-color, var(--dark-divider));
+	--slider-thumb-color: oklch(1 0 0);
+	--slider-thumb-border: var(--slider-fill);
+	/* A tick is a light core in a dark hairline ring, so it reads on any fill
+	   and on the bare rail in every theme. */
+	--slider-tick-color: oklch(1 0 0 / 0.92);
+	--slider-tick-ring: oklch(0 0 0 / 0.5);
+	--slider-length: 12rem; /* the long axis when vertical */
+}
+.slider {
+	position: relative;
+}
+.slider[data-disabled] {
+	opacity: 0.55;
+	pointer-events: none;
+}
+/* ── Track: pointer surface + positioning context ─────────────────────── */
+.slider-track {
+	position: relative;
+	inline-size: 100%;
+	block-size: var(--slider-thumb-size);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	touch-action: none; /* claim the gesture; don't let the page scroll-steal */
+	/* Position rides interpolable --slider-* (properties.css). The thumb is a
+	   <button>, so uwc.util's transition list wins and cannot slide inset-*;
+	   interpolating the custom props updates used inset/inline-size every frame. */
+	transition:
+		--slider-val var(--duration-base) var(--ease-out),
+		--slider-low var(--duration-base) var(--ease-out),
+		--slider-high var(--duration-base) var(--ease-out);
+}
+/*
+ * The rail reaches half its thickness past the first and last positions, so
+ * its round ends are centred on them: a mark at either end sits inside the
+ * bar with the room every other mark has. The fill starts where the rail
+ * does.
+ */
+.slider-rail {
+	position: absolute;
+	inset-inline: calc(var(--slider-track-size) / -2);
+	inset-block-start: 50%;
+	translate: 0 -50%;
+	block-size: var(--slider-track-size);
+	border-radius: var(--slider-radius);
+	background: var(--slider-track-color);
+	/* The rail is see-through, so what shows through it takes a slight blur. */
+	backdrop-filter: var(--slider-glass-filter, blur(3px));
+}
+.slider-fill {
+	position: absolute;
+	inset-block-start: 50%;
+	translate: 0 -50%;
+	block-size: var(--slider-track-size);
+	border-radius: var(--slider-radius);
+	background: var(--slider-fill);
+	/* Single: the rail's start → --slider-val. Overridden below for range. */
+	inset-inline-start: calc(var(--slider-track-size) / -2);
+	inline-size: calc(var(--slider-val, 0%) + var(--slider-track-size) / 2);
+}
+.slider[data-range] .slider-fill {
+	inset-inline-start: var(--slider-low, 0%);
+	inline-size: calc(var(--slider-high, 0%) - var(--slider-low, 0%));
+}
+/* ── Thumb ────────────────────────────────────────────────────────────── */
+.slider-thumb {
+	position: absolute;
+	inset-block-start: 50%;
+	/* The single thumb tracks --slider-val; in a range the main thumb is the low one. */
+	inset-inline-start: var(--slider-val, 0%);
+	inline-size: var(--slider-thumb-size);
+	block-size: var(--slider-thumb-size);
+	margin: 0;
+	padding: 0;
+	border: 2px solid var(--slider-thumb-border);
+	border-radius: 50%;
+	background: var(--slider-thumb-color);
+	box-shadow: 0 1px 3px light-dark(oklch(0.3 0.03 260 / 0.22), rgb(0 0 0 / 0.3));
+	cursor: var(--cursor-override, var(--cursor-grab));
+	translate: calc(var(--inline-flow) * -50%) -50%;
+}
+.slider-thumb:hover,
+.slider-thumb:focus-visible {
+	scale: 1.12;
+	box-shadow: 0 0 0 4px color-mix(in oklab, var(--slider-fill) 28%, transparent);
+}
+.slider[data-range] .slider-thumb {
+	inset-inline-start: var(--slider-low, 0%);
+}
+.slider[data-range] .slider-thumb-high {
+	inset-inline-start: var(--slider-high, 0%);
+}
+.slider-thumb:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 4px color-mix(in oklab, var(--slider-fill) 30%, transparent);
+}
+.slider[data-dragging] .slider-thumb {
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+}
+.slider[data-dragging] .slider-track {
+	transition: none;
+}
+/* ── Value bubble ─────────────────────────────────────────────────────── */
+.slider-bubble {
+	position: absolute;
+	inset-block-end: calc(100% + var(--space-2, 0.25rem));
+	inset-inline-start: 50%;
+	translate: calc(var(--inline-flow) * -50%) 0;
+	padding: var(--space-1, 0.125rem) var(--space-2, 0.25rem);
+	border-radius: var(--radius-sm, 0.25rem);
+	/*
+	 * A small popup: the house popup glass and the popup ink, a pair every
+	 * theme defines, so the value reads dark on the light theme's white glass
+	 * and light on a dark one. Never an accent fill, which fails contrast with
+	 * either ink on a light or pastel theme.
+	 */
+	background: var(--slider-bubble-bg, var(--popup-glass-bg, var(--popup-bg)));
+	color: var(--slider-bubble-color, var(--popup-text));
+	backdrop-filter: var(--popup-glass-blur);
+	border: 1px solid color-mix(in oklch, var(--text-muted, #888) 28%, transparent);
+	box-shadow: 0 2px 8px light-dark(oklch(0.3 0.03 260 / 0.14), color-mix(in oklch, #000 28%, transparent));
+	font-size: 0.75rem;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	scale: 0.85;
+	transform-origin: bottom center;
+	transition:
+		opacity var(--duration-fast) var(--ease-out),
+		scale var(--duration-fast) var(--ease-out);
+}
+/* 'auto' reveals on hover / keyboard focus / active drag; 'always' pins it. */
+.slider[data-label='auto'] .slider-thumb:hover .slider-bubble,
+.slider[data-label='auto'] .slider-thumb:focus-visible .slider-bubble,
+.slider[data-label='auto'][data-dragging] .slider-thumb .slider-bubble,
+.slider[data-label='always'] .slider-bubble {
+	opacity: 1;
+	scale: 1;
+}
+.slider:is([data-label='off'], [data-label='tooltip']) .slider-bubble {
+	display: none;
+}
+/* ── Marks ────────────────────────────────────────────────────────────── */
+/*
+ * The ring is the tick's border, so the tick's box is all of it. It keeps a
+ * pixel clear of the rail's edges on a track down to 0.3125rem, and never
+ * shrinks under 0.1875rem. --slider-tick-size sets another size.
+ */
+.slider-mark {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: var(--position, 0%);
+	box-sizing: border-box;
+	inline-size: var(
+		--slider-tick-size,
+		max(0.1875rem, calc(var(--slider-track-size) - 0.125rem))
+	);
+	block-size: var(
+		--slider-tick-size,
+		max(0.1875rem, calc(var(--slider-track-size) - 0.125rem))
+	);
+	border: 0.5px solid var(--slider-tick-ring);
+	border-radius: 50%;
+	background: var(--slider-tick-color) padding-box;
+	translate: calc(var(--inline-flow) * -50%) -50%;
+	pointer-events: none;
+}
+.slider-mark-label {
+	position: absolute;
+	inset-block-start: calc(100% + var(--space-1, 0.125rem));
+	inset-inline-start: 50%;
+	translate: calc(var(--inline-flow) * -50%) 0;
+	font-size: 0.6875rem;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+/* ── Vertical ─────────────────────────────────────────────────────────── */
+.slider[data-orientation='vertical'] .slider-track {
+	inline-size: var(--slider-thumb-size);
+	block-size: var(--slider-length);
+}
+.slider[data-orientation='vertical'] .slider-rail {
+	inset-inline: auto;
+	inset-inline-start: 50%;
+	inset-block: calc(var(--slider-track-size) / -2);
+	translate: calc(var(--inline-flow) * -50%) 0;
+	inline-size: var(--slider-track-size);
+	block-size: auto;
+}
+.slider[data-orientation='vertical'] .slider-fill {
+	inset-inline-start: 50%;
+	translate: calc(var(--inline-flow) * -50%) 0;
+	inline-size: var(--slider-track-size);
+	/* Value grows UP from the rail's bottom end. */
+	inset-block: auto calc(var(--slider-track-size) / -2);
+	block-size: calc(var(--slider-val, 0%) + var(--slider-track-size) / 2);
+}
+.slider[data-orientation='vertical'][data-range] .slider-fill {
+	inset-block-end: var(--slider-low, 0%);
+	block-size: calc(var(--slider-high, 0%) - var(--slider-low, 0%));
+}
+.slider[data-orientation='vertical'] .slider-thumb {
+	inset-block: auto var(--slider-val, 0%);
+	inset-inline-start: 50%;
+	translate: calc(var(--inline-flow) * -50%) 50%;
+}
+.slider[data-orientation='vertical'][data-range] .slider-thumb {
+	inset-block-end: var(--slider-low, 0%);
+}
+.slider[data-orientation='vertical'][data-range] .slider-thumb-high {
+	inset-block-end: var(--slider-high, 0%);
+}
+.slider[data-orientation='vertical'] .slider-bubble {
+	inset-block-end: 50%;
+	inset-inline-start: calc(100% + var(--space-2, 0.25rem));
+	translate: 0 50%;
+	transform-origin: calc(50% - var(--inline-flow) * 50%) 50%;
+}
+.slider[data-orientation='vertical'] .slider-mark {
+	inset-block: auto var(--position, 0%);
+	inset-inline-start: 50%;
+	translate: calc(var(--inline-flow) * -50%) 50%;
+}
+.slider[data-orientation='vertical'] .slider-mark-label {
+	inset-block-start: 50%;
+	inset-inline-start: calc(100% + var(--space-1, 0.125rem));
+	translate: 0 -50%;
+}

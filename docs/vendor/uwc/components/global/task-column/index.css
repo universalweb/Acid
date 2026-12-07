@@ -1,0 +1,649 @@
+:host {
+	display: flex;
+	min-inline-size: 0;
+	min-block-size: 0;
+	/* A folded lane narrowed to a rail lays itself out from its own width. */
+	container: task-lane / inline-size;
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+}
+:host(.is-reordering),
+:host(.is-dragging) {
+	position: relative;
+	z-index: 4;
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+	touch-action: none;
+}
+:host([data-locked]) {
+	opacity: 0.72;
+}
+:host([data-locked]) .task-column-head {
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+}
+/*
+ * The lane's height. Open, the frame fills the lane. With its cards hidden,
+ * or collapsed where a rail cannot form, the row goes to 0fr and the frame
+ * closes to its own content. A rail keeps its full height.
+ */
+.task-column-shell {
+	display: grid;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: 1fr;
+	transition: grid-template-rows var(--collapse-duration, var(--duration-base, 0.3s)) var(--collapse-ease, var(--ease-out, ease));
+}
+:host([data-collapsed]) .task-column-shell,
+:host([data-cards-hidden]) .task-column-shell {
+	grid-template-rows: 0fr;
+}
+/*
+ * The frame is a layer under the regions, so a fold can move its end edge
+ * while the regions hold still. The regions sit inside its 1px border.
+ */
+.task-column {
+	--task-column-rule: color-mix(in oklch, var(--text-muted) 16%, transparent);
+	--task-column-edge-size: var(--space-1, 0.125rem);
+	/* A strip's icons sit half a step inside their faces, so the strip pads that much less and they line up with the title. */
+	--task-column-strip-pad-inline: calc(var(--task-column-pad-inline, var(--space-7, 1.5rem)) - var(--space-3, 0.5rem));
+	position: relative;
+	isolation: isolate;
+	min-inline-size: 0;
+	/* The head, the fold and the cards keep the step that separates two cards. */
+	gap: var(--task-column-gap, var(--space-7, 1.5rem));
+	padding: 1px;
+}
+.task-column::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border: 1px solid var(--task-column-rule);
+	border-radius: var(--task-column-radius, var(--radius-md, 0.5rem));
+	background: var(--task-column-bg, color-mix(in oklch, var(--background-panel) 78%, transparent));
+	pointer-events: none;
+	transition: border-color var(--stretch-lead, var(--duration-base, 0.3s) var(--ease-in-out, ease-in-out));
+}
+/* A pointer over a lane lifts its frame a step. A status edge and a bare cell keep their own colours. */
+:host(:hover) .task-column::before {
+	border-color: color-mix(in oklch, var(--text-muted) 28%, transparent);
+}
+:host([data-status]) .task-column::before {
+	border-block-start-color: var(--task-column-status, transparent);
+}
+/* A bare cell keeps the frame's box for the fold, with no border and no fill, so the cards are the only frame. */
+:host([data-frameless]) .task-column::before {
+	border-color: transparent;
+	background: transparent;
+}
+.task-column-head {
+	min-inline-size: 0;
+	border-start-start-radius: calc(var(--task-column-radius, var(--radius-md, 0.5rem)) - 1px);
+	border-start-end-radius: calc(var(--task-column-radius, var(--radius-md, 0.5rem)) - 1px);
+}
+/*
+ * The title bar: a strip a shade apart, edge to edge under the tools strip,
+ * or under the frame's top when the lane shows no tools. It is the lane's
+ * handle, the title included, so it reads as grabbable.
+ */
+.task-column-title-bar {
+	min-inline-size: 0;
+	min-block-size: var(--surface-header-min-block-size, 2.5rem);
+	padding-block: var(--surface-header-padding-block, 0.5rem);
+	padding-inline: var(--task-column-pad-inline, var(--space-7, 1.5rem));
+	border-block-end: 1px solid var(--strip-rule, color-mix(in oklab, var(--text-main) 8%, transparent));
+	border-start-start-radius: inherit;
+	border-start-end-radius: inherit;
+	background: var(--strip-fill, color-mix(in oklab, var(--text-main) 4%, transparent));
+	backdrop-filter: var(--strip-glass-filter);
+}
+/*
+ * The tools strip above the title bar: add, sort and the filter at its start,
+ * edit, pin and lock across the lane's width, then the collapse at its end,
+ * on the same shade as the title bar, so the two read as one head. It takes the frame's top corners. The tools sit
+ * at the end by default; toolsAlign moves them and toolsStretch spreads them
+ * along the strip. The collapse stays at the end when the tools are hidden.
+ */
+.task-column-toolbar {
+	min-inline-size: 0;
+	min-block-size: var(--control-size-sm, 2rem);
+	/* The block pads as much as the inline, so a hovered tool's face sits evenly in the strip. */
+	padding-block: var(--task-column-strip-pad-inline);
+	padding-inline: var(--task-column-strip-pad-inline);
+	border-block-end: 1px solid var(--strip-rule, color-mix(in oklab, var(--text-main) 8%, transparent));
+	border-start-start-radius: inherit;
+	border-start-end-radius: inherit;
+	background: var(--strip-fill, color-mix(in oklab, var(--text-main) 4%, transparent));
+	backdrop-filter: var(--strip-glass-filter);
+	cursor: var(--cursor-override, var(--cursor-default));
+}
+.task-column-toolbar:not([hidden]) + .task-column-title-bar {
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+}
+/*
+ * A priority edge lies over the strip's top, a pixel under the frame's
+ * border. The strip takes that overlap as more room above its icons, so
+ * they centre in the shade below the edge.
+ */
+:where(.task-column-edge:not([hidden])) + .task-column-head > .task-column-toolbar {
+	min-block-size: calc(var(--control-size-sm, 2rem) + var(--task-column-edge-size) - 1px);
+	padding-block-start: calc(var(--task-column-strip-pad-inline) + var(--task-column-edge-size) - 1px);
+}
+/*
+ * The delete strip closes the lane on its bottom corners, under the cards,
+ * so a lane whose cards are folded away can still go. The body's bottom
+ * padding is the room above it, so it takes back the lane's gap.
+ */
+.task-column-bottom-bar {
+	min-inline-size: 0;
+	min-block-size: var(--control-size-sm, 2rem);
+	margin-block-start: calc(var(--task-column-gap, var(--space-7, 1.5rem)) * -1);
+	padding-block: var(--task-column-strip-pad-inline);
+	padding-inline: var(--task-column-strip-pad-inline);
+	border-block-start: 1px solid var(--strip-rule, color-mix(in oklab, var(--text-main) 8%, transparent));
+	border-end-start-radius: calc(var(--task-column-radius, var(--radius-md, 0.5rem)) - 1px);
+	border-end-end-radius: calc(var(--task-column-radius, var(--radius-md, 0.5rem)) - 1px);
+	background: var(--strip-fill, color-mix(in oklab, var(--text-main) 4%, transparent));
+	backdrop-filter: var(--strip-glass-filter);
+	cursor: var(--cursor-override, var(--cursor-default));
+}
+.task-column-created {
+	flex: none;
+}
+.task-column-tools,
+.task-column-bottom-tools {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	--bar-center-flex: 1 1 auto;
+	--bar-center-justify: flex-end;
+}
+/* Edit opens the strip at its start, apart from pin and lock at its end. */
+.task-column-lead-tools {
+	flex: none;
+}
+.task-column-tools[data-tools-align='start'] {
+	--bar-center-justify: flex-start;
+}
+.task-column-tools[data-tools-align='center'] {
+	--bar-center-justify: center;
+}
+.task-column-tools[data-tools-stretch] {
+	--bar-center-justify: space-evenly;
+}
+/*
+ * Priority is the lane's coloured edge. Its word repeats it after the title,
+ * so it never rests on colour alone; on the rail it runs down after the
+ * turned title.
+ */
+.task-column-edge {
+	--surface-edge-size: var(--task-column-edge-size, var(--space-1, 0.125rem));
+	z-index: 1;
+	border-start-start-radius: var(--task-column-radius, var(--radius-md, 0.5rem));
+	border-start-end-radius: var(--task-column-radius, var(--radius-md, 0.5rem));
+}
+/*
+ * The priority glyph is the title's first character, in its rank's colour:
+ * it sits inline at the start of the label, and a title that wraps runs on
+ * under it. Its box is centred on the first line, so the menu's hit box
+ * spills into the space around the line instead of growing it, and the glyph
+ * itself lines up with the text edge.
+ */
+.task-column-priority,
+.task-column-priority-menu {
+	display: inline-flex;
+	vertical-align: top;
+	line-height: inherit;
+	margin-block: calc((1lh - var(--task-column-priority-box)) / 2);
+	margin-inline:
+		calc((1rem - var(--task-column-priority-box)) / 2)
+		calc(var(--task-column-priority-gap, 0.4em) + (1rem - var(--task-column-priority-box)) / 2);
+}
+.task-column-priority {
+	--task-column-priority-box: 1rem;
+}
+.task-column-priority-menu {
+	--task-column-priority-box: 1.375rem;
+	--button-hit: var(--task-column-priority-box);
+}
+.task-column-head-body {
+	min-inline-size: 0;
+	padding-block-start: var(--task-column-pad-block, var(--space-6, 1.25rem));
+	padding-inline: var(--task-column-pad-inline, var(--space-7, 1.5rem));
+}
+.task-column-meta {
+	min-inline-size: 0;
+}
+/* The app's own zone in the head body, on its padding edge; a press in it stays in it. */
+.task-column-extra {
+	min-inline-size: 0;
+	cursor: var(--cursor-override, auto);
+}
+/*
+ * The meta box is a wrapping row. The description, the sources, the tags
+ * and the people each take their own line. People keep the start edge.
+ */
+.task-column-tags {
+	flex: 1 1 auto;
+}
+.task-column-meta > .task-column-assignee {
+	flex: none;
+}
+.task-column-desc {
+	margin: 0;
+	/* A row item is as wide as its longest word unless the word may break. */
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	font-size: var(--text-sm, 0.875rem);
+	line-height: var(--leading-snug, 1.35);
+	color: var(--text-muted);
+}
+/*
+ * The sources take a full line of the meta row and pull out by a row's
+ * inline padding on both sides, so each glyph lines up with the description
+ * and the hover wash reaches toward the lane's edge.
+ */
+.task-column-sources {
+	flex: 0 0 calc(100% + var(--row-padding-inline, 0.5rem) * 2);
+	margin-inline: calc(var(--row-padding-inline, 0.5rem) * -1);
+}
+/*
+ * Every empty part of a lane that can reorder grabs it. A touch pans the page
+ * everywhere but the title bar and the empty list, so a finger can still
+ * scroll past a board.
+ */
+:host([data-reorderable]) .task-column,
+:host([data-reorderable]) .task-column-label {
+	cursor: var(--cursor-override, var(--cursor-grab));
+}
+:host([data-reorderable]) .task-column-title-bar,
+:host([data-reorderable]) .task-column-list,
+:host([data-reorderable]) .task-column-toolbar,
+:host([data-reorderable]) .task-column-lead-tools,
+:host([data-reorderable]) .task-column-tools {
+	/* Horizontal pan scrolls the board. The lane drag keeps the cross axis. */
+	touch-action: pan-x;
+}
+:host([data-reorderable]) .task-column-toolbar,
+:host([data-reorderable]) .task-column-lead-tools,
+:host([data-reorderable]) .task-column-tools {
+	cursor: var(--cursor-override, var(--cursor-grab));
+}
+:host([data-reorderable]) .task-column-toolbar ui-icon-button {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+:host([data-reorderable]) .task-column-list > :not(.task-column-empty) {
+	cursor: var(--cursor-override, auto);
+	touch-action: auto;
+}
+:host(.is-dragging) .task-column,
+:host(.is-reordering) .task-column,
+:host(.is-dragging) .task-column-label,
+:host(.is-reordering) .task-column-label {
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+}
+.task-column-head:focus-visible {
+	outline: 2px solid var(--focus-ring-color, var(--teal, var(--cyan)));
+	outline-offset: 0;
+}
+/*
+ * A lane grabbed from the keyboard rings its frame. Its head keeps focus
+ * through the grab, and the focus rule in uwc.util clears any outline on a
+ * focused element.
+ */
+.task-column:has(> .task-column-head[data-grabbed])::before {
+	outline: 2px solid var(--focus-ring-color, var(--teal, var(--cyan)));
+	outline-offset: 0;
+}
+.task-column-cards-toggle {
+	flex: none;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	margin: 0;
+	color: var(--text-muted);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	--button-hit: 1.75rem;
+	--button-face: 1.75rem;
+}
+.task-column-cards-toggle::part(button) {
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-sm, 0.25rem);
+	background: none;
+	color: inherit;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	inline-size: 100%;
+	block-size: 100%;
+	min-inline-size: 1.75rem;
+	min-block-size: 1.75rem;
+	box-shadow: none;
+}
+.task-column-cards-toggle::part(button):hover {
+	background: var(--hover-fill, color-mix(in oklch, var(--text-main) 6%, transparent));
+	border: 0;
+}
+.task-column-cards-toggle::part(button):focus-visible {
+	outline: 2px solid var(--focus-ring-color, var(--teal, var(--cyan)));
+	outline-offset: 1px;
+}
+/*
+ * The collapse at the end of the tools strip, a tool like the others there.
+ * In a board row the lane folds to a rail at the row's start, so the board
+ * turns the chevron toward it; a swimlane cell and a stacked lane fold up.
+ * The turn is a transform, so the chevron swings on the compositor.
+ */
+.task-column-collapse,
+.task-column-cards-toggle {
+	transition: rotate var(--collapse-duration, var(--duration-base, 0.3s)) var(--ease-spring-subtle, var(--ease-out, ease));
+}
+.task-column-collapse {
+	flex: none;
+	margin-inline-start: auto;
+	rotate: var(--task-column-fold-turn, 0deg);
+}
+:host([data-collapsed]) .task-column-collapse {
+	rotate: calc(var(--task-column-fold-turn, 0deg) + 180deg);
+}
+/*
+ * The card toolbar sits on the line between what the lane is and its cards:
+ * the tools that work on the cards at its start, the line across the rest,
+ * and the cards toggle at its end. It takes the strip's padding, so its
+ * icons stand under the strip's.
+ */
+.task-column-card-bar {
+	min-inline-size: 0;
+	padding-inline: var(--task-column-strip-pad-inline);
+}
+.task-column-card-bar::after {
+	content: '';
+	order: 1;
+	flex: 1 1 0;
+	min-inline-size: var(--space-3, 0.5rem);
+	margin-inline: var(--space-2, 0.25rem);
+	border-block-start: 1px solid var(--task-column-rule);
+}
+.task-column-card-bar > .task-column-cards-toggle {
+	order: 2;
+}
+:host([data-cards-hidden]) .task-column-cards-toggle {
+	rotate: 180deg;
+}
+/*
+ * The cards fold on the collapse grid. Its clip edge sits a focus ring's
+ * reach above the first card so the ring is not cut; the negative margin
+ * gives that room back.
+ */
+.task-column-cards {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	margin-block-start: calc(var(--space-2, 0.25rem) * -1);
+}
+.task-column-body {
+	block-size: 100%;
+	min-inline-size: 0;
+	gap: var(--task-column-gap, var(--space-7, 1.5rem));
+	padding-block: var(--space-2, 0.25rem) var(--task-column-pad-block, var(--space-6, 1.25rem));
+	padding-inline: var(--task-column-pad-inline, var(--space-7, 1.5rem));
+}
+/* Progress under the toolbar, on a board that tracks it. */
+.task-column-progress {
+	min-inline-size: 0;
+}
+.task-column-progress > ui-progress-bar {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+.task-column-done {
+	flex: none;
+	color: var(--color-success, currentColor);
+}
+.task-column-progress-count {
+	flex: none;
+	color: var(--text-muted);
+	font-size: var(--text-sm, 0.875rem);
+	font-variant-numeric: tabular-nums;
+}
+.task-column-title {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	display: block;
+	font: inherit;
+	line-height: inherit;
+}
+/* The label fills the title's row, so words that run right to left sit at its right edge. */
+.task-column-label {
+	flex: 1 1 auto;
+	display: block;
+	font-size: var(--text-sm, 0.875rem);
+	font-weight: var(--weight-semibold, 600);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-main);
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.task-column-label.is-text-select {
+	user-select: text;
+	-webkit-user-select: text;
+}
+.task-column-head ui-inplace input {
+	flex: 1 1 auto;
+	inline-size: 100%;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0.1rem 0.3rem;
+	border: 1px solid var(--focus-ring-color, var(--teal, var(--cyan)));
+	border-radius: var(--radius-sm, 0.25rem);
+	background: var(--background-panel, Canvas);
+	color: inherit;
+	font: inherit;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	user-select: text;
+	-webkit-user-select: text;
+}
+/*
+ * The badge takes its own line in the title bar, above the title or below it
+ * (badgePlacement), so a long badge is cut at the bar's width and the title
+ * keeps the whole row.
+ */
+.task-column-count {
+	flex: 0 0 100%;
+	font-variant-numeric: tabular-nums;
+}
+.task-column-title-bar[data-badge-placement='below'] > .task-column-count {
+	order: 1;
+}
+.task-column-list {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	gap: var(--task-column-gap, var(--space-7, 1.5rem));
+	padding-inline-end: var(--insert-pad-inline, 0);
+}
+/*
+ * The drop gap. A lane with cards opens it inside its card scroller, so a
+ * capped lane keeps its height and the lanes stretched beside it stay put.
+ * An empty lane has no scroller, so its list grows instead.
+ */
+.task-column-list:not([data-cards]) {
+	padding-block-end: var(--insert-pad-block, 0);
+}
+.task-column-collection::part(table) {
+	padding-block-end: var(--insert-pad-block, 0);
+}
+.task-column-collection {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	--collection-gap: var(--task-column-gap, var(--space-7, 1.5rem));
+	/* The scroller stops here, or at the list's height when a stretched lane gives the cards more room. */
+	--task-column-cards-max: 70dvh;
+}
+.task-column-list > :not(.task-column-empty) {
+	transition: transform var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.task-column-empty {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+/*
+ * A bare cell's empty slot: room about a card tall at the top of the cell.
+ * At rest it draws nothing, so a grid of empty cells stays calm. The pointer
+ * over the cell shows it as a faint dashed box, and a dragged card over the
+ * cell lights it. The whole cell still takes the drop.
+ */
+.task-column-slot {
+	flex: none;
+	min-block-size: var(--task-column-slot-size, 2.75rem);
+	border: 1px dashed transparent;
+	border-radius: var(--task-card-radius, var(--radius-sm, 0.25rem));
+	transition-property: border-color, background-color;
+	transition-duration: var(--duration-fast, 0.18s);
+	transition-timing-function: var(--ease-out, ease);
+}
+:host(:hover) .task-column-slot {
+	border-color: color-mix(in oklab, var(--text-muted) 30%, transparent);
+}
+:host([data-insert]) .task-column-slot {
+	border-color: var(--task-board-drop, var(--focus-ring-color, var(--teal, var(--cyan))));
+	background: color-mix(in oklab, var(--task-board-drop, var(--focus-ring-color, var(--teal, var(--cyan)))) 10%, transparent);
+}
+:host(.is-reordering) .task-column-list {
+	overflow: visible;
+}
+:host(.is-reordering) .task-column-list > .is-dragging {
+	transition: none;
+	opacity: 0;
+}
+:host([data-insert]),
+:host([data-insert-origin]) {
+	position: relative;
+}
+:host([data-insert])::before {
+	content: '';
+	position: absolute;
+	z-index: 2;
+	pointer-events: none;
+	background: var(--focus-ring-color, var(--teal, var(--cyan)));
+	border-radius: 999px;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: var(--insert-extent, 100%);
+	block-size: var(--space-1, 0.125rem);
+	/* Offset is translate. transform keeps the centre and composes after it. */
+	translate: var(--insert-offset-inline, 0) var(--insert-offset-block, 0);
+	transform: translateY(-50%);
+	transition: translate var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+:host([dir='rtl'][data-insert])::before {
+	translate: calc(var(--insert-offset-inline, 0px) * -1) var(--insert-offset-block, 0);
+}
+:host([data-insert='inline'])::before {
+	inline-size: var(--space-1, 0.125rem);
+	block-size: var(--insert-extent, 100%);
+	transform: translateX(-50%);
+}
+:host([dir='rtl'][data-insert='inline'])::before {
+	transform: translateX(50%);
+}
+:host([data-insert-origin])::after {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	pointer-events: none;
+	box-sizing: border-box;
+	border: 1px dashed color-mix(in oklab, var(--text-muted) 55%, transparent);
+	background: color-mix(in oklab, var(--text-muted) 14%, transparent);
+	border-radius: var(--task-card-radius, var(--radius-sm, 0.25rem));
+	inset-block-start: var(--insert-origin-offset-block, 0);
+	inset-inline-start: var(--insert-origin-offset-inline, 0);
+	inline-size: var(--insert-origin-cross, 100%);
+	block-size: var(--insert-origin-extent, 0);
+}
+/*
+ * The rail. A board row narrows a collapsed lane to its rail size, and the
+ * lane reads that width here: the collapse tops the rail on a bare strip, the
+ * count follows it, and the title turns on its side down the rail's full
+ * height, its priority glyph first. A collapsed lane shows no tools,
+ * and its fold bar and cards are already gone. A swimlane cell and a stacked
+ * lane keep their width, so they never match, and fold in height instead.
+ */
+@container task-lane (inline-size < 6rem) {
+	:host([data-collapsed]) .task-column-shell {
+		grid-template-rows: 1fr;
+	}
+	.task-column {
+		align-items: stretch;
+		padding-block: var(--space-3, 0.5rem);
+	}
+	.task-column-head {
+		flex: 1 1 auto;
+		min-block-size: 0;
+		gap: var(--space-3, 0.5rem);
+	}
+	.task-column-head > .task-column-toolbar {
+		min-block-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+	.task-column-title-bar {
+		flex: 1 1 auto;
+		flex-wrap: nowrap;
+		writing-mode: vertical-rl;
+		justify-content: flex-start;
+		gap: var(--space-3, 0.5rem);
+		min-block-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+	.task-column-collapse {
+		margin-inline: auto;
+	}
+	.task-column-title-bar .task-column-count {
+		flex: none;
+		order: -1;
+		writing-mode: horizontal-tb;
+	}
+	.task-column-title {
+		flex: 0 1 auto;
+	}
+	.task-column-label {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+}
+/*
+ * Print: the lane's words and its cards on paper. Its tool strips and fold
+ * controls belong to the screen. Important outranks the layout utilities,
+ * which would show a strip again.
+ */
+@media print {
+	/*
+	 * A lane keeps no minimum of its own on paper, so a row of lanes shares the
+	 * page width. Important outranks the inline minInlineSize the lane writes
+	 * on its host.
+	 */
+	:host {
+		min-inline-size: 0 !important;
+	}
+	/*
+	 * Sharing the page, an open lane or a swimlane cell can be narrower than a
+	 * rail. Neither is one: an open lane keeps its head across and a folded
+	 * cell folds in height, so only a folded board-row lane is a container for
+	 * the rail query.
+	 */
+	:host(:not([data-collapsed])),
+	:host([data-swimlane]) {
+		container-name: none;
+	}
+	.task-column-toolbar,
+	.task-column-bottom-bar,
+	.task-column-cards-toggle,
+	.task-column-card-bar,
+	.task-column-collapse {
+		display: none !important;
+	}
+}

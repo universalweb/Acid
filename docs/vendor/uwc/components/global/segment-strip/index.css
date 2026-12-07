@@ -1,0 +1,175 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+	container-type: inline-size;
+	container-name: segment-strip;
+}
+.segment-strip {
+	--segment-flex: 1 1 0;
+	--segment-gap: var(--space-6);
+	--segment-padding: var(--space-6) var(--space-5);
+	--segment-icon-size: var(--space-9);
+	--segment-icon-radius: var(--radius-lg);
+	--segment-item-radius: var(--radius-lg);
+	--segment-label-size: 0.88rem;
+	--segment-value-size: 1.35rem;
+	--segment-description-size: 0.88rem;
+	--segment-divider-inset: var(--space-3);
+	--segment-divider-block-start: var(--segment-divider-inset);
+	--segment-divider-block-end: var(--segment-divider-inset);
+	--segment-divider-inline-start: auto;
+	--segment-divider-inline-end: 0;
+	--segment-divider-inline-size: 1px;
+	--segment-divider-block-size: auto;
+	--segment-divider: color-mix(in oklab, var(--text-muted) 22%, transparent);
+	box-sizing: border-box;
+	/*
+	 * Axis is local flex, not ui-stack. A container query flips row→column
+	 * and remaps divider insets; ui-stack's data-direction lives in its own
+	 * shadow and cannot follow @container. Cells touch (gap: 0) with a
+	 * hairline overlay — a stack gap would replace that.
+	 */
+	display: flex;
+	flex-flow: row wrap;
+	align-items: stretch;
+	gap: 0;
+	min-inline-size: 0;
+	/* The box the pick's glide pill is placed in. */
+	position: relative;
+	padding: var(--space-5);
+	border-radius: var(--radius-xl);
+	background: var(--background-panel);
+	border: 1px solid color-mix(in oklab, var(--text-muted) 22%, transparent);
+	box-shadow: none;
+	color: var(--text-main, inherit);
+}
+.segment-strip[data-disabled] {
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+	opacity: 0.55;
+}
+/* Size scale — drives child custom properties via inheritance */
+.segment-strip[data-size='sm'] {
+	--segment-padding: var(--space-3) var(--space-4);
+	--segment-gap: var(--space-4);
+	--segment-icon-size: var(--space-8);
+	--segment-icon-radius: var(--radius-lg);
+	--segment-item-radius: var(--radius-lg);
+	--segment-label-size: 0.75rem;
+	--segment-value-size: 1.1rem;
+	--segment-description-size: 0.78rem;
+	padding: var(--space-4);
+}
+.segment-strip[data-size='lg'] {
+	--segment-padding: var(--space-5) var(--space-6);
+	--segment-gap: var(--space-8);
+	--segment-icon-size: var(--space-10);
+	--segment-icon-radius: var(--radius-lg);
+	--segment-label-size: 0.95rem;
+	--segment-value-size: 1.55rem;
+	--segment-description-size: 0.95rem;
+	padding: var(--space-6);
+}
+/* Content-sized segments instead of equal columns */
+.segment-strip:not([data-equal]) {
+	--segment-flex: 0 0 auto;
+	justify-content: flex-start;
+}
+/* Kill inter-cell dividers (children read --segment-divider) */
+.segment-strip[data-flat] {
+	--segment-divider: none;
+}
+/*
+ * Rule: a claim bar. The panel gives way to a ruled box: the base hairline
+ * runs above, below, at the start and at the end, square. The cells meet
+ * those rules, so each divider runs the full height and a hover wash fills
+ * its cell square. The label takes the accent.
+ */
+.segment-strip[data-variant='rule'] {
+	--segment-divider-inset: 0;
+	--segment-item-radius: 0;
+	--segment-label-color: var(--cyan, var(--teal));
+	padding: 0;
+	border-radius: 0;
+	background: transparent;
+}
+/* ends open: only the rules above and below; the start and the end stay open. */
+.segment-strip[data-variant='rule'][data-ends='open'] {
+	border-inline: 0;
+}
+/*
+ * Open: an open floor plan. No fill, no border and no shell padding; the
+ * cells sit on whatever holds the strip, so it can stand inside a panel. The
+ * dividers still part the cells.
+ */
+.segment-strip[data-variant='open'] {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+/*
+ * Tiles: no shell; each cell is its own tile, with a gap between. The tiles
+ * are the only frame, so the gap parts them and no divider is drawn. The
+ * cell's wash keeps inside the tile's border.
+ */
+.segment-strip[data-variant='tiles'] {
+	--segment-divider: none;
+	--segment-item-radius: calc(var(--radius-xl) - 1px);
+	gap: var(--space-4);
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+.segment-strip[data-variant='tiles'] > ui-segment-item {
+	border: 1px solid color-mix(in oklab, var(--text-muted) 22%, transparent);
+	border-radius: var(--radius-xl);
+	background: var(--background-panel);
+}
+/*
+ * The pick: one glide pill (core/indicator/glide-pill.css) under the picked
+ * cell, a wash of that cell's tone behind the slight glass. It travels on the
+ * stretch clocks and eases into the next cell's tone, and the cells paint
+ * over it.
+ */
+.segment-strip-pill {
+	--glide-pill-fill: color-mix(in oklab, var(--tone-fill, var(--cyan)) 14%, transparent);
+	--glide-pill-radius: var(--segment-item-radius, var(--radius-lg));
+	box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone-fill, var(--cyan)) 32%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+}
+/*
+ * A tile's own fill would hide a pill under it, so on tiles the pick is a
+ * ring in the tone that travels over them.
+ */
+.segment-strip[data-variant='tiles'] .segment-strip-pill {
+	--glide-pill-fill: transparent;
+	--glide-pill-radius: var(--radius-xl);
+	z-index: 1;
+	box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--tone-fill, var(--cyan)) 70%, transparent);
+	backdrop-filter: none;
+}
+/* Stack + horizontal rules when the host is narrow */
+@container segment-strip (width <= 36rem) {
+	.segment-strip {
+		flex-flow: column nowrap;
+		/*
+		 * One column, never a wrapping one: a wrapping column is as wide as
+		 * its longest value, so every cell would run past the strip instead
+		 * of cutting that value at the cell's edge.
+		 */
+		--segment-flex: 1 1 auto;
+		--segment-divider-block-start: auto;
+		--segment-divider-block-end: 0;
+		--segment-divider-inline-start: var(--space-4);
+		--segment-divider-inline-end: var(--space-4);
+		--segment-divider-inline-size: auto;
+		--segment-divider-block-size: 1px;
+		padding: var(--space-5);
+	}
+	/* Stacked, the claim bar is a ledger: each rule runs edge to edge. */
+	.segment-strip[data-variant='rule'] {
+		--segment-divider-inline-start: 0;
+		--segment-divider-inline-end: 0;
+	}
+}

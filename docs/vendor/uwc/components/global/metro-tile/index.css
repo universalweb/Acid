@@ -1,0 +1,865 @@
+/*
+ * One Metro tile. The owner's grid sizes the host to its cells, so the host is
+ * a size container, named metro-tile, and every part of the face scales from
+ * the tile's own box: a small tile and a large one keep the same proportions.
+ * Content on the tile can fold its own parts by that box with
+ * @container metro-tile, since nothing inside can size the tile. The face, the
+ * forwarded content, the foot and the meter are laid over the press. A live
+ * turn moves the face's picture and its copy, which turns in a lane that ends
+ * above the foot, and the label stays.
+ */
+/*
+ * The hub sets the scales the tile and its ring share: --metro-tile-rest (1,
+ * or a step back while it customizes) and --metro-lift-scale (the lift of the
+ * lit tile). The ring reads the same two, so it keeps the tile's edge.
+ */
+:host {
+	--metro-tile-padding: clamp(var(--space-3), 7cqmin, var(--space-5));
+	--metro-tile-foot: clamp(1.25rem, 13cqmin, 1.625rem);
+	/* Each corner: the tile's own, or the set's edge radius where the owner names it an outer corner (data-outer-corners). */
+	--metro-tile-corner-ss: var(--metro-tile-radius, var(--radius-lg));
+	--metro-tile-corner-se: var(--metro-tile-radius, var(--radius-lg));
+	--metro-tile-corner-es: var(--metro-tile-radius, var(--radius-lg));
+	--metro-tile-corner-ee: var(--metro-tile-radius, var(--radius-lg));
+	display: block;
+	position: relative;
+	min-inline-size: 0;
+	container-type: size;
+	container-name: metro-tile;
+	/* The owner's ring paints over the tiles. */
+	z-index: 1;
+}
+/* The lit tile rises over its neighbours, so no neighbour's drop falls on its lift. */
+:host([data-lifted]) {
+	z-index: 2;
+}
+/*
+ * An outer corner of the set (the owner's roundEdges) takes the set's edge
+ * radius, never less than the tile's own corner. The frame, the press, the
+ * grabbed rim and the art edge all round with it, since the last two inherit
+ * the press's corners.
+ */
+:host([data-outer-corners~='start-start']) {
+	--metro-tile-corner-ss: max(var(--metro-tile-radius, var(--radius-lg)), var(--metro-edge-radius, var(--radius-xl)));
+}
+:host([data-outer-corners~='start-end']) {
+	--metro-tile-corner-se: max(var(--metro-tile-radius, var(--radius-lg)), var(--metro-edge-radius, var(--radius-xl)));
+}
+:host([data-outer-corners~='end-start']) {
+	--metro-tile-corner-es: max(var(--metro-tile-radius, var(--radius-lg)), var(--metro-edge-radius, var(--radius-xl)));
+}
+:host([data-outer-corners~='end-end']) {
+	--metro-tile-corner-ee: max(var(--metro-tile-radius, var(--radius-lg)), var(--metro-edge-radius, var(--radius-xl)));
+}
+/*
+ * The frame holds the press and its tools, and carries the hub's rest scale
+ * (a step back while it customizes), so the tools keep to the face's corners.
+ * The press inside it lifts, sinks and grows on its own scale. Both round to
+ * --metro-tile-radius, which a square hub sets to 0, and the ring reads it too.
+ */
+.metro-tile-frame {
+	position: absolute;
+	inset: 0;
+	border-start-start-radius: var(--metro-tile-corner-ss);
+	border-start-end-radius: var(--metro-tile-corner-se);
+	border-end-start-radius: var(--metro-tile-corner-es);
+	border-end-end-radius: var(--metro-tile-corner-ee);
+	scale: var(--metro-tile-rest, 1);
+	transition: scale var(--duration-base) var(--ease-spring-subtle, var(--ease-out)),
+		box-shadow var(--duration-fast) var(--ease-out);
+}
+.metro-tile {
+	appearance: none;
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: 100%;
+	padding: 0;
+	border-start-start-radius: var(--metro-tile-corner-ss);
+	border-start-end-radius: var(--metro-tile-corner-se);
+	border-end-start-radius: var(--metro-tile-corner-es);
+	border-end-end-radius: var(--metro-tile-corner-ee);
+	overflow: clip;
+	/* The house button tracks its words wider; a tile press reads like a link tile. */
+	font: inherit;
+	letter-spacing: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	-webkit-tap-highlight-color: transparent;
+}
+.metro-tile:focus-visible {
+	outline: 2px solid var(--focus-ring-color, var(--teal));
+	outline-offset: 3px;
+}
+/*
+ * The tile's own flowing band turns just inside its 1px rim (core/metro/metro.css).
+ * Its box spans the press's border box under the press's own four corners,
+ * with a clear border of the rim's width that the band's colour fills too.
+ * The press clips that part away on its rim, so the band shows inside the
+ * rim at its own width, under corners the browser rounds from the press's,
+ * a set's outer corners included.
+ */
+.metro-tile[data-flow-border]::after {
+	--flow-border-box-inset: -1px;
+	--flow-border-box-radius: initial;
+	border: 1px solid transparent;
+}
+/*
+ * The ring on the tile lifts it a touch, and the owner's ring takes the same
+ * scale, so the two keep one edge. A pointer press sinks it to the house press
+ * depth; the owner sees only the host, which a pointer press makes active. A
+ * tile with no press (data-press none) never sinks: a press inside it is its
+ * content's, and that control answers it.
+ */
+.metro-tile[data-lifted] {
+	scale: var(--metro-lift-scale, 1.035);
+}
+/*
+ * A hub that tilts its press (press tilt) sets --metro-press-tilt from the
+ * point the pointer went down on, and the pressed tile leans toward it as it
+ * sinks. The ring takes the same transform, so the two keep one edge. A
+ * press that began on an action or a tool (data-press-aside) is that
+ * control's alone, and the face holds still, as does a busy tile, whose
+ * press waits.
+ */
+:host(:active:not([data-press='none'], [data-press-aside], [data-busy])) .metro-tile:not(:disabled, [data-editing]) {
+	scale: var(--press-scale, 0.96);
+	transform: var(--metro-press-tilt, none);
+}
+:host(:active:not([data-press='none'], [data-press-aside], [data-busy])) .metro-tile[data-lifted]:not(:disabled, [data-editing]) {
+	scale: calc(var(--metro-lift-scale, 1.035) * var(--press-scale, 0.96));
+}
+:host(:not([data-busy])) .metro-tile:is(:disabled, [aria-disabled='true']) {
+	opacity: 0.45;
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+}
+/* A busy tile is at work, not off: it keeps its look, and the pointer shows the wait. */
+:host([data-busy]) .metro-tile {
+	cursor: var(--cursor-override, var(--cursor-progress));
+}
+/* The face of a tile with no press is not a control; its content's controls set their own cursor. */
+:host([data-press='none']) .metro-tile:not([data-editing], [aria-disabled='true']) {
+	cursor: var(--cursor-override, var(--cursor-default));
+}
+/*
+ * The face covers the tile and holds still. It is its own stacking context,
+ * so its picture and the scrim over the picture sit under its words.
+ */
+.metro-tile-face {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+}
+/*
+ * The scrim keeps light words readable on any picture a face shows. It
+ * runs from the tile's foot to the first words above the label (the lines of
+ * the copy, which name themselves the anchor) and a reach past them, which
+ * grows with the tile. gradient holds dark under the words and fades to clear
+ * over the reach on an eased curve; blur is a dark band with the slight glass
+ * blur, its top edge a short reach above the words. With no lines to anchor
+ * to (content on the face) it rises a short reach past the label's row, so
+ * the content keeps its own look; a browser without anchor positioning takes
+ * two fifths of the tile. Its shade is light-dark(): words in dark ink, on a
+ * light ground, take none. The press clips it to the tile's corners, and the
+ * frost reads the picture, because the press's own slight glass makes it the
+ * backdrop root.
+ */
+.metro-tile-scrim {
+	--metro-scrim-reach: clamp(2.5rem, 38cqmin, 7.5rem);
+	position: absolute;
+	inset-inline: 0;
+	inset-block: 60% 0;
+	inset-block-start: calc(
+		anchor(--metro-tile-words start, calc(100% - (var(--metro-tile-padding) * 1.5) - var(--metro-tile-foot))) - var(--metro-scrim-reach)
+	);
+	position-visibility: always;
+	z-index: -1;
+	pointer-events: none;
+}
+/*
+ * One long, eased shade. Under the words it eases off from the foot (0.86) to
+ * their top line (0.7) and levels out there. Over the reach above them it
+ * falls to clear on a smootherstep curve (1 - (6t^5 - 15t^4 + 10t^3), ten
+ * stops), which leaves the level and lands on clear with no slope, so neither
+ * the words' line nor the top of the shade draws an edge. The curve is the
+ * mask and the shade its fill, so the ground picks the fill. A face with no
+ * picture takes a softer shade: its fill, a wallpaper's frost or a trend
+ * under its words reads through it.
+ */
+.metro-tile-scrim[data-scrim='gradient'] {
+	background-color: light-dark(transparent, oklch(0 0 0 / var(--metro-scrim-alpha, 1)));
+	mask-image: linear-gradient(
+		to top,
+		oklch(0 0 0 / 0.86),
+		oklch(0 0 0 / 0.778) calc((100% - var(--metro-scrim-reach)) * 0.3),
+		oklch(0 0 0 / 0.72) calc((100% - var(--metro-scrim-reach)) * 0.65),
+		oklch(0 0 0 / 0.7) calc(100% - var(--metro-scrim-reach)),
+		oklch(0 0 0 / 0.694) calc(100% - (var(--metro-scrim-reach) * 0.9)),
+		oklch(0 0 0 / 0.659) calc(100% - (var(--metro-scrim-reach) * 0.8)),
+		oklch(0 0 0 / 0.586) calc(100% - (var(--metro-scrim-reach) * 0.7)),
+		oklch(0 0 0 / 0.478) calc(100% - (var(--metro-scrim-reach) * 0.6)),
+		oklch(0 0 0 / 0.35) calc(100% - (var(--metro-scrim-reach) * 0.5)),
+		oklch(0 0 0 / 0.222) calc(100% - (var(--metro-scrim-reach) * 0.4)),
+		oklch(0 0 0 / 0.114) calc(100% - (var(--metro-scrim-reach) * 0.3)),
+		oklch(0 0 0 / 0.041) calc(100% - (var(--metro-scrim-reach) * 0.2)),
+		oklch(0 0 0 / 0.006) calc(100% - (var(--metro-scrim-reach) * 0.1)),
+		oklch(0 0 0 / 0)
+	);
+}
+.metro-tile-scrim[data-scrim='blur'] {
+	--metro-scrim-reach: calc(var(--metro-tile-padding) * 0.75);
+	background: light-dark(transparent, oklch(0 0 0 / 0.56));
+	backdrop-filter: var(--slight-glass-filter, blur(3px));
+	box-shadow: inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 0.1));
+}
+.metro-tile-lane[hidden] ~ .metro-tile-scrim {
+	--metro-scrim-reach: calc(var(--metro-tile-padding) * 0.75);
+}
+/*
+ * The copy's lane ends above the foot and clips, so a turning face leaves
+ * through its edge and rises in from under it, and never runs over the label.
+ */
+.metro-tile-lane {
+	position: absolute;
+	inset: 0;
+	inset-block-end: calc((var(--metro-tile-padding) * 1.5) + var(--metro-tile-foot));
+	box-sizing: border-box;
+	padding: var(--metro-tile-padding);
+	padding-block-end: 0;
+	overflow: clip;
+}
+.metro-tile-copy {
+	box-sizing: border-box;
+	block-size: 100%;
+	min-inline-size: 0;
+}
+/*
+ * The clip anti-aliases the picture's own edge: a tile whose foot ends part way
+ * into a device pixel would otherwise draw the picture out to the whole pixel
+ * under the scrim's softer edge, a light seam along the foot.
+ */
+.metro-tile-art {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	clip-path: inset(0);
+	pointer-events: none;
+	transition: scale var(--duration-slow, 0.45s) var(--ease-spring-subtle, var(--ease-out));
+}
+/* The art under the ring leans in: the picture swells inside the frame, which clips it. */
+.metro-tile[data-lifted] .metro-tile-art {
+	scale: 1.06;
+}
+/*
+ * The backdrop lies over the picture and under the words: what the tile
+ * reports over time, in its hue, the ink on a solid tile and white on art. A
+ * trend's chart fills the lower part of the face, where an area reads as a
+ * level, and leaves the top to the icon and the figure. The fade is a mask,
+ * so the chart thins into whatever fill the look and the ring give the tile.
+ * It thins toward the foot and toward the side the words start on, where the
+ * caption and the label sit, and keeps the newest values at the far end
+ * clear. strong also takes the whole chart back a step.
+ */
+.metro-tile-backdrop {
+	--spark-color: var(--metro-hue);
+	--spark-area-mix: 30%;
+	/* The scrim runs toward the inline end: 90deg is to right, and --inline-flow turns it to the left. */
+	--metro-backdrop-across: calc(var(--inline-flow) * 90deg);
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+}
+.metro-tile-backdrop > * {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+}
+.metro-tile-backdrop > ui-sparkline {
+	inset-block-start: auto;
+	block-size: var(--metro-trend-height, 66%);
+}
+.metro-tile-backdrop[data-fade='soft'] {
+	mask-image: linear-gradient(to top, oklch(0 0 0 / 0.35), oklch(0 0 0) 55%),
+		linear-gradient(var(--metro-backdrop-across), oklch(0 0 0 / 0.4), oklch(0 0 0) 70%);
+	mask-composite: intersect;
+}
+.metro-tile-backdrop[data-fade='strong'] {
+	opacity: 0.55;
+	mask-image: linear-gradient(to top, oklch(0 0 0 / 0.2), oklch(0 0 0) 65%),
+		linear-gradient(var(--metro-backdrop-across), oklch(0 0 0 / 0.25), oklch(0 0 0) 80%);
+	mask-composite: intersect;
+}
+.metro-tile[data-lit='solid'] .metro-tile-backdrop {
+	--spark-color: var(--metro-ink);
+}
+:host([data-variant='art']) .metro-tile-backdrop {
+	--spark-color: oklch(1 0 0);
+}
+.metro-tile-top {
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+.metro-tile-glyph {
+	--icon-size: clamp(1.25rem, 24cqmin, 3rem);
+	flex: none;
+	color: inherit;
+	transition: scale var(--duration-base) var(--ease-spring),
+		opacity var(--duration-fast) var(--ease-out);
+}
+/* Beside a figure the icon is the tile's mark in the corner, a step quieter. */
+.metro-tile-glyph[data-beside] {
+	--icon-size: clamp(1rem, 13cqmin, 1.625rem);
+	opacity: 0.72;
+}
+/*
+ * The number and its unit share a baseline. A unit too long for the line
+ * drops under the number, so neither is cut while the tile has room.
+ */
+.metro-tile-figure {
+	column-gap: 0.08em;
+	font-size: clamp(var(--text-xl, 1.5rem), 30cqmin, 4.5rem);
+	font-weight: var(--weight-light, 300);
+	line-height: 0.95;
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+	min-inline-size: 0;
+}
+.metro-tile-number,
+.metro-tile-unit {
+	max-inline-size: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.metro-tile-unit {
+	font-size: 0.42em;
+	font-weight: var(--weight-medium, 500);
+	letter-spacing: 0;
+	color: var(--text-muted);
+}
+.metro-tile-lines {
+	anchor-name: --metro-tile-words;
+	min-inline-size: 0;
+}
+.metro-tile-caption,
+.metro-tile-description {
+	font-size: clamp(var(--text-2xs, 0.6875rem), 8cqmin, var(--text-sm, 0.8125rem));
+	line-height: 1.35;
+	color: var(--text-muted);
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 1;
+	line-clamp: 1;
+}
+.metro-tile-description {
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+/* A face with no figure has the room for a caption of two lines under its icon. */
+.metro-tile-copy:not(:has(> .metro-tile-top > .metro-tile-figure)) .metro-tile-caption {
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+:host([data-size='large']) .metro-tile-description {
+	-webkit-line-clamp: 5;
+	line-clamp: 5;
+}
+/*
+ * The description keeps only the lines the face has room for under the figure
+ * and the caption, by the tile's own height, so no line is cut at the lane's
+ * edge: a short wide tile keeps one line and a shorter one none. A large tile
+ * on a narrow page steps down from its five, with room for a unit that drops
+ * under its number there.
+ */
+@container (block-size < 8.5rem) {
+	.metro-tile-description {
+		-webkit-line-clamp: 1;
+		line-clamp: 1;
+	}
+}
+@container (block-size < 6.75rem) {
+	.metro-tile-description {
+		display: none;
+	}
+}
+@container (block-size < 16rem) {
+	:host([data-size='large']) .metro-tile-description {
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+}
+@container (block-size < 13rem) {
+	:host([data-size='large']) .metro-tile-description {
+		-webkit-line-clamp: 1;
+		line-clamp: 1;
+	}
+}
+/* The forwarded content takes the face's room, above the foot. */
+.metro-tile-content {
+	position: absolute;
+	inset: var(--metro-tile-padding);
+	inset-block-end: calc((var(--metro-tile-padding) * 1.5) + var(--metro-tile-foot));
+	display: block;
+	min-inline-size: 0;
+	overflow: hidden;
+}
+/* Content that bleeds covers the whole tile, edge to edge, and the tile's corners clip it. */
+:host([data-bleed]) .metro-tile-content {
+	inset: 0;
+}
+/* The item's content fills that room, as forwarded content does, and keeps its own height in a tile that scrolls. */
+.metro-tile-content > :not(slot, .metro-tile-scroll),
+.metro-tile-scroll > :not(slot) {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+}
+:host([data-scroll]) .metro-tile-scroll > :not(slot) {
+	block-size: auto;
+}
+/*
+ * Content that scrolls fills that room, and its scroll area fades the edge
+ * there is more beyond. At its end the wheel goes on to the page (scrollChain),
+ * so a tile never holds the page still.
+ */
+.metro-tile-scroll {
+	block-size: 100%;
+}
+.metro-tile-foot {
+	position: absolute;
+	inset-inline: var(--metro-tile-padding);
+	inset-block-end: var(--metro-tile-padding);
+	block-size: var(--metro-tile-foot);
+	min-inline-size: 0;
+}
+/* The label at the foot. labelColor paints these words alone, through --metro-tile-label-color. */
+.metro-tile-label {
+	text-transform: uppercase;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	font-size: clamp(var(--text-2xs, 0.6875rem), 8.5cqmin, var(--text-sm, 0.8125rem));
+	font-weight: var(--weight-semibold, 600);
+	letter-spacing: 0.02em;
+	line-height: 1.2;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--metro-tile-label-color, inherit);
+}
+/* The meter is a hairline on the tile's bottom edge, inside the frame's clip. */
+.metro-tile-meter {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+}
+/*
+ * A small tile has room for its icon alone: the icon sits in the middle, the
+ * label is the tooltip, and a badge moves to the top corner.
+ */
+:host([data-size='small']) .metro-tile-lane {
+	inset-block-end: 0;
+	padding-block-end: var(--metro-tile-padding);
+}
+:host([data-size='small']) .metro-tile-glyph {
+	--icon-size: clamp(1.125rem, 40cqmin, 2rem);
+}
+:host([data-size='small']) .metro-tile-foot {
+	inset-block: calc(var(--metro-tile-padding) * 0.5) auto;
+	inset-inline: auto calc(var(--metro-tile-padding) * 0.5);
+	block-size: auto;
+}
+.metro-tile:not(:disabled):is(:hover, :focus-visible, [data-lifted]) .metro-tile-glyph {
+	scale: 1.08;
+}
+/*
+ * The solid look fills the tile with its hue (metro.css data-lit solid), and
+ * its words take the palette's dark ink, the muted lines a softer step of it.
+ */
+.metro-tile[data-lit='solid'] {
+	--text-main: var(--metro-ink);
+	--text-muted: color-mix(in oklab, var(--metro-ink) 72%, transparent);
+	--badge-bold-fill: var(--metro-ink);
+	--badge-bold-ink: var(--metro-hue);
+}
+.metro-tile-marks {
+	--badge-bold-fill: var(--metro-hue);
+	--badge-bold-ink: var(--metro-ink);
+	transition: opacity var(--duration-fast) var(--ease-out);
+}
+/*
+ * Glass, the style: the ground is a thin veil of the panel, and the tile
+ * frosts whatever lies behind it in its hub, such as the wallpaper. A light
+ * hairline keeps its edge on a dark picture, and an ink one on paper. A tint,
+ * and a part's tint under the ring, mix into the same veil, so the tile stays
+ * glass and its rim takes the hue. Art and none have no ground to frost. The
+ * veil's share of the panel is --metro-glass-opacity (80%), which a page or
+ * the dashboard sets on the hub or above it; a picture hub's panel is itself
+ * see-through by --metro-glass-alpha (index.css).
+ */
+:host([data-style='glass']:not([data-variant='art'], [data-variant='none'])) .metro-tile {
+	--metro-under: color-mix(in oklab, var(--background-panel, oklch(0.175 0 0)) var(--metro-glass-opacity, 80%), transparent);
+	backdrop-filter: blur(0.875rem) saturate(1.3);
+}
+:host([data-style='glass']:not([data-variant='art'], [data-variant='none'])) .metro-tile:not([data-lit]) {
+	border-color: light-dark(color-mix(in oklab, var(--text-main) 12%, transparent), color-mix(in oklab, oklch(1 0 0) 18%, transparent));
+}
+/* A solid tile under glass: its hue turns see-through over the frost, and its rim stays the hue. */
+:host([data-style='glass']) .metro-tile[data-lit='solid'] {
+	background: color-mix(in oklab, var(--metro-hue, var(--chart-series-1)) 75%, transparent);
+	border-color: color-mix(in oklab, var(--metro-hue, var(--chart-series-1)) 85%, transparent);
+}
+/*
+ * None: no fill, rim or drop, for content that keeps a frame of its own. The
+ * tile keeps its corners and its clip, and the owner's ring still marks it.
+ */
+:host([data-variant='none']) .metro-tile {
+	border-color: transparent;
+	background: none;
+	backdrop-filter: none;
+	box-shadow: none;
+}
+/*
+ * A picture does not follow the theme, so a face that shows one, of any
+ * variant, takes the light ink in every theme and its scrim keeps the words
+ * readable. Its ground stays dark, so its color-scheme is dark and the scrim
+ * draws on paper too. Its rules come after the solid look's, whose dark ink
+ * it replaces.
+ */
+.metro-tile[data-picture-ground] {
+	--text-main: oklch(1 0 0);
+	--text-muted: oklch(1 0 0 / 0.8);
+	color-scheme: dark;
+	color: var(--text-main);
+}
+/*
+ * The words take the legible drop, a dark pixel under light ink, so they hold
+ * on a picture, a wallpaper or a fill. The token draws nothing on a light
+ * ground, and a solid face's dark ink takes none.
+ */
+.metro-tile-label,
+.metro-tile-caption,
+.metro-tile-description,
+.metro-tile-number,
+.metro-tile-unit {
+	text-shadow: var(--text-shadow-legible);
+}
+.metro-tile[data-lit='solid']:not([data-picture-ground]) :is(.metro-tile-label, .metro-tile-caption, .metro-tile-description, .metro-tile-number, .metro-tile-unit) {
+	text-shadow: none;
+}
+/* A solid face keeps the ink that reads on its hue, so a label's own colour waits for another face. */
+.metro-tile[data-lit='solid']:not([data-picture-ground]) .metro-tile-label {
+	color: inherit;
+}
+/*
+ * Art: the picture covers the face inside the tile's 1px rim, the border every
+ * tile in a set shares, so a picture tile meets a plain or solid one on the
+ * same border. That rim stands in for the art edge's dark line (data-art-edge
+ * inside, effects.css), which draws only its light line at the press's padding
+ * edge, spanning the press's border box so the line follows that corner. The
+ * line is the theme's --metro-art-line, fainter than the library's default.
+ */
+.metro-tile[data-art-edge] {
+	--art-edge-inset: -1px;
+	--art-edge-line: var(--metro-art-line, oklch(1 0 0 / 0.1));
+}
+/*
+ * Customizing: the hub sets every tile back a step (--metro-tile-rest) so the
+ * grid reads as one sheet to arrange, and the tools rise in at the top corner
+ * without moving anything. A touch on the face drags the tile, so the browser
+ * takes no pan from it.
+ */
+.metro-tile[data-editing] {
+	cursor: var(--cursor-override, var(--cursor-grab));
+	touch-action: none;
+}
+/* A pinned tile holds its place: a press does not lift it, so the browser keeps the touch and a drag pans the stage. */
+.metro-tile[data-editing][data-pinned] {
+	cursor: var(--cursor-override, var(--cursor-default));
+	touch-action: auto;
+}
+/*
+ * A tile in hand rises off the grid and its rim takes its hue. The lift is
+ * the frame's and the rim the press's ::before (its ::after is the art
+ * edge): the focus rule takes every box shadow off a focused press, and the
+ * keys hold a focused one. The ::before spans the press's border box with a
+ * clear border of the rim's width, so its line lies inside the rim under
+ * corners the browser rounds from the press's own.
+ */
+.metro-tile[data-grabbed] {
+	scale: 1.08;
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+}
+.metro-tile[data-grabbed]::before,
+:host([data-resizing]) .metro-tile::before {
+	content: '';
+	position: absolute;
+	inset: -1px;
+	z-index: 2;
+	border: 1px solid transparent;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--metro-hue) 80%, transparent);
+	pointer-events: none;
+}
+.metro-tile-frame:has(> .metro-tile[data-grabbed]) {
+	box-shadow: 0 1.75rem 3rem -1.25rem light-dark(oklch(0.3 0.03 260 / 0.32), oklch(0 0 0 / 0.75));
+}
+/*
+ * The tools lie over the face's corners at the end: Pin and Remove at the
+ * top, Resize at the foot, each on a frosted disc that pops in. Between them
+ * the face takes no press from the tools' layer.
+ */
+.metro-tile-tools {
+	position: absolute;
+	inset: calc(var(--metro-tile-padding) * 0.3);
+	z-index: 3;
+	pointer-events: none;
+}
+/*
+ * The actions lie over the top corner at the end at rest, on the same discs,
+ * and the tools take that corner while the hub customizes.
+ */
+.metro-tile-actions {
+	position: absolute;
+	inset-block-start: calc(var(--metro-tile-padding) * 0.5);
+	inset-inline-end: calc(var(--metro-tile-padding) * 0.5);
+	z-index: 3;
+	pointer-events: none;
+}
+/*
+ * The disc is the button's whole face: the button is a circle (index.js)
+ * with its unseen rim cleared, so its hover wash covers the disc to the edge
+ * and leaves no dark ring that reads as a dent.
+ */
+.metro-tile-tool,
+.metro-tile-actions > ui-icon-button {
+	--ui-button-border-width: 0;
+	border-radius: 999px;
+	background: color-mix(in oklab, var(--background-panel, oklch(0.175 0 0)) 86%, var(--text-main));
+	backdrop-filter: blur(6px);
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--text-main) 20%, transparent),
+		0 0.5rem 1rem -0.5rem light-dark(oklch(0.3 0.02 260 / 0.22), oklch(0 0 0 / 0.6));
+	color: var(--text-main);
+	pointer-events: auto;
+	animation: metro-tile-tools-in var(--duration-base) var(--ease-spring) backwards;
+}
+/*
+ * The corners are the tools' while the hub customizes: the glyph beside a
+ * figure and the marks at the foot step out of their way. At rest the glyph
+ * beside a figure gives the top corner to the actions while one shows.
+ */
+.metro-tile[data-editing] .metro-tile-glyph[data-beside],
+.metro-tile[data-editing] .metro-tile-marks,
+.metro-tile-frame:has(> .metro-tile-actions > *) .metro-tile-glyph[data-beside] {
+	opacity: 0;
+}
+/* A drag on Resize sizes the tile, so a touch there never pans the page or the stage. */
+.metro-tile-resize {
+	touch-action: none;
+}
+/*
+ * The grips: a band along the edge at the end and one along the foot, from
+ * the frame's edge in, under the tools' discs, which keep their presses. A
+ * drag on one sizes the tile that way, so a touch there never pans. Each
+ * shows a handle, a short pill on the tools' frosted ground, centred on its
+ * edge; under the pointer, or while its edge is in hand, the handle takes the
+ * tile's hue and lengthens.
+ */
+.metro-tile-grip {
+	--metro-grip-reach: calc(var(--metro-tile-padding) * 0.3);
+	position: absolute;
+	z-index: -1;
+	pointer-events: auto;
+	touch-action: none;
+}
+.metro-tile-grip[data-edge='inline'] {
+	inset-block: calc(var(--metro-grip-reach) * -1);
+	inset-inline-end: calc(var(--metro-grip-reach) * -1);
+	inline-size: calc(var(--metro-grip-reach) + 0.5rem);
+	cursor: var(--cursor-override, var(--cursor-ew-resize));
+}
+.metro-tile-grip[data-edge='block'] {
+	inset-inline: calc(var(--metro-grip-reach) * -1);
+	inset-block-end: calc(var(--metro-grip-reach) * -1);
+	block-size: calc(var(--metro-grip-reach) + 0.5rem);
+	cursor: var(--cursor-override, var(--cursor-ns-resize));
+}
+.metro-tile-grip::before {
+	content: '';
+	position: absolute;
+	margin: auto;
+	border-radius: 999px;
+	background: color-mix(in oklab, var(--background-panel, oklch(0.175 0 0)) 86%, var(--text-main));
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--text-main) 24%, transparent);
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		box-shadow var(--duration-fast) var(--ease-out),
+		scale var(--duration-base) var(--ease-spring);
+	animation: metro-tile-tools-in var(--duration-base) var(--ease-spring) backwards;
+}
+.metro-tile-grip[data-edge='inline']::before {
+	inset-block: 0;
+	inset-inline-end: 0.25rem;
+	inline-size: 0.25rem;
+	block-size: clamp(1rem, 28%, 2.25rem);
+}
+.metro-tile-grip[data-edge='block']::before {
+	inset-inline: 0;
+	inset-block-end: 0.25rem;
+	inline-size: clamp(1rem, 28%, 2.25rem);
+	block-size: 0.25rem;
+}
+.metro-tile-grip:hover::before,
+:host([data-resizing='inline']) .metro-tile-grip[data-edge='inline']::before,
+:host([data-resizing='block']) .metro-tile-grip[data-edge='block']::before {
+	background: var(--metro-hue, var(--cyan, var(--teal)));
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--metro-hue, var(--cyan, var(--teal))) 55%, var(--text-main)),
+		0 0 0.75rem -0.125rem var(--metro-hue, var(--cyan, var(--teal)));
+}
+.metro-tile-grip[data-edge='inline']:hover::before,
+:host([data-resizing='inline']) .metro-tile-grip[data-edge='inline']::before {
+	scale: 1 1.35;
+}
+.metro-tile-grip[data-edge='block']:hover::before,
+:host([data-resizing='block']) .metro-tile-grip[data-edge='block']::before {
+	scale: 1.35 1;
+}
+/* While an edge is in hand the cursor says which way it sizes the tile, wherever the pointer is over it. */
+:host([data-resizing='inline']) * {
+	cursor: var(--cursor-override, var(--cursor-ew-resize));
+}
+:host([data-resizing='block']) * {
+	cursor: var(--cursor-override, var(--cursor-ns-resize));
+}
+:host([data-resizing='corner']) * {
+	cursor: var(--cursor-override, var(--cursor-nwse-resize));
+}
+@container style(--inline-flow: -1) {
+	:host([data-resizing='corner']) * {
+		cursor: var(--cursor-override, var(--cursor-nesw-resize));
+	}
+}
+/* A small tile's icon fills its middle, so it steps back to clear the discs at its corners. */
+:host([data-size='small']) .metro-tile[data-editing] .metro-tile-glyph {
+	scale: 0.72;
+}
+/* A small tile centres its icon, so its top start is free: Pin takes that corner and Remove the end one, and the pair never covers the icon. */
+:host([data-size='small']) .metro-tile-tools-top {
+	align-self: stretch;
+	justify-content: space-between;
+}
+/*
+ * Open, the tile is a panel. It rises over its neighbours, the face fades
+ * aside under it, and the panel, a lit part over the whole frame in the
+ * tile's hue, fades in as the tile grows. Its heading and its content wait
+ * for the growth to land, then rise in, so the words never stretch with it.
+ */
+:host([data-expanded]) {
+	z-index: 3;
+}
+:host([data-expanded]) .metro-tile {
+	opacity: 0;
+}
+.metro-tile-panel {
+	--metro-panel-bar-height: 2.75rem;
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	box-sizing: border-box;
+	border-radius: inherit;
+	overflow: clip;
+	cursor: var(--cursor-override, var(--cursor-default));
+	animation: metro-tile-panel-ground var(--duration-fast) var(--ease-out) backwards;
+}
+.metro-tile-panel > * {
+	animation: metro-tile-panel-words var(--duration-base) var(--ease-out) var(--duration-base) backwards;
+}
+/*
+ * The title bar is the window bar ui-modal wears, laid over the top of the
+ * body so the content scrolls under it. Its fill is the panel's own ground
+ * in its hue, see-through, and it frosts what passes under it with the
+ * slight glass (3px). Its heading reads like the face's label, its rule and
+ * drop take the hue, and its top corners sit one rim inside the panel's.
+ */
+.metro-tile-panel-bar {
+	--modal-bar-height: var(--metro-panel-bar-height);
+	--popup-glass-blur: var(--slight-glass-filter, blur(3px));
+	--window-bar-bg: linear-gradient(
+		light-dark(
+			color-mix(in oklab, var(--metro-hue, var(--chart-series-1)) 7%, transparent),
+			color-mix(in oklab, var(--metro-hue, var(--chart-series-1)) 20%, transparent)
+		) 0 0
+	),
+		color-mix(in oklab, var(--metro-under, var(--background-panel, oklch(0.175 0 0))) 62%, transparent);
+	--window-bar-rule: color-mix(in oklab, var(--metro-hue, var(--chart-series-1)) 32%, transparent);
+	--modal-bar-shadow: 0 0.5rem 1rem -0.75rem light-dark(oklch(0.3 0.03 260 / 0.24), oklch(0 0 0 / 0.5));
+	--panel-header-font-size: var(--text-sm, 0.8125rem);
+	--panel-header-color: var(--text-main);
+	--panel-header-text-transform: uppercase;
+	--panel-header-letter-spacing: 0.02em;
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: 0;
+	z-index: 1;
+	border-start-start-radius: max(0px, calc(var(--metro-tile-corner-ss) - 1px));
+	border-start-end-radius: max(0px, calc(var(--metro-tile-corner-se) - 1px));
+}
+/*
+ * The body fills the panel and scrolls. Under a bar it starts its content a
+ * bar's height down, so the first line clears the bar at rest and every line
+ * after it passes under the glass.
+ */
+.metro-tile-panel-body {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	padding: var(--metro-tile-padding);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.metro-tile-panel-bar + .metro-tile-panel-body {
+	padding-block-start: calc(var(--metro-panel-bar-height) + var(--metro-tile-padding));
+	scroll-padding-block-start: var(--metro-panel-bar-height);
+}
+.metro-tile-panel-body > * {
+	display: block;
+	inline-size: 100%;
+}
+/*
+ * On the whole screen the screen is the frame: square corners, and the
+ * content keeps a room from the screen's edges that grows with it and stops
+ * at a measure, centred.
+ */
+.metro-tile-panel:is(:fullscreen, [data-page-fullscreen]) {
+	border-radius: 0;
+}
+.metro-tile-panel:is(:fullscreen, [data-page-fullscreen]) .metro-tile-panel-bar {
+	border-radius: 0;
+}
+.metro-tile-panel:is(:fullscreen, [data-page-fullscreen]) .metro-tile-panel-body {
+	padding-inline: max(clamp(0.75rem, 4vw, 4rem), (100% - var(--metro-panel-screen-measure, 72rem)) / 2);
+}
+@keyframes metro-tile-panel-ground {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes metro-tile-panel-words {
+	from {
+		opacity: 0;
+		translate: 0 0.5rem;
+	}
+}
+@keyframes metro-tile-tools-in {
+	from {
+		opacity: 0;
+		scale: 0.6;
+	}
+}

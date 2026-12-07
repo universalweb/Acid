@@ -1,0 +1,22 @@
+/*
+ * Every filter is one cell, and the cells share the width evenly. As many
+ * columns fit as minimumColumnWidth (--filter-bar-column) allows, so the
+ * filters that do not fit go to the next line at the same width instead of
+ * stretching. A wide filter spans the line.
+ *
+ * A track is never narrower than a little under an even share of the cells
+ * (--filter-bar-cells: the filters that are not wide, capped by columns), so
+ * there are never more columns than cells: a line that holds them all ends
+ * flush, with no empty track after the last one.
+ */
+.fb-row {
+	--filter-bar-share: calc(100% / var(--filter-bar-cells, 1) - var(--space-4, 0.75rem));
+	--grid-columns: repeat(auto-fit, minmax(max(min(var(--filter-bar-column, 12rem), 100%), var(--filter-bar-share)), 1fr));
+}
+:host .fb-row > ui-filter-bar-item {
+	min-inline-size: 0;
+	max-inline-size: none;
+}
+:host .fb-row > ui-filter-bar-item[data-wide] {
+	grid-column: 1 / -1;
+}

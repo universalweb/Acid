@@ -1,0 +1,279 @@
+:host {
+	display: block;
+	--carousel-navigation-hit: var(--hit-minimum, max(2.75rem, 44px));
+}
+.carousel {
+	inline-size: 100%;
+}
+.viewport {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--carousel-radius, var(--radius-lg));
+	/* Intentional media stage — dark by default so slides / video letterbox
+	   cleanly. Exposed as a hook so a theme can restage it (e.g. a light gallery)
+	   without forking the component. */
+	background: var(--carousel-viewport-bg, var(--background-dark));
+}
+/* DRAG: claim the horizontal pan for the gesture (vertical still scrolls the
+   page); grab affordance + select-lock so a drag never paints a text selection.
+   Without `touch-action: pan-y` the browser swallows the horizontal pointermove
+   on touch and the gesture silently dies. */
+[data-drag='on'] .viewport {
+	touch-action: pan-y;
+	cursor: var(--cursor-override, var(--cursor-grab));
+}
+[data-drag='on'] .viewport.is-dragging {
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+	user-select: none;
+}
+/* KEYBOARD: a keyboard-only ring on the focusable viewport (offset inward so the
+   rounded corners aren't clipped by overflow:hidden); pointer focus stays quiet. */
+.viewport:focus {
+	outline: none;
+}
+.viewport:focus-visible {
+	outline: 0.125rem solid var(--cyan);
+	outline-offset: -0.125rem;
+}
+/* SLIDE: a flex row that translates by activeIndex; each slide is full-width. */
+[data-transition='slide'] .track {
+	display: flex;
+	transition: transform var(--duration-slow) var(--ease-spring);
+}
+[data-transition='slide'] ui-carousel-slide {
+	flex: 0 0 100%;
+	min-inline-size: 0;
+}
+/*
+ * FILL: the carousel takes its host's box, so the host needs a height (an
+ * absolute layer, a sized cell). The viewport takes what the dots leave and
+ * every slide fills it, however small the box: a slide drops its own floor.
+ */
+.carousel[data-fill] {
+	--carousel-slide-min-size: 0;
+	block-size: 100%;
+}
+.carousel[data-fill] .viewport {
+	flex: 1 1 auto;
+	min-block-size: 0;
+}
+.carousel[data-fill] .track {
+	block-size: 100%;
+}
+/*
+ * FADE: slides stack in one grid cell and cross-fade + scale. A full-bleed
+ * set (a backdrop) holds the scale at 1, so no edge shows, and dissolves
+ * slower than a card does.
+ */
+[data-transition='fade'] .track {
+	display: grid;
+}
+[data-transition='fade'] ui-carousel-slide {
+	grid-area: 1 / 1;
+	opacity: 0;
+	transform: scale(var(--carousel-fade-scale, 0.96));
+	pointer-events: none;
+	transition:
+		opacity var(--carousel-fade-duration, var(--duration-base)) var(--carousel-fade-ease, var(--ease-out, ease)),
+		transform var(--carousel-fade-duration, var(--duration-base)) var(--ease-spring);
+}
+[data-transition='fade'] ui-carousel-slide[data-active] {
+	opacity: 1;
+	transform: scale(1);
+	pointer-events: auto;
+}
+/*
+ * SWAP: every other transition stacks the slides in one cell as fade does, and
+ * the two slides a change touches play its leave and enter. A drag or a wheel
+ * pulls the neighbour it heads toward in beside the active slide, and a
+ * release carries the two on, or back, on push's curve.
+ */
+[data-transition='swap'] .track {
+	display: grid;
+}
+[data-transition='swap'] ui-carousel-slide {
+	grid-area: 1 / 1;
+	opacity: 0;
+	pointer-events: none;
+}
+[data-transition='swap'] ui-carousel-slide[data-active] {
+	opacity: 1;
+	pointer-events: auto;
+}
+/*
+ * Previous and next. Each arrow is a ui-arrow-button in a cell. The cell is
+ * placed, revealed and tinted here, and nothing styles the arrow itself: its
+ * hop, its press and its ring are its own, and a rule on it from outside
+ * would replace them. The cell hands the carousel's hooks to the arrow as the
+ * custom properties the arrow reads.
+ */
+.carousel-navigation {
+	position: absolute;
+	inset-block-start: 50%;
+	translate: 0 -50%;
+	/* The stage is dark, so the chevron stays light, with a drop shadow so it
+	   reads over any frame, bright or dark. */
+	filter: drop-shadow(0 1px 2px oklch(0 0 0 / 0.55));
+	transition: opacity var(--duration-fast) var(--ease-out, ease);
+	--button-hit: var(--carousel-navigation-hit);
+	/* Clear by default: the disc must not obscure the media. */
+	--arrow-button-disc: var(--carousel-arrow-bg, transparent);
+	--text-main: var(--carousel-arrow-color, oklch(1 0 0 / 0.92));
+	/* One hook shapes the disc and the face of the button in it. The frame's
+	   data-arrow-shape sets it (circle | rounded | square). */
+	--arrow-button-radius: var(--carousel-arrow-radius, 50%);
+	--ui-button-radius: var(--carousel-arrow-radius, 50%);
+}
+/* A faint accent wash under a pointer: still mostly see-through, just enough
+   to register the target. Not for a tap, which would leave it on. */
+@media (hover: hover) {
+	.carousel-navigation:hover {
+		--arrow-button-disc: var(--carousel-arrow-hover-bg, color-mix(in oklab, var(--teal) 32%, transparent));
+	}
+}
+.carousel-navigation.prev {
+	inset-inline-start: var(--space-2);
+}
+.carousel-navigation.next {
+	inset-inline-end: var(--space-2);
+}
+/* ARROW SHAPE: circle is the default (50% fallback on the knob); rounded softens
+   to the mid radius, square is sharp. The prop is set on .carousel and inherits
+   down to the arrows' cells. */
+[data-arrow-shape='rounded'] {
+	--carousel-arrow-radius: var(--radius-md, 0.5rem);
+}
+[data-arrow-shape='square'] {
+	--carousel-arrow-radius: 0;
+}
+/* REVEAL: hide the arrows until the carousel is hovered or keyboard-focused, so
+   the transparent discs never sit over the media while idle. Default keeps them
+   always visible. pointer-events track opacity so a hidden arrow is never a hidden
+   hit target. Each arrow fades in, grows from a little smaller and drifts in
+   from its own edge, then falls back on --ease-in. It keeps its visibility, so
+   Tab still reaches it and its focus reveals the pair. */
+[data-arrow-reveal='on'] .carousel-navigation {
+	opacity: 0;
+	scale: 0.86;
+	pointer-events: none;
+	transition:
+		opacity var(--duration-base) var(--ease-in),
+		scale var(--duration-base) var(--ease-in),
+		translate var(--duration-base) var(--ease-in);
+}
+[data-arrow-reveal='on'] .carousel-navigation.prev {
+	translate: calc(var(--inline-flow, 1) * -0.5rem) -50%;
+}
+[data-arrow-reveal='on'] .carousel-navigation.next {
+	translate: calc(var(--inline-flow, 1) * 0.5rem) -50%;
+}
+[data-arrow-reveal='on']:hover .carousel-navigation,
+[data-arrow-reveal='on']:focus-within .carousel-navigation {
+	opacity: 1;
+	scale: 1;
+	translate: 0 -50%;
+	pointer-events: auto;
+	transition:
+		opacity var(--duration-slow) var(--ease-in-out),
+		scale var(--duration-slow) var(--ease-spring-subtle),
+		translate var(--duration-slow) var(--ease-in-out);
+}
+.carousel-dot {
+	position: relative;
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	overflow: hidden;
+}
+.carousel-dot-fill {
+	display: block;
+	pointer-events: none;
+	background: var(--carousel-carousel-dot-active, var(--teal));
+}
+/* DOTS — small pills; the active one widens + fills. */
+[data-indicators='dots'] .carousel-dot {
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	border-radius: 999px;
+	/* Adaptive pip — --dark-divider is white-alpha and vanishes on a light page;
+	   the adaptive --surface-tint-heavy reads in every theme. --carousel-carousel-dot-* hooks
+	   let a theme restyle the rail. */
+	background: var(--carousel-carousel-dot-color, var(--surface-tint-heavy));
+	backdrop-filter: var(--slight-glass-filter);
+	transition:
+		inline-size var(--duration-fast) var(--ease-spring),
+		background var(--duration-fast) var(--ease-out, ease);
+}
+[data-indicators='dots'] .carousel-dot[data-active] {
+	inline-size: 1.25rem;
+	background: var(--carousel-carousel-dot-active, var(--teal));
+}
+[data-indicators='dots'] .carousel-dot-fill {
+	display: none;
+}
+/* PROGRESS — bars; the active one fills across the autoplay interval. */
+[data-indicators='progress'] .carousel-dot {
+	inline-size: 2.5rem;
+	block-size: 0.25rem;
+	border-radius: 999px;
+	background: var(--carousel-carousel-dot-color, var(--surface-tint-heavy));
+	backdrop-filter: var(--slight-glass-filter);
+}
+[data-indicators='progress'] .carousel-dot-fill {
+	inline-size: 100%;
+	block-size: 100%;
+	transform: scaleX(0);
+	transform-origin: left center;
+	border-radius: inherit;
+}
+[data-indicators='progress'] .carousel-dot[data-active] .carousel-dot-fill {
+	animation: carousel-progress var(--carousel-interval, 4000ms) linear forwards;
+}
+@keyframes carousel-progress {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+/*
+ * OVERLAY: the dots float over the foot of the slides instead of taking a row
+ * under them. The slides are media of any colour, so the dots are light ink
+ * on a small frosted pill that reads on any picture.
+ */
+.carousel[data-indicator-placement='overlay'] {
+	position: relative;
+}
+[data-indicator-placement='overlay'] .dots {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: var(--carousel-dots-inset, var(--space-3));
+	z-index: 1;
+	inline-size: fit-content;
+	margin-inline: auto;
+	padding: var(--space-1) var(--space-2);
+	border-radius: var(--radius-pill, 999px);
+	background: oklch(0 0 0 / 0.32);
+	backdrop-filter: var(--slight-glass-filter, blur(3px));
+}
+[data-indicator-placement='overlay'] .carousel-dot {
+	background: var(--carousel-carousel-dot-color, oklch(1 0 0 / 0.5));
+	backdrop-filter: var(--slight-glass-filter);
+}
+[data-indicator-placement='overlay'] .carousel-dot[data-active],
+[data-indicator-placement='overlay'] .carousel-dot-fill {
+	background: var(--carousel-carousel-dot-active, oklch(1 0 0));
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-transition='slide'] .track,
+	[data-transition='swap'] .track,
+	[data-transition='fade'] ui-carousel-slide {
+		transition: none;
+	}
+	[data-indicators='progress'] .carousel-dot[data-active] .carousel-dot-fill {
+		animation: none;
+		transform: scaleX(1);
+	}
+}

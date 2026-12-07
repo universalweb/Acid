@@ -1,0 +1,47 @@
+/*
+ * The edges and the look are hooks a layout that owns the corners sets
+ * (ui-app-layout): --status-bar-edge-inline-start / -end / -block-end move the
+ * bar off a rail or a wall, --status-bar-radius and --status-bar-shadow float
+ * it as a panel.
+ */
+:host {
+	display: block;
+	position: fixed;
+	inset-inline: var(--status-bar-edge-inline-start, 0) var(--status-bar-edge-inline-end, 0);
+	inset-block-end: var(--status-bar-edge-block-end, 0);
+	border-radius: var(--status-bar-radius, 0);
+	box-shadow: var(--status-bar-shadow, none);
+	/* A rail opening beside it moves its edge on the rail's clock. */
+	transition: inset var(--duration-slow) var(--ease-out);
+	z-index: var(--z-index-dock);
+	box-sizing: border-box;
+	overflow: hidden;
+	background: var(--status-bar-bg, var(--background-dark));
+	/* Frosted glass over the content scrolling behind, matching the top bar / modal
+	   window bar. No-op where `--status-bar-bg` is opaque (other themes), so it only
+	   reads once the bg is translucent. */
+	backdrop-filter: var(--status-bar-backdrop, blur(0.625rem) saturate(1.2));
+	border-block-start: 1px solid var(--status-bar-border, var(--dark-divider));
+}
+/* The end region keeps its width, so a status light never sits over a cell. */
+.status-bar {
+	--bar-height: var(--status-bar-height, 2.5rem);
+	--bar-padding: 0 var(--space-5);
+	--bar-gap: var(--space-3);
+	--bar-end-flex: none;
+}
+/*
+ * Cells wider than the bar scroll sideways instead of spilling past it. The
+ * adaptive fade marks the edge with more cells beyond it.
+ */
+.status-cells {
+	block-size: 100%;
+	min-inline-size: 0;
+	overflow: auto hidden;
+	overscroll-behavior-inline: contain;
+	scrollbar-width: none;
+}
+/* `dividers:false` → kill the inherited separator the cells draw. */
+.status-cells[data-flat] {
+	--status-cell-divider: none;
+}

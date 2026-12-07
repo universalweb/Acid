@@ -1,0 +1,185 @@
+/* ── Hypr Theme ──────────────────────────────────────
+   Hyprland rice. Deep void base, glassy aqua-washed
+   surfaces, the signature aqua→spring gradient
+   (#33ccff→#00ff99), 10px rounding, terminal mono.
+   Panel identity = the rotating FOCUS RING: the core
+   flowing border, which a panel draws on hover when
+   --flow-border-auto is set (below).
+───────────────────────────────────────────────────── */
+:root {
+	/* Dark root → native controls (date/time pickers, spinners, scrollbars, the
+     native <select> popup) adopt the dark UA palette instead of light-on-light. */
+	color-scheme: dark;
+	/* Panels focus like Hyprland windows: a flowing border set to auto (every
+     enclosed panel's default) turns on hover and focus, aqua into spring. */
+	--flow-border-auto: '';
+	--flow-border-from: #3cf;
+	--flow-border-to: #0f9;
+	/* ── Base Palette ────────────────────────────────── */
+	--background-body: #0a0c12;
+	--background-panel: #0e1119;
+	--background-dark: #060810;
+	--background-dark-mid: #0a0d15;
+	--navy: #121726;
+	--navy-light: #8ab8e8;
+	--teal: #3cf;
+	--teal-dim: rgb(51 204 255 / 0.10);
+	--cyan: #7ae7ff;
+	--cyan-dim: rgb(122 231 255 / 0.10);
+	--magenta: #d78cf6;
+	--magenta-dim: rgb(215 140 246 / 0.10);
+	--grey-solid: #46506e;
+	--grey-mid: #1b2030;
+	/* ── Text ────────────────────────────────────────── */
+	--text-main: #dde4f5;
+	--text-muted: #5f6c94;
+	--text-light: #fff;
+	--text-offwhite: #a8b4d4;
+	--text-subtle: rgb(255 255 255 / 0.4);
+	/* ── Fonts ───────────────────────────────────────── */
+	--font-mono: 'JetBrains Mono', monospace;
+	--font-display: 'Inter', sans-serif;
+	/* ── Border Colors ───────────────────────────────── */
+	--border-light-color: rgb(122 231 255 / 0.09);
+	/* ── Borders (full shorthand) ────────────────────── */
+	--border-main: 1px solid rgb(122 231 255 / 0.12);
+	--border-light: 1px solid var(--border-light-color);
+	--border-dark: 1px solid var(--dark-divider-accent);
+	/* ── Surface Tints (aqua glass wash) ─────────────── */
+	--surface-tint-heavy: rgb(51 204 255 / 0.09);
+	--surface-tint: rgb(51 204 255 / 0.05);
+	--surface-tint-soft: rgb(51 204 255 / 0.032);
+	--surface-tint-faint: rgb(51 204 255 / 0.020);
+	--surface-tint-ghost: rgb(51 204 255 / 0.013);
+	--surface-tint-whisper: rgb(51 204 255 / 0.008);
+	--watermark-text: rgb(51 204 255 / 0.022);
+	/* ── Dark Surface Text ───────────────────────────── */
+	--dark-text: rgb(190 208 240 / 0.52);
+	--dark-text-dim: rgb(190 208 240 / 0.42);
+	--dark-text-medium: rgb(190 208 240 / 0.70);
+	--dark-text-bright: rgb(190 208 240 / 0.85);
+	--dark-heading: rgb(255 255 255 / 0.38);
+	--dark-heading-separator: rgb(255 255 255 / 0.16);
+	--dark-text-faint: rgb(255 255 255 / 0.26);
+	/* ── Dark Surface Dividers ───────────────────────── */
+	--dark-divider: rgb(122 231 255 / 0.065);
+	--dark-divider-subtle: rgb(122 231 255 / 0.045);
+	--dark-divider-faint: rgb(122 231 255 / 0.028);
+	--dark-divider-accent: rgb(122 231 255 / 0.055);
+	--dark-highlight: rgb(122 231 255 / 0.025);
+	/* ── Aqua Accent Scale ───────────────────────────── */
+	--cyan-glow-strong: rgb(51 204 255 / 0.46);
+	--cyan-glow: rgb(51 204 255 / 0.34);
+	--cyan-glow-medium: rgb(51 204 255 / 0.25);
+	--cyan-glow-soft: rgb(51 204 255 / 0.18);
+	--cyan-glow-faint: rgb(51 204 255 / 0.10);
+	--cyan-tint: rgb(51 204 255 / 0.052);
+	--cyan-tint-faint: rgb(51 204 255 / 0.032);
+	--cyan-scanline: rgb(51 204 255 / 0.010);
+	--cyan-timestamp: rgb(122 231 255 / 0.55);
+	/* ── Teal/Aqua Accent Scale ──────────────────────── */
+	--teal-glow: rgb(51 204 255 / 0.36);
+	--teal-glow-soft: rgb(51 204 255 / 0.22);
+	--teal-glow-faint: rgb(51 204 255 / 0.14);
+	/* ── Scrollbar ───────────────────────────────────── */
+	--scrollbar-thumb: rgb(51 204 255 / 0.16);
+	/* ── Status Colors ───────────────────────────────── */
+	--color-success: #00e69a;
+	--color-success-glow: rgb(0 230 154 / 0.30);
+	--color-success-text: rgb(0 230 154 / 0.88);
+	--color-danger: #ff5c7a;
+	--color-danger-glow: rgb(255 92 122 / 0.30);
+	--color-warning: #fbbf24;
+	--color-info: #60a5fa;
+	--color-warn-text: rgb(215 140 246 / 0.88);
+	/* ═══════════════════════════════════════════════════
+     COMPONENT THEME TOKENS
+  ═══════════════════════════════════════════════════ */
+	/* ── Shape (hyprland rounding) ───────────────────── */
+	--radius: 10px;
+	--radius-lg: 16px;
+	--statistic-bar-radius: 4px;
+	--indicator-radius: 50%;
+	--indicator-warn-radius: 50%;
+	/* ── Input ───────────────────────────────────────── */
+	--input-radius: 10px;
+	--input-accent-border: var(--border-light);
+	--input-accent-shadow: none;
+	--field-border-style: solid;
+	/* ── Panel — glass at rest; the FOCUS RING (panel/themes/hypr.css
+     sub-module) is the identity: dim hairline at rest, rotating aqua→spring
+     conic ring on hover/focus-within, like a Hyprland active window border.
+     Header stays flat glass so the ring is the hero. ── */
+	--panel-shadow: 0 1px 4px rgb(0 0 0 / 0.50),
+		0 8px 22px rgb(0 0 0 / 0.38),
+		inset 0 1px 0 rgb(122 231 255 / 0.045);
+	--panel-hover-shadow: 0 2px 8px rgb(0 0 0 / 0.55),
+		0 16px 34px rgb(0 0 0 / 0.42),
+		0 0 26px rgb(51 204 255 / 0.12),
+		inset 0 1px 0 rgb(122 231 255 / 0.07);
+	/* The frame's hover border, under the ring where the ring turns. */
+	--panel-hover-border: rgb(51 204 255 / 0.30);
+	--panel-header-accent: rgb(51 204 255 / 0.0);
+	--panel-header-bg: rgb(122 231 255 / 0.028);
+	--panel-header-start-accent-width: 0px;
+	--panel-header-border-bottom: 1px solid rgb(122 231 255 / 0.07);
+	/* ── Buttons ─────────────────────────────────────── */
+	--button-bg: transparent;
+	--button-border: rgb(51 204 255 / 0.22);
+	--button-inset: none;
+	--button-hover-bg: rgb(51 204 255 / 0.09);
+	--button-hover-border: rgb(122 231 255 / 0.42);
+	--button-hover-inset: none;
+	--button-hover-glow: 0 0 14px rgb(51 204 255 / 0.15);
+	--button-hover-color: var(--text-light);
+	--focus-ring-color: rgb(51 204 255 / 0.75);
+	--green-hover: #00e69a;
+	/* ── Icon chrome ─────────────────────────────────── */
+	--icon-color: var(--text-offwhite);
+	--icon-color-hover: var(--text-light);
+	--icon-color-active: var(--text-light);
+	--icon-color-disabled: var(--dark-text-faint);
+	/* ── Flyout ──────────────────────────────────────── */
+	--flyout-bg: rgb(9 12 19 / 0.96);
+	--flyout-border: rgb(51 204 255 / 0.18);
+	--flyout-radius: 12px;
+	--flyout-shadow:
+		0 16px 40px rgb(0 0 0 / 0.62),
+		0 4px 10px rgb(0 0 0 / 0.40),
+		0 0 0 1px rgb(51 204 255 / 0.10),
+		inset 0 1px 0 rgb(122 231 255 / 0.05);
+	/* ── Inputs / Interactive ────────────────────────── */
+	--input-hover-border: rgb(51 204 255 / 0.46);
+	--input-hover-glow: rgb(51 204 255 / 0.10);
+	--input-copied-bg: rgb(51 204 255 / 0.12);
+	--input-copied-border: rgb(51 204 255 / 0.44);
+	/* ── Top Bar ─────────────────────────────────────── */
+	--topbar-bg: rgb(122 231 255 / 0.024);
+	--topbar-border: rgb(122 231 255 / 0.09);
+	--topbar-accent: var(--teal);
+	--topbar-bottom-border: 1px solid rgb(51 204 255 / 0.15);
+	--select-chip-radius: 20px;
+	--logo-mark-pattern: linear-gradient(135deg, #3cf 0%, #0f9 100%);
+	/* ── Popups (tooltip + notification) ─────────────── */
+	--popup-bg: rgb(8 10 16 / 0.94);
+	--popup-bg-hover: rgb(11 14 21 / 0.97);
+	--popup-glass-color: rgb(8 10 16);
+	--popup-border: rgb(51 204 255 / 0.22);
+	--popup-border-hover: rgb(51 204 255 / 0.42);
+	--popup-accent: var(--teal);
+	--popup-shadow: 0 8px 32px rgb(0 0 0 / 0.55),
+		0 0 0 1px rgb(51 204 255 / 0.08),
+		inset 0 1px 0 rgb(122 231 255 / 0.04);
+	--popup-text: var(--text-main);
+	/* ── Glow Scale (restrained neon) ────────────────── */
+	--panel-header-dot-shadow: 0 0 6px var(--teal);
+	--tab-indicator-shadow: 0 0 8px rgb(51 204 255 / 0.45);
+	--logo-mark-text-shadow: 0 0 10px rgb(51 204 255 / 0.45);
+	--subtitle-text-shadow: none;
+	--indicator-on-shadow: 0 0 10px rgb(51 204 255 / 0.50);
+	--statistic-good-text-shadow: none;
+	--statistic-bar-fill-shadow: 0 0 6px rgb(51 204 255 / 0.45);
+	--wa-underline-shadow: 0 0 8px rgb(51 204 255 / 0.45);
+	--log-in-text-shadow: none;
+	--log-out-text-shadow: none;
+}

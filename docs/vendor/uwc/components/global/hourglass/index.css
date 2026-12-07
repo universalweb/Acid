@@ -1,0 +1,118 @@
+:host {
+	display: inline-flex;
+	flex: 0 0 auto;
+	line-height: 0;
+	vertical-align: middle;
+}
+/*
+ * The frame is the ui-icon hourglass glyph. The sand is three layers over it,
+ * each clipped to a shape in the glyph's 24-unit box, where one unit is
+ * 4.1667% of the box. Inside the strokes each bulb spans x 8 to 16
+ * (33.333% to 66.667%). The top bulb runs from y 3 (12.5%) to its shoulders
+ * at 6.586 (27.442%) and its point at 10.586 (44.108%). The bottom bulb is
+ * the same shape turned over: point at 13.414 (55.892%), shoulders at 17.414
+ * (72.558%), floor at 21 (87.5%). A full pile is the full top turned over,
+ * so the turn at the end of a cycle lands on the first frame of the next.
+ */
+.hourglass {
+	position: relative;
+}
+.hourglass-sand {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.hourglass-sand[data-part='top'],
+.hourglass-sand[data-part='pile'] {
+	background-color: var(--hourglass-sand, currentColor);
+}
+/* At rest, and under reduced motion, the sand is half run through: the top down to its shoulders, a cone on the floor. */
+.hourglass-sand[data-part='top'] {
+	clip-path: polygon(33.333% 27.442%, 66.667% 27.442%, 66.667% 27.442%, 50% 44.108%, 33.333% 27.442%);
+}
+/* A strip under the neck, x 11.4 to 12.6. Grains are 1 unit on, 1 off. */
+.hourglass-sand[data-part='stream'] {
+	background-image: linear-gradient(to bottom, var(--hourglass-sand, currentColor) 50%, transparent 50%);
+	background-size: 100% 8.333%;
+	clip-path: inset(55.892% 47.5% 12.5% 47.5%);
+}
+.hourglass-sand[data-part='pile'] {
+	clip-path: polygon(33.333% 87.5%, 66.667% 87.5%, 66.667% 87.5%, 50% 70.833%, 33.333% 87.5%);
+}
+/*
+ * One cycle: the sand runs for 85%, then the glass turns over. Volumes set
+ * the keyframes: the top drains to its shoulders by 55% and empties by 85%;
+ * the pile is a cone that reaches both walls by 30% and fills the bulb by
+ * 85%. The stream moves one grain per tenth of the cycle.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	.hourglass {
+		animation: hourglass-turn var(--hourglass-duration, 3s) ease-in-out infinite;
+	}
+	.hourglass-sand[data-part='top'] {
+		animation: hourglass-drain var(--hourglass-duration, 3s) linear infinite;
+	}
+	.hourglass-sand[data-part='stream'] {
+		animation:
+			hourglass-fall calc(var(--hourglass-duration, 3s) / 10) linear infinite,
+			hourglass-stream var(--hourglass-duration, 3s) linear infinite;
+	}
+	.hourglass-sand[data-part='pile'] {
+		animation: hourglass-pile var(--hourglass-duration, 3s) linear infinite;
+	}
+}
+@keyframes hourglass-turn {
+	0%,
+	85% {
+		transform: rotate(0turn);
+	}
+	100% {
+		transform: rotate(0.5turn);
+	}
+}
+@keyframes hourglass-drain {
+	0% {
+		clip-path: polygon(33.333% 12.5%, 66.667% 12.5%, 66.667% 27.442%, 50% 44.108%, 33.333% 27.442%);
+	}
+	55% {
+		clip-path: polygon(33.333% 27.442%, 66.667% 27.442%, 66.667% 27.442%, 50% 44.108%, 33.333% 27.442%);
+	}
+	85%,
+	100% {
+		clip-path: polygon(50% 44.108%, 50% 44.108%, 50% 44.108%, 50% 44.108%, 50% 44.108%);
+	}
+}
+/* 9.091% of the 22 units the 2-unit tile can travel is one tile. */
+@keyframes hourglass-fall {
+	from {
+		background-position: 0 0;
+	}
+	to {
+		background-position: 0 9.091%;
+	}
+}
+@keyframes hourglass-stream {
+	0% {
+		opacity: 0;
+	}
+	3%,
+	82% {
+		opacity: 1;
+	}
+	85%,
+	100% {
+		opacity: 0;
+	}
+}
+@keyframes hourglass-pile {
+	0% {
+		clip-path: polygon(50% 87.5%, 50% 87.5%, 50% 87.5%, 50% 87.5%, 50% 87.5%);
+	}
+	30% {
+		clip-path: polygon(33.333% 87.5%, 66.667% 87.5%, 66.667% 87.5%, 50% 70.833%, 33.333% 87.5%);
+	}
+	85%,
+	100% {
+		clip-path: polygon(33.333% 87.5%, 66.667% 87.5%, 66.667% 72.558%, 50% 55.892%, 33.333% 72.558%);
+	}
+}

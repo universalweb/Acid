@@ -1,0 +1,7 @@
+/*
+	ui-area-chart paints through ui-line-chart's sheets (chart-layout,
+	chart-layer-light, line-chart). Rules that only an area preset needs go here.
+*/
+:host {
+	min-block-size: 12rem;
+}

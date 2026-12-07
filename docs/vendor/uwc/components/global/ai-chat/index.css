@@ -1,0 +1,62 @@
+:host {
+	display: flex;
+	flex: 1;
+	min-block-size: 0;
+	inline-size: 100%;
+	-webkit-user-select: text;
+	user-select: text;
+}
+.ai-chat {
+	flex: 1;
+	min-block-size: 0;
+	inline-size: 100%;
+	max-inline-size: 51.25rem;
+	margin-inline: auto;
+	color: var(--text-main);
+	font-family: var(--font-mono);
+}
+.ai-chat-header {
+	padding-block-end: var(--space-3);
+	border-block-end: 1px solid var(--dark-divider, rgb(255 255 255 / 0.08));
+}
+.ai-chat-title {
+	font-size: var(--text-md);
+	letter-spacing: 0.18em;
+	color: var(--teal, var(--accent, currentColor));
+	text-transform: uppercase;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.ai-chat-endpoint {
+	font-size: var(--text-xs);
+	letter-spacing: 0.05em;
+	color: var(--text-muted, rgb(255 255 255 / 0.45));
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+.ai-chat-log-wrap {
+	position: relative;
+	flex: 1;
+	min-block-size: 0;
+}
+.ai-chat-log {
+	flex: 1;
+	min-block-size: 0;
+	overflow-y: auto;
+	padding-block: var(--space-2) var(--space-3);
+	padding-inline: var(--space-2);
+	cursor: var(--cursor-text);
+}
+/* The default rows flow in the log itself. A windowed transcript gives them a column. */
+.ai-chat-rows:not([data-direction]) {
+	display: contents;
+}
+.ai-chat-empty {
+	padding-block: var(--space-6) var(--space-4);
+}
+.ai-chat-log-float {
+	position: absolute;
+	inset-block-end: var(--space-3);
+	inset-inline: 0;
+	pointer-events: none;
+}

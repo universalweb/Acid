@@ -1,0 +1,313 @@
+/*
+ * The host is the size container, not .audio-player: a container cannot be
+ * styled by its own query, and the narrow rules below restack .audio-player.
+ */
+:host {
+	display: block;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	container-type: inline-size;
+	container-name: audio-player;
+}
+/*
+ * Two regions in one frame: the band, the cover on its ground, and the body,
+ * the copy and the transport. card stacks them and compact sets the band
+ * beside the body. The frame clips, so the band runs to its rounded edge.
+ */
+.audio-player {
+	--audio-player-room: clamp(0.75rem, 2.2cqi, 1.1rem);
+	--audio-player-cover-size: clamp(5rem, 22cqi, 7.5rem);
+	/* The seek bar (core/media/media-seek.css) reads the clock painted here. */
+	--media-seek-played: var(--audio-player-played, 0%);
+	--media-seek-buffered: var(--audio-player-buffered, 0%);
+	--media-seek-time-color: var(--text-muted);
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	inline-size: 100%;
+	min-inline-size: 0;
+	overflow: clip;
+	border: 1px solid var(--border-light-color, var(--dark-divider));
+	border-radius: var(--radius-xl, 1rem);
+	background: linear-gradient(180deg, color-mix(in oklch, var(--text-main) 4%, var(--background-panel)) 0%, var(--background-panel) 42%);
+	color: var(--text-main);
+	box-shadow: var(--shadow-inset-sm, inset 0 1px 0 color-mix(in oklch, var(--text-main) 8%, transparent));
+}
+/*
+ * compact: the band is the start pane, as tall as the body, with the cover in
+ * its middle. The pane widens with the player, so a wider player shows more
+ * of its banner around the cover.
+ */
+.audio-player[data-layout='compact'] {
+	--audio-player-cover-size: clamp(4.5rem, 15cqi, 6.25rem);
+	grid-template-columns: clamp(calc(var(--audio-player-cover-size) + 2 * var(--audio-player-room)), 32cqi, 18rem) minmax(0, 1fr);
+}
+/*
+ * The band: the cover on its ground. The ground is a banner or a set of
+ * banners. With none it is the colour most of the cover is made of, eased in
+ * once it is read, under a soft light and shade that give the band depth. A
+ * neutral wash holds the place until then.
+ */
+.audio-player-band {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	place-items: center start;
+	padding: var(--audio-player-room);
+	background-color: var(--audio-player-tint, color-mix(in oklab, var(--text-main) 7%, var(--background-panel)));
+	background-image: linear-gradient(135deg, oklch(1 0 0 / 0.1), transparent 45%, oklch(0 0 0 / 0.3));
+	transition: background-color var(--duration-slower) var(--ease-out);
+}
+.audio-player[data-layout='compact'] .audio-player-band {
+	justify-items: center;
+}
+.audio-player[data-artwork='banner'] .audio-player-band {
+	min-block-size: clamp(6rem, 26cqi, 10rem);
+}
+/*
+ * The ground clips its own picture, so the band clips nothing and the
+ * cover's drop shadow falls past it.
+ */
+.audio-player-ground {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	display: grid;
+	place-items: center;
+	overflow: clip;
+	color: var(--text-muted);
+}
+.audio-player-ground > * {
+	transition: scale calc(var(--duration-slower) * 4) var(--ease-in-out);
+}
+/* While the track plays the ground's picture drifts closer, slowly, and eases back on a pause. */
+.audio-player[data-playing] .audio-player-ground > * {
+	scale: 1.06;
+	transition: scale calc(var(--duration-slower) * 16) var(--ease-out);
+}
+/*
+ * Each part of the art is a gallery that fills its box: the banners fill the
+ * band's ground and the covers the cover. A set's dots sit over its pictures,
+ * close to the foot of a small box.
+ */
+/*
+ * The picture covers its stage, so the stage's glass would show nowhere, and
+ * its blurred backdrop escaped the rounded clip of the cover and the frame as
+ * square corners.
+ */
+.audio-player-art {
+	--media-stage-glass-filter: none;
+	position: absolute;
+	inset: 0;
+}
+.audio-player-ground > .audio-player-art {
+	--media-stage-dots-inset: var(--space-1);
+}
+.audio-player-cover > .audio-player-art {
+	--media-stage-dots-inset: var(--space-2);
+}
+/*
+ * The cover sits on the band with the shared art edge (data-art-edge) and a
+ * drop under it. Its border is the edge's dark line, so the art stops inside
+ * it and none of the art shows past the line at a curved corner
+ * (effects.css). At rest it waits a step back; while the track plays it comes
+ * forward to its full size on the lead clock and settles back on the trail.
+ */
+.audio-player-cover {
+	--art-edge-inset: -1px;
+	position: relative;
+	display: grid;
+	place-items: center;
+	inline-size: var(--audio-player-cover-size);
+	aspect-ratio: 1;
+	overflow: clip;
+	border: 1px solid;
+	border-radius: var(--radius-lg, 0.625rem);
+	background: color-mix(in oklab, var(--text-main) 8%, var(--background-panel));
+	color: var(--text-muted);
+	box-shadow:
+		0 0.25rem 0.75rem -0.125rem light-dark(oklch(0.3 0.02 260 / 0.12), oklch(0 0 0 / 0.45)),
+		0 1.25rem 2.25rem -1rem light-dark(oklch(0.3 0.03 260 / 0.22), oklch(0 0 0 / 0.65));
+	scale: 0.94;
+	transition: scale var(--stretch-trail);
+}
+.audio-player[data-playing] .audio-player-cover {
+	scale: 1;
+	transition: scale var(--stretch-lead);
+}
+/*
+ * disc art is a record: a round cover with a spindle hole that turns while
+ * the track plays and holds its angle on a pause.
+ */
+.audio-player[data-artwork='disc'] .audio-player-cover {
+	--animation-spin-duration: 8s;
+	border-radius: var(--radius-pill, 999px);
+}
+.audio-player[data-artwork='disc'] .audio-player-cover::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	margin: auto;
+	inline-size: 16%;
+	aspect-ratio: 1;
+	border-radius: var(--radius-pill, 999px);
+	background: var(--background-panel);
+	box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.45);
+	/* A press in the hole is a press on the record. */
+	pointer-events: none;
+}
+.audio-player:not([data-playing]) .audio-player-cover {
+	--animation-play-state: paused;
+}
+/* The body: the copy and the actions, then the seek bar and the transport. */
+.audio-player-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: center;
+	gap: clamp(0.4rem, 1.4cqi, 0.65rem);
+	min-inline-size: 0;
+	padding: var(--audio-player-room);
+}
+.audio-player-head,
+.audio-player-copy {
+	min-inline-size: 0;
+}
+.audio-player-actions {
+	flex: none;
+}
+/* Like and bookmark are the heart's toggle with a glyph and a colour of their own. */
+.audio-player-like {
+	--heart-button-color: var(--cyan, var(--teal));
+}
+.audio-player-bookmark {
+	--heart-button-color: var(--color-warning);
+}
+.audio-player-heading {
+	font-size: var(--text-md, 0.875rem);
+	font-weight: var(--weight-semibold, 600);
+	line-height: var(--leading-tight, 1.2);
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+	letter-spacing: 0.01em;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.audio-player-artist {
+	color: var(--text-muted);
+	font-size: var(--text-sm, 0.75rem);
+	line-height: 1.3;
+}
+.audio-player-empty,
+.audio-player-error {
+	color: var(--text-muted);
+	font-size: var(--text-sm, 0.75rem);
+	padding-block: 0.15rem;
+}
+.audio-player-error {
+	color: var(--color-danger, var(--text-muted));
+}
+.audio-player-status-title {
+	font-weight: var(--weight-medium, 500);
+	color: inherit;
+}
+.audio-player-status-hint {
+	color: var(--text-muted);
+}
+.audio-player-status-hint:empty {
+	display: none;
+}
+.audio-player-seek-row {
+	min-inline-size: 0;
+}
+.audio-player-transport {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.55rem 0.85rem;
+	flex-wrap: wrap;
+	min-inline-size: 0;
+}
+.audio-player-cluster,
+.audio-player-gain {
+	min-inline-size: 0;
+}
+/*
+ * The play face is the touch floor. Play and pause swap with a quarter turn
+ * on the spring. Everything else about the transport buttons, the press
+ * included, is the house button's.
+ */
+.audio-player-play {
+	--button-hit: var(--hit-minimum, max(2.75rem, 44px));
+	--icon-swap-enter-from: rotate(-90deg) scale(0.4);
+	--icon-swap-exit-to: rotate(90deg) scale(0.4);
+	--icon-swap-ease: var(--ease-spring);
+}
+/*
+ * The thumb centres on the track's ends, so at full volume half of it and its
+ * hover ring would sit under the speed menu beside it. The slider keeps that
+ * room on both sides.
+ */
+.audio-player-volume {
+	--slider-track-size: 0.28rem;
+	--slider-thumb-size: 0.8rem;
+	--slider-fill: var(--teal);
+	flex: 0 1 auto;
+	inline-size: clamp(4.25rem, 16cqi, 7rem);
+	margin-inline: calc((var(--slider-thumb-size) / 2) + 0.25rem);
+}
+.audio-player-rate {
+	font-variant-numeric: tabular-nums;
+}
+/*
+ * A wide compact player sets the transport and the seek bar in one row under
+ * the copy: play, the bar, then the gain.
+ */
+@container audio-player (inline-size >= 36rem) {
+	.audio-player[data-layout='compact'] .audio-player-body {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas:
+			'head head head'
+			'cluster seek gain';
+		align-items: center;
+		column-gap: var(--space-4);
+	}
+	.audio-player[data-layout='compact'] .audio-player-head {
+		grid-area: head;
+	}
+	.audio-player[data-layout='compact'] .audio-player-transport {
+		display: contents;
+	}
+	.audio-player[data-layout='compact'] .audio-player-cluster {
+		grid-area: cluster;
+	}
+	.audio-player[data-layout='compact'] .audio-player-seek-row {
+		grid-area: seek;
+	}
+	.audio-player[data-layout='compact'] .audio-player-gain {
+		grid-area: gain;
+	}
+	.audio-player[data-layout='compact'] :is(.audio-player-empty, .audio-player-error) {
+		grid-column: 1 / -1;
+	}
+}
+@container audio-player (inline-size < 44rem) {
+	.audio-player[data-layout='compact'] .audio-player-skip {
+		display: none;
+	}
+}
+@container audio-player (inline-size <= 26rem) {
+	.audio-player-volume,
+	.audio-player[data-layout='compact'] .audio-player-rate {
+		display: none;
+	}
+}
+@container audio-player (inline-size <= 20rem) {
+	.audio-player-skip {
+		display: none;
+	}
+	.media-seek-time {
+		min-inline-size: 2.1rem;
+	}
+}

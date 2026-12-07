@@ -1,0 +1,375 @@
+:host {
+	display: contents;
+}
+/*
+ * The splash owns the viewport until the app is live. Its own opacity is the
+ * longest exit transition, so animateOut (which awaits the splash) also
+ * covers the stage's warp-out.
+ */
+.boot-screen {
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-index-max);
+	overflow: hidden;
+	background: var(--background-dark);
+	color: var(--text-main);
+	font-family: var(--font-mono);
+	opacity: 1;
+	pointer-events: auto;
+	transition: opacity var(--duration-slower, 0.6s) var(--ease-out, ease);
+	/*
+	 * The arrival is counted in beats of --duration-instant (0.1s). Each
+	 * entrance and each delay is a number of beats, so the sequence keeps its
+	 * proportions when a theme retunes the scale.
+	 */
+	--boot-screen-beat: var(--duration-instant);
+}
+.boot-screen.is-closing {
+	opacity: 0;
+	pointer-events: none;
+}
+/* ── Backdrop: atmosphere only ─────────────────────────────── */
+.boot-screen-backdrop {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	animation: boot-screen-fade-in calc(var(--boot-screen-beat) * 12) var(--ease-out) both;
+}
+/*
+ * Two soft fields of the theme accent drift slowly on transform only, so
+ * they composite and never repaint. Plain radial gradients, no blur filter:
+ * the falloff is already soft and a filter over a viewport-sized layer is
+ * the costliest thing a splash can paint.
+ */
+.boot-screen-aurora {
+	position: absolute;
+	inline-size: 70vmax;
+	block-size: 70vmax;
+	border-radius: 50%;
+	opacity: 0.55;
+	will-change: transform;
+}
+.boot-screen-aurora-a {
+	inset-block-start: -30vmax;
+	inset-inline-start: -18vmax;
+	background: radial-gradient(circle, color-mix(in oklab, var(--teal) 26%, transparent) 0%, transparent 62%);
+	animation: boot-screen-drift-a 18s ease-in-out infinite alternate;
+}
+.boot-screen-aurora-b {
+	inset-block-end: -34vmax;
+	inset-inline-end: -22vmax;
+	background: radial-gradient(circle, color-mix(in oklab, var(--cyan) 20%, transparent) 0%, transparent 60%);
+	animation: boot-screen-drift-b 22s ease-in-out infinite alternate;
+}
+/* A faint dot grid, fading out from the centre, gives the field depth. */
+.boot-screen-grid {
+	position: absolute;
+	inset: 0;
+	background-image: radial-gradient(circle, color-mix(in oklab, var(--text-muted) 22%, transparent) 1px, transparent 1.6px);
+	background-size: 1.5rem 1.5rem;
+	mask-image: radial-gradient(ellipse at center, black 0%, transparent 68%);
+	opacity: 0.6;
+}
+/* ── Stage ─────────────────────────────────────────────────── */
+.boot-screen-stage {
+	position: relative;
+	z-index: 1;
+	padding: var(--space-8) var(--space-7);
+	min-inline-size: 20rem;
+	max-inline-size: min(86vw, 30rem);
+	text-align: center;
+	transition:
+		transform var(--duration-slower, 0.6s) var(--ease-out, ease),
+		filter var(--duration-slower, 0.6s) var(--ease-out, ease);
+}
+/* Exit: the stage warps forward and softens as the splash fades. */
+.boot-screen.is-closing .boot-screen-stage {
+	transform: scale(1.045);
+	filter: blur(6px);
+}
+/* The logo arrives as a caller-supplied HTML string in state; the framework
+   wraps that spot in a <span>. display:contents drops the wrapper box so the
+   injected <svg class="boot-screen-mark"> is the real child of the emblem.
+   The wordmark is a span too and must keep its box: its gradient is a
+   background, and a display:contents box paints no background. */
+.boot-screen-emblem > span:not(.boot-screen-wordmark) {
+	display: contents;
+}
+.boot-screen-emblem {
+	position: relative;
+	animation: boot-screen-emblem-in calc(var(--boot-screen-beat) * 10) var(--ease-out) both;
+}
+/* The breathing halo: opacity and transform only, composited. */
+.boot-screen-glow {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	inline-size: 22.5rem;
+	block-size: 22.5rem;
+	translate: -50% -50%;
+	background: radial-gradient(
+		circle, light-dark(oklch(0.3 0.03 260 / 0.08), var(--cyan-glow, color-mix(in oklab, var(--teal) 32%, transparent))) 0%, transparent 64%
+	);
+	pointer-events: none;
+	z-index: 0;
+	will-change: opacity, transform;
+	animation: boot-screen-glow-pulse 4s ease-in-out infinite;
+}
+.boot-screen-mark {
+	position: relative;
+	z-index: 1;
+	inline-size: clamp(8rem, 22vw, 14rem);
+	block-size: clamp(8rem, 22vw, 14rem);
+	overflow: visible;
+	/* A static halo: the mark paints its drop shadows once. On paper the
+	   accent is ink, so the mark keeps its drop and takes no halo. */
+	filter:
+		drop-shadow(0 4px 6px light-dark(oklch(0.3 0.03 260 / 0.2), rgb(0 0 0 / 0.55)))
+		drop-shadow(0 0 18px light-dark(transparent, color-mix(in oklab, var(--cyan) 62%, transparent)))
+		drop-shadow(0 0 34px light-dark(transparent, color-mix(in oklab, var(--teal) 32%, transparent)));
+}
+.boot-screen-leg-left,
+.boot-screen-leg-right,
+.boot-screen-dash {
+	transform-box: fill-box;
+}
+.boot-screen-leg-left {
+	transform-origin: 100% 100%;
+	animation: boot-screen-leg-left-in calc(var(--boot-screen-beat) * 8) var(--ease-out) both;
+}
+.boot-screen-leg-right {
+	transform-origin: 0% 100%;
+	animation: boot-screen-leg-right-in calc(var(--boot-screen-beat) * 8) var(--ease-out) both;
+}
+.boot-screen-dash {
+	transform-origin: center;
+	animation: boot-screen-dash-in calc(var(--boot-screen-beat) * 5.5) calc(var(--boot-screen-beat) * 5.5) var(--ease-spring) both;
+}
+/*
+ * No logo: the mark is set as a wordmark in a gradient of the theme accent,
+ * with one light sheen passing through it on arrival.
+ */
+.boot-screen-wordmark {
+	position: relative;
+	z-index: 1;
+	font-family: var(--font-display, system-ui, sans-serif);
+	font-size: clamp(4rem, 14vw, 6.5rem);
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	background-image: linear-gradient(
+		110deg,
+		var(--cyan) 0%,
+		var(--teal) 38%,
+		color-mix(in oklab, var(--cyan) 35%, white) 50%,
+		var(--teal) 62%,
+		var(--cyan) 100%
+	);
+	background-size: 250% 100%;
+	background-position: 100% 0;
+	background-clip: text;
+	color: transparent;
+	filter: drop-shadow(0 0 24px light-dark(transparent, color-mix(in oklab, var(--cyan) 38%, transparent)));
+	animation: boot-screen-sheen calc(var(--boot-screen-beat) * 18) calc(var(--boot-screen-beat) * 3.5) var(--ease-in-out) both;
+}
+/* ── Titles: the tracking settles in ───────────────────────── */
+.boot-screen-titles {
+	position: relative;
+	z-index: 1;
+}
+.boot-screen-title {
+	font-size: var(--text-md);
+	letter-spacing: 0.28em;
+	text-transform: uppercase;
+	color: var(--text-muted, rgb(255 255 255 / 0.7));
+	animation: boot-screen-track-in calc(var(--boot-screen-beat) * 11) calc(var(--boot-screen-beat) * 2) var(--ease-out) both;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.boot-screen-subtitle {
+	font-size: var(--text-xs);
+	letter-spacing: 0.32em;
+	text-transform: uppercase;
+	color: var(--text-subtle);
+	animation: boot-screen-rise-in calc(var(--boot-screen-beat) * 8) calc(var(--boot-screen-beat) * 4.5) var(--ease-out) both;
+}
+/* ── Progress: the line and its status ─────────────────────── */
+.boot-screen-progress {
+	position: relative;
+	z-index: 1;
+	inline-size: min(18rem, 70vw);
+	animation: boot-screen-rise-in calc(var(--boot-screen-beat) * 8) calc(var(--boot-screen-beat) * 6) var(--ease-out) both;
+}
+.boot-screen-progress > slot {
+	display: contents;
+}
+.boot-screen-line,
+.boot-screen ::slotted(ui-progress-bar),
+.boot-screen ::slotted(ui-loading-bar) {
+	inline-size: 100%;
+}
+.boot-screen-status {
+	font-size: var(--text-2xs, 0.625rem);
+	letter-spacing: 0.3em;
+	text-transform: uppercase;
+	color: var(--text-subtle);
+	min-block-size: 1lh;
+}
+.boot-screen-extra {
+	position: relative;
+	z-index: 1;
+	font-size: var(--text-2xs, 0.625rem);
+	letter-spacing: 0.32em;
+	text-transform: uppercase;
+	color: var(--text-subtle);
+	opacity: 0.8;
+	animation: boot-screen-rise-in calc(var(--boot-screen-beat) * 8) calc(var(--boot-screen-beat) * 7.5) var(--ease-out) both;
+}
+/* Circular loaders keep their size under the titles. */
+.boot-screen ui-progress-loader,
+.boot-screen ::slotted(ui-progress-loader) {
+	--progress-loader-size: min(12rem, 56vw);
+}
+.boot-screen ui-progress-glow,
+.boot-screen ::slotted(ui-progress-glow) {
+	--progress-glow-size: min(12rem, 56vw);
+}
+.boot-screen ui-progress-loader ui-progress-glow {
+	--progress-glow-size: 50%;
+}
+/* ── Motion ────────────────────────────────────────────────── */
+@keyframes boot-screen-fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@keyframes boot-screen-drift-a {
+	from {
+		transform: translate(0, 0) scale(1);
+	}
+	to {
+		transform: translate(9vmax, 6vmax) scale(1.12);
+	}
+}
+@keyframes boot-screen-drift-b {
+	from {
+		transform: translate(0, 0) scale(1.08);
+	}
+	to {
+		transform: translate(-8vmax, -5vmax) scale(0.96);
+	}
+}
+@keyframes boot-screen-emblem-in {
+	from {
+		opacity: 0;
+		transform: scale(0.9);
+		filter: blur(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+}
+@keyframes boot-screen-glow-pulse {
+	0%, 100% {
+		opacity: 0.7;
+		transform: scale(1);
+	}
+	50% {
+		opacity: 1;
+		transform: scale(1.1);
+	}
+}
+@keyframes boot-screen-sheen {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: 0% 0;
+	}
+}
+@keyframes boot-screen-track-in {
+	from {
+		opacity: 0;
+		letter-spacing: 0.7em;
+		filter: blur(4px);
+	}
+	to {
+		opacity: 1;
+		letter-spacing: 0.28em;
+		filter: none;
+	}
+}
+@keyframes boot-screen-rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(0.5rem);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes boot-screen-leg-left-in {
+	0% {
+		opacity: 0;
+		transform: translate(48px, -38px);
+	}
+	100% {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+}
+@keyframes boot-screen-leg-right-in {
+	0% {
+		opacity: 0;
+		transform: translate(-48px, 38px);
+	}
+	100% {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+}
+@keyframes boot-screen-dash-in {
+	0% {
+		opacity: 0;
+		transform: scaleX(0);
+	}
+	100% {
+		opacity: 1;
+		transform: scaleX(1);
+	}
+}
+/* Reduced motion: the layout arrives at rest; the exit is a short fade. */
+@media (prefers-reduced-motion: reduce) {
+	.boot-screen-backdrop,
+	.boot-screen-aurora,
+	.boot-screen-emblem,
+	.boot-screen-glow,
+	.boot-screen-wordmark,
+	.boot-screen-title,
+	.boot-screen-subtitle,
+	.boot-screen-progress,
+	.boot-screen-extra,
+	.boot-screen-leg-left,
+	.boot-screen-leg-right,
+	.boot-screen-dash {
+		animation: none;
+	}
+	.boot-screen-wordmark {
+		background-position: 0% 0;
+	}
+	.boot-screen {
+		transition-duration: 160ms;
+	}
+	.boot-screen-stage,
+	.boot-screen.is-closing .boot-screen-stage {
+		transition: none;
+		transform: none;
+		filter: none;
+	}
+}

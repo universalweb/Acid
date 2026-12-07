@@ -1,0 +1,38 @@
+:host {
+	display: block;
+	inline-size: 100%;
+	block-size: var(--band-height, 1.5rem);
+}
+.band {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+	--visualization: var(--cyan);
+}
+/* tone sets the silhouette color via data-tone (sets --visualization, not `color`, so no
+   collision); `current` inherits the surrounding text color per the divider's
+   stroke=currentColor intent. */
+[data-tone='accent'] { --visualization: var(--cyan); }
+[data-tone='success'] { --visualization: var(--color-success); }
+[data-tone='warning'] { --visualization: var(--color-warning); }
+[data-tone='danger'] { --visualization: var(--color-danger); }
+[data-tone='info'] { --visualization: var(--color-info); }
+[data-tone='neutral'] { --visualization: var(--text-muted); }
+[data-tone='current'] { --visualization: currentColor; }
+/* flip mirrors the band so the same shape can cap a section's top edge. */
+[data-flip='true'] {
+	transform: scaleY(-1);
+}
+.band-path {
+	fill: none;
+	stroke: var(--visualization);
+	stroke-width: var(--band-stroke, 2);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+[data-fill='true'] .band-path {
+	fill: var(--visualization);
+	stroke: none;
+}

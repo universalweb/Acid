@@ -1,0 +1,88 @@
+/* The memory card and its face. The window is the ui-dialog and
+   ui-expandable-card sheets, inherited through ai-record-card, and the meta
+   line is ui-meta-list. Layout is the vocabulary on the template. */
+/* The frame is .ai-record-frame (ai-record-card); the card adds its padding. */
+.ai-memory-card {
+	inline-size: 100%;
+	padding-block: var(--surface-padding-block);
+	/* The end is shorter: the row's last item is an icon box with its own inset. */
+	padding-inline: var(--surface-padding-inline) var(--space-3);
+	/* The heading's line box: promote, open and the chevron are centred on it. */
+	--ai-memory-heading-line: calc(var(--text-sm) * 1.35);
+}
+.ai-memory-face {
+	min-inline-size: 0;
+	padding: 0;
+	text-align: start;
+	background: transparent;
+	border: 0;
+	color: inherit;
+	font: inherit;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+/* The type glyph: a tinted square in the type's tone. */
+.ai-memory-glyph {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	border-radius: var(--radius-md);
+	background: color-mix(in oklab, var(--tone-fill) 16%, transparent);
+	color: var(--tone-fill);
+}
+.ai-memory-copy {
+	min-inline-size: 0;
+}
+.ai-memory-heading {
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	line-height: var(--ai-memory-heading-line);
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.ai-memory-snippet {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+	line-height: 1.5;
+}
+/* One heading line tall, so the centred buttons and the chevron sit on the
+   heading's line. Their boxes are taller than the line and overflow it evenly
+   into the card padding. The chevron is the row's last item, an
+   .ai-record-caret after promote and open. */
+.ai-memory-actions {
+	flex: none;
+	block-size: var(--ai-memory-heading-line);
+}
+/* Why a recall matched: a quiet callout under the body. */
+.ai-memory-why {
+	padding-block: var(--space-2);
+	padding-inline: var(--space-3);
+	border-inline-start: 2px solid color-mix(in oklab, var(--cyan, var(--teal)) 60%, transparent);
+	border-start-end-radius: var(--radius-sm);
+	border-end-end-radius: var(--radius-sm);
+	background: color-mix(in oklab, var(--cyan, var(--teal)) 6%, transparent);
+}
+.ai-memory-refs {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+/* The detail display draws no frame of its own: its host frames it. The
+   meta line takes the room the glyph and the status leave. */
+.ai-memory-detail-head .ai-memory-meta {
+	min-inline-size: 0;
+}
+.ai-memory-ref {
+	padding-block: var(--space-1);
+	padding-inline: var(--space-2);
+	overflow-wrap: anywhere;
+	border-radius: var(--radius-sm);
+	background: color-mix(in oklab, var(--text-main) 4%, transparent);
+	font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}

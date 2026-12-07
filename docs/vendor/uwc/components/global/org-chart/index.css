@@ -1,0 +1,509 @@
+/* The node host draws no box, so its card positions against the stage. The documented lengths default on the host, so a page can set them on the chart. */
+:host(ui-org-chart) {
+	--org-chart-stem: 1.35rem;
+	--org-chart-span: 4rem;
+	--org-chart-group-pad: 0.75rem;
+	--org-chart-group-head: 1.6rem;
+	--org-chart-group-radius: 0.65rem;
+	display: block;
+	min-inline-size: 0;
+}
+:host(ui-org-node) {
+	display: contents;
+}
+/* Show all is placed against the chart, so it rides the scroll area's corner and stays put while the plane pans. */
+.org-chart {
+	position: relative;
+	min-inline-size: 0;
+}
+.org-chart > ui-scroll-area {
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+/* stem: between siblings, and between ranks of a tree drawn down. span: between ranks of a curve, a sideways elbow or a labelled edge. */
+.org-chart-plane {
+	padding: var(--surface-padding-block) var(--surface-padding-inline);
+	inline-size: max-content;
+	min-inline-size: 100%;
+}
+/* Reset layout rides the other top corner, clear of the scroll bar, and fades the same way. */
+:is(.org-chart-clear, .org-chart-reset) {
+	position: absolute;
+	z-index: 3;
+	inset-block-start: var(--space-2, 0.25rem);
+	opacity: 0;
+	scale: 0.86;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-trail),
+		visibility 0s linear var(--duration-base);
+	visibility: hidden;
+}
+.org-chart-clear {
+	inset-inline-start: var(--space-2, 0.25rem);
+}
+.org-chart-reset {
+	inset-inline-end: var(--space-4, 0.75rem);
+}
+:is(.org-chart-clear, .org-chart-reset)[data-shown] {
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-trail),
+		visibility 0s;
+	visibility: visible;
+}
+/* The stage is centred by its translate, on the cards' clock, so a fold that narrows it moves nothing twice. */
+.org-chart-stage {
+	position: relative;
+	transition: translate var(--stretch-lead);
+}
+/* A held card's lines and chips are laid out again on every frame, so none of them glides behind it. */
+.org-chart-stage[data-dragging] {
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+}
+.org-chart-stage[data-dragging] :is(.org-chart-edge, .org-chart-label, .org-chart-group, .org-chart-group-label) {
+	transition: none;
+}
+.org-chart-edges {
+	position: absolute;
+	z-index: 0;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+.org-chart-edge-cell {
+	overflow: visible;
+	opacity: 1;
+	pointer-events: none;
+	transition: opacity var(--stretch-lead);
+}
+.org-chart-edge {
+	fill: none;
+	stroke: var(--org-edge, var(--text-muted));
+	stroke-width: var(--org-edge-width, 1px);
+	stroke-dasharray: var(--org-edge-dash, none);
+	stroke-linejoin: miter;
+	transition:
+		d var(--stretch-lead),
+		stroke var(--stretch-lead),
+		stroke-width var(--stretch-lead);
+}
+/* A named link is a coloured dash pattern, which needs more than a hairline to read. The quiet connector stays one. */
+.org-chart-edge[data-arrow] {
+	stroke-width: var(--org-edge-width, 1.5px);
+	marker-end: url('#org-arrow');
+}
+/* A flowing edge marches its dash from source to target. A solid edge takes a short dash to march. Reduced motion stops it through data-animate. */
+.org-chart-edge[data-flow] {
+	stroke-dasharray: var(--org-edge-flow-dash, 0.45rem 0.3rem);
+	animation: org-chart-flow var(--org-chart-flow-time, 1.4s) linear infinite;
+}
+@keyframes org-chart-flow {
+	to {
+		stroke-dashoffset: -0.75rem;
+	}
+}
+/* A group box sits under every edge, a faint wash of its tone inside a hairline, and glides on the edges' clock. */
+.org-chart-group-cell {
+	overflow: visible;
+	opacity: 1;
+	pointer-events: none;
+	transition: opacity var(--stretch-lead);
+}
+.org-chart-group {
+	fill: color-mix(in oklch, var(--tone-fill, var(--text-muted)) 7%, transparent);
+	stroke: color-mix(in oklch, var(--tone-fill, var(--text-muted)) 38%, transparent);
+	stroke-width: 1px;
+	stroke-dasharray: var(--org-chart-group-dash, 0.3rem 0.25rem);
+	transition:
+		d var(--stretch-lead),
+		fill var(--stretch-lead),
+		stroke var(--stretch-lead);
+}
+/*
+ * The name sits on a chip of the box's own wash, as an edge's label does, so
+ * a line that drops into the box under a long name passes beneath it. The
+ * chip's padding hangs out to the start, so the words keep their place.
+ */
+.org-chart-group-label {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	max-inline-size: 16rem;
+	margin-inline-start: -0.25rem;
+	padding-inline: 0.25rem;
+	border-radius: var(--radius-sm, 0.25rem);
+	background: color-mix(in oklch, var(--tone-fill, var(--text-muted)) 7%, var(--background-panel));
+	color: color-mix(in oklch, var(--tone-fill, var(--text-muted)) 80%, var(--text-main));
+	font-size: var(--text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--text-header-tracking, 0.06em);
+	line-height: 1.2;
+	text-transform: var(--text-header-transform, uppercase);
+	white-space: nowrap;
+	opacity: 1;
+	transform: translate(var(--org-label-x, 0), var(--org-label-y, 0));
+	transition:
+		transform var(--stretch-lead),
+		opacity var(--stretch-lead);
+}
+.org-chart-labels {
+	position: absolute;
+	z-index: 2;
+	inset: 0;
+	pointer-events: none;
+}
+.org-chart-label {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	padding-block: 0.1rem;
+	padding-inline: 0.35rem;
+	border-radius: var(--radius-sm, 0.25rem);
+	background: var(--background-panel);
+	color: var(--text-muted);
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-2xs);
+	line-height: 1.2;
+	opacity: 1;
+	transform: translate(var(--org-label-x, 0), var(--org-label-y, 0)) translate(-50%, -50%);
+	transition:
+		transform var(--stretch-lead),
+		opacity var(--stretch-lead);
+}
+/*
+ * A card that is already on the plane glides by its transform. One that
+ * has just entered has no previous transform, so it starts at its parent's
+ * place, small and transparent, and grows into its box.
+ */
+.org-chart-node {
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	transform-origin: 0 0;
+	opacity: 1;
+	transform: translate(var(--org-x, 0), var(--org-y, 0)) scale(1);
+	transition:
+		transform var(--stretch-lead),
+		opacity var(--stretch-lead);
+}
+/* A held card follows the pointer with no glide, over the cards it passes. */
+.org-chart-node[data-dragging] {
+	z-index: 2;
+	transition: none;
+}
+/* A card that leaves gathers into the card it folds into, on the trail clock, under the cards that stay. */
+.org-chart-node[data-leaving] {
+	z-index: 0;
+	opacity: 0;
+	transform: translate(var(--org-x, 0), var(--org-y, 0)) scale(0.9);
+	pointer-events: none;
+	transition:
+		transform var(--stretch-trail),
+		opacity var(--stretch-trail);
+}
+.org-chart-edge-cell[data-leaving],
+.org-chart-label[data-leaving],
+.org-chart-group-cell[data-leaving],
+.org-chart-group-label[data-leaving] {
+	opacity: 0;
+	transition: opacity var(--stretch-trail);
+}
+@starting-style {
+	.org-chart-node {
+		opacity: 0;
+		transform: translate(var(--org-from-x, var(--org-x, 0)), var(--org-from-y, var(--org-y, 0))) scale(0.9);
+	}
+	.org-chart-edge-cell,
+	.org-chart-label,
+	.org-chart-group-cell,
+	.org-chart-group-label {
+		opacity: 0;
+	}
+}
+/* A card comes forward to a hover or the selection on the lead clock, and steps back on the trail clock. */
+.org-chart-card {
+	--org-chart-card-pad-block: 0.5rem;
+	--org-chart-card-pad-inline: 0.625rem;
+	/* The title row: the icon level with the name and the author. */
+	--org-chart-head-size: 2.25rem;
+	--org-chart-action-size: 1.375rem;
+	--org-chart-card-min: 9rem;
+	position: relative;
+	min-inline-size: var(--org-chart-card-min);
+	max-inline-size: 14rem;
+	padding: var(--org-chart-card-pad-block) var(--org-chart-card-pad-inline);
+	border: 1px solid color-mix(in oklch, var(--text-muted) 20%, transparent);
+	border-radius: var(--radius-md, 0.5rem);
+	background: var(--background-panel, color-mix(in oklch, currentColor 4%, transparent));
+	box-shadow: var(--shadow-soft-sm, none);
+	transition:
+		border-color var(--stretch-trail),
+		background-color var(--stretch-trail),
+		box-shadow var(--stretch-trail);
+}
+/* A pill pads like a header row, so its round ends clear the icon and the words. It keeps the card's widest size, so a long name is cut as a card's is. */
+.org-chart-card[data-density='compact'] {
+	--org-chart-card-pad-block: var(--surface-header-padding-block);
+	--org-chart-card-pad-inline: var(--surface-padding-inline);
+	min-inline-size: 0;
+	border-radius: var(--radius-full, 999px);
+}
+/*
+ * A card whose name is never cut grows to its name and the line under it,
+ * which do not wrap. Its least size is its content's, which beats the widest
+ * size, so the description still wraps at that size. min-content is not
+ * allowed in max(), so the button holds the card's usual least size.
+ */
+.org-chart-card[data-name-overflow='none'] {
+	min-inline-size: min-content;
+}
+.org-chart-card[data-name-overflow='none']:not([data-density='compact']) > .org-chart-select {
+	min-inline-size: calc(var(--org-chart-card-min) - 2 * var(--org-chart-card-pad-inline) - 2px);
+}
+.org-chart-card[data-name-overflow='none'] :is(.org-chart-name, .org-chart-author) {
+	white-space: nowrap;
+}
+/* The card's own button holds every row, so a press anywhere on the card picks it. */
+.org-chart-select {
+	inline-size: 100%;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	line-height: inherit;
+	text-align: start;
+	text-transform: inherit;
+	word-spacing: inherit;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.org-chart-card:hover {
+	border-color: color-mix(in oklch, var(--teal, var(--cyan, oklch(0.75 0.12 195))) 40%, transparent);
+	transition:
+		border-color var(--stretch-lead),
+		background-color var(--stretch-lead),
+		box-shadow var(--stretch-trail);
+}
+.org-chart-node[data-selected] .org-chart-card {
+	border-color: var(--teal, var(--cyan, oklch(0.75 0.12 195)));
+	background: color-mix(in oklch, var(--teal, var(--cyan, oklch(0.75 0.12 195))) 12%, var(--background-panel, transparent));
+	transition:
+		border-color var(--stretch-lead),
+		background-color var(--stretch-lead),
+		box-shadow var(--stretch-trail);
+}
+/* A held card lifts off the plane on the lead clock, and settles back on the trail clock when it drops. */
+.org-chart-node[data-dragging] .org-chart-card {
+	border-color: color-mix(in oklch, var(--teal, var(--cyan, oklch(0.75 0.12 195))) 60%, transparent);
+	box-shadow: var(--shadow-soft-md, var(--shadow-soft-sm, none));
+	transition:
+		border-color var(--stretch-lead),
+		background-color var(--stretch-lead),
+		box-shadow var(--stretch-lead);
+}
+.org-chart-node[data-dragging] .org-chart-select {
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+}
+/*
+ * The focus is the card a focus view is drawn around. Its ring sits a step
+ * outside the border, apart from the selection's fill and the keyboard's
+ * outline, and grows into place on the lead clock.
+ */
+.org-chart-card::after {
+	content: '';
+	position: absolute;
+	inset: -0.3rem;
+	border: 1.5px solid color-mix(in oklch, var(--teal, var(--cyan, oklch(0.75 0.12 195))) 60%, transparent);
+	border-radius: calc(var(--radius-md, 0.5rem) + 0.3rem);
+	opacity: 0;
+	scale: 0.94;
+	pointer-events: none;
+	transition:
+		opacity var(--stretch-trail),
+		scale var(--stretch-trail);
+}
+.org-chart-card[data-density='compact']::after {
+	border-radius: var(--radius-full, 999px);
+}
+.org-chart-node[data-focused] .org-chart-card::after {
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-lead);
+}
+.org-chart-select:focus-visible {
+	outline: 2px solid var(--focus-ring-color, var(--teal, var(--cyan)));
+	outline-offset: 2px;
+}
+/* The caret is not a control of its own: a press folds the node and focuses its card. */
+.org-chart-fold {
+	position: relative;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	border-radius: var(--radius-sm, 0.25rem);
+	color: var(--text-muted);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		color var(--stretch-lead),
+		background-color var(--stretch-lead);
+}
+.org-chart-fold:hover {
+	background-color: color-mix(in oklab, currentColor 10%, transparent);
+	color: var(--text-main);
+}
+.org-chart-caret {
+	transition: rotate var(--stretch-lead);
+}
+/* A folded caret points at the inline start: left, or right in a right-to-left page. */
+.org-chart-fold[data-folded] .org-chart-caret {
+	rotate: calc(var(--inline-flow) * -90deg);
+}
+.org-chart-count {
+	position: absolute;
+	inset-block-start: -0.35rem;
+	inset-inline-end: -0.35rem;
+	min-inline-size: 1rem;
+	padding-inline: 0.2rem;
+	border-radius: var(--radius-full, 999px);
+	background: color-mix(in oklch, var(--text-muted) 18%, var(--background-panel, transparent));
+	color: var(--text-main);
+	font-size: var(--text-2xs);
+	line-height: 1rem;
+	text-align: center;
+	pointer-events: none;
+	opacity: 0;
+	scale: 0.6;
+	transition:
+		opacity var(--stretch-trail),
+		scale var(--stretch-trail),
+		visibility 0s linear var(--duration-base);
+	visibility: hidden;
+}
+.org-chart-count[data-shown] {
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-lead),
+		visibility 0s;
+	visibility: visible;
+}
+/*
+ * The title row: the fold, the icon, then the name over the author, all on
+ * one centre line. It keeps the room the card button sits in at its end.
+ */
+.org-chart-head {
+	min-block-size: var(--org-chart-head-size);
+}
+.org-chart-card[data-action] .org-chart-head {
+	padding-inline-end: calc(var(--org-chart-action-size) + var(--space-1, 0.125rem));
+}
+/* The card button is beside the card's own, at the end of the title row and on its centre line. */
+.org-chart-action {
+	position: absolute;
+	inset-block-start: calc(var(--org-chart-card-pad-block) + ((var(--org-chart-head-size) - var(--org-chart-action-size)) / 2));
+	inset-inline-end: var(--org-chart-card-pad-inline);
+}
+.org-chart-icon {
+	color: var(--text-muted);
+	pointer-events: none;
+}
+/*
+ * An icon keeps its own width in a card sized by its content. The icon's SVG
+ * has a percentage maximum, so Firefox and WebKit count its least width as 0,
+ * and a card that grows to fit its name would hand the icon's room to the name.
+ */
+.org-chart-card ui-icon {
+	min-inline-size: max-content;
+}
+.org-chart-title {
+	min-inline-size: 0;
+}
+.org-chart-name {
+	font-weight: 600;
+	line-height: 1.3;
+}
+.org-chart-author {
+	color: var(--text-muted);
+	font-size: 0.75rem;
+	line-height: 1.3;
+}
+/* The kind and the status share the row under the title, from the card's start edge. */
+.org-chart-meta {
+	color: var(--text-muted);
+	font-size: 0.75rem;
+	line-height: 1.3;
+}
+/* A word longer than the card breaks inside it, so a long id or address never runs out of the card. */
+.org-chart-description {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+.org-chart-status {
+	flex: none;
+}
+:is(.org-chart-status, .org-chart-mark)[data-tone='neutral'] {
+	color: var(--text-muted);
+}
+:is(.org-chart-status, .org-chart-mark)[data-tone='info'] {
+	color: var(--color-info);
+}
+:is(.org-chart-status, .org-chart-mark)[data-tone='success'] {
+	color: var(--color-success);
+}
+:is(.org-chart-status, .org-chart-mark)[data-tone='warning'] {
+	color: var(--color-warning);
+}
+:is(.org-chart-status, .org-chart-mark)[data-tone='danger'] {
+	color: var(--color-danger);
+}
+/* Metrics: a label, a bar that fills from its start, and the value. The fill is a plain box that scales, inside a clipping lane. */
+.org-chart-metrics {
+	min-inline-size: 8rem;
+}
+.org-chart-metric {
+	color: var(--text-muted);
+	font-size: var(--text-2xs);
+	line-height: 1.2;
+}
+.org-chart-metric-label {
+	min-inline-size: 2.75rem;
+}
+.org-chart-metric-track {
+	position: relative;
+	min-inline-size: 2.5rem;
+	block-size: 0.25rem;
+	overflow: clip;
+	border-radius: var(--radius-full, 999px);
+	background: color-mix(in oklch, var(--text-muted) 20%, transparent);
+}
+.org-chart-metric-fill {
+	position: absolute;
+	inset: 0;
+	background: var(--tone-fill, var(--color-info));
+	/* The inline start edge: left, or right in a right-to-left page. */
+	transform-origin: calc(50% - var(--inline-flow) * 50%) center;
+	scale: var(--org-metric-share, 0) 1;
+	transition: scale var(--stretch-lead);
+}
+.org-chart-metric-value {
+	min-inline-size: 2.5rem;
+	color: var(--text-main);
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+.org-chart-status-word {
+	font-size: var(--text-2xs);
+	line-height: 1.2;
+}

@@ -1,0 +1,192 @@
+:host {
+	display: block;
+	inline-size: 15rem;
+}
+.color-picker {
+	padding: var(--space-3);
+	border: 1px solid var(--dark-divider);
+	border-radius: var(--radius-lg);
+	background: var(--background-panel);
+	font-family: var(--font-mono, monospace);
+	/* One diagonal tile, laid twice with an offset = the transparency checkerboard
+	   behind the alpha dial + preview swatch (theme-independent, like the
+	   white/black SV gradients below). */
+	--color-picker-checker: linear-gradient(45deg, rgb(0 0 0 / 0.22) 25%, transparent 25%, transparent 75%, rgb(0 0 0 / 0.22) 75%);
+}
+/* Disabled, or in a disabled fieldset: the face dims, and inert keeps every part from the pointer and the keys. */
+.color-picker[data-disabled] {
+	opacity: 0.55;
+}
+.color-picker-square {
+	position: relative;
+	inline-size: 100%;
+	block-size: 9rem;
+	border-radius: var(--radius-sm);
+	overflow: hidden;
+	cursor: var(--cursor-override, var(--cursor-crosshair));
+	touch-action: none;
+}
+.color-picker-sat,
+.color-picker-light {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.color-picker-sat {
+	background: linear-gradient(to right, #fff, transparent);
+}
+.color-picker-light {
+	background: linear-gradient(to bottom, transparent, #000);
+}
+.color-picker-cursor {
+	position: absolute;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	border-radius: 50%;
+	border: 2px solid #fff;
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}
+.color-picker-preview {
+	flex: none;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	border-radius: var(--radius-xs);
+	border: 1px solid var(--dark-divider);
+	/* Lay the (possibly translucent) colour over the checkerboard so alpha shows. */
+	background-color: #fff;
+	background-image:
+		linear-gradient(var(--color-picker-color, #fff), var(--color-picker-color, #fff)),
+		var(--color-picker-checker), var(--color-picker-checker);
+	background-size: auto, 0.6rem 0.6rem, 0.6rem 0.6rem;
+	background-position: 0 0, 0 0, 0.3rem 0.3rem;
+}
+.color-picker-dials {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+.color-picker-hue,
+.color-picker-alpha {
+	appearance: none;
+	inline-size: 100%;
+	block-size: 0.75rem;
+	border-radius: 999px;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.color-picker-hue {
+	/* currentColor bridges --color-picker-alpha-color into the thumb (WebKit thumbs
+	   do not inherit custom properties from the input). */
+	color: var(--color-picker-alpha-color, #fff);
+	background: linear-gradient(
+		to right,
+		hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%),
+		hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%)
+	);
+}
+.color-picker-alpha {
+	/* currentColor = active colour at alpha, for the thumb fill. */
+	color: var(--color-picker-color, #fff);
+	/* Transparent → opaque current colour, over the same checkerboard. */
+	background-color: #fff;
+	background-image:
+		linear-gradient(to right, transparent, var(--color-picker-alpha-color, #fff)),
+		var(--color-picker-checker), var(--color-picker-checker);
+	background-size: auto, 0.6rem 0.6rem, 0.6rem 0.6rem;
+	background-position: 0 0, 0 0, 0.3rem 0.3rem;
+}
+/* WebKit and Moz thumb selectors MUST stay in separate rules. A mixed
+   selector list is invalid in each engine and the whole rule is dropped. */
+.color-picker-hue::-webkit-slider-thumb,
+.color-picker-alpha::-webkit-slider-thumb {
+	appearance: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+	border-radius: 50%;
+	border: 2px solid rgb(0 0 0 / 0.35);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.85);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.color-picker-hue::-moz-range-thumb,
+.color-picker-alpha::-moz-range-thumb {
+	inline-size: 1rem;
+	block-size: 1rem;
+	border-radius: 50%;
+	border: 2px solid rgb(0 0 0 / 0.35);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.85);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.color-picker-hue::-webkit-slider-thumb {
+	background: currentColor;
+}
+.color-picker-hue::-moz-range-thumb {
+	background: currentColor;
+}
+.color-picker-alpha::-webkit-slider-thumb {
+	background-color: #fff;
+	background-image:
+		linear-gradient(currentColor, currentColor),
+		linear-gradient(45deg, rgb(0 0 0 / 0.22) 25%, transparent 25%, transparent 75%, rgb(0 0 0 / 0.22) 75%),
+		linear-gradient(45deg, rgb(0 0 0 / 0.22) 25%, transparent 25%, transparent 75%, rgb(0 0 0 / 0.22) 75%);
+	background-size: auto, 0.4rem 0.4rem, 0.4rem 0.4rem;
+	background-position: 0 0, 0 0, 0.2rem 0.2rem;
+}
+.color-picker-alpha::-moz-range-thumb {
+	background-color: #fff;
+	background-image:
+		linear-gradient(currentColor, currentColor),
+		linear-gradient(45deg, rgb(0 0 0 / 0.22) 25%, transparent 25%, transparent 75%, rgb(0 0 0 / 0.22) 75%),
+		linear-gradient(45deg, rgb(0 0 0 / 0.22) 25%, transparent 25%, transparent 75%, rgb(0 0 0 / 0.22) 75%);
+	background-size: auto, 0.4rem 0.4rem, 0.4rem 0.4rem;
+	background-position: 0 0, 0 0, 0.2rem 0.2rem;
+}
+.color-picker-input {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding: var(--space-2);
+	border: 1px solid var(--dark-divider);
+	border-radius: var(--radius-xs);
+	background: var(--background-dark);
+	color: var(--text-main);
+	font: inherit;
+	text-transform: uppercase;
+}
+.color-picker-input:focus-visible {
+	outline: 2px solid var(--teal);
+	outline-offset: 1px;
+}
+.color-picker-harmony-swatches .color-picker-swatch {
+	inline-size: 1.75rem;
+}
+.color-picker-presets {
+	--grid-columns: repeat(6, 1fr);
+}
+.color-picker-swatch {
+	position: relative;
+	aspect-ratio: 1;
+	padding: 0;
+	border: 1px solid var(--border-light-color, rgb(255 255 255 / 0.12));
+	border-radius: var(--radius-xs);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition: transform var(--duration-fast) var(--ease-spring);
+}
+.color-picker-swatch:hover {
+	transform: scale(1.12);
+}
+/*
+ * The selected ring is drawn by a pseudo-element covering the swatch's border
+ * box. A click focuses the swatch, and util-focus clears `outline` on every
+ * focused element, so a ring on the swatch itself vanished until focus left
+ * the picker; `:focus` never matches the pseudo-element. The ring sits on the
+ * panel just outside the swatch, so it takes the theme's text ink and reads in
+ * a light theme as in a dark one.
+ */
+.color-picker-swatch[data-active]::after {
+	content: '';
+	position: absolute;
+	inset: -1px;
+	border-radius: inherit;
+	outline: 2px solid var(--text-main);
+	outline-offset: 1px;
+	pointer-events: none;
+}

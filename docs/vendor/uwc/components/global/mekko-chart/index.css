@@ -1,0 +1,24 @@
+:host {
+	container-type: inline-size;
+	display: block;
+	inline-size: 100%;
+	min-block-size: 12rem;
+	color: var(--text-main);
+}
+/* A segment rests on a clear ring of no width, so its ring grows in on the .chart-mark list. */
+.mekko-segment {
+	fill: var(--segment-fill);
+	stroke: transparent;
+	stroke-width: 0;
+}
+/* Nested-svg viewports clip, so half of a centred stroke is hidden: the doubled width draws the ring. */
+.mekko-cell[data-selected] .mekko-segment {
+	stroke: var(--chart-select-ring, var(--text-main));
+	stroke-width: var(--chart-select-ring-width, 4);
+}
+/* The keyboard cursor: a dashed accent ring of the same width, so it reads apart from the selection. */
+.mekko-cell[data-cursor] .mekko-segment {
+	stroke: var(--chart-cursor-color);
+	stroke-width: var(--chart-select-ring-width, 4);
+	stroke-dasharray: var(--chart-cursor-dash, 4 3);
+}

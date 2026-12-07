@@ -1,0 +1,56 @@
+/*
+	Guide lines for a point chart. The plot is the one pointer path while
+	[data-crosshair] is set, so a mark tooltip and a mark click cannot also fire.
+	The guides and the ring are drawn at the origin and moved on translate: the
+	layer fades in at the point, and from there they glide to the next one.
+	transform-box view-box makes a share on translate a share of the view box.
+*/
+.chart-crosshair {
+	grid-area: 1 / 1;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+	overflow: visible;
+	opacity: 0;
+	transition: opacity var(--duration-fast) var(--ease-out);
+}
+.chart-crosshair[data-shown] {
+	opacity: 1;
+}
+.chart-crosshair-x,
+.chart-crosshair-y,
+.chart-crosshair-point {
+	transform-box: view-box;
+}
+.chart-crosshair[data-glide] :is(.chart-crosshair-x, .chart-crosshair-y, .chart-crosshair-point) {
+	transition: translate var(--duration-fast) var(--ease-out);
+}
+/* A data tween moves the point every frame; the guides ride it without a lag. */
+[data-motion] .chart-crosshair :is(.chart-crosshair-x, .chart-crosshair-y, .chart-crosshair-point) {
+	transition: none;
+}
+.chart-crosshair-x,
+.chart-crosshair-y {
+	fill: none;
+	stroke: var(--chart-crosshair-color, color-mix(in oklch, var(--text-muted) 45%, transparent));
+	stroke-width: 1px;
+	stroke-dasharray: 3 3;
+	vector-effect: non-scaling-stroke;
+}
+.chart-crosshair-point {
+	fill: none;
+	stroke: var(--chart-crosshair-mark, currentColor);
+	stroke-width: 1.5px;
+	vector-effect: non-scaling-stroke;
+}
+/* The tooltip's anchor: the ring's box at the point, never painted. */
+.chart-crosshair-anchor {
+	fill: none;
+	stroke: none;
+}
+[data-crosshair] :is([data-mark], .chart-series-stroke) {
+	pointer-events: none;
+}
+[data-crosshair-hit] {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}

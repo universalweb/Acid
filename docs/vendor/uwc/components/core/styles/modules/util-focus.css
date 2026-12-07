@@ -1,0 +1,24 @@
+/* uwc.util — focus rings off.
+ * Product decision 2026-09-05: keyboard :focus-visible rings are disabled on
+ * every component. That affordance is how keyboard users find the cursor;
+ * turning it off makes the UI hard to operate without a mouse. The user
+ * weighed that and asked for it. Reverse by deleting this entry from
+ * manifest.js, or opt one class out with
+ * `static styles = { 'uwc.util-focus': null }`.
+ *
+ * Rings are neutralised on :focus-visible. Elevation shadows on
+ * focus-within hosts are design, not rings — `box-shadow: none` lives
+ * on :focus-visible only, never on :focus or :host(...).
+ * A container focused for key routing must be focused with focusPanel
+ * (focusVisible: false), or this rule takes its elevation. */
+@layer uwc.util {
+	:host(:focus),
+	:host(:focus-visible),
+	:focus,
+	:focus-visible {
+		outline: none;
+	}
+	:focus-visible {
+		box-shadow: none;
+	}
+}

@@ -1,0 +1,82 @@
+/* The shared map chrome is map/map-phase.css, owned by MapPhase. */
+.map-google-marker-pin {
+	display: grid;
+	place-items: center;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	border-radius: 50% 50% 50% 0;
+	transform: rotate(-45deg);
+	background: var(--tone-fill, var(--color-accent, oklch(0.65 0.16 250)));
+	color: oklch(0.98 0.01 100);
+	box-shadow: 0 0.15rem 0.4rem color-mix(in oklab, black 28%, transparent);
+	border: 2px solid color-mix(in oklab, white 70%, transparent);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.map-google-marker-pin > span {
+	transform: rotate(45deg);
+	font-size: 0.65rem;
+	font-weight: 700;
+	line-height: 1;
+	max-inline-size: 1.1rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.map-google-marker-pin[data-active] {
+	outline: 2px solid var(--color-accent, oklch(0.7 0.16 250));
+	outline-offset: 2px;
+	scale: 1.12;
+}
+.map-google-marker-image {
+	display: block;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+/*
+	Round cluster disk. The count is the element's text.
+*/
+.map-google-cluster {
+	display: grid;
+	place-items: center;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	border-radius: 50%;
+	background: color-mix(
+		in oklab,
+		var(--color-accent, oklch(0.65 0.16 250)) 88%,
+		black
+	);
+	color: oklch(0.98 0.01 100);
+	font-size: var(--text-xs, 0.75rem);
+	font-weight: 700;
+	border: 2px solid color-mix(in oklab, white 55%, transparent);
+	box-shadow: 0 0.15rem 0.45rem color-mix(in oklab, black 30%, transparent);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+/*
+	North-pointing heading glyph. --marker-heading rotates it.
+	--marker-scale is iconScale / 4. --marker-fill and --marker-stroke
+	override the accent fill and the pin foreground.
+*/
+.map-google-marker-arrow {
+	inline-size: calc(1rem * var(--marker-scale, 1));
+	block-size: calc(1rem * var(--marker-scale, 1));
+	transform: rotate(var(--marker-heading, 0deg));
+	transform-origin: center;
+}
+.map-google-marker-arrow-shape {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+}
+.map-google-marker-arrow-shape path {
+	fill: var(--marker-fill, var(--color-accent, oklch(0.65 0.16 250)));
+	fill-opacity: 0.95;
+	stroke: var(--marker-stroke, oklch(0.98 0.01 100));
+	stroke-width: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+	.map-google-marker-pin[data-active] {
+		scale: 1;
+	}
+}

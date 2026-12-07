@@ -1,0 +1,230 @@
+<i0-component-readme name="tabs" tag="ui-tabs" version="2.4.0">
+
+# tabs — `ui-tabs`
+
+| Field | Value |
+| --- | --- |
+| **Tag** | `ui-tabs` |
+| **Class** | `UITabs` |
+| **Version** | 2.4.0 |
+| **Author** | Universal Web |
+| **Date** | 2026-11-24 |
+
+A row of tabs: press one to pick it from any number of options, and the strip scrolls when they do not fit. The strip is the track of a ui-scroll-area, which scrolls it on its axis and fades the edges that overflow. navStyle float, the default, lays the arrows over the strip as that area's overlay arrows: a frosted disc, a 10% wash of the text colour over a 3px blur. They come and go without moving anything, and a step lands clear of them. The arrow is sm, or xs on a sized strip or status blocks. fixed holds a track beside the frame: an idle arrow fades and shrinks out while its track closes, so the outline and fill glide, and the first show lands still. A fixed strip sets the area's arrowsBeside. PageUp and PageDown select the first and last enabled tab. ui-ternary-state is the 3-key preset on this component. CYCLE (hidden pointer walk) is ui-checkbox cycle, not a missing tabs mode. size sm and xs are forwarded onto each tab button so the button size rules apply. frame false is the open style: no outline, rule or fill round the strip, only the tabs and the indicator. An icon-only pill tab (item display icon) is a circle, and the indicator on it is that same circle. That strip is as wide as its circles. A strip with a word stays the full width of its box.
+
+## Installation / Usage
+
+### Remote selection
+
+```html
+<ui-tabs
+  .state.contentMode=${'remote'}
+  .state.items=${this.state.items}
+  .state.activeIndex=${this.state.active}
+  @tabs:change=${this.handleChange}></ui-tabs>
+```
+
+```js
+// tabs:change detail.data is id, previousId, collapsed.
+// tabs:hover detail.data is id.
+// tabs:toggle detail.data is id. It can be cancelled, and a cancelled toggle keeps the tab open.
+// Remote draws no panel. The parent keeps the selected id.
+static state = {
+  active: 'profile',
+  items: [
+    {
+      id: 'profile',
+      label: 'Profile',
+    },
+    {
+      id: 'plan',
+      label: 'Plan',
+    },
+  ],
+};
+handleChange(domEvent) {
+  this.state.active = domEvent.detail.data.id;
+}
+```
+
+## Examples
+
+### Owned panels
+
+```html
+<ui-tabs
+  .state.items=${this.state.items}
+  .state.activeIndex=${this.state.active}
+  @tabs:change=${this.handleChange}>
+  <section slot="profile">Name and avatar.</section>
+  <section slot="plan">Solo or team.</section>
+</ui-tabs>
+```
+
+```js
+// tabs:change detail.data is id, previousId, collapsed.
+// Owned is the default. Each panel is a slot named with the item id.
+static state = {
+  active: 'profile',
+  items: [
+    {
+      id: 'profile',
+      label: 'Profile',
+    },
+    {
+      id: 'plan',
+      label: 'Plan',
+    },
+  ],
+};
+handleChange(domEvent) {
+  this.state.active = domEvent.detail.data.id;
+}
+```
+
+### Stretch
+
+```html
+<ui-tabs .state.indicatorMotion=${'stretch'} .state.contentMode=${'remote'} .state.items=${this.state.items}></ui-tabs>
+```
+
+```js
+// The edge the indicator travels toward leads; the other catches up and settles.
+```
+
+### Open
+
+```html
+<ui-tabs .state.frame=${false} .state.contentMode=${'remote'} .state.items=${this.state.items}></ui-tabs>
+```
+
+```js
+// frame false draws no outline or fill round the strip: the tabs and the pill stand alone.
+```
+
+## Attributes
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | array | `[]` | Visible options. Each { id, label, icon?, badge?, badgeTone?, badgeLabel? }. This is the arbitrary-N PICK surface. A new count reaches a tab when the strip is given a new items array, or when the write goes through the strip's own state. A nested write on the caller's own copy of the array does not.<br>`id` string — The option's id. activeIndex stores it, and the panel slot uses that name.<br>`label` string — The words on the tab. An icon-only tab keeps them as its accessible name.<br>`icon?` string — Glyph name. With a label the tab shows both. Alone, a pill tab is a circle.<br>`badge?` number\|boolean\|string — A count above zero, true for a dot, or a word. 0, false and empty show none.<br>`badgeTone?` string — The badge tone. Empty is accent.<br>`badgeLabel?` string — What the tab's name says for the badge. Empty says the badge's own words. A dot says nothing without one. |
+| `activeIndex` | string | `''` | Selected item id (name is historical; the value is an id, not a position). |
+| `variant` | string | `'pill'` | pill is the stadium strip. generic is the sliding fill plus the active bar. line has no tab background and no outline; the active bar is the only marker. blocks is the tracker square look. Empty is pill. Any other word is written and matches none of these looks.<br>Values: `'pill'`, `'generic'`, `'line'`, `'blocks'` |
+| `toggleActive` | boolean | `false` | Second click of the active tab collapses selection. The press first sends cancelable tabs:toggle { id }, and a cancelled toggle keeps the tab open. ui-ternary-state turns this on. |
+| `contentMode` | string | `'owned'` | owned keeps the slotted content pane. remote announces the selection and draws no pane. Empty and any other word keep the pane.<br>Values: `'owned'`, `'remote'` |
+| `size` | string | `''` | Empty keeps each variant's own box. sm and xs are forwarded onto each tab button, so the button size rules supply font, padding, and min block size. Any other word keeps the variant's own box. The sliding indicator measures the button, so it follows the box. The focus ring stays inside the strip: in the strip padding when framed, inside each tab when open.<br>Values: `''`, `'sm'`, `'xs'` |
+| `join` | string | `'detached'` | detached clips the open block's face in from both neighbours by --tab-block-gap, with the block radius. attached is flush, with no extra radius, and expands in place. Blocks only. Any other word is detached. The neighbours round the corners that face the open block, keyed on data-active. The clip is a clip-path of that face, so no box moves. It follows the selection at once, on a hover as on a press, while a resting pointer still holds the open size (data-sized). The clip eases over --duration-base with --ease-out. No block takes a margin. Under the time guide, every box and its ticks stay on the times they label, in both joins. Rides as data-join. ui-tracker owns the same key and forwards it to its strip.<br>Values: `'detached'`, `'attached'` |
+| `stripBorder` | boolean | `false` | Paint a border on the strip. Default false. An open strip (frame false) draws none. |
+| `frame` | boolean | `true` | false is the open style: the strip draws no frame, so no outline, stripBorder rule, fill or corner in any variant, and only the tabs and the indicator show on what is behind them. A pill strip also drops the inset that kept its tabs off the outline, so the strip is exactly its tabs and lines up with what sits beside it. --tab-strip-padding still sets one. The tabs then draw their focus ring inside the face (--tab-button-ring-offset), where the strip does not clip it. The host mirrors it as data-frame: framed or open. |
+| `channel` | string | `''` | Optional. Also emits `${channel}:change` so a sibling this.delegate()s — never findComponent. |
+| `orientation` | string | `'horizontal'` | horizontal lays the strip in a row. vertical lays it in a column and sets aria-orientation="vertical" on the tablist. Empty is horizontal. Any other word is written and matches neither layout. Arrows are Left/Right or Up/Down. Home and PageUp select the first enabled tab. End and PageDown select the last. Disabled, empty, and loading tabs are skipped.<br>Values: `'horizontal'`, `'vertical'` |
+| `transition` | string | `'fade'` | How the owned panel swaps. fade rises a few pixels. slide travels on the axis. reel travels further, tilts and shrinks. blur travels a short way and blurs. Empty and any other word fade.<br>Values: `'fade'`, `'slide'`, `'reel'`, `'blur'` |
+| `slideAxis` | string | `'auto'` | auto follows orientation: horizontal travels on x, vertical on y. x, y and diagonal name the axis. Empty and any other word follow orientation, as auto does.<br>Values: `'auto'`, `'x'`, `'y'`, `'diagonal'` |
+| `indicatorMotion` | string | `'slide'` | slide moves the indicator as one box. stretch moves its two edges apart: the edge it travels toward leads, the other catches up and settles. Empty and any other word are slide.<br>Values: `'slide'`, `'stretch'` |
+| `wheel` | boolean | `false` | True: a horizontal wheel or a trackpad swipe over the tabs steps to the enabled tab beside, once per gesture, and stops at the first and the last, where the swipe goes on to the page. A box inside that can still scroll that way, the strip or a panel's own, scrolls first (WheelTrack yieldWheel). Under rtl a swipe to the right goes back. False listens for no wheel at all. |
+| `bar` | boolean \| null | `null` | The active bar on the sliding indicator. null is on for generic and line, and off for pill and blocks. true or false overrides the variant.<br>Values: `null`, `true`, `false` |
+| `cap` | string | `''` | Empty uses the variant default and sets no cap. start rounds the block-start corners. end rounds the block-end corners. Any other word sets no cap. An open strip has no frame to cap.<br>Values: `''`, `'start'`, `'end'` |
+| `navigators` | string | `'auto'` | auto, always or none. Any other word is auto. On a float strip the area draws the arrows: auto fades one out at a reached edge, always keeps both and disables the idle one, none draws neither. On a fixed strip the strip draws them: auto idles the arrow whose edge cannot scroll, always keeps both and disables the idle one, none draws neither. With none, a float strip and a fixed strip both show the thin scrollbar. Otherwise the area draws no scrollbar.<br>Values: `'auto'`, `'always'`, `'none'` |
+| `scrollAlign` | string | `'nearest'` | Where a middle tab lands when it changes, including a change from code. nearest moves only to reveal it. center parks it mid-window. Any other word is nearest. The first tab aligns to the start and the last to the end.<br>Values: `'nearest'`, `'center'` |
+| `navStyle` | string | `'float'` | float lays a round disc over the strip's edges. default and float-circle are that same disc. float-rounded and float-square change the disc's corner. float-open draws no disc and no frost, and the chevron casts a shadow. fixed gives each arrow a track beside the frame. Anything else is the round float disc. The arrow is sm, or xs on a sized strip or status blocks. ui-tracker forwards its own navStyle here.<br>Values: `'float'`, `'float-rounded'`, `'float-square'`, `'float-open'`, `'fixed'` |
+| `overflow` | string | `'scroll'` | scroll keeps the tabs that do not fit on the strip. menu folds them into a More menu at the strip's end, and a pick activates that tab the way an arrow key does. Any other word scrolls. The active tab, the tab stop, a tab being switched to and the focused tab always show. The blocks variant and a time-guide strip keep scrolling. Setting the time-guide flag clears a fold at once. Navigators, the scrollbar and the fade are off while the menu is up. Print shows every tab.<br>Values: `'scroll'`, `'menu'` |
+| `moreLabel` | string | `'More tabs'` | The More button's tooltip and name. |
+| `foldedIds` | Array<string> | `[]` | The ids in the More menu. The strip writes them from the tabs that do not fit. A replace that leaves the key out reads as none. |
+
+## Slots
+
+| Name | Description |
+| --- | --- |
+| `(named by item id)` | Owned mode: one pane per item id. |
+
+## Events
+
+| Name | Data |
+| --- | --- |
+| `tabs:change` | `id: string, previousId: string, collapsed: boolean` |
+| `tabs:hover` | `id: string` |
+| `tabs:toggle` | `id: string` |
+
+## CSS Custom Properties
+
+| Name | Default | Description |
+| --- | --- | --- |
+| `--tab-nav-radius` | `var(--radius-md)` | Corner radius of a fixed strip's arrows. The default keeps them a rounded square in every theme. |
+| `--tab-nav-size` | `1.375rem` | The box of a fixed strip's arrow. |
+| `--tab-nav-inset` | `var(--tab-strip-inset)` | How far a float arrow sits in from the frame's edge. |
+| `--tab-nav-disc` | `light-dark(oklch(1 0 0 / 0.75), oklch(0 0 0 / 0.55))` | The tint of a float arrow's disc: translucent white in a light theme and translucent black in a dark one, the far end of the scale from the chevron, so the chevron reads over the tab words under it. |
+| `--tab-bar-inset` | `0.35rem` | How far the bar under the active tab stays off the tab's two ends. A generic or line strip draws the bar, and so does any strip with bar true. 0 runs it the tab's whole length, which ui-metro sets for its pivots. |
+| `--tab-strip-padding` | `0.25rem` | The room round a strip's tabs. On a pill strip it is the inset all round, which the pill keeps too: 0.25rem, or none with frame false. The pill takes its tab's measured edges across the strip, in either orientation, so it fits its tab however the strip is padded. On a horizontal generic or line strip it is the room at the two ends, var(--space-2) unless set. ui-metro sets 0, so its pivots start on its heading's edge. |
+| `--tab-strip-gap` | `var(--space-1)` | The room between the tabs of a horizontal generic or line strip. A blocks strip reads it too, and has no room unless it is set. A pill strip and a vertical strip keep their own. |
+| `--tab-strip-button-padding` | `var(--space-3) var(--space-5)` | The padding of each tab in a horizontal generic or line strip that has no size. A sized strip takes the button size's padding, and a pill, a blocks and a vertical strip keep their own. |
+| `--tab-pill-radius` | `999px` | The corner of a horizontal pill's tabs and its indicator. Unset it is the stadium. An icon-only pill is a circle either way. |
+| `--tab-strip-overflow` | `auto` | How the strip axis overflows. hidden leaves the arrows and the keyboard as the only way to scroll. It reaches the scrolling box through ui-scroll-area's --scroll-area-overflow. |
+| `--tab-strip-width` | `auto` | The width of a vertical strip's column beside its panes. A rail of icons sets a narrow one. A remote strip has no pane column and takes the host's width. |
+| `--tabs-top-inset` | `0px` | Extra room above a vertical strip's first tab, for a strip that runs up under a window bar, as a modal's tabs do when the modal drops its body padding. Kept on phones, where the strip narrows to its icons. |
+| `--tab-strip-border` | `1px solid color-mix(in oklch, var(--text-main) 10%, transparent)` | The outline of a pill strip's frame, vertical or horizontal. none drops it, for a rail that reads as part of the page. |
+| `--tab-frame-fill` | `color-mix(in oklch, var(--background-panel, Canvas) 72%, transparent)` | The fill of a pill strip's frame, vertical or horizontal. A host sets it to draw the track as dark glass. |
+| `--tab-frame-blur` | `var(--slight-glass-filter)` | The frost behind a pill strip's frame, a backdrop filter such as blur(0.875rem) saturate(1.3). |
+| `--tab-strip-radius` | `0.75rem` | The corner of a vertical pill strip's outline. |
+| `--tab-cap-radius` | `var(--radius-lg, 0.75rem)` | The radius of the corners cap rounds: the block-start pair for start, the block-end pair for end. |
+| `--tab-button-pad-size` | `0.45rem 0.9rem` | The padding of a pill strip's tabs while the strip has no size. A vertical pill strip's default is 0.55rem 0.75rem. ui-ternary-state sets it. |
+| `--tab-indicator-fill` | `color-mix(in oklab, var(--teal) 8%, transparent)` | The fill of the sliding indicator. A pill's default is a 12% mix of the text ink. A change of fill eases, and the line and blocks variants draw none. ui-ternary-state and ui-changelog-release tint it by tone. |
+| `--tab-indicator-border` | `color-mix(in oklab, var(--teal) 28%, transparent)` | The colour of the indicator's 1px border. A pill's default is a 10% mix of the text ink. The line and blocks variants draw none. |
+| `--tab-bar-color` | `var(--teal)` | The colour of the active bar on the indicator: along its foot in a horizontal strip, along its start edge in a vertical one. bar sets whether it shows. |
+| `--tab-content-gap` | `0.75rem` | The room above the content pane. The pane takes it, with its padding, corner and fill, only while the tabs carry content. |
+| `--tab-content-padding` | `1rem` | The padding inside the content pane. |
+| `--tab-content-radius` | `0.75rem` | The corner of the content pane. |
+| `--tab-content-bg` | `transparent` | The fill of the content pane. |
+
+## Arbitrary-state / ternary mapping
+
+`ui-tabs` is the PICK machine for arbitrary N. `ui-ternary-state` is the 3-key preset (positive / negative / neutral, pill, `toggleActive`) on this component. Do not add a third pick control for "arbitrary states like ternary" — that request is this tag with `items`.
+
+## CYCLE vs PICK
+
+These controls look similar (a box or a chip that holds a value) and are not the same machine.
+
+- **CYCLE** — one control; click advances an ordered pointer. The other states are hidden. `ui-checkbox` (`cycle: 'binary' | 'tri' | 'quad'`) is this machine. `ui-switch` is a paint/role preset of it. `ui-tri-state-checkbox` is a second cycle with a different 3-set (`null → false → true`), not `cycle:'tri'`.
+- **PICK** — N options stay visible; click selects one. `ui-tabs` is this machine for arbitrary N. `ui-ternary-state` is the 3-key preset on `ui-tabs` (pill, `toggleActive`). `ui-radio-group` / `ui-toggle-group` are also pick, with different ARIA hosts.
+
+There is no shared root component. An undocumented equivalence reads as a missing tag — it is not. Anyone wanting "an arbitrary-state component like ternary" wants `ui-tabs`.
+
+## Scroll
+
+The strip is the track of a `ui-scroll-area`, which scrolls it on the strip axis. `overflow` menu folds the tabs that do not fit into a More menu instead. Status blocks and a time-guide strip keep scrolling, and setting the time-guide flag clears a fold at once. The frame round it is that area's own host. The frame does not scroll, so a pill's outline, a rail's, the `stripBorder` rule, the fill and the corner radius sit on it, and it clips the tabs to its corners. `frame: false`, the open style, draws none of them. Padding, gap and the sliding indicator stay on the strip and scroll with the tabs. `--tab-strip-overflow` (default `auto`) is how the strip axis overflows: `hidden` leaves the arrows and the keyboard as the only way to scroll. There is no scroll-snap: proximity snap holds a smooth scroll on a snap point, so the window jumps and the last tab stops short of the edge. A scroll from code calls `scrollTo({ behavior: 'smooth' })`. Reduced motion uses `instant`. While that scroll is in flight the pending destination is the resting offset, so a second press starts from where it will land. The first tab aligns to the start and the last to the end, which keeps the strip padding in view. A middle tab uses `scrollAlign`.
+
+`navStyle` float, the default (`default` names it too), draws the arrows as the frame's ui-scroll-area overlay arrows. The disc is translucent black in a dark theme and translucent white in a light one, over a 3px blur, so the chevron stands off the words that scroll under it. An arrow comes and goes without moving the frame, and a step or a tab brought into view lands clear of it. The arrow is sm, or xs on a sized strip or status blocks. `float-circle` is that disc. `float-rounded` and `float-square` change the corner. `float-open` draws no disc and no frost, and the chevron casts a shadow. Anything else is float-circle. `fixed` gives each arrow a track beside the frame. An idle arrow fades and shrinks out while its track closes, so the outline and fill glide, and it springs back in as the track opens. The first show lands still: motion waits until the first edges have painted. A fixed strip sets the area's `arrowsBeside`, so a box resting at its end stays there when an arrow changes the frame's size.
+
+`navigators` `auto` fades a float arrow out at a reached edge, and on a fixed strip idles the arrow whose edge cannot scroll. `always` keeps both and disables the idle one. `none` draws neither. A float strip and a fixed strip then show the thin scrollbar; otherwise the area draws no scrollbar. A press scrolls one view of the strip and lands so that only tabs that were not fully shown come in. A resize puts the active tab back instantly while the strip still rests on its last alignment. A press or another scroll leaves that alignment. The mount alignment is instant too. A later `activeIndex` change eases that tab into view.
+
+An edge that overflows fades, inside the frame's outline, so a pill's outline, a rail's and the `stripBorder` rule stay whole to the edge. It is the area's adaptive fade: none at the edge the strip rests on, and stronger as the strip scrolls away from it. The strip keeps no extra room under the fade. A strip with nothing to scroll passes the wheel on to the page, and so does a wheel across the strip's axis.
+
+Arrow keys move to the next enabled tab. Home and PageUp select the first enabled tab. End and PageDown select the last. Disabled, empty, and loading tabs are skipped. The tablist sets `aria-orientation`. The owned pane is `role="tabpanel"`. Each tab's inner button sets `ariaControlsElements` to that pane, including a tab added after mount. The pane's `ariaLabelledByElements` is the active `ui-tab-button` host, and empty when the strip is remote or collapsed. On a fixed strip the vertical arrows are centered in the column. `focus(options)` moves focus to the tab that holds the Tab stop, the selected tab, or the first enabled tab when none is selected, and takes the options a native focus() takes.
+
+On a fixed strip, previous and next are each a `ui-arrow-button` (size `xs`) in a cell. The cell carries `part="nav-start"` or `part="nav-end"`. `--tab-nav-radius` is its corner and `--tab-nav-size` its box. Set only custom properties on the cell. The tooltip names the arrow. A float strip hides those cells and the area draws the arrows: `--tab-nav-disc` tints the disc and `--tab-nav-inset` sets how far in it sits. When an arrow's edge is reached while it has focus, focus moves to the other arrow. In blocks, the outer blocks drawn whole carry `data-edge-start` and `data-edge-end` and take the rounded corners.
+
+## Indicator motion
+
+The indicator follows the active tab through MovingIndicator, which writes its offsets, its size and the room to the strip's far edge, and marks the way each move goes on data-travel-inline and data-travel-block. slide eases one edge and the size. stretch places the indicator by both edges and gives each its own clock from the stretch tokens: the edge it travels toward leads, the other starts late, catches up and lands a touch past its mark, so a long jump reaches across the tabs between and arrives squashed. On line it is the underline that reaches. A tone change (ui-ternary-state) still eases the fill. Every move time is a duration token, so under reduced motion the indicator lands at once and only the colour eases. The first show, a resize and an orientation flip land with no transition. line shares generic's geometry, so its bar sits under the active tab. An icon-only pill sets data-icon-pill and the indicator takes both axes from the measured box, unrounded (fit 'exact'). ui-ternary-state's icon plates are that tab: they do not size a circle of their own. The strip re-declares --tab-button-padding, so a host token never reaches the face.
+
+## Host dataset
+
+Always emit `tabs:change { id, previousId, collapsed }`. Host `dataset.variant` / `dataset.content` / `dataset.orientation` / `dataset.join` / `dataset.frame` mirror the strip. `rowState` passes variant, orientation, join, the time-guide flag and `sized` to each button, which reflects them on its own host. Tracker sets `data-time-guide` on this host.
+
+## Toggle and hover
+
+With `toggleActive`, a press on the open tab sends cancelable `tabs:toggle { id }` before it closes the tab. A cancelled toggle leaves the tab open and sends no `tabs:change`. ui-tracker cancels it for a block a hover opened, so that press picks the block. `tabs:hover { id }` sends once per tab the pointer comes onto. A touch is no hover, so a tap sends none.
+
+While a mouse or a pen rests on a `blocks` strip, nothing moves under it. The block that had the open size when the pointer came in keeps it (`sized`, `data-sized` on the button), a block opened meanwhile takes the open look at its resting size, and the strip does not scroll to it. When the pointer leaves, the open block takes its size and the strip brings it into view. The open size follows `data-sized`. The detached split does not: the clip and the corners beside it follow the selection at once. Other variants have no open size and do not hold.
+
+## Print
+
+Paper does not scroll, so every tab is on the page. A horizontal strip wraps its tabs inside the frame, and a strip sized by its tabs keeps its one row. Nothing is clipped to the frame. The sliding indicator and the fixed arrows stay on the screen, and the active tab carries a 2px rule of its own in `--tab-bar-color`: under it on a horizontal strip, at its start on a vertical one. It is a border, because paper drops backgrounds and shadows.
+
+## Related
+
+- `ui-scroll-area`
+- `ui-arrow-button`
+- `ui-tab-button`
+- `ui-tracker`
+- `ui-ternary-state`
+
+</i0-component-readme>

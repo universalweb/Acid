@@ -1,0 +1,67 @@
+:host {
+	display: block;
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+/* A nested group steps in by --nav-group-indent. */
+ui-nav-group {
+	padding-inline-start: var(--nav-group-indent, 0.55rem);
+}
+/* The heading starts where the link words do, past the link's own inline padding. */
+.nav-group-heading {
+	padding-inline: var(--nav-link-padding-inline, 0.75rem);
+}
+/*
+ * Guides. With guides on, every row of an open level steps in by
+ * --nav-guide-indent, and the level's guide runs down that room, centred
+ * under the icon of the group that holds it: the trigger's start padding
+ * (0.15rem, ui-collapsible's) and half the icon. In a rail the room and the
+ * line ease out with the fold, so a slim rail shows neither.
+ *
+ * Each level reads its own colour: --nav-guide-color-1 under a top group,
+ * through --nav-guide-color-6, and --nav-guide-color past that and for any
+ * level left unset. The level that holds the active link is lit in
+ * --nav-guide-active-color. Set them on the rail or any ancestor.
+ */
+.nav-group-items[data-guides] {
+	position: relative;
+	padding-inline-start: calc(var(--nav-guide-indent, 1.05rem) * (1 - var(--nav-fold, 0)));
+	--nav-guide-base: var(--nav-guide-color, color-mix(in oklab, var(--text-main) 14%, transparent));
+	--nav-guide-level: var(--nav-guide-base);
+}
+.nav-group-items[data-guides] ui-nav-group {
+	padding-inline-start: 0;
+}
+.nav-group-items[data-guides]::before {
+	content: '';
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: calc(0.15rem + (var(--nav-icon-size, 1rem) - var(--nav-guide-width, 1px)) / 2);
+	inline-size: var(--nav-guide-width, 1px);
+	border-radius: var(--nav-guide-width, 1px);
+	background: var(--nav-guide-level);
+	opacity: calc(1 - var(--nav-fold, 0));
+	pointer-events: none;
+	transition: background-color var(--duration-base) var(--ease-out);
+}
+.nav-group-items[data-guides][data-depth='0'] {
+	--nav-guide-level: var(--nav-guide-color-1, var(--nav-guide-base));
+}
+.nav-group-items[data-guides][data-depth='1'] {
+	--nav-guide-level: var(--nav-guide-color-2, var(--nav-guide-base));
+}
+.nav-group-items[data-guides][data-depth='2'] {
+	--nav-guide-level: var(--nav-guide-color-3, var(--nav-guide-base));
+}
+.nav-group-items[data-guides][data-depth='3'] {
+	--nav-guide-level: var(--nav-guide-color-4, var(--nav-guide-base));
+}
+.nav-group-items[data-guides][data-depth='4'] {
+	--nav-guide-level: var(--nav-guide-color-5, var(--nav-guide-base));
+}
+.nav-group-items[data-guides][data-depth='5'] {
+	--nav-guide-level: var(--nav-guide-color-6, var(--nav-guide-base));
+}
+.nav-group-items[data-guides][data-guide-active] {
+	--nav-guide-level: var(--nav-guide-active-color, color-mix(in oklab, var(--cyan, var(--teal)) 65%, transparent));
+}

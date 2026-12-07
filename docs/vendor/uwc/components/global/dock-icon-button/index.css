@@ -1,0 +1,31 @@
+:host {
+	/*
+	 * Toolbar dim/brighten: rest is --icon-color (dulled) and hover raises it.
+	 * The active item wears the mark's accent. Colour inherits into the inner
+	 * ui-icon (currentColor). The glyph eases between colours, grows a touch
+	 * under the pointer and settles back on the stretch curve, and dips on a
+	 * press. Every change runs on the compositor.
+	 */
+	color: var(--icon-color);
+	transition:
+		color var(--duration-fast) var(--ease-out),
+		scale var(--duration-base) var(--ease-stretch-settle);
+	/* App-bar plate kill — same four tokens. No hover wash, no MD3 press
+	   plate/ripple. The dock's sliding active-bar is the selected mark. */
+	--ui-button-hover-opacity: 0;
+	--ui-button-pressed-opacity: 0;
+	--ui-button-ripple-opacity: 0;
+	--button-icon-hover-bg: transparent;
+	/* No button glass either: over the frosted dock its blur reads as a plate behind the glyph. */
+	--button-glass-filter: none;
+}
+:host(:hover) {
+	color: var(--icon-color-hover);
+	scale: 1.08;
+}
+:host(:active) {
+	scale: var(--press-scale, 0.96);
+}
+:host([data-active]) {
+	color: var(--dock-icon-active-color, var(--cyan, var(--teal)));
+}

@@ -1,0 +1,442 @@
+/* ── Structural tokens ────────────────────────────────
+   Theme-independent scale + chrome geometry.
+   Palette, fonts, color-scheme, and component skins live in
+   components/global/theme-select/themes/*.css (theme-manager DEFAULT_THEME = dark).
+   --background-body and --text-main are the exception: a dark floor so
+   render-blocking body rules in index.css cannot compute to the
+   initial value (transparent → UA white) before the theme sheet
+   exists. Themes override these; they are not a second palette.
+   The chart series slots are the other exception: their dark steps are
+   shared by every dark theme, and themes/light.css re-steps them. */
+:root {
+	/* Dark floor: the default theme's two values. index.css paints body from
+	   these before theme-manager injects the chosen sheet. */
+	--background-body: oklch(0.145 0 0);
+	--text-main: oklch(0.88 0.012 250);
+	--text-inverse: #0b0d14;
+	/* ── Scrollbar width (the thumb colour lives on the active theme) ─
+	   The reset module (core/styles/modules/reset.css) applies these with
+	   scrollbar-width and scrollbar-color in every root. */
+	--scrollbar-track: transparent;
+	--scrollbar-width: thin;
+	/* ── Chrome geometry ─────────────────────────────── */
+	--rail-width: 3.25rem;
+	--sidebar-rail-width: 18.75rem;
+	--sidebar-rail-slim: var(--rail-width);
+	/* Vertical space the floating mobile bottom dock occupies, measured from the
+	   viewport's block-end edge to the dock's top: WCAG hit target (44px floor,
+	   rem-scaling above it) + rail/host padding + hairline + the dock's own
+	   bottom offset (safe-area aware). Pages add this as block-end clearance so
+	   content can scroll past the dock. */
+	/*
+	 * Physical WCAG tap floor. 44px is finger size, not type size — a bare
+	 * 2.75rem is 44px only at a 16px root. This app's html is
+	 * clamp(1rem, 1.3vw, 1.125rem), whose floor is the browser's default size,
+	 * so a reader who set it below 16px gets a smaller rem.
+	 * max() keeps the physical minimum and still grows with user font scaling.
+	 */
+	--hit-minimum: max(2.75rem, 44px);
+	/* Close-control tap floor. Override on a host (`ui-sidebar`,
+	   `ui-close-button`) without piercing the shadow. Glyph size is
+	   `--close-size` on the component, not this token. */
+	--close-hit-minimum: var(--hit-minimum);
+	--dock-height: calc(var(--hit-minimum) + var(--space-2) * 4 + 2px + max(var(--space-3), env(safe-area-inset-bottom, 0px)));
+	/*
+	 * The seat of a control pinned to a corner of the view (ui-floating-button,
+	 * ui-speed-dial): one step in from each edge, past the device's safe area
+	 * (a notch, the home indicator). The safe area is 0 unless the page sets
+	 * viewport-fit=cover. The inline pair reads the left and right insets of a
+	 * left-to-right page. An app whose bar or dock sits on that edge sets the
+	 * seat on that side to clear it.
+	 */
+	--floating-inset: var(--space-7);
+	--floating-inset-block-start: calc(var(--floating-inset) + env(safe-area-inset-top, 0px));
+	--floating-inset-block-end: calc(var(--floating-inset) + env(safe-area-inset-bottom, 0px));
+	--floating-inset-inline-start: calc(var(--floating-inset) + env(safe-area-inset-left, 0px));
+	--floating-inset-inline-end: calc(var(--floating-inset) + env(safe-area-inset-right, 0px));
+	/*
+	 * Top bar. Height is the row floor. Padding and the border are inside the
+	 * min box (--top-bar-block-size), counted once on each edge, so a themed
+	 * pad or a thicker border grows that floor and the bar may still grow
+	 * past it. The resting offset is the gap plus that box. Clearance keeps
+	 * the breathing room shells already use. The live name is the offset
+	 * while the bar floats and the block size while it is docked — one name,
+	 * one meaning.
+	 */
+	--top-bar-gap: 1rem;
+	--top-bar-radius: 0.875rem;
+	--top-bar-height: var(--hit-minimum);
+	--top-bar-padding-block: 0.3125rem; /* 5px — a 56px bar over the 44px floor */
+	--top-bar-border-width: 1px;
+	--top-bar-block-size: calc(var(--top-bar-height) + (2 * var(--top-bar-padding-block)) + (2 * var(--top-bar-border-width)));
+	--top-bar-offset: calc(var(--top-bar-gap) + var(--top-bar-block-size));
+	--top-bar-offset-live: var(--top-bar-offset);
+	--status-bar-height: 2.5rem;
+	--top-bar-clearance: calc(var(--top-bar-offset) + var(--space-4));
+	--bottom-bar-clearance: calc(var(--status-bar-height) + var(--space-4));
+	/* Page content inset — chrome clearance is owned by app.css `.shell-scroll`.
+	   Pages share these defaults; override on a page host for layout-specific
+	   spacing (e.g. swap centers in the view and tweaks block-start). Do NOT
+	   re-encode top-bar height here — that double-stacks clearance. */
+	--page-padding-inline: var(--space-5);
+	--page-padding-block-start: var(--space-5);
+	--page-padding-block-end: var(--space-12);
+	/* ── Fields (form-field object scope; themes retint) ──
+	   Structural gap stays on the --space scale; colour hooks
+	   are theme-overridable fallbacks (not every theme sets them). */
+	--field-gap: var(--space-2);
+	--field-label-color: var(--text-muted);
+	--field-accent: var(--cyan, var(--teal));
+	/* ── Select (customizable base-select picker; themes retint) ──
+	   Hooks for the Chrome-135+ <select> picker popup + options. Where
+	   appearance:base-select is unsupported (FF/Safari) these go unused —
+	   the native popup shows instead — so they cost nothing on the degrade
+	   path. A bare <select> needs no author markup; the UA synthesizes the
+	   button + chevron and these tokens theme the synthesized parts. */
+	--select-picker-bg: var(--popup-bg);
+	--select-picker-border: var(--popup-border);
+	--select-picker-shadow: var(--popup-shadow);
+	--select-picker-radius: var(--radius-md);
+	--select-picker-padding: var(--space-2, 0.25rem);
+	--select-option-gap: var(--space-2, 0.25rem);
+	--select-option-radius: var(--radius-sm, 0.25rem);
+	--select-option-color: var(--popup-text, var(--text-main));
+	--select-option-hover-bg: color-mix(in oklab, var(--teal) 14%, transparent);
+	--select-option-checked-color: var(--cyan, var(--teal));
+	--select-chevron-color: var(--text-muted);
+	/* ── Icon font stack (not every theme sets this) ── */
+	--font-icon: 'JetBrainsMonoNL NF', 'JetBrainsMono NFP', 'Sora', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+	/* ── Spacing scale (structural, rem) ─────────────────
+	   rem (not px) so every gap scales with the fluid root
+	   (html font-size: clamp(1rem,1.3vw,1.125rem)) AND with a
+	   user's browser font-size preference — adaptive layout
+	   + accessibility. px-equivalents at the 16px reference
+	   shown inline. */
+	--space-0: 0;
+	--space-1: 0.125rem; /* 2px */
+	--space-2: 0.25rem; /* 4px */
+	--space-3: 0.5rem; /* 8px */
+	--space-4: 0.75rem; /* 12px */
+	--space-5: 1rem; /* 16px */
+	--space-6: 1.25rem; /* 20px */
+	--space-7: 1.5rem; /* 24px */
+	--space-8: 2rem; /* 32px */
+	--space-9: 2.5rem; /* 40px */
+	--space-10: 3rem; /* 48px */
+	--space-11: 3.5rem; /* 56px */
+	--space-12: 4rem; /* 64px */
+	/* ── Component anatomy (structural) — the spacing standard ──
+	   Role tokens a component reads instead of picking its own
+	   --space step, so every block, header, row and control sizes
+	   alike. Roles, the gap map and the rules live in
+	   components/core/styles/spacing.md. Values follow the 16px reference:
+	   an alert at 1rem by 0.75rem, a menu item 2rem tall, an input 2.25rem tall.
+	   A fallback written beside one of these must equal its value
+	   (pinned by styles/tests/spaceFallback.test.js). */
+	--surface-padding-block: var(--space-4); /* 12px — bordered block body */
+	--surface-padding-inline: var(--space-5); /* 16px — every region of a bordered block */
+	--surface-header-padding-block: var(--space-3); /* 8px — block header / disclosure summary */
+	--surface-header-min-block-size: 2.5rem; /* 40px — header floor, so a stack of blocks stays even */
+	--well-padding-block: var(--space-3); /* 8px — inset area inside a body: console output, JSON, code */
+	--well-padding-inline: var(--space-4); /* 12px */
+	--row-padding-block: var(--space-2); /* 4px — interactive list row */
+	--row-padding-inline: var(--space-3); /* 8px */
+	--row-min-block-size: 2rem; /* 32px — interactive row floor */
+	--row-active-fill: color-mix(in oklch, var(--cyan, currentColor) 12%, transparent); /* selected interactive row */
+	--strip-fill: color-mix(in oklab, var(--text-main) 4%, transparent); /* a bar a shade apart from its block: a card's status strip, a composer's top toolbar; it frosts with --strip-glass-filter */
+	--strip-rule: color-mix(in oklab, var(--text-main) 8%, transparent); /* the hairline between a strip and the body */
+	--control-size-xs: 1.375rem; /* 22px — the xs text control menu and the framework button already use */
+	--control-size-sm: 2rem; /* 32px — compact field / text trigger */
+	--control-size-md: 2.25rem; /* 36px — default field / text trigger */
+	--control-size-lg: 2.5rem; /* 40px */
+	/* ── Type scale (structural) ─────────────────────── */
+	--text-2xs: 0.625rem;
+	--text-xs: 0.6875rem;
+	--text-sm: 0.75rem;
+	--text-base: 0.8125rem;
+	--text-md: 0.875rem;
+	--text-lg: 1rem;
+	--text-xl: 1.125rem;
+	--text-2xl: 1.375rem;
+	--text-3xl: 1.75rem;
+	--text-4xl: 2.25rem;
+	--text-5xl: 3rem;
+	--leading-tight: 1.2;
+	--leading-normal: 1.45;
+	--leading-loose: 1.6;
+	/* Long-form column. ch tracks the zero of the face in use. */
+	--measure: 65ch;
+	/* Large display steps only. Body and bare headings stay at normal. */
+	--tracking-display: -0.02em;
+	--tracking-wide: 0.06em;
+	--tracking-wider: 0.12em;
+	/* ── Font weight (structural) ────────────────────── */
+	--weight-normal: 400;
+	--weight-medium: 500;
+	--weight-semibold: 600;
+	--weight-bold: 700;
+	--text-display-weight: 800;
+	/* ── Radius scale (rem; themeable lg/xl, keep aliases) ─
+	   rem so corners scale with the adaptive UI. Themes may
+	   still override --radius-lg in px for a fixed corner
+	   identity (dark 8 / midnight 16). px-equiv at 16px ref. */
+	--radius-xs: 0.125rem; /* 2px */
+	--radius-sm: 0.25rem; /* 4px */
+	--radius-md: 0.375rem; /* 6px */
+	--radius-lg: 0.625rem; /* 10px */
+	--radius-xl: 1rem; /* 16px */
+	--radius-pill: 999px;
+	/* ── Elevation scale (themeable — dark themes override) ── */
+	--shadow-0: none;
+	--shadow-1: 0 1px 2px rgb(0 0 0 / 0.08);
+	--shadow-2: 0 2px 4px rgb(0 0 0 / 0.10), 0 1px 2px rgb(0 0 0 / 0.06);
+	--shadow-3: 0 4px 8px rgb(0 0 0 / 0.12), 0 2px 4px rgb(0 0 0 / 0.08);
+	--shadow-4: 0 8px 16px rgb(0 0 0 / 0.14), 0 4px 8px rgb(0 0 0 / 0.10);
+	--shadow-5: 0 16px 32px rgb(0 0 0 / 0.18), 0 8px 16px rgb(0 0 0 / 0.12);
+	/* Soft modern drops (layered ambient + contact) */
+	--shadow-soft-sm:
+		0 1px 2px rgb(0 0 0 / 0.04),
+		0 2px 8px rgb(0 0 0 / 0.06);
+	--shadow-soft-md:
+		0 2px 4px rgb(0 0 0 / 0.04),
+		0 8px 24px rgb(0 0 0 / 0.08);
+	--shadow-soft-lg:
+		0 4px 8px rgb(0 0 0 / 0.05),
+		0 16px 40px rgb(0 0 0 / 0.12);
+	/* Floating / popup depth */
+	--shadow-float:
+		0 8px 16px -4px rgb(0 0 0 / 0.12),
+		0 20px 48px -8px rgb(0 0 0 / 0.18);
+	--shadow-popup:
+		0 0 0 1px rgb(0 0 0 / 0.04),
+		0 12px 32px rgb(0 0 0 / 0.16),
+		0 4px 8px rgb(0 0 0 / 0.06);
+	/* Directional edge lifts */
+	--shadow-up: 0 -6px 16px -4px rgb(0 0 0 / 0.12);
+	--shadow-down: 0 6px 16px -4px rgb(0 0 0 / 0.12);
+	--shadow-left: -6px 0 16px -4px rgb(0 0 0 / 0.12);
+	--shadow-right: 6px 0 16px -4px rgb(0 0 0 / 0.12);
+	/* Inset wells */
+	--shadow-inset-sm: inset 0 1px 2px rgb(0 0 0 / 0.08);
+	--shadow-inset-md: inset 0 2px 6px rgb(0 0 0 / 0.12);
+	/* Focus / glow rings (pair with theme accent) */
+	--shadow-ring:
+		0 0 0 2px var(--background-body, #fff),
+		0 0 0 4px var(--focus-ring-color, var(--teal, #2dd4bf));
+	--shadow-glow-sm: 0 0 12px color-mix(in oklab, var(--teal, #2dd4bf) 35%, transparent);
+	--shadow-glow-md: 0 0 24px color-mix(in oklab, var(--teal, #2dd4bf) 40%, transparent);
+	/* Text shadows */
+	--text-shadow-0: none;
+	--text-shadow-sm: 0 1px 1px rgb(0 0 0 / 0.18);
+	--text-shadow-md: 0 1px 2px rgb(0 0 0 / 0.22), 0 2px 8px rgb(0 0 0 / 0.12);
+	--text-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.28), 0 6px 16px rgb(0 0 0 / 0.16);
+	--text-shadow-soft: 0 1px 12px rgb(0 0 0 / 0.2);
+	--text-shadow-outline:
+		0 0 1px rgb(0 0 0 / 0.55),
+		0 1px 2px rgb(0 0 0 / 0.35);
+	--text-shadow-glow: 0 0 12px color-mix(in oklab, var(--teal, #2dd4bf) 55%, transparent);
+	/* A dark pixel under light words on a fill or a picture. Words on a light ground take none. */
+	--text-shadow-legible: 0 1px 0 light-dark(transparent, oklch(0 0 0 / 0.62));
+	/* Legible, tighter and darker: a hairline halo round the words and a deeper pixel under them, for small words on a busy picture (the Metro hub's pivots). */
+	--text-shadow-crisp: 0 0 1px light-dark(transparent, oklch(0 0 0 / 0.55)), 0 1px 0 light-dark(transparent, oklch(0 0 0 / 0.8));
+	/* ── z-index scale (structural) ────────────────────
+	   Canonical doc: components/core/styles/z-index.md
+	   Global / overlay layers MUST use these tokens — never invent bare
+	   integers for fixed/sticky chrome. Local stacking inside a single
+	   component (badge over avatar, chart tip over series) may use 1–9.
+	   Order low → high:
+	     base → raised → sticky-local → dock → floating-button → dropdown → sticky
+	     → floating → modal → popover → tooltip → toast → max
+	   Notes:
+	   - Native `popover` / top-layer UI skips z-index (above everything).
+	   - `--z-index-sticky-local` = sticky INSIDE a scrollport (section heads, table
+	     thead). Keep it in the 1–9 local band so it cannot paint over sibling
+	     columns (nav rails) or app chrome. Parent scroller should use
+	     `isolation: isolate` when it coexists with a side rail.
+	   - `--z-index-sticky` = viewport-fixed/sticky APP chrome only (app-bar).
+	   - FAB sits BELOW app sticky chrome so a fixed dial never covers it.
+	   - `--z-index-floating` is for in-tree fixed morph overlays (panel/drawer/
+	     expandable-card) that are NOT top-layer popovers. */
+	--z-index-base: 0;
+	--z-index-raised: 10;
+	--z-index-sticky-local: 5;
+	--z-index-dock: 100;
+	--z-index-floating-button: 200;
+	--z-index-dropdown: 1000;
+	--z-index-sticky: 1100;
+	--z-index-floating: 1200;
+	--z-index-modal: 1300;
+	--z-index-popover: 1400;
+	--z-index-tooltip: 1500;
+	--z-index-toast: 1600;
+	--z-index-max: 10000;
+	/*
+	 * Shared overlay scrim. One fill for every backdrop. Dark themes already
+	 * sit near rgb(4 6 12), so this 50% mix plus --backdrop-blur is the veil;
+	 * a light page reads it as a mid dim. Owners override the token
+	 * (a stronger lightbox, a themed block-ui veil). --backdrop-z stays auto:
+	 * the layer does not join the ladder above.
+	 */
+	--backdrop-color: color-mix(in oklab, rgb(4 6 12) 50%, transparent);
+	--backdrop-blur: 6px;
+	--backdrop-duration: var(--duration-base, 0.3s);
+	--backdrop-ease: var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	--backdrop-z: auto;
+	/* ── Transition scale (structural) ─────────────────
+	   One clock with the motion tokens in animations.css.
+	   Reduced motion collapses --duration-*, and these follow.
+	   Fallbacks cover a root that drops the animation sheet. */
+	--transition-fast: var(--duration-instant, 0.1s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	--transition-base: var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	--transition-slow: var(--duration-base, 0.3s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	/* ── Border width (structural) ───────────────────── */
+	--border-width: 1px;
+	--border-width-thick: 2px;
+	/* ── Chrome headers + control labels ───────────────
+	   One transform for panel / dialog / fieldset / window-bar
+	   titles, ui-text display/h1–h5/overline, framework buttons, tabs,
+	   table header cells, and detail-list labels.
+	   Override a strip with --tab-button-text-transform. Panel chrome
+	   keeps wider tracking. Overline tracking is wider than a title. */
+	--text-header-transform: uppercase;
+	--text-header-tracking: 0.04em;
+	--text-overline-tracking: 0.16em;
+	--panel-header-text-transform: var(--text-header-transform);
+	--panel-header-letter-spacing: 0.12em;
+	--ui-button-text-transform: var(--text-header-transform);
+	--ui-button-letter-spacing: var(--text-header-tracking);
+	/* Bare h1–h6 keep the case they were written in. An app that wants
+	   its titles to match the chrome sets these to the two header tokens. */
+	--heading-text-transform: none;
+	--heading-letter-spacing: normal;
+	/* ── Dialog body inset ─────────────────────────────
+	   Slotted content padding. The modal reads it through
+	   --modal-body-padding-*, left unset here so one modal can
+	   change either: a value set here resolves at the root and
+	   hides that modal's own --dialog-content-padding. Full-bleed
+	   hosts (settings tabs) zero --modal-body-padding-* so their
+	   own chrome can run edge-to-edge under the window bar. */
+	--dialog-content-padding: var(--space-5);
+	/* ── Popup glass recipe (structural) ───────────────
+	   ONE alpha + ONE blur radius. Themes supply only
+	   --popup-glass-color (every theme defines it; no
+	   competing :root default here — that would race the
+	   theme sheet). Flip alpha or blur here.
+	   --popup-glass-alpha IS THE FILL'S OPACITY, NOT ITS
+	   TRANSPARENCY. 0.75 = a 75% tint over a 25%
+	   see-through surface — nearly solid, by design.
+	   Read it the other way and the glass inverts: a9603a6c
+	   set 0.9 on the stated assumption that "10%
+	   transparency" meant 90% OPAQUE, and bbcc4e57 then
+	   had to raise the blur 3px -> 12px because "3px barely
+	   frosts that 10% ... the surface reads solid". The
+	   blur was never the problem; it was compensating for
+	   an inverted alpha. Do not raise the blur to rescue
+	   an alpha that looks too solid (or too thin). The two
+	   values do not compensate for each other.
+	   0.10 -> 0.75 is a deliberate raise of FILL, matching
+	   the tooltip's --tooltip-glass-alpha. 75% fill / 25%
+	   see-through. Blur stays at 6px — a heavier tint does
+	   not need a heavier frost, and a lighter one did not
+	   either. The frost is the blur alone. Saturation is
+	   not part of it. */
+	--popup-glass-alpha: 0.90;
+	--popup-glass-blur-radius: 6px;
+	--popup-glass-bg: color-mix(in oklab, var(--popup-glass-color) calc(var(--popup-glass-alpha) * 100%), transparent);
+	--popup-glass-blur: blur(var(--popup-glass-blur-radius));
+	--popup-light-glass-bg: oklch(1 0 0 / 0.2);
+	/* Header glass: a bar that content scrolls under (an expanded card's head).
+	   The popup glass colour and frost with a lighter fill, so the content
+	   passing under the bar shows through it. */
+	--header-glass-alpha: 0.6;
+	--header-glass-bg: color-mix(in oklab, var(--popup-glass-color) calc(var(--header-glass-alpha) * 100%), transparent);
+	/* Field glass: the veil under a see-through field (a text field, a text
+	   area, a select face) that sits on the page's own content. The popup
+	   glass colour at --field-glass-alpha under the popup frost, so a
+	   picture, a gradient or a pattern behind a field stays behind its
+	   words. A little white per state lifts the field off the veil: 4% at
+	   rest, 6% under a pointer, 7% with focus, 2% read-only. Fields read
+	   these as the fallback of --input-bg and its states, so a theme that
+	   sets --input-bg (light paints its fields white) keeps its own. A
+	   darker veil is a higher alpha, never a heavier blur. */
+	--field-glass-alpha: 0.7;
+	--field-glass-fill: calc(var(--field-glass-alpha) * 100%);
+	--field-glass-bg: color-mix(in oklab, color-mix(in oklab, var(--popup-glass-color), white 4%) var(--field-glass-fill), transparent);
+	--field-glass-bg-hover: color-mix(in oklab, color-mix(in oklab, var(--popup-glass-color), white 6%) var(--field-glass-fill), transparent);
+	--field-glass-bg-focus: color-mix(in oklab, color-mix(in oklab, var(--popup-glass-color), white 7%) var(--field-glass-fill), transparent);
+	--field-glass-bg-readonly: color-mix(in oklab, color-mix(in oklab, var(--popup-glass-color), white 2%) var(--field-glass-fill), transparent);
+	/* Window bar glass: the fill and hairline of a window's own bars, which
+	   its content scrolls under: ui-window-title-bar and ui-modal's footer
+	   bar. The frost is --popup-glass-blur. */
+	--window-bar-bg: color-mix(in oklab, var(--popup-bg) 72%, transparent);
+	--window-bar-rule: color-mix(in oklab, var(--popup-border, var(--teal)) 26%, transparent);
+	/* Slight glass: the small blur a see-through face puts on what shows
+	   through it, with no tint of its own. A button face, a badge, the
+	   translucent ui-table frame, a slider's rail and a strip on --strip-fill
+	   read it, each through its own hook; none turns one off. */
+	--slight-glass-filter: blur(3px);
+	--button-glass-filter: var(--slight-glass-filter);
+	--badge-glass-filter: var(--slight-glass-filter);
+	--table-glass-filter: var(--slight-glass-filter);
+	--slider-glass-filter: var(--slight-glass-filter);
+	--strip-glass-filter: var(--slight-glass-filter);
+	/* ── Chart series palette (dark steps) ──────────────────
+	   Categorical slots in a fixed order: violet, emerald, amber, sky, rose,
+	   blue, lime, magenta. A series keeps its slot; a ninth series folds into
+	   Other. One lightness per mode keeps the series ink at 4.5:1 or more on
+	   every fill. Validated on every dark theme's surface: lightness band,
+	   chroma floor, adjacent CVD ΔE 10.1, normal-vision ΔE 21.3, 3:1 on the
+	   surface, and the first three slots on all pairs. Detail:
+	   docs/library/styles/chart-palette.md */
+	--chart-series-1: oklch(0.655 0.19 293);
+	--chart-series-2: oklch(0.655 0.139 162);
+	--chart-series-3: oklch(0.655 0.143 64);
+	--chart-series-4: oklch(0.655 0.129 232);
+	--chart-series-5: oklch(0.655 0.19 358);
+	--chart-series-6: oklch(0.655 0.177 262);
+	--chart-series-7: oklch(0.655 0.166 128);
+	--chart-series-8: oklch(0.655 0.19 328);
+	/* ── Metro hues (dark steps) ─────────────────────────────
+	   Metro's thirteen hues, apart from the chart series. Each sits at the
+	   lightness where its hue is most vivid, with the most chroma sRGB holds
+	   there less a hair, so yellows run bright and blues deep. The dark ink
+	   reads on each at 5:1 or more, each reads 5:1 or more on the panel, and
+	   no two sit closer than oklab ΔE 9. Detail: docs/library/styles/palette.md */
+	--metro-violet: oklch(0.645 0.199 290);
+	--metro-emerald: oklch(0.71 0.156 160);
+	--metro-amber: oklch(0.79 0.148 62);
+	--metro-sky: oklch(0.75 0.148 232);
+	--metro-rose: oklch(0.67 0.218 10);
+	--metro-blue: oklch(0.645 0.184 262);
+	--metro-lime: oklch(0.85 0.216 128);
+	--metro-magenta: oklch(0.68 0.25 335);
+	--metro-coral: oklch(0.72 0.173 38);
+	--metro-teal: oklch(0.8 0.133 192);
+	--metro-gold: oklch(0.87 0.175 100);
+	--metro-orchid: oklch(0.68 0.23 312);
+	--metro-green: oklch(0.77 0.21 146);
+	/* The light line inside a picture tile's rim (data-art-edge, effects.css).
+	   A picture's ground is dark in every theme, so one step serves them all. */
+	--metro-art-line: oklch(1 0 0 / 0.1);
+	/* How much of the lit tile's hue the metro ring's rim takes, against the
+	   accent: 0% draws the accent, 100% the hue (core/metro/metro.css). */
+	--metro-ring-hue: 0%;
+	/* ── Picture-ground tones ──────────────────────────
+	   The status tones a box reads where its ground stays dark in every
+	   theme (data-picture-ground, effects.css). A dark theme's own tones
+	   already read on a dark ground, so they pass through here, and
+	   themes/light.css re-steps them, since its tones are made for paper. */
+	--picture-success: var(--color-success);
+	--picture-warning: var(--color-warning);
+	--picture-danger: var(--color-danger);
+	--picture-info: var(--color-info);
+}
+/* One tap floor for every control size, together. A fine pointer keeps the scale. */
+@media (pointer: coarse) {
+	:root {
+		--control-size-xs: max(1.375rem, var(--hit-minimum));
+		--control-size-sm: max(2rem, var(--hit-minimum));
+		--control-size-md: max(2.25rem, var(--hit-minimum));
+		--control-size-lg: max(2.5rem, var(--hit-minimum));
+	}
+}

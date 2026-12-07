@@ -1,0 +1,200 @@
+/*
+ * The host and its row are subgrids of the table's grid, so a label or a value
+ * takes its column's track whichever row it is in. Rows are ruled above with a
+ * hairline; the first one under the head takes the strong rule. The rows are
+ * counted by type, since the table's row pill (a span) sits among them.
+ */
+:host {
+	display: grid;
+	grid-template-columns: subgrid;
+	grid-column: 1 / -1;
+}
+.comparison-row {
+	border-block-start: 1px solid var(--comparison-rule, color-mix(in oklab, var(--text-main) 8%, transparent));
+}
+.comparison-row[data-kind='head'] {
+	border-block-start: 0;
+}
+:host(:nth-of-type(2)) .comparison-row {
+	border-block-start-color: var(--comparison-rule-strong, color-mix(in oklab, var(--text-main) 18%, transparent));
+}
+:host(:last-of-type) .comparison-row:not([data-kind='head']) {
+	border-block-end: 1px solid var(--comparison-rule, color-mix(in oklab, var(--text-main) 8%, transparent));
+}
+.comparison-label,
+.comparison-cell[data-kind]:not([data-kind='head']),
+.comparison-head {
+	min-inline-size: 0;
+	padding-block: var(--comparison-cell-padding-block, var(--surface-padding-block));
+	padding-inline: var(--comparison-cell-padding-inline, var(--surface-padding-inline));
+}
+.comparison-label-text {
+	font-size: var(--text-sm);
+	font-weight: 550;
+	color: var(--text-main);
+	overflow-wrap: anywhere;
+}
+.comparison-label-caption {
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+	text-wrap: pretty;
+}
+/* The label column's head and a group's heading are structure, not data: a quiet overline in the muted ink. */
+.comparison-row:is([data-kind='head'], [data-kind='group']) .comparison-label-text {
+	font-size: var(--text-2xs);
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+/*
+ * A group's heading is an overline over its rows: it spans the row with extra
+ * room above and little below, so it hangs off the rows it names rather than
+ * the ones before it. The bands under it carry the featured column through.
+ */
+.comparison-row[data-kind='group'] > .comparison-label {
+	position: relative;
+	z-index: 1;
+	grid-column: 1 / -1;
+	grid-row: 1;
+	padding-block:
+		calc(var(--comparison-cell-padding-block, var(--surface-padding-block)) * 2)
+		calc(var(--comparison-cell-padding-block, var(--surface-padding-block)) * 0.5);
+}
+.comparison-row[data-kind='group'] > .comparison-cell {
+	grid-row: 1;
+}
+/*
+ * A cell paints the featured column's tint on a layer of its own and moves it
+ * by opacity, so the fade runs on the compositor. The tint comes in on the
+ * leading clock of the stretch motion and the column it leaves fades on the
+ * trailing one, so a new featured column lights before the old one lets go.
+ * Both are duration tokens: reduced motion lands at once.
+ */
+.comparison-cell {
+	position: relative;
+	isolation: isolate;
+	min-inline-size: 0;
+	text-align: center;
+}
+.comparison-cell::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background-color: color-mix(in oklab, var(--tone-fill, var(--cyan)) 7%, transparent);
+	opacity: 0;
+	transition: opacity var(--stretch-trail);
+}
+.comparison-cell[data-featured]::before {
+	opacity: 1;
+	transition: opacity var(--stretch-lead);
+}
+/* The head reads as the chosen one: a deeper fill, rounded into the column, and a cap of the tone along its top. */
+.comparison-cell[data-kind='head'] {
+	border-start-start-radius: var(--radius-md);
+	border-start-end-radius: var(--radius-md);
+}
+.comparison-cell[data-kind='head']::before {
+	background-color: color-mix(in oklab, var(--tone-fill, var(--cyan)) 13%, transparent);
+}
+/*
+ * The cap is a bar that grows out from the head's centre on the leading clock
+ * and shrinks back on the trailing one: a scale, so it moves on the compositor.
+ */
+.comparison-cell[data-kind='head']::after {
+	content: '';
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: var(--space-3);
+	block-size: 0.125rem;
+	border-end-start-radius: var(--radius-sm);
+	border-end-end-radius: var(--radius-sm);
+	background-color: var(--tone-fill, var(--cyan));
+	scale: 0 1;
+	transition: scale var(--stretch-trail);
+}
+.comparison-cell[data-kind='head'][data-featured]::after {
+	scale: 1 1;
+	transition: scale var(--stretch-lead);
+}
+/* A hairline runs between the options, under the head; the label column has none. */
+.comparison-cell:not([data-kind='head']) + .comparison-cell {
+	border-inline-start: 1px solid var(--comparison-column-rule, color-mix(in oklab, var(--text-main) 6%, transparent));
+}
+.comparison-head {
+	block-size: 100%;
+	justify-content: end;
+}
+.comparison-head-label {
+	font-size: var(--text-sm);
+	font-weight: 650;
+	color: var(--text-main);
+	overflow-wrap: anywhere;
+	transition: color var(--stretch-lead);
+}
+/* The featured head's name takes the tone's ink, the muted caption stays as it is. */
+.comparison-cell[data-featured] .comparison-head-label {
+	color: color-mix(in oklab, var(--tone-fill, var(--cyan)) 60%, var(--text-main));
+}
+.comparison-head-caption {
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+	text-wrap: balance;
+}
+/*
+ * The whole head is the press surface: it takes the cell's shape, a wash under
+ * the pointer and a small gather on press, so the choice is felt before the
+ * column lights.
+ */
+.comparison-pick {
+	inline-size: 100%;
+	margin: 0;
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: normal;
+	text-align: center;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		scale var(--duration-fast) var(--ease-out);
+}
+.comparison-pick:hover {
+	background-color: var(--hover-fill);
+}
+.comparison-pick:active {
+	scale: 0.97;
+}
+.comparison-value {
+	padding-block: 0.125rem;
+	padding-inline: var(--space-3);
+	border-radius: var(--radius-sm);
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-main);
+	overflow-wrap: anywhere;
+	transition: background-color var(--stretch-lead);
+}
+/* The best value in a row is semibold on a quiet pill of the tone, a little deeper where it meets the featured column. */
+.comparison-cell[data-best] .comparison-value {
+	font-weight: 650;
+	background-color: color-mix(in oklab, var(--tone-fill, var(--cyan)) 12%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+}
+.comparison-cell[data-best][data-featured] .comparison-value {
+	background-color: color-mix(in oklab, var(--tone-fill, var(--cyan)) 22%, transparent);
+}
+.comparison-cell[data-kind='yes'] .comparison-mark {
+	color: var(--tone-fill, var(--cyan));
+}
+.comparison-cell[data-kind='no'] .comparison-mark,
+.comparison-none {
+	color: var(--text-muted);
+	opacity: 0.6;
+}
+/* The duration tokens already collapse under reduced motion; this makes the stop explicit for the moves above. */

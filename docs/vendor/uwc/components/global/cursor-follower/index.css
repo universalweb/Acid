@@ -1,0 +1,154 @@
+/*
+ * The follower is a decoration and takes no box, so it is never a flex item
+ * in the layout it sits in.
+ */
+:host {
+	/* The script reads it too, to keep the label clear of a grown ring. */
+	--cursor-follower-hover-scale: 1.75;
+	display: contents;
+}
+/*
+ * The moving element is the popover, a point at the viewport's origin that
+ * the pointer feed translates. Its UA box is reset here, not with
+ * .popover-box: that utility fills the viewport from uwc.util, which this
+ * sheet cannot override. inset and the offsets below are physical because
+ * the feed writes client x and y, which do not flip right to left.
+ * mix-blend-mode sits on the popover itself: a blend set inside it would
+ * stay inside its own stacking context and never reach the page.
+ */
+.cursor-follower {
+	position: fixed;
+	inset: 0 auto auto 0;
+	inline-size: 0;
+	block-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: visible;
+	background: transparent;
+	color: var(--cursor-follower-color, var(--cyan, var(--teal)));
+	pointer-events: none;
+	will-change: translate;
+}
+.cursor-follower[data-blend='difference'] {
+	mix-blend-mode: difference;
+	/* White inverts whatever it passes over, in every theme. */
+	color: oklch(1 0 0);
+}
+.cursor-follower-ring {
+	position: absolute;
+	top: calc(var(--cursor-follower-size, 2rem) / -2);
+	left: calc(var(--cursor-follower-size, 2rem) / -2);
+	inline-size: var(--cursor-follower-size, 2rem);
+	block-size: var(--cursor-follower-size, 2rem);
+	border: 1.5px solid currentColor;
+	border-radius: 50%;
+	background: color-mix(in oklab, currentColor 8%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+	transition:
+		scale var(--duration-base, 0.3s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease),
+		background-color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.cursor-follower[data-blend='difference'] .cursor-follower-ring {
+	border-color: transparent;
+	background: currentColor;
+}
+.cursor-follower[data-hover] .cursor-follower-ring {
+	scale: var(--cursor-follower-hover-scale);
+	background: color-mix(in oklab, currentColor 16%, transparent);
+}
+.cursor-follower[data-blend='difference'][data-hover] .cursor-follower-ring {
+	background: currentColor;
+}
+.cursor-follower[data-pressed] .cursor-follower-ring {
+	scale: var(--cursor-follower-press-scale, 0.75);
+}
+.cursor-follower[data-hover][data-pressed] .cursor-follower-ring {
+	scale: calc(var(--cursor-follower-hover-scale) * var(--cursor-follower-press-scale, 0.75));
+}
+/*
+ * The drawn cursor (cursor 'virtual') stands on the pointer itself, ahead of
+ * the ring: the script writes its offset from the trail point. Its hotspot,
+ * the point that is the pointer, is the middle of the dot; a cursor in the
+ * cursor slot names its own (an arrow's tip is 0 0). Pressed, it shrinks
+ * about that point. Over a field or a surface that shows the system cursor
+ * it fades, so two cursors never show at once.
+ */
+.cursor-follower-pointer {
+	position: absolute;
+	top: 0;
+	left: 0;
+	/* The popover is a point, zero wide, so the cursor takes its content's size and an image in it never shrinks to fit. */
+	inline-size: max-content;
+	opacity: 0;
+	transition: opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.cursor-follower[data-drawn] .cursor-follower-pointer {
+	opacity: 1;
+}
+.cursor-follower-cursor {
+	display: block;
+	translate: calc(-1 * var(--cursor-follower-hotspot-x, 50%)) calc(-1 * var(--cursor-follower-hotspot-y, 50%));
+	transform-origin: var(--cursor-follower-hotspot-x, 50%) var(--cursor-follower-hotspot-y, 50%);
+	transition: scale var(--duration-fast, 0.18s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+.cursor-follower[data-pressed] .cursor-follower-cursor {
+	scale: var(--cursor-follower-press-scale, 0.75);
+}
+/* A slotted cursor is a block: as an inline image it would sit on a line, and the room under the line would move its hotspot. */
+::slotted(*) {
+	display: block;
+}
+.cursor-follower-dot {
+	display: block;
+	inline-size: var(--cursor-follower-dot-size, 0.5rem);
+	block-size: var(--cursor-follower-dot-size, 0.5rem);
+	border-radius: 50%;
+	background: currentColor;
+}
+/*
+ * The label is a pill of words beside the ring. Its corner sits on the trail
+ * point and the script writes its offset there (placeLabel), so it never
+ * covers the ring or the pointer. It grows out of the edge that faces the
+ * ring, which flips with its side; the origins are physical, as the offset is.
+ */
+.cursor-follower-label {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform-origin: 0 50%;
+	padding: var(--space-1) var(--space-3);
+	border-radius: 999px;
+	background: var(--cursor-follower-color, var(--cyan, var(--teal)));
+	color: var(--background-body);
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	line-height: var(--leading-tight, 1.2);
+	white-space: nowrap;
+	opacity: 0;
+	scale: 0.4;
+	transition:
+		scale var(--duration-base, 0.3s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.cursor-follower-label[data-side='left'] {
+	transform-origin: 100% 50%;
+}
+.cursor-follower-label[data-side='bottom'] {
+	transform-origin: 50% 0;
+}
+.cursor-follower-label[data-side='top'] {
+	transform-origin: 50% 100%;
+}
+.cursor-follower[data-text] .cursor-follower-label {
+	opacity: 1;
+	scale: 1;
+}
+.cursor-follower[data-text][data-pressed] .cursor-follower-label {
+	scale: var(--cursor-follower-press-scale, 0.75);
+}
+.cursor-follower[data-blend='difference'] .cursor-follower-label {
+	background: currentColor;
+	color: oklch(0 0 0);
+}

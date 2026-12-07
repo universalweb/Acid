@@ -1,0 +1,130 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+.legend-bar,
+.legend {
+	min-inline-size: 0;
+}
+/* A static key spaces its rows apart; interactive rows are padded chips, so they sit closer. */
+.legend {
+	gap: 0.45em 1.1em;
+}
+.legend[data-orientation='vertical'] {
+	row-gap: 0.4em;
+}
+.legend[data-interactive] {
+	gap: 0.25em;
+}
+.legend[data-interactive][data-orientation='vertical'] {
+	row-gap: 0.1em;
+}
+/* Flat legend rows, no child CE. --legend-color is the row's series colour. */
+.legend-item {
+	align-items: center;
+	background: none;
+	border: 0;
+	color: var(--text-muted, currentColor);
+	display: inline-flex;
+	font: inherit;
+	font-size: var(--text-xs);
+	gap: 0.45em;
+	line-height: 1;
+	padding: 0;
+	transition:
+		opacity var(--stretch-lead),
+		color var(--duration-fast) var(--ease-out),
+		background-color var(--duration-fast) var(--ease-out);
+}
+/* A row outside the selection steps back on the trailing clock, as its marks in the chart do. */
+.legend-item[data-muted] {
+	opacity: var(--legend-muted-opacity, 0.42);
+	transition:
+		opacity var(--stretch-trail),
+		color var(--duration-fast) var(--ease-out),
+		background-color var(--duration-fast) var(--ease-out);
+}
+/*
+	An interactive row is a chip. Its selected pill is the ::before layer: at
+	rest it is folded onto the swatch, and a press stretches it to the chip's
+	edges. The end edge leads, the start edge trails and settles a touch past:
+	the stretch clock of the toggle-group pill (animations.css). Both clocks
+	are duration tokens, so reduced motion lands at once.
+*/
+button.legend-item {
+	border-radius: var(--radius-full, 999px);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	isolation: isolate;
+	padding: 0.4em 0.7em;
+	position: relative;
+}
+button.legend-item::before {
+	background: color-mix(in oklab, var(--legend-color, currentColor) 18%, transparent);
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--legend-color, currentColor) 42%, transparent);
+	content: '';
+	inset-block: 0;
+	inset-inline: 0.35em calc(100% - 1.8em);
+	opacity: 0;
+	position: absolute;
+	transition:
+		inset-inline-end var(--stretch-lead),
+		inset-inline-start var(--stretch-trail),
+		opacity var(--duration-base) var(--ease-out);
+	z-index: -1;
+}
+button.legend-item:hover {
+	background-color: var(--hover-fill);
+	color: var(--text-main, currentColor);
+}
+button.legend-item[aria-pressed='true'] {
+	color: var(--text-main, currentColor);
+}
+button.legend-item[aria-pressed='true']::before {
+	inset-inline: 0;
+	opacity: 1;
+}
+.legend-swatch {
+	background: var(--legend-color, currentColor);
+	block-size: 0.75em;
+	border-radius: 0.2em;
+	flex: 0 0 auto;
+	inline-size: 0.75em;
+}
+/* item.marker 'line' draws a stroke, so a line series reads apart from a filled one. */
+.legend-swatch[data-marker='line'] {
+	block-size: 0.18em;
+	border-radius: 0.1em;
+	inline-size: 1.1em;
+}
+.legend-label {
+	white-space: nowrap;
+}
+.legend-detail {
+	color: var(--text-muted, currentColor);
+	font-variant-numeric: tabular-nums;
+	margin-inline-start: 0.15em;
+	opacity: 0.9;
+}
+/*
+	Clear keeps its room while nothing is selected, so neither the rows nor a
+	slotted action shift when it shows. It springs in on the trailing clock.
+*/
+.legend-clear {
+	opacity: 0;
+	scale: 0.86;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-trail),
+		visibility 0s linear var(--duration-base);
+	visibility: hidden;
+}
+.legend-clear[data-shown] {
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-trail),
+		visibility 0s;
+	visibility: visible;
+}

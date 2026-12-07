@@ -1,0 +1,10 @@
+:host {
+	display: block;
+}
+/*
+ * Each ui-result-row folds onto two lines below 30rem, and its @container query
+ * answers to this list.
+ */
+.result-rows {
+	container-type: inline-size;
+}

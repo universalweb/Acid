@@ -1,0 +1,49 @@
+:host {
+	display: inline-flex;
+}
+.price {
+	display: inline-flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0.4em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	color: inherit;
+	letter-spacing: -0.02em;
+}
+.price-original {
+	color: var(--text-muted, oklch(0.7 0 0));
+	font-weight: 500;
+	text-decoration: line-through;
+}
+.price-percent {
+	font-size: max(0.7em, var(--text-2xs));
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	padding-block: 0.12em;
+	padding-inline: 0.4em;
+	border-radius: var(--radius-sm, 0.25rem);
+	background: var(--tone-fill, var(--color-danger));
+	color: oklch(1 0 0);
+	line-height: 1.2;
+}
+.price[data-size='sm'] {
+	font-size: var(--text-sm, 0.875rem);
+}
+.price[data-size='md'] {
+	font-size: var(--text-md, 1rem);
+}
+.price[data-size='lg'] {
+	font-size: var(--text-lg, 1.25rem);
+}
+.price[data-size='display'] {
+	font-size: 2.25rem;
+	font-weight: 800;
+	line-height: 1.1;
+}
+.price-cadence {
+	font-size: var(--text-xs, 0.75rem);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}

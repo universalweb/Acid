@@ -1,0 +1,26 @@
+:host {
+	container-type: inline-size;
+	display: block;
+	inline-size: 100%;
+	color: var(--text-main);
+}
+.bullet-mark {
+	fill: var(--bullet-fill);
+}
+.bullet-cell[data-kind='measure'] .bullet-mark {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		filter var(--duration-fast, 0.12s) var(--ease-out, ease),
+		stroke var(--chart-ring-clock),
+		stroke-width var(--chart-ring-clock);
+}
+.bullet-cell[data-kind='measure'] .bullet-mark:hover {
+	filter: brightness(1.12);
+}
+/* The target reads against both the band and the measure, so it takes the text ink. */
+.bullet-cell[data-kind='target'] .bullet-mark {
+	fill: var(--chart-bullet-target, var(--text-main));
+}
+.bullet-value {
+	font-size: 13px;
+}

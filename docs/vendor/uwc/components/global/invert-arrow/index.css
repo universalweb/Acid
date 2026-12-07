@@ -1,0 +1,35 @@
+:host {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	line-height: 0;
+	color: inherit;
+	--icon-color-active: currentColor;
+}
+.invert-arrow-icon::part(stroke) {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--icon-stroke-width, 2);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+/*
+ * The arrow reports open state, so it turns only when its dropdown opens or
+ * closes: `inverted`, or a parent that sets --ui-invert-arrow-turn: 180deg
+ * while open (the property inherits into this shadow). Hover never turns it;
+ * a caret that flips before anything opens promises a panel that is not there.
+ *
+ * The fold is a turn about the horizontal axis: with no perspective the two
+ * strokes flatten into a line at 90deg and open into the opposite caret at
+ * 180deg. A transform runs in every engine and on the compositor. A CSS `d`
+ * path morph does not: WebKit, and so every iOS browser, never draws it.
+ */
+.invert-arrow-icon {
+	transform: rotateX(var(--ui-invert-arrow-turn, 0deg));
+	transition: transform var(--duration-slow, 0.4s) var(--ease-in-out, ease-in-out);
+	will-change: transform;
+}
+:host([data-inverted]) {
+	--ui-invert-arrow-turn: 180deg;
+}

@@ -1,0 +1,157 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+/* A decorative layer lets the pointer through to what it covers. */
+:host([data-decorative]) {
+	pointer-events: none;
+}
+/*
+ * The frame takes the host's box. --pixel-text-square and --pixel-text-gap
+ * come from the state; a pitch is one square and the gap after it.
+ * --pixel-text-fill is the lit colour before a ramp: the tone's fill, or
+ * litColor.
+ */
+.pixel-text {
+	--pixel-text-pitch: calc(
+		var(--pixel-text-square) * (1 + var(--pixel-text-gap))
+	);
+	--pixel-text-fill: var(
+		--pixel-text-lit,
+		var(--tone-fill, var(--cyan, var(--teal)))
+	);
+	position: relative;
+	block-size: 100%;
+}
+/*
+ * The board is the text on one line at squareSize, narrowed to the frame when
+ * the frame is narrower; it is the width the host is asked for. The drawing
+ * in it is the board as drawn, which a wrap or compactText makes narrower.
+ */
+.pixel-text-board {
+	position: relative;
+	inline-size: calc(var(--pixel-text-pitch) * var(--pixel-text-line-width));
+	max-inline-size: 100%;
+	min-inline-size: 0;
+}
+.pixel-text-drawing {
+	position: relative;
+	inline-size: calc(var(--pixel-text-pitch) * var(--pixel-text-view-width));
+	max-inline-size: 100%;
+	min-inline-size: 0;
+}
+/* The off squares are clear unless dullColor colours them, so only the text is coloured. */
+.pixel-text-dull {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	overflow: visible;
+	fill: var(--pixel-text-dull, transparent);
+}
+/*
+ * The grid looks colour the dull squares from the lit colour, so the board
+ * shows as a field of unlit lamps; dullColor, a --pixel-text-dull from a page
+ * sheet and showDull false all still win.
+ */
+.pixel-text:is(
+	[data-variant='scoreboard'],
+	[data-variant='lcd'],
+	[data-variant='bulbs']
+)
+.pixel-text-dull {
+	fill: var(
+		--pixel-text-dull,
+		color-mix(
+			in oklab,
+			var(--pixel-text-fill) var(--pixel-text-grid-mix, 14%),
+			transparent
+		)
+	);
+}
+.pixel-text[data-variant='lcd'] {
+	--pixel-text-grid-mix: 9%;
+}
+.pixel-text[data-variant='bulbs'] {
+	--pixel-text-grid-mix: 18%;
+}
+/* Every lit layer covers the drawing and draws on the same grid as the dull field. */
+.pixel-text-layer {
+	--pixel-text-layer-fill: var(--pixel-text-fill);
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.pixel-text-layer[data-ramp='heat'] {
+	--pixel-text-layer-fill: var(--ramp-fill);
+}
+/* Twinkle: three scattered groups pulse a third of a beat apart. */
+.pixel-text-layer[data-loop='twinkle'] {
+	--animation-delay: calc(var(--pixel-text-phase, 0) * -2s / 3);
+}
+/* Wave: the text rises and brightens from its start to its end once a beat. */
+.pixel-text-layer[data-loop='wave'] {
+	--animation-delay: calc(
+		var(--pixel-text-band, 0) * 1.2s / var(--pixel-text-bands, 1)
+	);
+}
+/* An intro plays across the text from its start, a strip at a time. */
+.pixel-text-art {
+	--animation-delay: calc(var(--pixel-text-band, 0) * 60ms);
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+	fill: var(--pixel-text-layer-fill);
+}
+/* outline: each lit square is drawn as its edge, a hollow lamp. */
+.pixel-text[data-variant='outline'] .pixel-text-art {
+	fill: none;
+	stroke: var(--pixel-text-layer-fill);
+	stroke-width: 0.12;
+}
+.pixel-text[data-glow='sm'] {
+	--pixel-text-glow-size: calc(var(--pixel-text-square) * 0.5);
+}
+.pixel-text[data-glow='md'] {
+	--pixel-text-glow-size: var(--pixel-text-square);
+}
+.pixel-text[data-glow='lg'] {
+	--pixel-text-glow-size: calc(var(--pixel-text-square) * 2);
+}
+.pixel-text:is([data-glow='sm'], [data-glow='md'], [data-glow='lg'])
+.pixel-text-layer {
+	filter: drop-shadow(
+		0 0 var(--pixel-text-glow-size) var(--pixel-text-layer-fill)
+	);
+}
+/*
+ * fill: the board covers the frame, so the squares never size the box they
+ * are counted from. With no height from the host the frame keeps the text's.
+ */
+.pixel-text[data-sizing='fill'] {
+	min-block-size: calc(
+		var(--pixel-text-pitch) * var(--pixel-text-min-height)
+	);
+}
+.pixel-text[data-sizing='fill']
+:is(.pixel-text-board, .pixel-text-drawing) {
+	position: absolute;
+	inset: 0;
+	inline-size: auto;
+	max-inline-size: none;
+}
+.pixel-text[data-sizing='fill'] .pixel-text-dull {
+	position: absolute;
+	inset: 0;
+	block-size: 100%;
+}
+/* One square's side, measured in px for fill. */
+.pixel-text-unit {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: var(--pixel-text-square);
+	block-size: 0;
+	visibility: hidden;
+	pointer-events: none;
+}

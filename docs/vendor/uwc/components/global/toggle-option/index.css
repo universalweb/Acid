@@ -1,0 +1,54 @@
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: inline-flex;
+	flex: 0 0 auto;
+	position: relative;
+	z-index: 1;
+}
+.toggle-option-button {
+	appearance: none;
+	background: transparent;
+	border: 0;
+	border-radius: calc(var(--radius-md) - 0.15rem);
+	/* Rests dimmed; hover and the pressed option brighten to --text-main. */
+	color: var(--text-muted);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	font: inherit;
+	/* Sizing inherits from the group container (see toggle-group.css). */
+	font-size: var(--toggle-option-font, var(--text-sm));
+	font-weight: var(--weight-semibold);
+	inline-size: 100%;
+	letter-spacing: 0.02em;
+	line-height: 1;
+	padding: var(--toggle-option-padding, 0.4rem 0.8rem);
+	white-space: nowrap;
+	/* The uwc.util interactive-control rule in animations.css owns this
+	   button's transition list and outranks uwc.components, so a transition
+	   declared here never applies. It reads --duration-fast: stepping that up
+	   to the base duration lets the label and wash settle with the group's
+	   0.28s indicator slide instead of landing in the first few frames. The
+	   reduced-motion kill switch zeroes --duration-base on :host, so this
+	   stays instant there. */
+	--duration-fast: var(--duration-base);
+}
+/* A wash on a row inside the rail. The shell already frosts what is behind the group. */
+.toggle-option-button:hover:not([aria-pressed='true']):not(:disabled) {
+	color: var(--text-main);
+	background: color-mix(in oklab, var(--text-main) 8%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+}
+.toggle-option-button[aria-pressed='true'] {
+	background: var(--toggle-option-pressed-bg, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+	color: var(--text-main);
+}
+.toggle-option-button:focus-visible {
+	outline: 2px solid var(--color-info, currentColor);
+	outline-offset: 1px;
+}
+.toggle-option-button:disabled {
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+	opacity: 0.45;
+}

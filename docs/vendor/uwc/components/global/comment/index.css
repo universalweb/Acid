@@ -1,0 +1,167 @@
+/*
+ * A thread row: the steps of the indent, the face, then the words. Rows touch,
+ * so a line drawn in one meets the line in the next. The space between two
+ * comments is the row's own top padding, never a gap between rows.
+ *
+ * The host is the container the indent answers to. A custom property set on
+ * the host cannot be changed by a query against that same host, so every
+ * measure the query moves is declared on .comment.
+ */
+/* A container has no width of its own to offer, so the row takes the width it is given. */
+:host {
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	container-type: inline-size;
+}
+.comment {
+	/* The face, and the room between it and the words. One step of indent is both. */
+	--comment-avatar: 2rem;
+	--comment-avatar-font: var(--text-xs);
+	--comment-gap: var(--space-4);
+	--comment-step: calc(var(--comment-avatar) + var(--comment-gap));
+	/* The space above the comment. A list sets --comment-space to 0 on its first row. */
+	--comment-pad: var(--comment-space, var(--space-5));
+	--comment-line: 1px solid var(--comment-rail, color-mix(in oklab, var(--text-main) 16%, transparent));
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+/* A reply sits closer to the comment above it than two threads sit to each other. */
+.comment:not([data-depth='0']) {
+	--comment-pad: var(--comment-space, var(--space-4));
+}
+/*
+ * The indent: one step for each level above the comment, each as wide as a
+ * face and its gap, so a reply's face stands under the words of the comment
+ * it answers.
+ */
+.comment-rail {
+	position: relative;
+	flex: 0 0 auto;
+	inline-size: var(--comment-step);
+}
+/* Both strokes start under the middle of the face one level up. */
+.comment-rail::before,
+.comment-rail::after {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: calc(var(--comment-avatar) / 2 - 0.5px);
+	border-inline-start: var(--comment-line);
+}
+/* The line passing by: that level has a later reply further down. */
+.comment-rail:is([data-rail='line'], [data-rail='tee'])::before {
+	content: '';
+	inset-block-end: 0;
+}
+/* The bend into this comment: down from the comment it answers, then round to the face. */
+.comment-rail:is([data-rail='elbow'], [data-rail='tee'])::after {
+	content: '';
+	block-size: calc(var(--comment-pad) + var(--comment-avatar) / 2);
+	inline-size: calc(var(--comment-step) - var(--comment-avatar) / 2 - var(--space-2));
+	border-block-end: var(--comment-line);
+	border-end-start-radius: var(--radius-lg);
+}
+.comment-gutter,
+.comment-main {
+	padding-block-start: var(--comment-pad);
+}
+/* The face takes its size from the row, so a narrow thread can shrink it. */
+.comment-face {
+	--avatar-group-size: var(--comment-avatar);
+	--avatar-group-font: var(--comment-avatar-font);
+	border-radius: 50%;
+	text-decoration: none;
+}
+/* The line down to the replies. It stops short of the face and ends where the first reply's bend begins. */
+.comment-stem {
+	flex: 1 1 auto;
+	inline-size: 0;
+	margin-block-start: var(--space-2);
+	border-inline-start: var(--comment-line);
+}
+.comment-main {
+	min-inline-size: 0;
+	padding-inline-start: var(--comment-gap);
+}
+/*
+ * The name, the handle and the time share one baseline, so none of them is
+ * cut to a box of its own: a name too long for the row wraps instead.
+ */
+.comment-head {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+.comment-author {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	color: inherit;
+	/* The underline is always set and fades in with the ink, so a hover eases instead of snapping. */
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	transition:
+		color var(--duration-fast) var(--ease-out),
+		text-decoration-color var(--duration-fast) var(--ease-out);
+}
+/* The name as a link reads as the name: it takes the link's look only under the pointer. */
+a.comment-author:is(:hover, :focus-visible) {
+	color: var(--cyan, var(--teal));
+	text-decoration-color: currentColor;
+}
+.comment-handle {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+.comment-time {
+	font-size: var(--text-sm);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+/* The name is always before the time, so the dot always has something to part. */
+.comment-time::before {
+	content: '·';
+	margin-inline-end: var(--space-2);
+	color: var(--text-muted);
+}
+/* ui-text is inline-block: as a block the copy wraps at the row's width and keeps its line breaks. */
+.comment-text {
+	display: block;
+	line-height: var(--leading-normal);
+	overflow-wrap: anywhere;
+	white-space: pre-line;
+}
+/*
+ * A ghost button pads its label by --space-3. Pulled back that far, the first
+ * label stands on the words' edge. The score's arrow is a narrower button, so
+ * it is let back out by the difference.
+ */
+.comment-actions {
+	margin-inline-start: calc(var(--space-3) * -1);
+}
+.comment-score {
+	margin-inline-start: var(--space-1);
+	font-variant-numeric: tabular-nums;
+}
+.comment-votes {
+	min-inline-size: 1.5ch;
+	text-align: center;
+	font-size: var(--text-sm, 0.75rem);
+	color: var(--text-muted);
+}
+.comment-reply-box {
+	margin-block-start: var(--space-2);
+}
+/*
+ * A narrow thread: a smaller face, a shorter step, and only the four nearest
+ * levels, so the words keep most of the width however deep the reply.
+ */
+@container (inline-size < 28rem) {
+	.comment {
+		--comment-avatar: 1.5rem;
+		--comment-avatar-font: var(--text-2xs);
+		--comment-gap: var(--space-3);
+	}
+	.comment-rail:nth-last-child(n + 5) {
+		display: none;
+	}
+}

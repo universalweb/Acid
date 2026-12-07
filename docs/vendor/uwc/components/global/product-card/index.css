@@ -1,0 +1,315 @@
+:host {
+	display: block;
+	container-type: inline-size;
+	container-name: product-card;
+}
+.product-card {
+	--product-card-add-floor: 8rem;
+	padding: var(--space-4, 0.75rem);
+	border-radius: var(--radius-sm, 0.25rem);
+	border: 1px solid var(--border-light-color, oklch(1 0 0 / 0.08));
+	background: var(--background-panel, oklch(0.18 0 0));
+}
+.product-card-media {
+	position: relative;
+	border-radius: var(--radius-sm, 0.25rem);
+	overflow: hidden;
+	background: color-mix(in oklab, var(--text-muted, oklch(0.7 0 0)) 12%, var(--background-panel, oklch(0.18 0 0)));
+	min-block-size: 7.5rem;
+}
+.product-card-slot[hidden] {
+	display: none;
+}
+.product-card-slot {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	inline-size: 100%;
+	block-size: 100%;
+}
+.product-card-stage {
+	flex: 1 1 auto;
+	min-block-size: 12rem;
+	inline-size: 100%;
+	block-size: 100%;
+}
+.product-card-body {
+	min-inline-size: 0;
+}
+.product-card-heading {
+	margin: 0;
+	font-size: var(--text-md, 1rem);
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	color: var(--text-main, oklch(0.95 0 0));
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.product-card-subheading {
+	margin: 0;
+	font-size: var(--text-sm, 0.875rem);
+	color: var(--text-muted, oklch(0.7 0 0));
+}
+.product-card-actions {
+	min-inline-size: 0;
+}
+.product-card-actions > ui-number-stepper {
+	flex: 1 0 auto;
+}
+/* Floor is an ordinary component rule that beats the uwc.base default (tk:48). */
+.product-card-purchase {
+	flex: 1000 1 auto;
+	min-inline-size: min(100%, var(--product-card-add-floor));
+}
+.product-card-purchase:has(.product-card-action) {
+	min-inline-size: min(100%, calc(var(--product-card-add-floor) + var(--space-4, 0.75rem) + var(--hit-minimum, max(2.75rem, 44px))));
+}
+.product-card-purchase > ui-button {
+	flex: 1 1 auto;
+	min-inline-size: min(100%, var(--product-card-add-floor));
+	min-block-size: var(--hit-minimum, max(2.75rem, 44px));
+}
+.product-card-purchase > ui-button::part(button) {
+	min-block-size: 100%;
+	block-size: 100%;
+}
+/*
+	════════════════════════════════════════════════════════════════════════
+	VARIANTS
+	One markup tree; each variant re-lays it out and reveals the parts it uses.
+	Nothing here is a template swap, so flipping `state.variant` at runtime
+	keeps the mounted children — quantity, focus and any running transition all
+	survive the change.
+	════════════════════════════════════════════════════════════════════════
+*/
+.product-card-sizes,
+.product-card-swatches {
+	max-inline-size: 100%;
+}
+.product-card-badge {
+	position: absolute;
+	inset-block-start: var(--space-3, 0.5rem);
+	inset-inline-start: var(--space-3, 0.5rem);
+	z-index: 2;
+}
+/*
+ * The heart sits on the artwork, so it brings its own contrast in every theme:
+ * a white outline around the scrim tint reads on light and dark images alike.
+ */
+.product-card-favourite {
+	position: absolute;
+	inset-block-start: var(--space-3, 0.5rem);
+	inset-inline-end: var(--space-3, 0.5rem);
+	z-index: 3;
+	color: #fff;
+	--icon-fill: var(--backdrop-color, color-mix(in oklab, rgb(4 6 12) 50%, transparent));
+}
+.product-card-action {
+	flex: none;
+	min-inline-size: var(--hit-minimum, max(2.75rem, 44px));
+	min-block-size: var(--hit-minimum, max(2.75rem, 44px));
+}
+/*
+ * Slotted artwork fills the media box whatever the consumer passes: a bare
+ * <img>, a <picture>, or a <ui-image> (preferred — it withholds src until the
+ * card is visible, which matters because product grids mount far more cards
+ * than are ever on screen).
+ */
+.product-card-media ::slotted(img),
+.product-card-media ::slotted(picture),
+.product-card-media ::slotted(ui-image) {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	display: block;
+}
+.product-card-price-row {
+	min-inline-size: 0;
+}
+/* ── COMPACT ─────────────────────────────────────────────────────────────
+   A list row: fixed square thumb, body takes the slack, action sits inline.
+   The media keeps a hard size here so a hundred rows stay on one rhythm. */
+.product-card[data-variant='compact'] {
+	min-inline-size: 0;
+}
+.product-card[data-variant='compact'] .product-card-media {
+	flex: 0 0 auto;
+	inline-size: 4.5rem;
+	block-size: 4.5rem;
+	min-block-size: 0;
+}
+.product-card[data-variant='compact'] .product-card-stage {
+	min-block-size: 0;
+	block-size: 4.5rem;
+}
+.product-card[data-variant='compact'] .product-card-body {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+.product-card[data-variant='compact'] .product-card-actions {
+	flex: 0 0 auto;
+}
+.product-card[data-variant='compact'] .product-card-badge {
+	inset-block-start: var(--space-2, 0.25rem);
+	inset-inline-start: var(--space-2, 0.25rem);
+}
+/* ── OVERLAY ─────────────────────────────────────────────────────────────
+   Media fills the card and the content sits on top of it. The scrim is a
+   gradient rather than a flat wash so the top of the artwork stays visible
+   while the text end still clears the contrast floor. */
+.product-card[data-variant='overlay'] {
+	position: relative;
+	padding: 0;
+	min-block-size: 16rem;
+	overflow: hidden;
+}
+.product-card[data-variant='overlay'] .product-card-media {
+	position: absolute;
+	inset: 0;
+	border-radius: 0;
+	min-block-size: 0;
+}
+.product-card[data-variant='overlay'] .product-card-stage {
+	position: absolute;
+	inset: 0;
+	min-block-size: 0;
+}
+.product-card[data-variant='overlay'] .product-card-media::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		to top,
+		oklch(0 0 0 / 0.88) 0%,
+		oklch(0 0 0 / 0.55) 38%,
+		transparent 78%
+	);
+}
+.product-card[data-variant='overlay'] .product-card-body,
+.product-card[data-variant='overlay'] .product-card-actions {
+	position: relative;
+	z-index: 1;
+	padding-inline: var(--space-4, 0.75rem);
+}
+.product-card[data-variant='overlay'] .product-card-body {
+	padding-block-start: var(--space-4, 0.75rem);
+}
+.product-card[data-variant='overlay'] .product-card-actions {
+	padding-block-end: var(--space-4, 0.75rem);
+}
+/* Fixed light text: it sits on the scrim, which is dark in every theme. */
+.product-card[data-variant='overlay'] .product-card-heading {
+	color: oklch(1 0 0);
+	font-size: var(--text-xl, 1.125rem);
+}
+.product-card[data-variant='overlay'] .product-card-subheading {
+	color: oklch(1 0 0 / 0.78);
+}
+.product-card[data-variant='overlay'] .product-card-rating {
+	--text-main: oklch(1 0 0);
+	--text-muted: oklch(1 0 0 / 0.78);
+}
+/* ── GAME ────────────────────────────────────────────────────────────────
+   Deliberately much larger: cover art carries the sell, so it gets real
+   height, the title steps up two sizes, and meta/tags/rating all appear. */
+.product-card[data-variant='game'] {
+	--product-card-add-floor: 12rem;
+	padding: var(--space-5, 1rem);
+	border-radius: var(--radius-lg, 0.625rem);
+	min-inline-size: 0;
+}
+.product-card[data-variant='game'] .product-card-media {
+	min-block-size: 15rem;
+	border-radius: var(--radius-md, 0.375rem);
+	aspect-ratio: 16 / 9;
+}
+.product-card[data-variant='tile'] .product-card-media:has(.product-card-stage) {
+	aspect-ratio: 1;
+	min-block-size: 0;
+}
+.product-card[data-variant='game'] .product-card-stage {
+	min-block-size: 0;
+}
+.product-card[data-variant='game'] .product-card-heading {
+	font-size: var(--text-2xl, 1.375rem);
+	line-height: var(--leading-tight, 1.2);
+}
+.product-card[data-variant='game'] .product-card-meta {
+	margin: 0;
+	font-size: var(--text-sm, 0.75rem);
+	color: var(--text-muted);
+	letter-spacing: 0.02em;
+}
+.product-card-tags {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.product-card-tag {
+	padding-block: var(--space-1, 0.125rem);
+	padding-inline: var(--space-3, 0.5rem);
+	border-radius: var(--radius-pill, 999px);
+	background: color-mix(in oklab, var(--text-muted) 16%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+	color: var(--text-main);
+	font-size: var(--text-2xs, 0.625rem);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+/* ── SPLIT ───────────────────────────────────────────────────────────────
+   Two-panel: media owns the start column and spans both rows; body then
+   actions stack in the end column. Same markup tree as every other variant.
+   Below 36rem the card stacks so a narrow consumer does not clip the panel. */
+.product-card[data-variant='split'] {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(16rem, 1fr);
+	grid-template-rows: 1fr auto;
+	padding: 0;
+	overflow: hidden;
+}
+.product-card[data-variant='split'] .product-card-media {
+	grid-column: 1;
+	grid-row: 1 / -1;
+	min-block-size: 18rem;
+	border-radius: 0;
+}
+.product-card[data-variant='split'] .product-card-stage {
+	min-block-size: 18rem;
+}
+.product-card[data-variant='split'] .product-card-body {
+	grid-column: 2;
+	grid-row: 1;
+	padding-block-start: var(--space-6, 1.25rem);
+	padding-inline: var(--space-6, 1.25rem);
+}
+.product-card[data-variant='split'] .product-card-actions {
+	grid-column: 2;
+	grid-row: 2;
+	padding-block-end: var(--space-6, 1.25rem);
+	padding-inline: var(--space-6, 1.25rem);
+}
+.product-card[data-variant='split'] .product-card-heading {
+	font-size: var(--text-xl, 1.125rem);
+}
+@container product-card (inline-size <= 36rem) {
+	.product-card[data-variant='split'] {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto auto;
+	}
+	.product-card[data-variant='split'] .product-card-media {
+		grid-column: 1;
+		grid-row: 1;
+		min-block-size: 12rem;
+		aspect-ratio: 4 / 3;
+	}
+	.product-card[data-variant='split'] .product-card-body {
+		grid-column: 1;
+		grid-row: 2;
+		padding-block-start: 0;
+	}
+	.product-card[data-variant='split'] .product-card-actions {
+		grid-column: 1;
+		grid-row: 3;
+		padding-block-end: var(--space-4, 0.75rem);
+	}
+}

@@ -1,0 +1,346 @@
+:host {
+	display: block;
+	/* The grid's tracks must not widen the card. A stated width fills the
+	   parent even when that parent aligns its children to the start: inline
+	   containment alone would size this box as if it had no content, and a
+	   start-aligned parent would collapse it. */
+	inline-size: 100%;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	contain: inline-size;
+	/* Two props retheme the whole ramp; cell sizes + gap tune density. */
+	--heat-color: var(--teal, oklch(0.72 0.13 220));
+	--heat-track: color-mix(in oklab, currentColor 8%, transparent);
+	/* Calendar days and compact cells are squares of --heatmap-cell-max: the
+	   grid is at least as wide as its widest tracks, and wider than its card it
+	   scrolls. */
+	--heatmap-cell: 0.625rem;
+	--heatmap-cell-max: 1.25rem;
+	--heatmap-gap: 0.18rem;
+	--heatmap-radius: 0.18rem;
+	/* Comfortable matrix tracks: a column never narrower than this, rows this tall. */
+	--heatmap-col-min: 3.25rem;
+	--heatmap-row: 3rem;
+}
+/* Compact matrix cells stay larger than the GitHub-calendar squares so text
+   column headers + optional in-cell values fit without colliding (pure-colour
+   matrices can shrink --heatmap-cell back down). On the host, so a rule on
+   ui-heatmap from outside still overrides them. */
+:host([data-mode='matrix']) {
+	--heatmap-cell: 1.6rem;
+	--heatmap-cell-max: 2.75rem;
+}
+/* The track sizes per density; the builder repeats them once per column and row. */
+.heatmap {
+	--heatmap-col-track: minmax(var(--heatmap-cell), var(--heatmap-cell-max));
+	--heatmap-row-track: auto;
+	/* The solid floor: the diverging centre and the cold end of the heat scale. */
+	--heat-neutral: var(--chart-neutral, color-mix(in oklab, var(--text-muted) 30%, var(--background-panel)));
+}
+/*
+ * Heat spreads the shared heat ramp (util-surface.css) over the whole domain:
+ * the lowest value sits on the neutral floor, then the theme's info, warning,
+ * orange and danger colours land on each quarter. The info step is lifted to
+ * at least 0.7 lightness, so it always sits between the floor and the warm
+ * steps: a light theme's stone info would otherwise weigh more at a quarter
+ * than the amber at half. Every stop is solid, so the ink below reads the
+ * true fill. --ramp-color-2 to 4 on the host recolour the warm steps.
+ */
+.heatmap[data-scale='heat'] {
+	--ramp-stop-0: 0;
+	--ramp-stop-1: 0.25;
+	--ramp-stop-2: 0.5;
+	--ramp-stop-3: 0.75;
+	--ramp-stop-4: 1;
+	--ramp-color-0: var(--heat-neutral);
+	--ramp-color-1: oklch(from var(--color-info) max(l, 0.7) c h);
+}
+/* A calendar day's column and row are one size, so the weekday grid, which repeats the row track, meets the days. */
+.heatmap[data-mode='calendar'] {
+	--heatmap-col-track: var(--heatmap-cell-max);
+	--heatmap-row-track: var(--heatmap-cell-max);
+}
+.heatmap[data-density='comfortable'] {
+	--heatmap-col-track: minmax(var(--heatmap-col-min), 1fr);
+	--heatmap-row-track: var(--heatmap-row);
+	--heatmap-gap: 0.1875rem;
+	--heatmap-radius: var(--radius-xs, 0.125rem);
+}
+/* A compact grid stops growing at --heatmap-cell-max, so the heatmap wraps it:
+   the axis title centres on the grid and the legend ends where the grid ends.
+   Comfortable fills the width, so the two edges already agree. */
+.heatmap[data-density='compact'] {
+	inline-size: fit-content;
+	max-inline-size: 100%;
+}
+.heatmap-body {
+	min-inline-size: 0;
+}
+/* The ui-scroll-area scrolls, fades its edges and draws the arrows; its padding keeps room for a selected cell's ring. */
+.heatmap-scroll {
+	/* Basis 0, not auto: auto sizes to the grid and the card clips the overflow. */
+	flex: 1 1 0;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+/* A comfortable matrix fills a card, so its scroller is a container: the grid
+   below reads that width. A compact one sizes to its cells and must not. */
+.heatmap[data-density='comfortable'] .heatmap-scroll {
+	container-type: inline-size;
+	container-name: heatmap-scroll;
+}
+/* The grid fills the scroller: its tracks grow to fill it, and below their
+   minimum they overflow it, so the scroller scrolls. */
+.heatmap-grid {
+	position: relative;
+	display: grid;
+	gap: var(--heatmap-gap);
+	justify-content: start;
+	align-items: center;
+	/* Wider than the scroller, the tracks keep their minimum and the scroller moves. Narrower, the box is the scroller and 1fr fills it. */
+	min-inline-size: max-content;
+}
+/*
+ * A horizontal scroller lays its content out as max-content. A 1fr track in
+ * that box has no definite width, so a comfortable grid collapses and the
+ * matrix section paints empty. 100cqi is the scroller's width, which is
+ * definite, so the tracks share it. max-content still wins when the columns
+ * need more than that width.
+ */
+.heatmap[data-density='comfortable'] .heatmap-grid {
+	inline-size: 100cqi;
+	align-items: stretch;
+}
+/* A square: its track sets the width and aspect-ratio the height. */
+.heatmap-cell {
+	min-inline-size: 0;
+	aspect-ratio: 1;
+	border-radius: var(--heatmap-radius);
+	background-color: var(--heat-track);
+	color: var(--text-main);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	overflow: hidden;
+	position: relative;
+	transition:
+		background-color var(--duration-slow, 0.45s) var(--ease-out, ease),
+		box-shadow var(--duration-fast, 0.12s) var(--ease-out, ease),
+		transform var(--duration-fast, 0.12s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.12s) var(--ease-out, ease);
+}
+/* A heat cell eases its level, so new data walks the ramp's colours instead of cutting across them. */
+.heatmap-cell[data-ramp='heat'] {
+	transition-property: --ramp-level, box-shadow, transform, opacity;
+}
+.heatmap[data-density='comfortable'] .heatmap-cell {
+	aspect-ratio: auto;
+	padding-inline: var(--space-2, 0.25rem);
+}
+.heatmap-cell.is-empty {
+	cursor: var(--cursor-override, var(--cursor-default));
+	box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 6%, transparent);
+}
+.heatmap-cell:hover:not(.is-empty) {
+	transform: scale(1.12);
+	box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--heat-color) 75%, white);
+	z-index: 1;
+}
+/* A large cell scaling up would cover its neighbours; it rings instead. */
+.heatmap[data-density='comfortable'] .heatmap-cell:hover:not(.is-empty) {
+	transform: none;
+	box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--heat-color) 60%, var(--text-main));
+}
+.heatmap-cell[data-selected] {
+	transform: scale(1.08);
+	box-shadow:
+		0 0 0 2px var(--heat-color),
+		0 0 0 3px var(--background-panel, Canvas);
+	z-index: 2;
+}
+.heatmap[data-density='comfortable'] .heatmap-cell[data-selected] {
+	transform: none;
+	box-shadow:
+		inset 0 0 0 2px var(--text-main),
+		inset 0 0 0 4px var(--background-panel, Canvas);
+}
+/*
+	The keyboard cursor: chart-select.css draws it as a dashed outline. It rises
+	over its neighbours and stays within the room the selected ring takes, so the
+	scroller's padding still holds it at an edge.
+*/
+.heatmap-cell[data-cursor] {
+	z-index: 3;
+	outline-offset: 1px;
+}
+.heatmap[data-density='comfortable'] .heatmap-cell[data-cursor] {
+	outline-offset: -4px;
+}
+.heatmap-val,
+.heatmap-sub {
+	pointer-events: none;
+	max-inline-size: 100%;
+}
+.heatmap-val {
+	font-size: var(--text-2xs);
+	line-height: 1;
+	color: color-mix(in oklab, currentColor 75%, transparent);
+}
+.heatmap-sub {
+	font-size: var(--text-2xs, 0.6875rem);
+	line-height: 1.2;
+	opacity: 0.85;
+}
+.heatmap[data-density='comfortable'] .heatmap-val {
+	font-size: var(--text-sm, 0.875rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	line-height: 1.2;
+	color: inherit;
+}
+/*
+ * Past the strong share the fill is mostly heat colour, whose lightness the
+ * theme picks; a heat cell is strong at every level. The ink is picked on the
+ * fill's WCAG luminance, 0.2126 r + 0.7152 g + 0.0722 b in linear light:
+ * white below 0.18, near-black above. At 0.18 the two inks reach the same
+ * contrast, about 4.5:1, so a fill of any hue takes the ink that reads better
+ * on it; a lightness threshold cannot, because a blue carries less luminance
+ * than a yellow of the same lightness. The slope is steep enough that no fill
+ * lands on a grey between the two. --heat-ink-strong overrides it; without
+ * relative colour support the cell keeps --text-main.
+ */
+.heatmap-cell[data-strong] {
+	--heat-ink-level: clamp(0.0012, (0.18 - ((0.2126 * r) + (0.7152 * g) + (0.0722 * b))) * 100000, 1);
+	color: var(--heat-ink-strong, color(from var(--cell-fill) srgb-linear var(--heat-ink-level) var(--heat-ink-level) var(--heat-ink-level) / 1));
+}
+.heatmap-label {
+	font-size: 0.6875rem;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+/*
+ * An acting label is a ui-button. The module uppercases its face; a case
+ * name keeps the letters it was given. Placement stays on the label classes.
+ */
+ui-button.heatmap-label {
+	--ui-button-text-transform: none;
+	--ui-button-letter-spacing: normal;
+}
+.heatmap[data-density='comfortable'] .heatmap-label {
+	font-size: var(--text-xs, 0.75rem);
+}
+.heatmap-col-label,
+.heatmap-month-label {
+	text-align: start;
+	align-self: end;
+	padding-block-end: 0.15rem;
+}
+.heatmap[data-density='comfortable'] .heatmap-col-label {
+	text-align: center;
+}
+.heatmap[data-col-labels='bottom'] .heatmap-col-label {
+	align-self: start;
+	padding-block: 0.15rem 0;
+}
+.heatmap-row-label,
+.heatmap-weekday-label {
+	place-self: center end;
+	padding-inline-end: 0.3rem;
+}
+/*
+ * The weekday names stay in view while the weeks scroll: a grid of their own
+ * beside the scroller, on the calendar's row track and gap, from the top the
+ * days start at. Its first row holds a hidden month label, so it is exactly
+ * as tall as the month row.
+ */
+.heatmap-weekdays {
+	display: grid;
+	grid-template-rows: auto repeat(7, var(--heatmap-row-track));
+	row-gap: var(--heatmap-gap);
+	align-self: start;
+}
+.heatmap-weekdays-head {
+	inline-size: 0;
+	overflow: hidden;
+	visibility: hidden;
+}
+.heatmap-x-title,
+.heatmap-y-title,
+.heatmap-legend-title {
+	color: var(--text-muted);
+	font-size: var(--text-xs, 0.75rem);
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.heatmap-x-title {
+	text-align: center;
+}
+/* Column labels below the grid carry their title below them too. */
+.heatmap[data-col-labels='bottom'] .heatmap-x-title {
+	order: 1;
+}
+/* The legend never outgrows the heatmap: in a narrow one the ramp shrinks. */
+.heatmap-legend {
+	order: 2;
+	align-self: flex-end;
+	max-inline-size: 100%;
+	font-size: 0.6875rem;
+	color: var(--text-muted);
+}
+.heatmap-legend-scale {
+	min-inline-size: 0;
+}
+.heatmap-y-title {
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	white-space: nowrap;
+}
+.heatmap-legend-ramp {
+	display: block;
+	inline-size: 4.5rem;
+	max-inline-size: 100%;
+	block-size: 0.5rem;
+	border-radius: 999px;
+	background: linear-gradient(to right, var(--heat-track), var(--heat-color));
+}
+.heatmap[data-density='comfortable'] .heatmap-legend-ramp {
+	inline-size: 10rem;
+	block-size: 0.625rem;
+}
+/* Low hue, neutral centre, high hue. The middle tick is the centre value. */
+.heatmap[data-scale='diverging'] .heatmap-legend-ramp {
+	background: linear-gradient(
+		to right,
+		var(--chart-negative, var(--color-danger)),
+		var(--heat-neutral),
+		var(--chart-positive, var(--color-success))
+	);
+}
+/* The heat legend is a row of cell-like steps on the same ramp as the cells. */
+.heatmap-legend-steps {
+	min-inline-size: 0;
+}
+/* A width, not only a basis: the scale column sizes to its content, and an empty step has none of its own. */
+.heatmap-legend-step {
+	flex: 0 1 auto;
+	inline-size: 0.75rem;
+	min-inline-size: 0;
+	aspect-ratio: 1;
+	border-radius: var(--heatmap-radius);
+	background: var(--ramp-fill);
+}
+.heatmap[data-density='comfortable'] .heatmap-legend-step {
+	inline-size: 1rem;
+}
+.heatmap-legend-ticks {
+	font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+	.heatmap-cell,
+	.heatmap-cell:hover:not(.is-empty),
+	.heatmap-cell[data-selected] {
+		transition: none;
+		transform: none;
+	}
+}

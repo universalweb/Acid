@@ -1,0 +1,43 @@
+/*
+	ui-marquee — a strip that loops its items sideways on its own.
+	While it moves, the view is exactly the area's width and clips the track,
+	so the area has nothing to scroll and focus never scrolls it; the track is
+	the items laid out several times over and slides one copy a lap. Still
+	(reduced motion), the view is as long as the items and the area scrolls it
+	with its own arrows and fades.
+*/
+:host {
+	--marquee-fade-size: min(4rem, 12%);
+	display: block;
+	min-inline-size: 0;
+}
+.marquee-area {
+	container-type: inline-size;
+}
+.marquee-view {
+	inline-size: 100cqi;
+	overflow: clip;
+}
+.marquee[data-still] .marquee-view {
+	inline-size: max-content;
+	overflow: visible;
+}
+.marquee-track {
+	--marquee-size-logo: 2rem;
+	position: relative;
+	inline-size: max-content;
+	padding-block: var(--space-2);
+	color: var(--text-main);
+	font-size: var(--text-md);
+}
+.marquee-track > ui-marquee-item {
+	flex: none;
+}
+.marquee[data-size='sm'] .marquee-track {
+	--marquee-size-logo: 1.5rem;
+	font-size: var(--text-sm);
+}
+.marquee[data-size='lg'] .marquee-track {
+	--marquee-size-logo: 2.5rem;
+	font-size: var(--text-xl);
+}

@@ -1,0 +1,60 @@
+:host {
+	display: block;
+	/* Type palette and chrome. Every knob has a default, so a bare
+	   <ui-json-inspector> reads right, and each one inherits through the row
+	   shadows. No theme carries a purple, so the boolean is a light-dark() pair:
+	   the dark value is the one every theme drew, and paper takes a deeper one
+	   that keeps the words above 4.5:1. */
+	--json-string: var(--color-success, oklch(0.74 0.15 150));
+	--json-number: var(--teal, oklch(0.72 0.13 220));
+	--json-boolean: light-dark(oklch(0.52 0.2 300), oklch(0.68 0.2 300));
+	--json-null: var(--text-muted);
+	--json-key: currentColor;
+	--json-index: var(--text-muted);
+	--json-match-bg: color-mix(in oklab, var(--color-warning, oklch(0.8 0.16 85)) 24%, transparent);
+	--json-row-hover: color-mix(in oklab, currentColor 7%, transparent);
+	--json-indent: 1.05rem;
+	--json-max-height: 24rem;
+	font-family: var(--font-mono, ui-monospace, 'SF Mono', monospace);
+}
+/* A well (core/styles/spacing.md): it sits inside tool-call and approval bodies. */
+.json-inspector {
+	padding-block: var(--well-padding-block, 0.5rem);
+	padding-inline: var(--well-padding-inline, 0.75rem);
+	border: 1px solid var(--border-light-color, var(--dark-divider));
+	border-radius: var(--radius-md, 0.5rem);
+}
+/*
+ * A text field's intrinsic width (about twenty characters) would set the
+ * toolbar's minimum, and through it the width of whatever holds the inspector
+ * (an approval card on a phone). Inline-size containment drops that minimum;
+ * the field takes a 12rem basis, grows into the row, and the buttons wrap
+ * under it when the row is narrow.
+ */
+.json-inspector-search {
+	flex: 1 1 12rem;
+	min-inline-size: 0;
+	contain: inline-size;
+	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--border-light-color, var(--dark-divider));
+	border-radius: var(--radius-sm, 0.25rem);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.8125rem;
+}
+.json-inspector-search:focus-visible {
+	outline: none;
+	border-color: var(--teal, currentColor);
+	box-shadow: 0 0 0 3px color-mix(in oklab, var(--teal, currentColor) 25%, transparent);
+}
+.json-inspector-tree {
+	overflow: auto;
+	max-block-size: var(--json-max-height);
+}
+.json-inspector-empty {
+	padding: var(--space-3, 0.5rem);
+	color: var(--text-muted);
+	font-size: 0.8125rem;
+	text-align: center;
+}

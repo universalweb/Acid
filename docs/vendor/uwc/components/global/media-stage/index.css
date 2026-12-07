@@ -1,0 +1,297 @@
+:host {
+	display: block;
+	position: relative;
+	/*
+	 * Column-flex parents resolve flex-basis to content when inline-size is
+	 * auto, so the host shrink-wraps to the figure. Bind to the parent box;
+	 * flex on :host governs the block axis here and cannot.
+	 */
+	inline-size: 100%;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 12rem;
+	--media-radius: var(--gallery-radius, var(--radius-md, 0.5rem));
+}
+/*
+ * Cover fills the box its layout gives it; the image never sizes that box. The
+ * ratio applies only where the parent's height is indefinite (the 100% falls
+ * back to auto) — a definite parent overrides it. Sized by the image instead, a
+ * 4096² shot made a 469px stage and a 640×400 one a 303px stage, so every switch
+ * moved the thumbs out from under the pointer.
+ */
+:host([data-object-fit='cover']) {
+	min-block-size: 0;
+	block-size: 100%;
+	aspect-ratio: var(--media-stage-aspect, 4 / 3);
+}
+:host([data-overlay]) {
+	display: flex;
+	flex: 1 1 auto;
+	min-block-size: 0;
+	block-size: auto;
+}
+.media-stage {
+	position: relative;
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+	block-size: 100%;
+	min-block-size: 12rem;
+	background: color-mix(in oklch, var(--background-panel, currentColor) 8%, transparent);
+	backdrop-filter: var(--media-stage-glass-filter, var(--slight-glass-filter));
+	border-radius: var(--media-radius);
+	overflow: hidden;
+}
+:host([data-overlay]) .media-stage {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	background: transparent;
+	overflow: visible;
+	border-radius: 0;
+}
+/* While a pair slides, the picture coming in enters at the stage's edge, never over what sits beside the stage. */
+.media-stage[data-peeking] {
+	overflow: clip;
+}
+/*
+ * The figure keeps its layers' stacking to itself: a picture change lifts the
+ * arriving layer over the leaving one and over nothing else, so the arrows
+ * stay on top and take a press while the change runs.
+ */
+.media-figure {
+	isolation: isolate;
+	display: grid;
+	place-items: center;
+	gap: var(--space-3, 0.5rem);
+	margin: 0;
+	max-inline-size: 100%;
+	max-block-size: 100%;
+	cursor: var(--cursor-override, var(--cursor-default));
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+}
+/* A press opens the picture. An owner that takes the press for its own action sets the cursor. */
+:host([data-interactive]) .media-figure {
+	cursor: var(--cursor-override, var(--media-stage-cursor, var(--cursor-zoom-in)));
+}
+/*
+ * DRAG: two or more pictures step under a drag. The stage claims the
+ * horizontal pan, so a vertical one still scrolls the page, and the picture
+ * shows a grab. The pair moves on each layer's own translate, which a
+ * change's transform composes with.
+ */
+:host([data-drag]) .media-stage {
+	touch-action: pan-y;
+}
+:host([data-drag]) .media-figure {
+	cursor: var(--cursor-override, var(--cursor-grab));
+}
+:host([data-dragging]) :is(.media-stage, .media-figure, .media-navigation) {
+	cursor: var(--cursor-override, var(--cursor-grabbing));
+}
+/*
+ * The picture's two layers share one cell, so the old picture can leave while
+ * the new one arrives. A layer is the size of its image; in overlay and cover
+ * it takes the whole cell and the image is sized inside it.
+ */
+.media-layer {
+	grid-area: 1 / 1;
+	display: grid;
+	place-items: center;
+	max-inline-size: 100%;
+	max-block-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+.media-full {
+	max-inline-size: 100%;
+	max-block-size: 22rem;
+	inline-size: auto;
+	block-size: auto;
+	object-fit: contain;
+	border-radius: var(--media-radius);
+	transform-origin: center center;
+	transition: transform var(--duration-fast, 0.18s) var(--ease-out, ease);
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+}
+/*
+ * Fullscreen: an image smaller than the stage stays at natural size and
+ * centres via place-items. Never width/height 100% — that stretches it.
+ * A larger one is capped on BOTH axes, which needs a definite height to
+ * resolve against: the figure takes the stage's (definite) height and gives the
+ * image a minmax(0, 1fr) row, the caption an auto one. Without it the image's
+ * max-block-size: 100% resolved against a content-sized figure (indefinite) and
+ * a 4096×4096 image rendered 1238×1238 — past the screen and under the thumbs.
+ */
+:host([data-overlay]) .media-stage,
+:host([data-object-fit='cover']) .media-stage {
+	/* One track the size of the stage, never its content: an implicit auto row
+	   grew to the image (1267px in a 645px stage) and the figure's 100% chased it.
+	   Cover needs it too, or a tall image overflows the row and is cropped from
+	   its top edge instead of its centre. */
+	grid-template-rows: minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
+}
+:host([data-overlay]) .media-figure,
+:host([data-object-fit='cover']) .media-figure {
+	block-size: 100%;
+	/* The image row takes the figure's height. Shown copy adds an implicit auto
+	   row under it, so hidden copy leaves no stray gap below a cover image. */
+	grid-template-rows: minmax(0, 1fr);
+}
+:host([data-overlay]) .media-layer,
+:host([data-object-fit='cover']) .media-layer {
+	inline-size: 100%;
+	block-size: 100%;
+	grid-template-rows: minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
+}
+:host([data-overlay]) .media-full {
+	max-inline-size: 100%;
+	max-block-size: 100%;
+	inline-size: auto;
+	block-size: auto;
+}
+:host([data-object-fit='cover']) .media-stage,
+:host([data-object-fit='cover']) .media-figure {
+	inline-size: 100%;
+	block-size: 100%;
+	min-block-size: 0;
+}
+:host([data-object-fit='cover']) .media-full {
+	inline-size: 100%;
+	block-size: 100%;
+	max-inline-size: 100%;
+	max-block-size: none;
+	object-fit: cover;
+	border-radius: 0;
+}
+.media-copy {
+	grid-area: 2 / 1;
+	margin: 0;
+	max-inline-size: 100%;
+}
+.media-copy[data-text-align='center'] {
+	text-align: center;
+}
+.media-copy[data-text-align='start'] {
+	text-align: start;
+}
+.media-copy[data-text-align='end'] {
+	text-align: end;
+}
+.media-copy-heading,
+.media-copy-caption,
+.media-copy-subtitle,
+.media-copy-description {
+	margin: 0;
+}
+.media-copy-heading {
+	color: currentColor;
+	font-size: 1rem;
+	font-weight: 600;
+	user-select: text;
+}
+.media-copy-caption,
+.media-copy-subtitle,
+.media-copy-description {
+	color: var(--text-muted);
+	font-size: 0.85rem;
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+}
+:host([data-overlay]) .media-copy-heading {
+	color: #fff;
+}
+:host([data-overlay]) .media-copy-caption,
+:host([data-overlay]) .media-copy-subtitle,
+:host([data-overlay]) .media-copy-description {
+	color: color-mix(in oklch, #fff 80%, transparent);
+}
+/*
+ * Previous and next. Each is a zone over an edge of the stage, a quarter of
+ * its width and all of its height, and the whole zone takes a press. The
+ * arrow sits at the zone's outer edge and is what the keyboard reaches. The
+ * zone itself never paints.
+ */
+.media-navigation {
+	position: absolute;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	z-index: 1;
+	inset-block: 0;
+	container-type: inline-size;
+	container-name: media-navigation;
+	inline-size: var(--media-navigation-zone, 25%);
+	/* Never narrower than its arrow where the stage has the room, and never
+	   past the middle, so the two zones cannot cross. */
+	min-inline-size: min(2.5rem, 50%);
+	max-inline-size: 50%;
+}
+.media-previous {
+	inset-inline-start: 0;
+	padding-inline-start: var(--space-4, 0.75rem);
+}
+.media-next {
+	inset-inline-end: 0;
+	padding-inline-end: var(--space-4, 0.75rem);
+}
+/*
+ * The arrow's cell. The arrow lies over an image, so it keeps a dark disc and
+ * a light chevron in every theme: the cell sets the two tokens the arrow
+ * reads, and nothing here styles the arrow itself, whose hop, press and ring
+ * are its own.
+ */
+.media-navigation-arrow {
+	--arrow-button-disc: oklch(0 0 0 / 0.45);
+	--text-main: oklch(1 0 0);
+}
+/* A pointer anywhere in the zone: the disc darkens and the chevron grows, as
+   it does under a pointer on the arrow. Not for a tap, which would leave it on. */
+@media (hover: hover) {
+	.media-navigation:hover .media-navigation-arrow {
+		--arrow-button-disc: oklch(0 0 0 / 0.62);
+		--icon-button-glyph-scale: 1.15;
+	}
+}
+/* A zone narrower than its arrow draws it smaller. */
+@container media-navigation (inline-size < 2.5rem) {
+	.media-navigation-arrow {
+		scale: 0.7;
+	}
+}
+.media-dots {
+	position: absolute;
+	inset-block-end: var(--media-stage-dots-inset, 0.7rem);
+	inset-inline: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+.media-dot {
+	pointer-events: auto;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: color-mix(in oklch, #fff 55%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+	box-shadow: 0 0 0 1px color-mix(in oklch, #000 28%, transparent);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		inline-size var(--duration-fast, 0.18s) var(--ease-out, ease),
+		background var(--duration-fast, 0.18s) var(--ease-out, ease),
+		box-shadow var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.media-dot[data-active] {
+	inline-size: 0.85rem;
+	background: #fff;
+}
+.media-dot:focus {
+	outline: none;
+}
+.media-dot:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}

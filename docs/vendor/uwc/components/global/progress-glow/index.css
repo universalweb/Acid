@@ -1,0 +1,110 @@
+:host {
+	display: inline-grid;
+	place-items: center;
+	position: relative;
+	overflow: visible;
+	container-type: size;
+	--progress-glow-size: 5.5rem;
+	inline-size: var(--progress-glow-size);
+	block-size: var(--progress-glow-size);
+	--visualization: var(--cyan, oklch(0.72 0.12 200));
+}
+:host([hidden]) {
+	display: none;
+}
+.progress-glow {
+	position: relative;
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+}
+.progress-glow-bloom,
+.progress-glow-sheen,
+.progress-glow-core {
+	position: absolute;
+	border-radius: 50%;
+	pointer-events: none;
+	z-index: 0;
+}
+.progress-glow-bloom {
+	inset: -8%;
+	background: radial-gradient(
+		circle,
+		color-mix(in oklab, var(--visualization, currentColor) 38%, transparent) 0%,
+		transparent 72%
+	);
+	filter: blur(1.4rem);
+	opacity: calc(0.18 + (var(--loader-ratio, 0) * 0.42));
+	transform: scale(calc(0.88 + (var(--loader-ratio, 0) * 0.18)));
+	will-change: opacity, transform;
+}
+.progress-glow-core {
+	inset: 22%;
+	background: radial-gradient(
+		circle,
+		color-mix(in oklab, var(--visualization, currentColor) 82%, white) 0%,
+		color-mix(in oklab, var(--visualization, currentColor) 28%, transparent) 42%,
+		transparent 70%
+	);
+	filter: blur(0.35rem);
+	opacity: calc(0.22 + (var(--loader-ratio, 0) * 0.7));
+	transform: scale(calc(0.72 + (var(--loader-ratio, 0) * 0.38)));
+	will-change: opacity, transform;
+}
+.progress-glow-sheen {
+	inset: 10%;
+	background: conic-gradient(
+		from 200deg,
+		transparent 0%,
+		color-mix(in oklab, var(--visualization, currentColor) 55%, transparent) 14%,
+		transparent 38%
+	);
+	filter: blur(0.55rem);
+	opacity: calc(0.12 + (var(--loader-ratio, 0) * 0.38));
+	will-change: transform;
+}
+.progress-glow[data-animated][data-running] .progress-glow-bloom {
+	animation: progress-glow-breathe 3.6s ease-in-out infinite;
+}
+.progress-glow[data-indeterminate][data-animated][data-running] .progress-glow-sheen {
+	animation: progress-glow-sheen 2.8s linear infinite;
+}
+.progress-glow-mark {
+	position: relative;
+	z-index: 1;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: 42cqmin;
+	font-weight: var(--weight-bold, 700);
+	letter-spacing: 0.08em;
+	line-height: 1;
+	white-space: nowrap;
+	color: var(--text-main, inherit);
+	text-shadow:
+		0 0 calc(0.08em + (var(--loader-ratio, 0) * 0.22em))
+		color-mix(in oklab, var(--visualization, currentColor) 70%, transparent);
+}
+@keyframes progress-glow-breathe {
+	0%, 100% {
+		opacity: calc(0.2 + (var(--loader-ratio, 0) * 0.55));
+		transform: scale(calc(0.78 + (var(--loader-ratio, 0) * 0.28)));
+	}
+	50% {
+		opacity: calc(0.34 + (var(--loader-ratio, 0) * 0.5));
+		transform: scale(calc(0.86 + (var(--loader-ratio, 0) * 0.22)));
+	}
+}
+@keyframes progress-glow-sheen {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.progress-glow-bloom,
+	.progress-glow-core,
+	.progress-glow-sheen {
+		animation: none;
+		will-change: auto;
+	}
+}

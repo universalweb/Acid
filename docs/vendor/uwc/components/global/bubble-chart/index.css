@@ -1,0 +1,9 @@
+/* Bubbles overlap: a see-through fill shows what sits behind, and a surface ring keeps the edges apart. */
+.scatter-chart-dot {
+	fill-opacity: 0.8;
+	stroke: var(--background-panel, Canvas);
+	stroke-width: 1.5;
+}
+.scatter-chart-dot:hover {
+	fill-opacity: 1;
+}

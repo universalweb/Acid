@@ -1,0 +1,45 @@
+/*
+ * Host participates as the row — no nested <tr>. The table's glide pill marks
+ * the row under the pointer or the keys, so the row draws no hover of its own.
+ */
+:host {
+	display: table-row;
+	cursor: var(--cursor-override, var(--cursor-default));
+	color: var(--text-main);
+}
+/* A press anywhere on a pressable row presses it. */
+:host([data-pressable]) {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+/* Promote cells into the host row box. */
+.table-row {
+	display: contents;
+}
+/*
+ * ui-table-cell is light-DOM inside THIS shadow. Its own sheet is
+ * document-scoped and cannot pierce here. contents promotes the inner
+ * <td> into the table-row host box.
+ */
+.table-row > ui-table-cell {
+	display: contents;
+}
+.table-cell {
+	display: table-cell;
+	/* Inherit density pad from parent .table-frame (custom props pierce shadow). */
+	padding-block: var(--table-cell-pad-block, 0.65rem);
+	padding-inline: var(--table-cell-pad-inline, 0.85rem);
+	text-align: start;
+	vertical-align: middle;
+	border-block-end: 1px solid color-mix(in oklch, var(--text-muted) 12%, transparent);
+	color: inherit;
+}
+.table-cell[data-text-align='end'] {
+	text-align: end;
+}
+.table-cell[data-text-align='center'] {
+	text-align: center;
+}
+/* The table's columnLines: a rule on the start edge of every cell but the first. */
+.table-row > ui-table-cell + ui-table-cell > .table-cell {
+	border-inline-start: var(--table-column-rule, none);
+}

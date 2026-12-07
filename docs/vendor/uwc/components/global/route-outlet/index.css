@@ -1,0 +1,7 @@
+/*
+ * The host generates no box. The mounted view participates in the
+ * parent's layout as a direct child.
+ */
+:host {
+	display: contents;
+}

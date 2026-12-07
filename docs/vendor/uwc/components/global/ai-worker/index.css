@@ -1,0 +1,423 @@
+/* The worker card. The frame is .ai-record-frame and the window is the
+   ui-dialog and ui-expandable-card sheets, both inherited through
+   ai-record-card. Layout is the vocabulary on the template. */
+:host {
+	display: block;
+	min-inline-size: 0;
+	block-size: 100%;
+}
+.ai-worker {
+	block-size: 100%;
+}
+/* The whole card is the press target and the morph source. The strips run
+   edge to edge, so the card has no padding and clips them to its radius. */
+.ai-worker-card {
+	--ai-worker-edge-size: 2px;
+	position: relative;
+	overflow: hidden;
+	block-size: 100%;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.ai-worker[data-disabled] .ai-worker-card {
+	cursor: var(--cursor-override, var(--cursor-default));
+	opacity: 0.6;
+}
+/* The phase edge is ui-surface-edge. Its thickness stays this card's token. */
+.ai-worker-edge {
+	--surface-edge-size: var(--ai-worker-edge-size);
+}
+/*
+ * The status strip and the footer sit a shade apart from the body. They frost,
+ * and a clip does not reach a frost in every engine, so each carries the
+ * card's inner corners.
+ */
+.ai-worker-strip,
+.ai-worker-foot {
+	background: var(--strip-fill);
+	backdrop-filter: var(--strip-glass-filter);
+}
+/* The status cell fills the strip's height, as a cell fills a status bar, so
+   the strip has no block padding of its own. The edge lies over the strip's
+   top, so the top padding is that padding plus the edge's height, and the
+   height adds it too: one compact control tall below the edge, the end icons
+   centred in it. The end padding matches the toolbar's. */
+.ai-worker-strip {
+	--ai-worker-strip-padding-block: 0rem;
+	--bar-height: calc(var(--control-size-sm) + 2 * var(--ai-worker-strip-padding-block) + var(--ai-worker-edge-size));
+	--bar-padding: calc(var(--ai-worker-strip-padding-block) + var(--ai-worker-edge-size)) var(--space-2) var(--ai-worker-strip-padding-block) 0;
+	--bar-gap: var(--space-1);
+	--bar-start-flex: 1 1 auto;
+	border-block-end: 1px solid var(--strip-rule);
+	border-start-start-radius: calc(var(--radius-lg, 0.75rem) - 1px);
+	border-start-end-radius: calc(var(--radius-lg, 0.75rem) - 1px);
+}
+/* The footer: the device on the start side, halt and delete on the end side.
+   The start region gives way to the actions, so a long device name is the part
+   that is cut. The bar's tokens inherit, so the toolbar inside pins its own. */
+.ai-worker-foot {
+	--bar-padding: var(--space-1) var(--space-2) var(--space-1) var(--surface-padding-inline);
+	--bar-gap: var(--space-1);
+	--bar-start-flex: 1 1 auto;
+	--bar-start-min: 0;
+	--bar-center-flex: 0 0 0px;
+	--bar-center-min: 0;
+	--bar-end-flex: 0 0 auto;
+	--bar-end-min: max-content;
+	border-block-start: 1px solid var(--strip-rule);
+	border-end-start-radius: calc(var(--radius-lg, 0.75rem) - 1px);
+	border-end-end-radius: calc(var(--radius-lg, 0.75rem) - 1px);
+	cursor: var(--cursor-override, var(--cursor-default));
+}
+.ai-worker-toolbar {
+	--toolbar-padding: 0;
+	--toolbar-gap: var(--space-1);
+	--bar-start-flex: 0 1 auto;
+	--bar-start-min: 0;
+	--bar-center-flex: 1 1 auto;
+	--bar-center-min: 0;
+	--bar-center-justify: flex-end;
+	--bar-end-flex: 0 1 auto;
+	--bar-end-min: 0;
+}
+/* The device: its type icon, then its name, which is cut with an ellipsis. */
+.ai-worker-device {
+	min-inline-size: 0;
+	min-block-size: var(--control-size-xs);
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+}
+.ai-worker-device-name {
+	min-inline-size: 0;
+	color: var(--text-main);
+}
+/* The status is a filled status cell: the full height of the strip or the
+   expanded head, its separator after it. It starts on the card's own edge,
+   so it draws no start edge of its own. Its glyph lines up with the body. */
+.ai-worker-status {
+	--status-cell-padding-inline: var(--surface-padding-inline);
+	--status-cell-divider: 1px solid var(--strip-rule);
+	--status-cell-fill-edge: none;
+	align-self: stretch;
+	block-size: auto;
+}
+/* A locked worker's lock glows in the warning colour. */
+ui-icon-button[data-action='lock'][data-pressed]::part(button) {
+	color: var(--color-warning);
+	filter: drop-shadow(0 0 0.25rem color-mix(in oklab, var(--color-warning) 60%, transparent));
+}
+/* Regions of the body take the lg gap. The top stays the surface pad, under
+   the status strip. With the project row or the footer after it, the bottom
+   matches the gap, so the last row has the same room above them that the
+   rows have between them. With neither, the body ends on the surface pad.
+   The body's gap and its bottom pad change with the tile it sits on, so its
+   layout is written here and in the tile folds below, never as layout
+   attributes, which outrank this sheet. */
+.ai-worker-main {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+	min-inline-size: 0;
+	padding-block: var(--surface-padding-block) var(--space-6);
+	padding-inline: var(--surface-padding-inline);
+}
+.ai-worker-card:not(:has(> .ai-worker-fold > .ai-worker-where, > .ai-worker-foot)) > .ai-worker-main {
+	padding-block-end: var(--surface-padding-block);
+}
+/* A part a tile folds away sits in a wrapper that draws no box of its own, so its rows lay out as the body's. */
+.ai-worker-fold {
+	display: contents;
+}
+.ai-worker-titles {
+	min-inline-size: 0;
+}
+/* The heading is the card's keyboard target; it reads as a title, not a button.
+   The expanded surface repeats it as plain text. Both cut with the core
+   .truncate class, as do the model, the project and the branch. */
+.ai-worker-open {
+	padding: 0;
+	background: transparent;
+	border: 0;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: inherit;
+}
+.ai-worker-title {
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	line-height: 1.3;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.ai-worker-open:focus-visible {
+	color: var(--cyan, var(--teal));
+}
+.ai-worker-agent {
+	min-inline-size: 0;
+}
+/* A content hash: a step smaller than the caption, and duller than muted text. */
+.ai-worker-hash {
+	color: color-mix(in oklch, var(--text-muted) 72%, transparent);
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-2xs);
+	letter-spacing: 0.04em;
+	line-height: 1.4;
+}
+/* Provider, model, effort and cost: one row of quiet facts. */
+.ai-worker-runtime {
+	min-inline-size: 0;
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+}
+.ai-worker-provider {
+	flex: none;
+	color: var(--text-main);
+}
+/* A provider with no logo reads as a small text chip. */
+.ai-worker-provider-text {
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-sm);
+	background: color-mix(in oklab, var(--text-main) 8%, transparent);
+	backdrop-filter: var(--slight-glass-filter);
+	font-family: var(--font-mono, monospace);
+	line-height: 1.6;
+}
+/* Only a model id wider than the whole row is cut. */
+.ai-worker-model {
+	flex: 0 1 auto;
+	color: var(--text-main);
+	font-family: var(--font-mono, monospace);
+}
+/* The gauge is two ui-icon layers in one grid cell: the arc, and the needle
+   the level turns. The arc takes the level's colour from the effort ladder
+   (ai-effort-slider/efforts.js) as --effort-arc on the gauge, so a level wears
+   the same colour on the gauge and on the effort slider. An unknown level
+   stays muted. */
+.ai-worker-effort {
+	--effort-arc: var(--text-muted);
+	--effort-needle: var(--effort-arc);
+	display: inline-grid;
+	flex: none;
+}
+.ai-worker-effort > ui-icon {
+	grid-area: 1 / 1;
+	transition: color var(--duration-slow) var(--ease-out);
+}
+.ai-worker-effort-arc {
+	color: var(--effort-arc);
+}
+.ai-worker-effort-needle {
+	color: var(--effort-needle);
+}
+/* i0 Ultra keeps its red arc under a white needle in a soft halo on the
+   gauge's own strokes, one colour at a time: pink, yellow, green and blue in
+   turn, the cycle the animated AI icon runs. Reduced motion holds the first
+   colour still. */
+.ai-worker-effort[data-effort='i0Ultra'] {
+	--effort-needle: oklch(0.98 0 0);
+	filter: drop-shadow(0 0 0.1875rem oklch(0.7 0.2 0 / 0.5));
+}
+@media (prefers-reduced-motion: no-preference) {
+	.ai-worker-effort[data-effort='i0Ultra'] {
+		animation: ai-worker-effort-glow calc(var(--duration-slower) * 10) linear infinite;
+	}
+}
+@keyframes ai-worker-effort-glow {
+	0%,
+	100% {
+		filter: drop-shadow(0 0 0.1875rem oklch(0.7 0.2 0 / 0.5));
+	}
+	25% {
+		filter: drop-shadow(0 0 0.25rem oklch(0.88 0.16 90 / 0.5));
+	}
+	50% {
+		filter: drop-shadow(0 0 0.1875rem oklch(0.8 0.18 150 / 0.5));
+	}
+	75% {
+		filter: drop-shadow(0 0 0.25rem oklch(0.7 0.15 255 / 0.5));
+	}
+}
+/* The cost icon is ui-popover's icon-only trigger; its colour rides the host. */
+.ai-worker-cost {
+	flex: none;
+	color: var(--text-muted);
+	transition: color var(--duration-fast) var(--ease-out);
+}
+.ai-worker-cost:hover {
+	color: var(--color-success);
+}
+/* The breakdown tables: the cost popover, the context panel and the expanded surface. */
+.ai-worker-table {
+	min-inline-size: 18rem;
+	font-size: var(--text-xs);
+}
+.ai-worker-total {
+	font-family: var(--font-mono, monospace);
+	font-size: var(--text-lg);
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--weight-semibold);
+}
+.ai-worker-note {
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+}
+/* The context bar is the face of its breakdown panel: a block host gives the
+   plain trigger the card's full width. The face is a grid this sheet lays out,
+   never the vocabulary's, because a wide tile puts it on one line (the tile
+   folds below): here the label and the amount sit over the bar. */
+.ai-worker-context {
+	display: block;
+}
+.ai-worker-context-face {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-1) var(--space-3);
+	inline-size: 100%;
+}
+/* The caption draws no box: its label and its amount are the face's first row. */
+.ai-worker-context-caption {
+	display: contents;
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+}
+.ai-worker-context-label {
+	grid-area: 1 / 1;
+}
+.ai-worker-context-caption > .ai-worker-amount {
+	grid-area: 1 / 2;
+}
+.ai-worker-context-face > .ai-worker-fill {
+	grid-column: 1 / -1;
+}
+.ai-worker-amount {
+	font-family: var(--font-mono, monospace);
+	font-variant-numeric: tabular-nums;
+}
+.ai-worker-fill {
+	inline-size: 100%;
+}
+.ai-worker-stats,
+.ai-worker-subagent-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+/* One counter: a muted icon and the value. */
+.ai-worker-fact {
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+}
+.ai-worker-fact-value {
+	color: var(--text-main);
+	font-family: var(--font-mono, monospace);
+	font-variant-numeric: tabular-nums;
+}
+/* The subagent faces overlap a little, like an avatar stack. */
+.ai-worker-faces > * + * {
+	margin-inline-start: calc(var(--space-2) * -1);
+}
+/* The chips are the body's last region. On a card taller than its content the
+   free space sits above them, and the body's padding stays under them. */
+.ai-worker-main > .ai-worker-fold > .ai-worker-tags:not([hidden]) {
+	margin-block-start: auto;
+}
+/* The project row follows the body, on the body's text edge, with the same
+   room under it whether or not a toolbar comes next. */
+.ai-worker-where {
+	min-inline-size: 0;
+	padding-block: 0 var(--space-6);
+	padding-inline: var(--surface-padding-inline);
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+}
+.ai-worker-project,
+.ai-worker-branch {
+	min-inline-size: 0;
+}
+.ai-worker-project-name,
+.ai-worker-branch-name {
+	font-family: var(--font-mono, monospace);
+}
+.ai-worker-project-name {
+	color: var(--text-main);
+}
+/* When the worker last moved, under what it is doing. */
+.ai-worker-stamp {
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+/*
+ * On a Metro tile the card fills the tile (static metroTile: bleed, no frame)
+ * and folds to the tile's box, which it reads as the metro-tile container: it
+ * cannot size the tile. The status strip, the face and the toolbar always
+ * stay, and the body keeps its one column on every tile, a wide one included:
+ * nothing moves beside the face. A shorter tile steps the body's gaps down,
+ * then lets the least needed rows go: the tags and the counters, then the
+ * runtime and the project line. A tile wider than 3:2 puts the context's
+ * label, bar and amount on one line. Under 14rem a wide tile tightens the
+ * gaps and shows one line of what the turn is doing; under 11rem its face
+ * steps down to the small size with only the title; under 10rem it keeps the
+ * face and the context. Each fold is a container query, so the card refolds
+ * as the tile is resized and never measures itself.
+ */
+@container metro-tile (block-size < 27rem) {
+	.ai-worker-main {
+		gap: var(--space-4);
+		padding-block-end: var(--space-4);
+	}
+	.ai-worker-where {
+		padding-block-end: var(--space-4);
+	}
+}
+@container metro-tile (block-size < 21rem) {
+	.ai-worker-fold[data-fold='extras'] {
+		display: none;
+	}
+}
+@container metro-tile (block-size < 17rem) {
+	.ai-worker-fold:is([data-fold='runtime'], [data-fold='where']) {
+		display: none;
+	}
+}
+/* A wide tile reads the context as one line: its label, its bar and its amount. */
+@container metro-tile (aspect-ratio > 3 / 2) {
+	.ai-worker-context-face {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+	.ai-worker-context-face > .ai-worker-fill {
+		grid-area: 1 / 2;
+	}
+	.ai-worker-context-caption > .ai-worker-amount {
+		grid-area: 1 / 3;
+		white-space: nowrap;
+	}
+}
+/* A short wide tile keeps the column with tighter gaps and one line of what the turn is doing: the activity or the error (the card never shows both), else when the worker last moved. */
+@container metro-tile (aspect-ratio > 3 / 2) and (block-size < 14rem) {
+	.ai-worker-main {
+		gap: var(--space-2);
+		padding-block-end: var(--space-2);
+	}
+	.ai-worker-now:has(> :is(.ai-worker-activity, .ai-worker-error):not([hidden])) > .ai-worker-stamp {
+		display: none;
+	}
+}
+/* Under 11rem the face steps down to its small size with only the title. */
+@container metro-tile (aspect-ratio > 3 / 2) and (block-size < 11rem) {
+	.ai-worker-main .ai-worker-face {
+		--avatar-group-size: 2rem;
+		--avatar-group-font: var(--text-xs);
+	}
+	.ai-worker-main :is(.ai-worker-agent, .ai-worker-hash) {
+		display: none;
+	}
+}
+/* The shortest wide tile keeps the face and the context. */
+@container metro-tile (aspect-ratio > 3 / 2) and (block-size < 10rem) {
+	.ai-worker-fold[data-fold='now'] {
+		display: none;
+	}
+}

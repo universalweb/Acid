@@ -1,0 +1,69 @@
+:host {
+	display: block;
+	container-type: inline-size;
+}
+/*
+ * The filter row WRAPS. A bar of five filters on one line runs off the side of
+ * a narrow window, and the controls that fall off are unreachable rather than
+ * merely cramped. Wrapping to a second row keeps every filter usable at any
+ * width; `collapsible` is the stronger option that hides the extras behind
+ * More, for a bar that must stay one line tall.
+ */
+.fb-row {
+	min-inline-size: 0;
+}
+/* Each filter may shrink, but never below what its control needs to be usable. */
+.fb-row > ui-filter-bar-item {
+	flex: 0 1 auto;
+	min-inline-size: min(12rem, 100%);
+}
+/* A select hugs its words, so its floor is its own content and no empty room follows it. A filled cell keeps the floor. */
+.fb-row > ui-filter-bar-item[data-kind='select']:not([data-fill]) {
+	min-inline-size: auto;
+}
+/* A multi-select must be allowed to consume leftover row width so its
+   chips collapse to a count instead of growing to max-content. */
+.fb-row > ui-filter-bar-item[data-kind='multi-select'] {
+	flex: 1 1 12rem;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+/*
+ * A toggle strip starts from the width its options need, so a short strip
+ * beside it never starves it. On a line too narrow for both it still shrinks,
+ * and its middle scrollport scrolls the options.
+ */
+.fb-row > ui-filter-bar-item[data-kind='toggle'] {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+/* A wide filter takes a whole line. */
+.fb-row > ui-filter-bar-item[data-wide] {
+	flex: 1 1 100%;
+}
+.fb-more {
+	display: none;
+}
+/*
+ * Clear all is always there, disabled until a filter holds a value, so it
+ * never leaves an empty cell or line, and nothing shifts when it wakes. In
+ * the grid it hugs its words at the start of its cell.
+ */
+.fb-clear-all {
+	flex: none;
+}
+.fb-row[data-grid] > .fb-clear-all {
+	place-self: center start;
+}
+@container (inline-size <= 40rem) {
+	:host([data-collapsible]) ui-filter-bar-item[data-extra] {
+		display: none;
+	}
+	:host([data-collapsible][data-more]) ui-filter-bar-item[data-extra] {
+		display: block;
+	}
+	:host([data-collapsible]) .fb-more {
+		display: inline-flex;
+	}
+}

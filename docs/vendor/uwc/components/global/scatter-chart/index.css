@@ -1,0 +1,61 @@
+:host {
+	container-type: inline-size;
+	display: block;
+	inline-size: 100%;
+	min-block-size: 12rem;
+	color: var(--text-main);
+}
+.scatter-chart {
+	/* One series takes the first palette slot. */
+	--scatter-chart-series: var(--chart-series-1, oklch(0.655 0.19 293));
+}
+/* A dot and its label step back together when the legend leaves the series out. */
+.scatter-chart-layer {
+	transition: opacity var(--stretch-lead);
+}
+.scatter-chart-layer .scatter-chart-dot {
+	pointer-events: auto;
+}
+/* Dots stack one svg each, so the selected dot, and the one under the keyboard cursor, rise above the others to show the whole ring. */
+.scatter-chart-layer:has([data-selected], [data-cursor]) {
+	z-index: 1;
+}
+.scatter-chart-dot {
+	fill: var(--scatter-chart-series);
+	stroke: color-mix(in oklab, var(--background-body, Canvas) 55%, transparent);
+	stroke-width: 1;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+/*
+ * A faint point is a lighter, solid step of its colour, so a line under it never
+ * shows through. --chart-halo is the surface the chart sits on (the page by
+ * default); a chart on a panel sets it to the panel.
+ */
+.scatter-chart-dot[data-faint] {
+	fill: color-mix(in oklab, var(--scatter-chart-series) 55%, var(--chart-halo, var(--background-body, Canvas)));
+}
+.scatter-chart-label {
+	fill: var(--scatter-chart-ink);
+	font-size: 11px;
+	font-weight: 600;
+	pointer-events: none;
+}
+/* A callout names its point beside it, in its colour, over a halo of the page so a grid line or a line under it never cuts the word. */
+.scatter-chart-callout {
+	fill: var(--scatter-chart-series);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	paint-order: stroke;
+	pointer-events: none;
+	stroke: var(--chart-halo, var(--background-body, Canvas));
+	stroke-linejoin: round;
+	stroke-width: 3px;
+}
+.scatter-chart-empty {
+	display: grid;
+	place-items: center;
+	min-block-size: 11rem;
+	color: var(--text-muted, var(--text-main));
+	font-size: var(--text-sm, 0.875rem);
+}

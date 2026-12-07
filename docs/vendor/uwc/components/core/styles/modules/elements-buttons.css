@@ -1,0 +1,553 @@
+/* uwc.base — themeable button variant/tone/size system, keyed off data-* ATTRIBUTES.
+   Decorates the <button> / <a> TAG directly (no `.button` class), so any bare control —
+   or a component's inner control — opts in with data-variant / data-tone / data-size and
+   gets the full polished treatment for free.
+   Attribute-keyed ON PURPOSE: a `tone-*` CLASS on the button collides with the
+   uwc.util `.tone-*` TEXT utilities, which sit in the LAST cascade layer
+   (`@layer uwc.reset, uwc.base, uwc.motion, uwc.components, uwc.util`) and therefore override a
+   solid button's contrast text regardless of specificity → invisible label (the
+   "Delete wallet" bug). A `[data-tone]` attribute never matches a `.tone-*` utility,
+   so the collision is structurally impossible.
+   Lives in uwc.base so a bespoke component class (uwc.components) still wins. */
+@layer uwc.base {
+	/* Base — layout + motion shared by every variant. */
+	:is(button, a)[data-variant] {
+		align-items: center;
+		appearance: none;
+		background: transparent;
+		border: 1px solid transparent;
+		/* A button-group sets 0 and draws one cluster ring plus the seam.
+		   Standalone controls keep the 1px edge. */
+		border-width: var(--ui-button-border-width, 1px);
+		color: inherit;
+		cursor: var(--cursor-override, var(--cursor-pointer));
+		display: inline-flex;
+		font: inherit;
+		gap: 0.5em;
+		justify-content: center;
+		margin: 0;
+		min-inline-size: 0;
+		/*
+		 * MD3 press: state-layer (::after) + expanding ripple (::before) in
+		 * currentColor — not a squash. Overlays paint ON TOP of the label
+		 * (8–10% opacity); z-index:-1 would hide them behind a solid fill.
+		 * Overflow clips the ripple to the control shape.
+		 */
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		-webkit-tap-highlight-color: transparent;
+		/* Color shifts and the disabled dim use the shared clock. The press itself stays the state layer and ripple. */
+		--ui-button-move: var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+		transition:
+			background var(--ui-button-move),
+			border-color var(--ui-button-move),
+			color var(--ui-button-move),
+			box-shadow var(--ui-button-move),
+			opacity var(--ui-button-move);
+		white-space: nowrap;
+		text-transform: var(--ui-button-text-transform, uppercase);
+		letter-spacing: var(--ui-button-letter-spacing, 0.04em);
+	}
+	:is(button, a)[data-variant]::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: currentColor;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	}
+	:is(button, a)[data-variant]::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: radial-gradient(circle at center, currentColor 0%, transparent 68%);
+		opacity: 0;
+		pointer-events: none;
+		transform: scale(0.35);
+		transition:
+			transform 0s linear var(--duration-base, 0.3s),
+			opacity var(--duration-base, 0.3s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	}
+	:is(button, a)[data-variant]:hover:not(:disabled):not([aria-disabled='true'])::after {
+		opacity: var(--ui-button-hover-opacity, 0.08);
+	}
+	:is(button, a)[data-variant]:active:not(:disabled):not([aria-disabled='true'])::after {
+		opacity: var(--ui-button-pressed-opacity, 0.1);
+		transition-duration: var(--duration-instant, 0.1s);
+	}
+	:is(button, a)[data-variant]:active:not(:disabled):not([aria-disabled='true'])::before {
+		opacity: var(--ui-button-ripple-opacity, 0.16);
+		transform: scale(2.4);
+		transition:
+			transform var(--duration-base, 0.3s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+			opacity var(--duration-instant, 0.1s) linear;
+	}
+	:is(button, a)[data-variant]:focus-visible {
+		outline: 1px solid var(--focus-ring-color, var(--teal));
+		outline-offset: 2px;
+	}
+	/* Anchors with data-variant (split-button primary href, etc.) — no underline. */
+	a[data-variant] {
+		text-decoration: none;
+		box-sizing: border-box;
+	}
+	/* Sizes — font-size drives both text and the inherited icon glyph. */
+	:is(button, a)[data-size='xs'] {
+		font-size: var(--text-sm);
+		padding: 0.25rem 0.55rem;
+		border-radius: var(--ui-button-radius, var(--radius-md));
+		min-block-size: 1.375rem;
+	}
+	:is(button, a)[data-size='sm'] {
+		font-size: var(--text-md);
+		padding: 0.35rem 0.7rem;
+		border-radius: var(--ui-button-radius, var(--radius-md));
+		min-block-size: 1.75rem;
+	}
+	:is(button, a)[data-size='md'] {
+		font-size: var(--text-lg);
+		padding: 0.5rem 0.95rem;
+		border-radius: var(--ui-button-radius, var(--radius-md));
+		min-block-size: 2.125rem;
+	}
+	:is(button, a)[data-size='lg'] {
+		font-size: var(--text-xl);
+		padding: 0.65rem 1.15rem;
+		border-radius: var(--ui-button-radius, 9px);
+		min-block-size: 2.5rem;
+	}
+	/* SOLID — each tone is a fill + contrasting-text PAIR (NOT --tone-fill).
+	   Hover keeps the SAME contrast-text family so nested icons (currentColor)
+	   never flash light-on-light / white-on-fill. The neutral and subtle washes
+	   (and the outline, ghost and icon ones below) mix the theme's text colour
+	   into transparent, so they read on a light ground as on a dark one. */
+	/* The neutral ink and hover fill are hooks too, so a face that sets its own
+	   fill (a dark glass on paper) can keep its words and its hover on it. */
+	:is(button, a)[data-variant='solid'][data-tone='neutral'] {
+		--button-inset-fill: var(--button-neutral, color-mix(in oklab, var(--text-main) 8%, transparent));
+		background: var(--button-neutral, color-mix(in oklab, var(--text-main) 8%, transparent));
+		border-color: var(--button-neutral-border, color-mix(in oklab, var(--text-main) 14%, transparent));
+		color: var(--button-neutral-color, var(--text-main));
+	}
+	:is(button, a)[data-variant='solid'][data-tone='neutral']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: var(--button-neutral-hover-bg, color-mix(in oklab, var(--text-main) 13%, transparent));
+		color: var(--button-neutral-color, var(--text-main));
+	}
+	/* Primary solid: achromatic pill. A theme that declares nothing inverts
+	   by polarity (--text-light fill / --background-body ink). Border tracks fill;
+	   hover recedes by mixing page ground into the pill; text holds across
+	   rest/hover so nested icons never flash. */
+	:is(button, a)[data-variant='solid'][data-tone='primary'] {
+		--button-inset-fill: var(--button-primary-bg, var(--text-light, #fff));
+		background: var(--button-primary-bg, var(--text-light, #fff));
+		border-color: var(--button-primary-border, var(--button-primary-bg, var(--text-light, #fff)));
+		color: var(--button-primary-color, var(--background-body, #000));
+	}
+	:is(button, a)[data-variant='solid'][data-tone='primary']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: var(
+			--button-primary-hover-bg, color-mix(in oklab, var(--button-primary-bg, var(--text-light, #fff)) 90%, var(--background-body, #000))
+		);
+		border-color: var(
+			--button-primary-hover-border,
+			var(--button-primary-hover-bg, color-mix(in oklab, var(--button-primary-bg, var(--text-light, #fff)) 90%, var(--background-body, #000)))
+		);
+		color: var(--button-primary-hover-color, var(--button-primary-color, var(--background-body, #000)));
+	}
+	:is(button, a)[data-variant='solid'][data-tone='success'] {
+		--button-inset-fill: var(--button-success-bg, var(--color-success));
+		background: var(--button-success-bg, var(--color-success));
+		border-color: var(--button-success-border, var(--color-success));
+		color: var(--button-success-color, #04231a);
+	}
+	:is(button, a)[data-variant='solid'][data-tone='success']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: var(--button-success-hover-bg, color-mix(in oklab, var(--color-success) 88%, white));
+		border-color: var(--button-success-hover-border, var(--button-success-hover-bg, color-mix(in oklab, var(--color-success) 88%, white)));
+		color: var(--button-success-hover-color, var(--button-success-color, #04231a));
+	}
+	/* Like success and warning, the bright danger fill a dark ground uses takes a deep ink of its own hue: white on it reads under 4.5:1. */
+	:is(button, a)[data-variant='solid'][data-tone='danger'] {
+		--button-inset-fill: var(--button-danger-bg, var(--color-danger));
+		background: var(--button-danger-bg, var(--color-danger));
+		border-color: var(--button-danger-border, var(--color-danger));
+		color: var(--button-danger-color, #2b0707);
+	}
+	:is(button, a)[data-variant='solid'][data-tone='danger']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: var(--button-danger-hover-bg, color-mix(in oklab, var(--color-danger) 88%, white));
+		border-color: var(--button-danger-hover-border, var(--button-danger-hover-bg, color-mix(in oklab, var(--color-danger) 88%, white)));
+		color: var(--button-danger-hover-color, var(--button-danger-color, #2b0707));
+	}
+	:is(button, a)[data-variant='solid'][data-tone='warning'] {
+		--button-inset-fill: var(--button-warning-bg, var(--color-warning));
+		background: var(--button-warning-bg, var(--color-warning));
+		border-color: var(--button-warning-border, var(--color-warning));
+		color: var(--button-warning-color, #261604);
+	}
+	:is(button, a)[data-variant='solid'][data-tone='warning']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: var(--button-warning-hover-bg, color-mix(in oklab, var(--color-warning) 88%, white));
+		border-color: var(--button-warning-hover-border, var(--button-warning-hover-bg, color-mix(in oklab, var(--color-warning) 88%, white)));
+		color: var(--button-warning-hover-color, var(--button-warning-color, #261604));
+	}
+	:is(button, a)[data-variant='solid'][data-tone='subtle'] {
+		--button-inset-fill: color-mix(in oklab, var(--text-main) 4%, transparent);
+		background: color-mix(in oklab, var(--text-main) 4%, transparent);
+		border-color: color-mix(in oklab, var(--text-main) 8%, transparent);
+		color: var(--text-main);
+	}
+	:is(button, a)[data-variant='solid'][data-tone='subtle']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: color-mix(in oklab, var(--text-main) 9%, transparent);
+		color: var(--text-main);
+	}
+	/* OUTLINE — tone tints border + text; shared faint wash on hover. */
+	:is(button, a)[data-variant='outline'][data-tone='neutral'] {
+		border-color: color-mix(in oklab, var(--text-main) 18%, transparent);
+		color: var(--text-main);
+	}
+	:is(button, a)[data-variant='outline'][data-tone='primary'] {
+		border-color: var(--teal);
+		color: var(--teal);
+	}
+	:is(button, a)[data-variant='outline'][data-tone='success'] {
+		border-color: var(--color-success);
+		color: var(--color-success);
+	}
+	:is(button, a)[data-variant='outline'][data-tone='danger'] {
+		border-color: var(--color-danger);
+		color: var(--color-danger);
+	}
+	:is(button, a)[data-variant='outline'][data-tone='warning'] {
+		border-color: var(--color-warning);
+		color: var(--color-warning);
+	}
+	/* Muted outline: the neutral rim with the muted ink, for secondary chrome. */
+	:is(button, a)[data-variant='outline'][data-tone='muted'] {
+		border-color: color-mix(in oklab, var(--text-main) 18%, transparent);
+		color: var(--text-muted);
+	}
+	:is(button, a)[data-variant='outline'][data-tone='muted']:is(:hover, :focus-visible):not(:disabled):not([aria-disabled='true']) {
+		color: var(--text-main);
+	}
+	:is(button, a)[data-variant='outline']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: color-mix(in oklab, var(--text-main) 6%, transparent);
+	}
+	/* GHOST — tone text only; wash on hover. */
+	:is(button, a)[data-variant='ghost'][data-tone='neutral'] {
+		color: var(--text-main);
+	}
+	:is(button, a)[data-variant='ghost'][data-tone='primary'] {
+		color: var(--teal);
+	}
+	:is(button, a)[data-variant='ghost'][data-tone='success'] {
+		color: var(--color-success);
+	}
+	:is(button, a)[data-variant='ghost'][data-tone='danger'] {
+		color: var(--color-danger);
+	}
+	:is(button, a)[data-variant='ghost'][data-tone='warning'] {
+		color: var(--color-warning);
+	}
+	:is(button, a)[data-variant='ghost'][data-tone='info'] {
+		color: var(--color-info);
+	}
+	/* Muted: secondary chrome beside content (a column of arrows, a caret, a
+	   clear). The theme's muted text at rest, the main text under a pointer
+	   or focus. Ghost and outline take it. */
+	:is(button, a)[data-variant='ghost'][data-tone='muted'] {
+		color: var(--text-muted);
+	}
+	:is(button, a)[data-variant='ghost'][data-tone='muted']:is(:hover, :focus-visible):not(:disabled):not([aria-disabled='true']) {
+		color: var(--text-main);
+	}
+	/* Inherit: the ink of whatever holds the button, and a hover wash in that
+	   same ink. For a control on a tinted surface that has to read in the
+	   surface's own colour (the remove on a chip). Ghost alone takes it. */
+	:is(button, a)[data-variant='ghost'][data-tone='inherit'] {
+		color: inherit;
+	}
+	:is(button, a)[data-variant='ghost'][data-tone='inherit']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: color-mix(in oklab, currentColor 10%, transparent);
+	}
+	:is(button, a)[data-variant='ghost']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: color-mix(in oklab, var(--text-main) 8%, transparent);
+	}
+	/* An icon-only ghost face is the icon button, so its wash is the icon hover
+	   token: a bar that clears --button-icon-hover-bg (ui-app-bar,
+	   ui-dock-icon-button) clears it. :where keeps the specificity of the rule
+	   above, so the inherit tone keeps its own wash. */
+	:is(button, a)[data-variant='ghost']:where([data-iconic], .is-icon-only):hover:not(:disabled):not([aria-disabled='true']) {
+		background: var(--button-icon-hover-bg, color-mix(in oklab, var(--text-main) 8%, transparent));
+		backdrop-filter: var(--button-glass-filter, blur(3px));
+	}
+	/* LINK — pure text-link affordance (not a padded button with underline). */
+	:is(button, a)[data-variant='link'] {
+		padding: 0;
+		min-block-size: auto;
+		min-inline-size: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+		font-size: inherit;
+		line-height: inherit;
+		letter-spacing: normal;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.18em;
+		color: var(--link-color, var(--teal));
+		overflow: visible;
+		isolation: auto;
+	}
+	:is(button, a)[data-variant='link']::before,
+	:is(button, a)[data-variant='link']::after {
+		content: none;
+	}
+	:is(button, a)[data-variant='link'][data-size] {
+		/* Size attrs must not re-inflate padding/min-height on links. */
+		padding: 0;
+		min-block-size: auto;
+		border-radius: 0;
+		font-size: inherit;
+	}
+	:is(button, a)[data-variant='link'][data-tone='primary'] {
+		color: var(--link-color, var(--teal));
+	}
+	:is(button, a)[data-variant='link'][data-tone='neutral'] {
+		color: var(--text-main);
+	}
+	:is(button, a)[data-variant='link'][data-tone='success'] {
+		color: var(--color-success);
+	}
+	:is(button, a)[data-variant='link'][data-tone='danger'] {
+		color: var(--color-danger);
+	}
+	:is(button, a)[data-variant='link'][data-tone='warning'] {
+		color: var(--color-warning);
+	}
+	:is(button, a)[data-variant='link']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: transparent;
+		color: var(--link-hover-color, var(--cyan, var(--teal)));
+		text-decoration-thickness: 2px;
+		transform: none;
+	}
+	:is(button, a)[data-variant='link'][data-tone='neutral']:hover:not(:disabled):not([aria-disabled='true']) {
+		color: var(--text-main);
+	}
+	:is(button, a)[data-variant='link']:active:not(:disabled):not([aria-disabled='true']) {
+		opacity: 0.72;
+	}
+	/* Radius is a style, not a class. rounded is a slight corner, square is
+	   none, circle is a pill (a disc once the face is square). A group cap
+	   still wins through --ui-button-radius / --ui-button-group-radius. */
+	:is(button, a)[data-variant][data-radius='rounded'] {
+		border-radius: var(--ui-button-radius, var(--radius-md));
+	}
+	:is(button, a)[data-variant][data-radius='square'] {
+		border-radius: 0;
+	}
+	:is(button, a)[data-variant][data-radius='circle'],
+	:is(button, a)[data-variant].is-circle {
+		border-radius: var(--ui-button-group-radius, 999px);
+	}
+	/* ICON — square chrome-light button. */
+	:is(button, a)[data-variant='icon'] {
+		padding: 0.4rem;
+		min-block-size: auto;
+		border-radius: var(--ui-button-radius, var(--radius-md));
+		color: inherit;
+	}
+	:is(button, a)[data-variant='icon']:hover:not(:disabled):not([aria-disabled='true']) {
+		background: var(--button-icon-hover-bg, color-mix(in oklab, var(--text-main) 8%, transparent));
+	}
+	/* GLASS — a see-through face blurs what is behind it a little. A face
+	   drawn as a wash or a rim takes it at rest: the neutral and subtle
+	   solids, and the outline in every tone, icon-only included. A ghost
+	   button with words has no face at rest, so it takes the glass only
+	   while its hover or press wash shows. An icon-only ghost face and the icon
+	   variant take that same blur while their hover wash shows, and none at rest.
+	   A link takes none: it stands on the page with no face of its own. An opaque
+	   solid has nothing to see through. The wash keeps
+	   its own alpha; the blur is all the glass adds. --button-glass-filter
+	   (blur(3px), from --slight-glass-filter) sets another blur; none turns
+	   it off. The blur is not transitioned: it would land late, after the
+	   wash. */
+	:is(button, a):is([data-variant='outline'], [data-variant='solid']:is([data-tone='neutral'], [data-tone='subtle'])),
+	:is(button, a)[data-variant='ghost']:is(:hover, :active):not(:disabled):not([aria-disabled='true']),
+	:is(button, a)[data-variant='icon']:is(:hover, :active):not(:disabled):not([aria-disabled='true']) {
+		backdrop-filter: var(--button-glass-filter, blur(3px));
+	}
+	/* BLUR — ui-button blur: a see-through face blurs at rest too, the ghost
+	   and the icon variant included. data-blur alone is the house slight glass,
+	   even inside a container that turned the button glass off; ui-button
+	   writes any other amount inline as --button-glass-filter, which wins over
+	   this rule. The hover and press rules read the same variable, so the blur
+	   holds through them. An opaque solid, a picture face and a link take
+	   none. */
+	:is(button, a):is([data-variant='ghost'], [data-variant='icon'], [data-variant='outline'], [data-variant='solid']:is([data-tone='neutral'], [data-tone='subtle']))[data-blur]:not([data-art]) {
+		--button-glass-filter: var(--slight-glass-filter, blur(3px));
+		backdrop-filter: var(--button-glass-filter);
+	}
+	/* ART — a picture, a gradient, or a gradient over a picture fills the face
+	   (ui-button image and gradient). The art is a node, not the face's own
+	   background: at z-index -1 inside the face's isolation it paints over the
+	   face's fill in every tone and every hover, with no rule to outrank them.
+	   It paints --button-art over --button-art-base, a dark ground that shows
+	   while a picture loads and through any transparency, so a face with art
+	   stays a dark ground. The face carries data-picture-ground, so its words
+	   take the light picture ink in every theme, and a soft dark halo keeps
+	   them readable on a bright picture, at rest and under the spotlight's
+	   light. The rim is a faint light line; an outline keeps its tone. The
+	   art is opaque, so the face takes no glass. A link has no face and takes
+	   no art. The spotlight hover reads the same art: the face rests under
+	   the shade and the light shows the art undimmed (effects.css). */
+	:is(button, a)[data-variant][data-art]:not([data-variant='link']) {
+		--button-glass-filter: none;
+		--button-box-hold-ink: oklch(0.2 0.02 250);
+		--spotlight-box-art: var(--button-art, none);
+		--spotlight-box-art-base: var(--button-art-base, oklch(0.2 0.02 260));
+		--spotlight-box-shade: var(--button-art-shade, oklch(0.1 0.01 260 / 0.6));
+		color-scheme: dark;
+		text-shadow: 0 0 0.5em oklch(0 0 0 / 0.45), 0 1px 0.12em oklch(0 0 0 / 0.6);
+	}
+	:is(button, a)[data-variant][data-art]:not([data-variant='link']),
+	:is(button, a)[data-variant][data-art]:not([data-variant='link']):hover:not(:disabled):not([aria-disabled='true']) {
+		color: var(--text-main);
+	}
+	:is(button, a)[data-variant][data-art]:not([data-variant='link'], [data-variant='outline']),
+	:is(button, a)[data-variant][data-art]:not([data-variant='link'], [data-variant='outline']):hover:not(:disabled):not([aria-disabled='true']) {
+		border-color: var(--button-art-rim, oklch(1 0 0 / 0.14));
+	}
+	:is(button, a)[data-variant][data-art] > .button-art {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--button-art, none);
+		background-color: var(--button-art-base, oklch(0.2 0.02 260));
+		pointer-events: none;
+	}
+	/* Icon-only uses the same size steps as a text button's block size, and
+	   the box is square so the face actually changes with data-size. An
+	   explicit --button-hit (dock, a compact tool row) still wins. The fill
+	   covers that box. A smaller clipped face left a disc, a gap, and the
+	   border, and hover never grew the button. */
+	:is(button, a)[data-variant]:is(.is-icon-only, [data-iconic]) {
+		--_step: 2.125rem;
+		--_hit: var(--button-hit, var(--_step));
+		box-sizing: border-box;
+		padding: 0;
+		gap: 0;
+		min-inline-size: var(--_hit);
+		min-block-size: var(--_hit);
+		inline-size: var(--_hit);
+		block-size: var(--_hit);
+	}
+	:is(button, a)[data-variant]:is(.is-icon-only, [data-iconic])[data-size='xs'] {
+		--_step: 1.375rem;
+	}
+	:is(button, a)[data-variant]:is(.is-icon-only, [data-iconic])[data-size='sm'] {
+		--_step: 1.75rem;
+	}
+	:is(button, a)[data-variant]:is(.is-icon-only, [data-iconic])[data-size='md'] {
+		--_step: 2.125rem;
+	}
+	:is(button, a)[data-variant]:is(.is-icon-only, [data-iconic])[data-size='lg'] {
+		--_step: 2.5rem;
+	}
+	/* Inset core is a node, not a radial-gradient: a gradient disc cannot
+	   follow square or rounded. The node inherits the control radius,
+	   including a group cap's four corners, and scale grows that same
+	   shape to the border. The face stays transparent. A variant hover
+	   sets the background shorthand, which would fill the gap around the
+	   core. z-index -1 stays inside isolation and paints under the glyph.
+	   Solid tones set --button-inset-fill; other variants use currentColor.
+	   core is the same core with no ring: the face keeps no border at rest
+	   or under a pointer, so the core alone shows and grows to the edge. */
+	:is(button, a)[data-variant][data-iconic]:is([data-fill='inset'], [data-fill='core']):not([data-variant='link']),
+	:is(button, a)[data-variant][data-iconic]:is([data-fill='inset'], [data-fill='core']):not([data-variant='link']):hover:not(:disabled):not([aria-disabled='true']) {
+		background: transparent;
+	}
+	:is(button, a)[data-variant][data-iconic][data-fill='core']:not([data-variant='link']),
+	:is(button, a)[data-variant][data-iconic][data-fill='core']:not([data-variant='link']):hover:not(:disabled):not([aria-disabled='true']) {
+		border-color: transparent;
+	}
+	:is(button, a)[data-variant][data-iconic]:is([data-fill='inset'], [data-fill='core']) > .button-inset {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--button-inset-fill, currentColor);
+		pointer-events: none;
+		transform: scale(0.54);
+		transform-origin: center;
+		transition: transform var(--duration-slow) var(--ease-out);
+	}
+	/* With no ring to frame it, the core rests larger, so the glyph sits
+	   inside it rather than reaching past its edge onto the page. */
+	:is(button, a)[data-variant][data-iconic][data-fill='core'] > .button-inset {
+		transform: scale(0.72);
+	}
+	:is(button, a)[data-variant][data-iconic]:is([data-fill='inset'], [data-fill='core']):hover:not(:disabled):not([aria-disabled='true']) > .button-inset {
+		transform: scale(1);
+	}
+	/* HOLD — a press that must last (core/gestures/holdPress.js; ui-button
+	   hold). The fill node is the face a second time, with the tone as its
+	   fill and the page ground as its ink: a tone is chosen to read as text
+	   on that ground, so the ground reads on the tone. A solid's own ink
+	   measured lower (danger: 3.1 in the light theme against 6.5). The util
+	   sheet uncovers the node over the hold (data-hold-fill), so the words
+	   turn to the ink exactly where the fill has reached. It covers the
+	   padding box and inherits the padding and the gap, and both faces
+	   centre their content, so the two line up. The face is display:
+	   contents: it only carries the ink, and an icon's currentColor reads
+	   it there. --button-hold-ink overrides the ink. An art face fills with
+	   the light picture ink, so it sets a dark ink (--button-box-hold-ink). */
+	:is(button, a)[data-variant] > .button-hold-fill {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: inherit;
+		padding: inherit;
+		border-radius: inherit;
+		background: currentColor;
+	}
+	:is(button, a)[data-variant] > .button-hold-fill > .button-hold-face {
+		display: contents;
+		color: var(--button-hold-ink, var(--button-box-hold-ink, var(--background-body)));
+	}
+	/* The rim takes the tone in full while the press runs, so a neutral
+	   outline does not ring the fill in a fainter line. */
+	:is(button, a)[data-variant][data-hold]:is([data-holding], [data-held]) {
+		border-color: currentColor;
+	}
+	/* States. No pointer-events:none — the inner control carries tooltip= and
+	   must still receive hover when disabled so the tip can explain why. */
+	:is(button, a)[data-variant].is-disabled,
+	button[data-variant]:disabled,
+	a[data-variant][aria-disabled='true'] {
+		cursor: var(--cursor-override, var(--cursor-not-allowed));
+		opacity: 0.5;
+	}
+	:is(button, a)[data-variant].is-full {
+		inline-size: 100%;
+	}
+	:is(button, a)[data-variant].is-loading {
+		cursor: var(--cursor-override, var(--cursor-progress));
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:is(button, a)[data-variant],
+		:is(button, a)[data-variant]::before,
+		:is(button, a)[data-variant]::after,
+		:is(button, a)[data-variant]:is([data-fill='inset'], [data-fill='core']) > .button-inset {
+			transition: none;
+		}
+		:is(button, a)[data-variant]::before {
+			transform: none;
+			opacity: 0;
+		}
+	}
+}

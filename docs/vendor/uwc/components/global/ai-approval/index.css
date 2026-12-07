@@ -1,0 +1,49 @@
+/* A flex or grid parent may shrink the card to its own width; nothing inside sets a wider minimum. */
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+/*
+ * The gate paints in its tone: warning while it waits, danger once refused,
+ * success once allowed in any way. data-tone on the section gives --tone-fill
+ * (the core tone map), so the edge, the wash and the mark follow one value.
+ */
+.ai-approval {
+	border: 1px solid color-mix(in oklab, var(--tone-fill, var(--color-warning, oklch(0.8 0.16 80))) 40%, transparent);
+	border-radius: var(--radius-md, 0.375rem);
+	background: color-mix(in oklab, var(--tone-fill, var(--color-warning, oklch(0.8 0.16 80))) 8%, var(--background-panel, rgb(255 255 255 / 0.02)));
+	padding-block: var(--surface-padding-block, 0.75rem);
+	padding-inline: var(--surface-padding-inline, 1rem);
+}
+.ai-approval-icon {
+	flex: none;
+	color: var(--tone-fill, var(--color-warning, oklch(0.8 0.16 80)));
+}
+.ai-approval-title {
+	font-size: var(--text-xs);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-main);
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.ai-approval-name {
+	margin-inline-start: auto;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-sm);
+	color: var(--text-muted, rgb(255 255 255 / 0.6));
+	overflow-wrap: anywhere;
+}
+.ai-approval-summary {
+	margin: 0;
+	font-size: var(--text-sm);
+	line-height: 1.5;
+	color: var(--text-main);
+}
+/* The outcome carries its own data-tone, so it reads the same in a frame that is not tinted (ui-ai-edit). */
+.ai-approval-outcome {
+	font-size: var(--text-xs);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--tone-fill, currentColor);
+}

@@ -1,0 +1,79 @@
+:host {
+	display: block;
+}
+/*
+ * One result per line: name, bar, figure, verdict. The tracks are freeform, so
+ * they ride --grid-columns under data-grid. The figure track holds a ten-digit
+ * figure and its unit, the verdict track a two-digit "N.NN× slower", so rows of
+ * a group share their track widths and every bar starts and ends in line. The
+ * row is monospace, so ch counts characters exactly.
+ */
+.result-row {
+	--grid-columns: minmax(6rem, 1.4fr) minmax(3.75rem, 3fr) minmax(19ch, auto) minmax(13ch, auto);
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-sm, 0.75rem);
+}
+.result-row-name {
+	color: var(--text-main, oklch(0.95 0 0));
+	transition: color var(--duration-base, 0.3s) var(--ease-out, ease);
+}
+.result-row[data-tone='success'] .result-row-name {
+	color: var(--color-success, oklch(0.72 0.17 145));
+	font-weight: var(--weight-semibold, 600);
+}
+.result-row[data-tone='danger'] .result-row-name {
+	color: var(--color-danger, oklch(0.63 0.2 25));
+	font-weight: var(--weight-semibold, 600);
+}
+.result-row-bar {
+	min-inline-size: 0;
+}
+.result-row-figure {
+	text-align: end;
+	white-space: nowrap;
+	color: var(--text-main, oklch(0.95 0 0));
+	font-family: var(--font-numeric, var(--font-mono, ui-monospace, monospace));
+	font-variant-numeric: tabular-nums;
+}
+.result-row-figure em {
+	font-style: normal;
+	color: var(--text-muted, oklch(0.7 0 0));
+}
+.result-row-verdict {
+	text-align: end;
+	white-space: nowrap;
+	color: var(--text-muted, oklch(0.7 0 0));
+	transition: color var(--duration-base, 0.3s) var(--ease-out, ease);
+}
+.result-row[data-tone='success'] .result-row-verdict {
+	color: var(--color-success, oklch(0.72 0.17 145));
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: var(--text-2xs, 0.625rem);
+}
+.result-row[data-tone='danger'] .result-row-verdict {
+	color: var(--color-danger, oklch(0.63 0.2 25));
+}
+/*
+ * Narrow: the name and figure share the first line, the bar and verdict the
+ * second. The second track keeps the figure floor, so the bars still line up.
+ * Inside ui-result-rows the query answers to the list, which is the
+ * inline-size container.
+ */
+@container (inline-size < 30rem) {
+	.result-row {
+		--grid-columns: minmax(0, 1fr) minmax(19ch, auto);
+	}
+	.result-row-name {
+		grid-area: 1 / 1;
+	}
+	.result-row-figure {
+		grid-area: 1 / 2;
+	}
+	.result-row-bar {
+		grid-area: 2 / 1;
+	}
+	.result-row-verdict {
+		grid-area: 2 / 2;
+	}
+}

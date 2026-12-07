@@ -1,0 +1,26 @@
+/* ── Card ────────────────────────────────────────────────────────────────────
+   A compact panel in the mono face: as wide as its content between 14rem and
+   22rem, and at most 70% of the view tall, so a long body scrolls inside it.
+   The bar keeps the same floor. The body and the foot pad
+   --floating-panel-body-padding, --space-4 by default; zero it for a
+   full-bleed child. */
+.modal {
+	--modal-bar-width: 14rem;
+	--dialog-content-padding: var(--floating-panel-body-padding, var(--space-4));
+	min-inline-size: min(14rem, 100%);
+	max-width: min(22rem, calc(100vw - 2rem));
+	max-height: min(70dvh, 32rem);
+	font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+.modal-body {
+	font-size: var(--text-xs);
+	line-height: 1.5;
+}
+/* The window bar wears the panel's face: the mono face on the small text, sentence case, in the popup's ink. */
+.modal ui-window-title-bar {
+	--panel-header-font-family: var(--font-mono, 'JetBrains Mono', monospace);
+	--panel-header-font-size: var(--text-sm);
+	--panel-header-letter-spacing: 0.04em;
+	--panel-header-text-transform: none;
+	--panel-header-color: var(--popup-text, var(--text-main));
+}

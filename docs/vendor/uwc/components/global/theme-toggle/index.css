@@ -1,0 +1,18 @@
+/*
+ * The menu face is ui-icon-menu, which owns its trigger, panel and motion.
+ * The switch face sets the two side icons around ui-switch: the side in use
+ * is lit in the accent tone and stands upright, the other is muted and
+ * turned a little away. Only transform moves, on the motion tokens, so the
+ * turn stays on the compositor and reduced motion collapses it.
+ */
+:host {
+	display: inline-block;
+	vertical-align: middle;
+}
+.theme-toggle-side {
+	transform: rotate(-30deg) scale(0.86);
+	transition: transform var(--duration-base, 0.3s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+.theme-toggle-side[data-lit] {
+	transform: none;
+}

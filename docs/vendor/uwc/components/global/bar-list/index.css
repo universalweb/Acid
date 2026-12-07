@@ -1,0 +1,75 @@
+:host {
+	display: block;
+}
+.bar-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	/* Tone comes from the shared `[data-tone]` fill map (util-surface.css); `--visualization`
+	   is just the local alias the bar + its end-cap border read. */
+	--visualization: var(--tone-fill, var(--cyan));
+}
+.bar-list-track {
+	position: relative;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	block-size: 1.6rem;
+}
+/*
+ * The lane clips the bar to the track, and its corners round the bar's start.
+ * The bar is the track's width and slides in from the start edge, so a new
+ * share moves it on the GPU while its end cap and corners keep their size.
+ */
+.bar-list-lane {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	border-radius: var(--radius-sm, 0.35rem);
+	pointer-events: none;
+}
+.bar-list-bar {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius-sm, 0.35rem);
+	background: color-mix(in oklab, var(--bar-list-fill, var(--visualization)) 20%, transparent);
+	border-inline-end: 2px solid var(--bar-list-fill, var(--visualization));
+	/* translate is physical: the inline flow sign slides the bar in from the inline start edge. */
+	translate: calc((var(--bar-list-share) - 100%) * var(--inline-flow)) 0;
+	transition:
+		translate var(--duration-slow, 0.4s) var(--ease-out, ease),
+		background-color var(--duration-base) var(--ease-out, ease),
+		border-color var(--duration-base) var(--ease-out, ease);
+}
+/*
+ * The label never crosses the bar's end cap. It sits inside the bar when it
+ * fits. A label longer than its bar goes after the cap when the bar is under
+ * half the track, and is cut inside the bar otherwise. The face is monospace,
+ * so the label's width is its columns in ch plus its padding. Each clamp is a
+ * switch: the bar's width when its test passes, 0 when it fails.
+ */
+.bar-list-label {
+	--bar-list-label-size: calc(var(--bar-list-label-columns) * 1ch + 1rem);
+	position: relative;
+	z-index: 1;
+	max-inline-size: max(var(--bar-list-share), 100% - var(--bar-list-share));
+	margin-inline-start: min(
+		clamp(0px, (var(--bar-list-label-size) - var(--bar-list-share)) * 9999, var(--bar-list-share)),
+		clamp(0px, (50% - var(--bar-list-share)) * 9999, var(--bar-list-share))
+	);
+	padding-inline: 0.5rem;
+	font-size: var(--text-sm);
+	color: var(--text-main);
+}
+.bar-list-link {
+	text-decoration: none;
+}
+.bar-list-link:hover {
+	color: var(--cyan);
+}
+.bar-list-value {
+	flex: 0 0 auto;
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}

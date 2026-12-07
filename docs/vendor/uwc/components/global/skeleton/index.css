@@ -1,0 +1,22 @@
+:host {
+	display: block;
+	width: 100%;
+}
+.skeleton {
+	width: 100%;
+}
+.skeleton-line {
+	background: var(--skeleton-base, color-mix(in oklab, var(--text-main) 6%, transparent));
+	backdrop-filter: var(--slight-glass-filter);
+	display: inline-block;
+}
+/* Shine is core .effect-shimmer. Motion policy lives there (kill, not slow). */
+.skeleton-line.effect-shimmer {
+	background: var(--skeleton-base, color-mix(in oklab, var(--text-main) 6%, transparent));
+}
+[data-variant='circle'] .skeleton-line {
+	border-radius: 50% !important;
+}
+[data-variant='rect'] .skeleton-line {
+	border-radius: var(--radius, 0.375rem);
+}

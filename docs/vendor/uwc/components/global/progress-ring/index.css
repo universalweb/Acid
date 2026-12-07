@@ -1,0 +1,216 @@
+:host {
+	display: inline-flex;
+	overflow: visible;
+}
+.ring {
+	position: relative;
+	display: inline-flex;
+	aspect-ratio: 1;
+	overflow: visible;
+	/* Room for the glow filter painted on this wrapper (SVG overflow clips drop-shadow). */
+	padding: 0.7rem;
+	margin: -0.7rem;
+	--visualization: var(--cyan, oklch(0.72 0.12 200));
+	--ring-circumference: 263.89;
+	--ring-progress: 0;
+	--ring-stroke-width: 8;
+	--ring-track: color-mix(in oklab, var(--text-muted, oklch(0.6 0 0)) 38%, transparent);
+}
+/* ── size ─────────────────────────────────────────────────────────── */
+/*
+ * Glow gutter on .ring is 0.7rem; sm keeps a tighter one so the hole can
+ * hold "100%" with clearance. Box and type are paired for that widest value.
+ */
+[data-size='sm'] {
+	inline-size: var(--ring-size, 3.75rem);
+	padding: 0.2rem;
+	margin: -0.2rem;
+}
+[data-size='md'] { inline-size: var(--ring-size, 4rem); }
+[data-size='lg'] { inline-size: var(--ring-size, 5.5rem); }
+[data-size='xl'] { inline-size: var(--ring-size, 7rem); }
+/* ── tone ─────────────────────────────────────────────────────────── */
+[data-tone='accent'],
+[data-tone='cyan'] { --visualization: var(--cyan, oklch(0.72 0.12 200)); }
+[data-tone='success'] { --visualization: var(--color-success, oklch(0.7 0.15 150)); }
+[data-tone='warning'] { --visualization: var(--color-warning, oklch(0.78 0.15 85)); }
+[data-tone='danger'] { --visualization: var(--color-danger, oklch(0.58 0.2 25)); }
+[data-tone='info'] { --visualization: var(--color-info, oklch(0.7 0.12 240)); }
+[data-tone='neutral'] { --visualization: var(--text-muted, oklch(0.65 0 0)); }
+[data-tone='primary'] { --visualization: var(--text-main, oklch(0.92 0 0)); }
+/* current: arc and track follow the surrounding text, so the ring reads on any surface, such as a filled button. */
+[data-tone='current'] {
+	--visualization: currentColor;
+	--ring-track: color-mix(in oklab, currentColor 28%, transparent);
+}
+.ring-svg {
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+	/* Sweep from 12 o'clock instead of 3 o'clock. Continuous arc only. */
+	transform: rotate(-90deg);
+}
+.ring[data-units] .ring-svg {
+	/* Discrete units are pre-placed from 12 o'clock — do not rotate them. */
+	transform: none;
+}
+.ring[data-indeterminate][data-running]:not([data-units]) .ring-svg,
+.ring[data-variant='spin'][data-running]:not([data-units]) .ring-svg {
+	animation: ring-rotate 1.05s linear infinite;
+}
+@keyframes ring-rotate {
+	from { transform: rotate(-90deg); }
+	to { transform: rotate(270deg); }
+}
+.ring-track {
+	fill: none;
+	stroke: var(--ring-track);
+}
+.ring-unit {
+	fill: none;
+	stroke: var(--ring-track);
+	stroke-width: var(--ring-stroke-width, 8);
+	stroke-linecap: butt;
+}
+.ring-unit[data-fill='full'] {
+	stroke: var(--visualization);
+}
+.ring-unit[data-fill='partial'] {
+	stroke: color-mix(in oklab, var(--visualization) 55%, var(--ring-track));
+}
+.ring[data-variant='dots'] .ring-unit {
+	stroke: none;
+	fill: none;
+}
+.ring[data-variant='dots'] .ring-unit-disk {
+	fill: color-mix(in oklab, var(--text-main, oklch(0.92 0 0)) 6%, transparent);
+	stroke: color-mix(in oklab, var(--visualization) 58%, var(--text-muted, oklch(0.65 0 0)));
+	stroke-width: 1.15;
+}
+.ring[data-variant='dots'] .ring-unit[data-fill='full'] .ring-unit-disk {
+	fill: var(--visualization);
+	stroke: var(--visualization);
+}
+.ring[data-variant='dots'] .ring-unit-pie {
+	fill: var(--visualization);
+}
+.ring[data-animated] .ring-unit-disk,
+.ring[data-animated] .ring-unit-pie {
+	transition: fill var(--duration-slow, 0.4s) var(--ease-out, ease);
+}
+.ring[data-variant='dots'][data-indeterminate][data-running] .ring-unit-disk {
+	animation: ring-dot-chase 1.45s ease-in-out infinite;
+	animation-delay: calc(var(--unit-index, 0) * 70ms);
+}
+.ring-indicator {
+	fill: none;
+	stroke: var(--visualization);
+	stroke-linecap: round;
+}
+.ring[data-animated] .ring-indicator {
+	transition:
+		stroke-dashoffset var(--duration-slower, 0.6s) var(--ease-out, ease),
+		stroke var(--duration-slow, 0.4s) var(--ease-out, ease),
+		filter var(--duration-slow, 0.4s) var(--ease-out, ease),
+		opacity var(--duration-slow, 0.4s) var(--ease-out, ease);
+}
+/* Glow paints on the HTML wrapper so it is not clipped by the SVG viewport.
+   On paper it is a faint bloom of the ring's colour, never a halo. */
+.ring[data-variant='glow'] {
+	filter:
+		drop-shadow(
+			0 0 0.4rem light-dark(color-mix(in oklab, var(--visualization) 28%, transparent), color-mix(in oklab, var(--visualization) 70%, transparent))
+		)
+		drop-shadow(
+			0 0 0.85rem light-dark(color-mix(in oklab, var(--visualization) 14%, transparent), color-mix(in oklab, var(--visualization) 32%, transparent))
+		);
+}
+.ring[data-variant='pulse'][data-running] .ring-indicator {
+	animation: ring-pulse 1.5s ease-in-out infinite;
+}
+.ring[data-variant='spin'] .ring-indicator,
+.ring[data-indeterminate] .ring-indicator {
+	/* Arc already partial via dashoffset; rotation on svg does the rest. */
+	opacity: 0.95;
+}
+.ring[data-indeterminate][data-variant='glow'] {
+	filter: drop-shadow(
+		0 0 0.45rem light-dark(color-mix(in oklab, var(--visualization) 30%, transparent), color-mix(in oklab, var(--visualization) 75%, transparent))
+	);
+}
+/* Indeterminate track dash crawl */
+.ring[data-indeterminate][data-running] .ring-track {
+	stroke-dasharray: 6 10;
+	animation: ring-dash-spin 1.8s linear infinite;
+}
+.ring-center {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-xs, 0.75rem);
+	font-weight: var(--weight-semibold, 600);
+	color: var(--text-main);
+	pointer-events: none;
+}
+.ring[data-size='sm'] .ring-center { font-size: var(--text-xs, 0.75rem); }
+.ring[data-size='lg'] .ring-center { font-size: var(--text-sm, 0.875rem); }
+.ring[data-size='xl'] .ring-center { font-size: var(--text-base, 1rem); }
+/*
+ * inline: readout and ring on one line, ring matched to the text (1lh).
+ * Size tokens no longer force a square; the number sits in flow, not overlay.
+ */
+.ring[data-ring-inline] {
+	aspect-ratio: auto;
+	padding: 0;
+	margin: 0;
+	inline-size: auto;
+	block-size: auto;
+	align-items: center;
+	gap: 0.35em;
+}
+.ring[data-ring-inline] .ring-svg {
+	order: 1;
+	inline-size: 1lh;
+	block-size: 1lh;
+	flex: none;
+}
+.ring[data-ring-inline] .ring-center {
+	position: static;
+	inset: auto;
+	font-size: 1em;
+}
+/* complete flash */
+.ring[data-status='complete'][data-animated][data-variant='glow'] {
+	filter: drop-shadow(
+		0 0 0.55rem light-dark(color-mix(in oklab, var(--visualization) 22%, transparent), color-mix(in oklab, var(--visualization) 55%, transparent))
+	);
+}
+@keyframes ring-pulse {
+	0%, 100% { opacity: 1; stroke-width: inherit; }
+	50% { opacity: 0.55; }
+}
+@keyframes ring-dash-spin {
+	to { stroke-dashoffset: -48; }
+}
+@keyframes ring-dot-chase {
+	0%, 72%, 100% {
+		fill: var(--ring-track);
+	}
+	36% {
+		fill: var(--visualization);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ring-indicator,
+	.ring-svg,
+	.ring-track,
+	.ring-unit-disk,
+	.ring[data-indeterminate] .ring-svg,
+	.ring[data-variant='spin'] .ring-svg,
+	.ring[data-variant='pulse'] .ring-indicator {
+		animation: none !important;
+		transition: none !important;
+	}
+}

@@ -1,0 +1,218 @@
+/*
+	ui-section is ui-surface's frame with the defaults of a page band: no fill,
+	corners, border or shadow until a key asks for one. The frame is the band
+	and the content area at once. Its inline padding holds the content to the
+	measure, so the background always runs the full width of the section.
+*/
+:host {
+	/* The band steps, the space a section keeps inside its top and bottom edges. */
+	--section-space-sm: var(--space-6);
+	--section-space-md: var(--space-8);
+	--section-space-lg: clamp(2.5rem, 5vw, 4rem);
+	--section-space-xl: clamp(3.5rem, 8vw, 6rem);
+	/*
+		1 inside another section, 0 at the top. The host reads the flag before
+		its own frame sets it again for what the frame holds, so a section
+		anywhere inside another one, through any wrapper, is a column.
+	*/
+	--section-nested: var(--section-inside, 0);
+	/* A column in a row gives way to its neighbours rather than overflow. */
+	min-inline-size: 0;
+}
+/*
+	The reading layer (.prose) holds the box it is on to the reading measure.
+	A section takes that measure into its frame instead, so the band still
+	fills what holds it: a page or a window that grows keeps the column at the
+	measure, placed by contentAlign, in a column as well as a band.
+*/
+:host(.prose) {
+	--prose-max-inline-size: none;
+	--section-measure: var(--measure, 65ch);
+}
+.surface-frame {
+	--section-inside: 1;
+	--section-block: 0px;
+	/* The page gutter: the inline padding of a top-level band. */
+	--section-gutter-auto: var(--section-gutter, clamp(1rem, 4vw, 2.5rem));
+	/* A top-level band takes the gutter inline, a nested section its block step. */
+	--section-start: calc(
+		var(--section-gutter-start, var(--section-gutter-auto)) * (1 - var(--section-nested)) + var(--section-block) * var(--section-nested)
+	);
+	--section-end: calc(
+		var(--section-gutter-end, var(--section-gutter-auto)) * (1 - var(--section-nested)) + var(--section-block) * var(--section-nested)
+	);
+	/* The width left over once the content is at the measure. A nested section fills. */
+	--section-room-auto: max(0px, 100% - var(--section-start) - var(--section-end) - var(--section-measure, 72rem));
+	--section-room: calc(var(--section-room-auto) * (1 - var(--section-nested)));
+	/* The share of that room before the content: 0.5 centres it. */
+	--section-lead: 0.5;
+	/* What the frame holds keeps the reading layer's own cap. */
+	--prose-max-inline-size: initial;
+}
+/* Outranks the surface's own padding steps, which name a panel's room. */
+.surface-frame[data-padding] {
+	padding-block: var(--section-block);
+	padding-inline:
+		calc(var(--section-start) + var(--section-room) * var(--section-lead))
+		calc(var(--section-end) + var(--section-room) * (1 - var(--section-lead)));
+}
+.surface-frame[data-padding='none'] {
+	--section-gutter-auto: 0px;
+}
+.surface-frame[data-padding='xs'] { --section-block: var(--space-4); }
+.surface-frame[data-padding='sm'] { --section-block: var(--section-space-sm); }
+.surface-frame[data-padding='md'] { --section-block: var(--section-space-md); }
+.surface-frame[data-padding='lg'] { --section-block: var(--section-space-lg); }
+.surface-frame[data-padding='xl'] { --section-block: var(--section-space-xl); }
+/* auto: the band step at the top level, nothing in a column. */
+.surface-frame[data-padding='auto'] {
+	--section-block: calc(var(--section-space-lg) * (1 - var(--section-nested)));
+}
+/* A nested section that paints is a box, and a box pads what it holds. */
+.surface-frame[data-padding='auto']:is([data-border], [data-tone]:not([data-tone='transparent'])) {
+	--section-block: calc(var(--section-space-lg) * (1 - var(--section-nested)) + var(--section-space-md) * var(--section-nested));
+}
+/* A prose section keeps its measure in a column too. fill and full, below, still drop it. */
+:host(.prose) .surface-frame {
+	--section-room: var(--section-room-auto);
+}
+:host([data-section-width='measure']) .surface-frame {
+	--section-room: var(--section-room-auto);
+}
+/* fill drops the measure and keeps the padding. full has no inline padding at all: the content runs the band edge to edge. */
+:host([data-section-width='fill']) .surface-frame {
+	--section-room: 0px;
+}
+:host([data-section-width='full']) .surface-frame {
+	--section-start: 0px;
+	--section-end: 0px;
+	--section-room: 0px;
+}
+:host([data-section-align='start']) .surface-frame {
+	--section-lead: 0;
+}
+:host([data-section-align='end']) .surface-frame {
+	--section-lead: 1;
+}
+/*
+	A screen-tall band centres its content down the screen: align-content in
+	a block, a grid or a wrapping row, justify-content in a column. A layout
+	attribute that names either one wins over both.
+*/
+:host([data-section-height='screen']) .surface-frame {
+	min-block-size: var(--section-screen, 100svh);
+	align-content: center;
+}
+:host([data-section-height='screen']) .surface-frame:is([data-direction='column'], [data-direction='column-reverse']) {
+	justify-content: center;
+}
+/* A band at least as tall as what holds it. The percentage needs a height on that parent, or a stretched grid or flex cell. */
+:host([data-section-height='full']) {
+	min-block-size: 100%;
+}
+/* Content the user resizes is held to a measure wherever it sits, and the size the user chose is that measure. */
+:host([data-section-resize='content']) .surface-frame {
+	--section-room: var(--section-room-auto);
+}
+:host([data-section-resize='content'][data-section-sized]) .surface-frame {
+	--section-measure: clamp(var(--section-size-min, min(12rem, 100%)), var(--section-size), var(--section-size-max, 100%));
+}
+:host([data-section-resizing]) {
+	cursor: var(--cursor-override, var(--cursor-col-resize));
+}
+/*
+	The resize handles, with the frame as their box. A column's handle sits on
+	its own edge, half over the gap beside it; a frame that clips keeps it
+	inside. The content's handles sit on the content box's edges, where the
+	padding that holds it to its measure ends.
+*/
+.surface-frame:has(> .section-handles) {
+	position: relative;
+}
+.section-handles {
+	--section-handle-size: 0.75rem;
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+:host([data-section-stacked]) .section-handles {
+	display: none;
+}
+.section-handle {
+	position: absolute;
+	inset-block: 0;
+	z-index: 1;
+	inline-size: var(--section-handle-size);
+	pointer-events: auto;
+	cursor: var(--cursor-override, var(--cursor-col-resize));
+	touch-action: none;
+}
+.section-handle[data-edge='start'] {
+	inset-inline-start: 0;
+	margin-inline-start: calc(var(--section-handle-size) / -2);
+}
+.section-handle[data-edge='end'] {
+	inset-inline-end: 0;
+	margin-inline-end: calc(var(--section-handle-size) / -2);
+}
+:host(:not([data-section-resize='content'])) .surface-frame:is(:not([data-radius='none']), [data-border]) .section-handle {
+	margin-inline: 0;
+}
+:host([data-section-resize='content']) .section-handle[data-edge='start'] {
+	inset-inline-start: calc(var(--section-start) + var(--section-room) * var(--section-lead));
+}
+:host([data-section-resize='content']) .section-handle[data-edge='end'] {
+	inset-inline-end: calc(var(--section-end) + var(--section-room) * (1 - var(--section-lead)));
+}
+/*
+	The mark: a short grip while the section is under the pointer, which
+	stretches to the whole edge in the accent once the handle is held, hovered
+	or focused. The top edge leads and the bottom trails it, and both settle
+	back on the trailing clock. It thins on scale, on the GPU, so its width and
+	the margin that centres it never move.
+*/
+.section-handle::before {
+	content: '';
+	position: absolute;
+	inset-block: calc(50% - 1rem);
+	inset-inline-start: 50%;
+	inline-size: 0.25rem;
+	margin-inline-start: -0.125rem;
+	border-radius: 999px;
+	background: color-mix(in oklab, var(--text-muted) 60%, transparent);
+	opacity: 0;
+	transition:
+		opacity var(--stretch-trail),
+		inset-block-start var(--stretch-trail),
+		inset-block-end var(--stretch-trail),
+		scale var(--stretch-trail),
+		background-color var(--stretch-trail);
+}
+.surface-frame:hover > .section-handles .section-handle::before {
+	opacity: 1;
+}
+.section-handle:is(:hover, :focus-visible)::before,
+:host([data-section-resizing]) .section-handle::before {
+	inset-block: 0;
+	/* Half the grip: a 2px line. */
+	scale: 0.5 1;
+	background: var(--cyan, var(--teal));
+	opacity: 1;
+	transition:
+		opacity var(--stretch-lead),
+		inset-block-start var(--stretch-lead),
+		inset-block-end var(--stretch-trail),
+		scale var(--stretch-lead),
+		background-color var(--stretch-lead);
+}
+/* Without hover the grip stays in view, and a finger gets a wider hold. */
+@media (hover: none) {
+	.section-handle::before {
+		opacity: 1;
+	}
+}
+@media (pointer: coarse) {
+	.section-handles {
+		--section-handle-size: 1.5rem;
+	}
+}

@@ -1,0 +1,36 @@
+:host {
+	display: inline-block;
+}
+/* The form is an autofill boundary, not a box. */
+.pin-form {
+	display: contents;
+}
+.pin-box {
+	inline-size: var(--hit-minimum, max(2.75rem, 44px));
+	block-size: 3.25rem;
+	padding: 0;
+	border: 1px solid var(--surface-border, rgb(255 255 255 / 0.18));
+	border-radius: var(--radius-md, 0.5rem);
+	background: var(--background-panel, transparent);
+	color: currentColor;
+	font: inherit;
+	font-size: var(--text-lg, 1.25rem);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	caret-color: var(--color-info, #3b82f6);
+	transition: border-color var(--duration-instant, 0.1s) var(--ease-out, ease), box-shadow var(--duration-instant, 0.1s) var(--ease-out, ease);
+}
+.pin-box:hover:not(:disabled) {
+	border-color: var(--surface-border-strong, color-mix(in oklab, var(--text-main) 30%, transparent));
+}
+.pin-box:focus-visible {
+	outline: none;
+	border-color: var(--color-info, #3b82f6);
+	box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-info, #3b82f6) 35%, transparent);
+}
+/* A filled box reads as "done" via :not(:placeholder-shown) — but these have no
+   placeholder; use the modern :state-less cue of a stronger border when valid. */
+.pin-box:disabled {
+	opacity: 0.5;
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+}

@@ -1,0 +1,29 @@
+:host {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+:host([hidden]) {
+	display: none;
+}
+/* A surface (spacing.md). The icon buttons keep their own hit floor, so the
+   head needs no separate header floor. */
+.ai-artifact {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding-block: var(--surface-padding-block, 0.75rem);
+	padding-inline: var(--surface-padding-inline, 1rem);
+	border: 1px solid var(--dark-divider, color-mix(in oklab, var(--text-main) 12%, transparent));
+	border-radius: var(--radius-md, 0.375rem);
+	background: var(--background-panel, transparent);
+}
+.ai-artifact-heading {
+	margin: 0;
+	font-size: 1em;
+	min-inline-size: 0;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.ai-artifact-body {
+	min-inline-size: 0;
+}

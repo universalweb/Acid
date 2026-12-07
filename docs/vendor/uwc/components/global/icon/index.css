@@ -1,0 +1,541 @@
+:host {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	line-height: 0;
+	vertical-align: middle;
+	color: currentColor;
+	transition: color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+:host([active]),
+:host(.active) {
+	color: var(--icon-color-active);
+}
+:host([disabled]),
+:host(.disabled) {
+	color: var(--icon-color-disabled);
+}
+/*
+ * Two glyph layers and the base share one grid cell, so a cross-fade cannot
+ * change the host box. The scale lives on the layer: spin and the
+ * animated-icon recipes already own `transform` on the svg.
+ */
+.icon-box {
+	display: grid;
+	line-height: 0;
+}
+.icon-layer,
+.icon-base {
+	grid-area: 1 / 1;
+	display: flex;
+	line-height: 0;
+	transform-origin: center;
+}
+.icon-layer:not([data-front]) {
+	pointer-events: none;
+}
+/*
+ * A layer is promoted only while it swaps, so the cross-fade runs on the
+ * compositor and a resting icon holds no layer of its own.
+ */
+.icon-layer[data-swap] {
+	will-change: opacity, transform;
+}
+/*
+ * Swap motion is a token set, so a host picks a motion without touching this
+ * file (the tokens inherit through shadow roots). The default is the house
+ * cross-fade: a small scale on --duration-fast / --ease-out. The transform
+ * and filter ride --icon-swap-ease, so a spring curve overshoots the scale
+ * while opacity stays on --ease-out. Reduced motion collapses the duration
+ * token to 0.001ms and sets the layer transition to none.
+ *   --icon-swap-duration     length of the swap
+ *   --icon-swap-ease         curve for transform and filter
+ *   --icon-swap-enter-from   incoming glyph's starting transform
+ *   --icon-swap-exit-to      outgoing glyph's ending transform
+ *   --icon-swap-enter-filter incoming glyph's starting filter
+ *   --icon-swap-exit-filter  outgoing glyph's ending filter
+ *
+ * 'spring' and 'pop' declare their own --icon-swap-preset-* properties. A
+ * use site reads the public token, then the preset, then the house default,
+ * so an inherited token still wins. A property is never declared as var() of itself.
+ * @engram i0://engram/atom/msws5ysdm744yuuevb4jqxql3x — a self-reference is a cycle and drops the inherited value
+ */
+:host([data-swap='spring']) {
+	--icon-swap-preset-duration: calc(var(--duration-fast, 0.18s) * 2.5);
+	--icon-swap-preset-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--icon-swap-preset-enter-from: rotate(-150deg) scale(0.35);
+	--icon-swap-preset-exit-to: rotate(150deg) scale(0.35);
+	--icon-swap-preset-enter-filter: blur(3px);
+	--icon-swap-preset-exit-filter: blur(3px);
+}
+/*
+ * Copy-to-check pop. The outgoing glyph shrinks to half; the incoming one
+ * starts there and the curve overshoots to about 1.18 around 59% of the
+ * 0.34s before settling. No rotation or blur — those belong to spring.
+ */
+:host([data-swap='pop']) {
+	--icon-swap-preset-duration: 0.34s;
+	--icon-swap-preset-ease: cubic-bezier(0.34, 1.7, 0.64, 1.5);
+	--icon-swap-preset-enter-from: scale(0.5);
+	--icon-swap-preset-exit-to: scale(0.5);
+}
+.icon-layer[data-swap='from'] {
+	opacity: 0;
+	transform: var(--icon-swap-enter-from, var(--icon-swap-preset-enter-from, scale(0.85)));
+	filter: var(--icon-swap-enter-filter, var(--icon-swap-preset-enter-filter, none));
+}
+.icon-layer[data-swap='hold'] {
+	opacity: 1;
+	transform: none;
+	filter: none;
+}
+.icon-layer[data-swap='in'],
+.icon-layer[data-swap='out'] {
+	transition:
+		opacity var(--icon-swap-duration, var(--icon-swap-preset-duration, var(--duration-fast, 0.18s))) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+		transform var(--icon-swap-duration, var(--icon-swap-preset-duration, var(--duration-fast, 0.18s)))
+		var(--icon-swap-ease, var(--icon-swap-preset-ease, var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)))),
+		filter var(--icon-swap-duration, var(--icon-swap-preset-duration, var(--duration-fast, 0.18s)))
+		var(--icon-swap-ease, var(--icon-swap-preset-ease, var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1))));
+}
+.icon-layer[data-swap='in'] {
+	opacity: 1;
+	transform: none;
+	filter: none;
+}
+.icon-layer[data-swap='out'] {
+	opacity: 0;
+	transform: var(--icon-swap-exit-to, var(--icon-swap-preset-exit-to, scale(0.85)));
+	filter: var(--icon-swap-exit-filter, var(--icon-swap-preset-exit-filter, none));
+}
+/*
+ * The base (state.base, or a level name's own) is the whole glyph that the
+ * shown glyph is one part of, drawn faint under both layers. It takes no part
+ * in a swap, so a level change moves only the part. It fades on the swap
+ * clock as it comes and goes. --icon-base-opacity sets how faint it is.
+ */
+.icon-base {
+	opacity: 0;
+	transition:
+		opacity var(--icon-swap-duration, var(--icon-swap-preset-duration, var(--duration-fast, 0.18s)))
+		var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.icon-base[data-shown] {
+	opacity: var(--icon-base-opacity, 0.3);
+}
+@starting-style {
+	.icon-base[data-shown] {
+		opacity: 0;
+	}
+}
+.icon {
+	display: block;
+	flex: 0 0 auto;
+	aspect-ratio: 1;
+	max-inline-size: 100%;
+	max-block-size: 100%;
+	overflow: visible;
+	color: currentColor;
+	fill: var(--icon-fill, none);
+	stroke: currentColor;
+	stroke-width: var(--icon-stroke-width, 2);
+	/* round, square or butt: the ends of every stroke. A host sets it, as it sets the width. */
+	stroke-linecap: var(--icon-stroke-linecap, round);
+	stroke-linejoin: round;
+}
+.icon[data-filled] {
+	fill: currentColor;
+}
+/* Text glyph (state.text, currency-<code>): a filled sign centred in the box. */
+.icon-text {
+	fill: currentColor;
+	stroke: none;
+	font-family: var(--font-display, system-ui, sans-serif);
+	font-weight: 650;
+	text-anchor: middle;
+	dominant-baseline: central;
+}
+/* Sizes — width/height drive the box; SVG scales to fit. Keyed off the
+   data-size ATTRIBUTE the component sets, never a `size-*` class.
+   `--icon-size` lets an ancestor override the class default with an em-relative
+   value, so a host whose font-size changes (e.g. ui-button at different sizes)
+   can keep icons proportional to its text. */
+[data-size='xs'] { width: var(--icon-size, 0.875rem); height: var(--icon-size, 0.875rem); }
+[data-size='sm'] { width: var(--icon-size, 1rem);     height: var(--icon-size, 1rem); }
+[data-size='md'] { width: var(--icon-size, 1.125rem); height: var(--icon-size, 1.125rem); }
+[data-size='lg'] { width: var(--icon-size, 1.5rem);   height: var(--icon-size, 1.5rem); }
+[data-size='xl'] { width: var(--icon-size, 2rem);     height: var(--icon-size, 2rem); }
+/* Tones — data-tone ATTRIBUTE, NOT a `tone-*` class. A class would collide with
+   the uwc.util `.tone-*` text utilities (which outrank component CSS by layer
+   order) and override the icon's intended tone; an attribute selector cannot be
+   matched by the utility's class selector, so the tone here always wins. */
+[data-tone='default'] { color: currentColor; }
+[data-tone='muted'] { color: var(--text-muted); }
+[data-tone='subtle'] { color: var(--text-subtle); }
+[data-tone='success'] { color: var(--color-success); }
+[data-tone='warning'] { color: var(--color-warning); }
+[data-tone='danger'] { color: var(--color-danger); }
+[data-tone='info'] { color: var(--color-info); }
+[data-tone='accent'] { color: var(--teal); }
+/* Spin */
+[data-spin] {
+	animation: ui-icon-spin 1.05s linear infinite;
+	transform-origin: center;
+}
+@keyframes ui-icon-spin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+/*
+ * Hover recipes. A recipe moves while the pointer is over the icon, or over an
+ * ancestor that sets --ui-icon-anim-state to an empty value (an icon button, a
+ * menu row, a nav trigger), and eases home from wherever it is when the
+ * pointer leaves. Two registered numbers carry it (core/styles/modules/
+ * properties.css, since a shadow sheet's @property does not register):
+ * --icon-drive is the recipe's own loop, which runs while lit and holds where
+ * it is while dark, and --icon-motion is how much of it shows, easing from 0
+ * to 1 and back. Every pose is the loop scaled by the motion, so a leave in
+ * mid-cycle settles instead of snapping, and a dark icon does no work: its
+ * loop is paused and its pose is the plain glyph. A pose moves the individual
+ * transform properties (translate, rotate, scale) or the stroke, so transform
+ * stays free for spin and a tone keeps its colour. A recipe that wants its own
+ * arrival, such as a spring, sets --icon-motion-duration and
+ * --icon-motion-ease. Reduced motion runs each loop in an instant, so the
+ * icon holds the plain glyph; a held pose (daynight, palette) is reached at
+ * once.
+ */
+:host(:hover) {
+	--ui-icon-anim-state: ;
+}
+.icon:is([data-animate='bob'], [data-animate='hop'], [data-animate='compass'], [data-animate='flip'], [data-animate='rainbow'], [data-animate='settings'], [data-animate='sidebar'], [data-animate='daynight'], [data-animate='palette']) {
+	--icon-motion: var(--ui-icon-anim-state) 1;
+	transition: --icon-motion var(--icon-motion-duration, var(--duration-slow, 0.4s)) var(--icon-motion-ease, var(--ease-out, ease));
+	/* Unlit, the fallback makes the list "paused, running": the loop holds. */
+	animation-play-state: var(--ui-icon-anim-state, paused,) running;
+}
+@keyframes ui-icon-drive-to-one {
+	to { --icon-drive: 1; }
+}
+@keyframes ui-icon-drive-hue {
+	to { --icon-drive: 360; }
+}
+/* Wallet: lifts and leans back, then settles, like a wallet taken out of a
+   pocket and put back. */
+[data-animate='bob'] {
+	transform-origin: 50% 85%;
+	translate: 0 calc(var(--icon-drive) * var(--icon-motion) * -10%);
+	rotate: calc(var(--icon-drive) * var(--icon-motion) * -8deg);
+	animation: ui-icon-drive-to-one calc(var(--duration-slower) * 2) var(--ease-in-out) infinite alternate;
+}
+/* Users: the group hops, lands, and gives a smaller second hop. */
+[data-animate='hop'] {
+	transform-origin: 50% 100%;
+	translate: 0 calc(var(--icon-drive) * var(--icon-motion) * -12%);
+	scale: calc(1 + var(--icon-drive) * var(--icon-motion) * 0.06);
+	animation: ui-icon-hop calc(var(--duration-slower) * 2.2) linear infinite;
+}
+@keyframes ui-icon-hop {
+	0% {
+		--icon-drive: 0;
+		animation-timing-function: var(--ease-out);
+	}
+	22% {
+		--icon-drive: 1;
+		animation-timing-function: var(--ease-in);
+	}
+	44% {
+		--icon-drive: 0;
+		animation-timing-function: var(--ease-out);
+	}
+	56% {
+		--icon-drive: 0.4;
+		animation-timing-function: var(--ease-in);
+	}
+	68%,
+	100% {
+		--icon-drive: 0;
+	}
+}
+/* Compass: the needle hunts for a bearing, swinging wide, then narrower, and
+   settles. A ring looks the same turned, so only the needle reads as moving. */
+[data-animate='compass'] {
+	rotate: calc(var(--icon-drive) * var(--icon-motion) * 1deg);
+	animation: ui-icon-compass calc(var(--duration-slower) * 4) var(--ease-in-out) infinite;
+}
+@keyframes ui-icon-compass {
+	16% { --icon-drive: -34; }
+	34% { --icon-drive: 26; }
+	50% { --icon-drive: -14; }
+	64% { --icon-drive: 6; }
+	76%,
+	100% { --icon-drive: 0; }
+}
+/* Swap: the arrows flip over, hold the other way round, and flip on home. */
+[data-animate='flip'] {
+	rotate: y calc(var(--icon-drive) * var(--icon-motion) * 1deg);
+	animation: ui-icon-flip calc(var(--duration-slower) * 4) var(--ease-in-out) infinite;
+}
+@keyframes ui-icon-flip {
+	30%,
+	50% { --icon-drive: 180; }
+	80%,
+	100% { --icon-drive: 360; }
+}
+/* Bot: the stroke walks the colour wheel and gives off a soft light of its
+   own colour. Both rise with the motion, so the ink fades into colour. */
+[data-animate='rainbow'] {
+	--icon-hue-color: light-dark(oklch(0.6 0.2 var(--icon-drive)), oklch(0.8 0.15 var(--icon-drive)));
+	stroke: color-mix(in oklch, currentColor calc(clamp(0, 1 - var(--icon-motion), 1) * 100%), var(--icon-hue-color));
+	filter: drop-shadow(
+		0 0 calc(var(--icon-motion) * 0.15em) color-mix(in oklab, var(--icon-hue-color) calc(clamp(0, var(--icon-motion), 1) * 55%), transparent)
+	);
+	animation: ui-icon-drive-hue calc(var(--duration-slower) * 6) linear infinite;
+}
+/* Settings: the gear clicks round one lobe at a time. It has six, so a step
+   of 60deg lands on the same glyph and a leave unwinds at most one step. */
+[data-animate='settings'] {
+	rotate: calc(var(--icon-drive) * var(--icon-motion) * 1deg);
+	animation: ui-icon-settings calc(var(--duration-slower) * 1.5) linear infinite;
+}
+@keyframes ui-icon-settings {
+	0% {
+		--icon-drive: 0;
+		animation-timing-function: var(--ease-spring);
+	}
+	55%,
+	100% {
+		--icon-drive: 60;
+	}
+}
+/* Sidebar: the panel folds toward its edge and opens again. */
+[data-animate='sidebar'] {
+	transform-origin: 12.5% 50%;
+	scale: calc(1 - var(--icon-drive) * var(--icon-motion) * 0.2) 1;
+	animation: ui-icon-drive-to-one calc(var(--duration-slower) * 1.5) var(--ease-in-out) infinite alternate;
+}
+/* Day and night: the two-theme mark turns half over with a spring and holds
+   there while lit, so its two halves trade places: contrast's drawn half, or
+   sun-moon's sun and moon. It turns back with the same spring. */
+[data-animate='daynight'] {
+	--icon-motion-duration: var(--duration-slower);
+	--icon-motion-ease: var(--ease-spring);
+	rotate: calc(var(--icon-motion) * 180deg);
+}
+/* Palette: the many-themes mark tips toward the pointer with a spring and
+   holds there, while its stroke walks the colour wheel: many looks, not just
+   day and night. */
+[data-animate='palette'] {
+	--icon-motion-duration: var(--duration-slower);
+	--icon-motion-ease: var(--ease-spring);
+	--icon-hue-color: light-dark(oklch(0.6 0.18 var(--icon-drive)), oklch(0.78 0.15 var(--icon-drive)));
+	transform-origin: 35% 70%;
+	rotate: calc(var(--icon-motion) * -16deg);
+	scale: calc(1 + var(--icon-motion) * 0.08);
+	stroke: color-mix(in oklch, currentColor calc(clamp(0, 1 - var(--icon-motion), 1) * 100%), var(--icon-hue-color));
+	animation: ui-icon-drive-hue calc(var(--duration-slower) * 5) linear infinite;
+}
+/*
+ * Entrance recipes. The recipes above wait for --ui-icon-anim-state, which
+ * only a hover sets; these do not. Each plays when its glyph is shown: on
+ * mount, when a hidden icon shows, and when a glyph swaps in. Every set ends
+ * on the resting glyph and fills backwards only, so between plays the icon
+ * is the plain sprite glyph. Lengths are the duration tokens, so reduced
+ * motion runs an entrance in an instant and the glyph shows finished.
+ * --icon-entrance-delay holds the start, so a control can let its own
+ * motion lead: a control can hold an entrance with --icon-entrance-delay.
+ *
+ * A sprite glyph's strokes inherit stroke-dasharray and stroke-dashoffset
+ * through <use>, so a draw-in sizes its dash to the stroke it draws, measured
+ * with getTotalLength(): the check 22.63, each stroke of the x 16.97, the
+ * circle 62.84. Strokes in one glyph draw together.
+ */
+/* The check is ticked from its short arm, the way a hand draws one. The path
+   starts at the long arm, so the dash runs in from the far end. */
+[data-animate='tick'] {
+	animation: ui-icon-tick var(--duration-base) var(--ease-out) var(--icon-entrance-delay, 0s) backwards;
+}
+@keyframes ui-icon-tick {
+	from {
+		stroke-dasharray: 23;
+		stroke-dashoffset: -23;
+	}
+	to {
+		stroke-dasharray: 23;
+		stroke-dashoffset: 0;
+	}
+}
+/* Partly: the bar grows out from its centre, overshoots and settles. */
+[data-animate='extend'] {
+	animation: ui-icon-extend var(--duration-slow) var(--ease-out) var(--icon-entrance-delay, 0s) backwards;
+}
+@keyframes ui-icon-extend {
+	0% {
+		scale: 0 1;
+		opacity: 0;
+	}
+	35% {
+		opacity: 1;
+	}
+	65% {
+		scale: 1.16 1;
+	}
+	100% {
+		scale: 1 1;
+		opacity: 1;
+	}
+}
+/* No: the cross grows out from where its strokes meet, swells a touch past its
+   size and settles. Each stroke is drawn from its middle outward: the dash grows
+   from nothing while the offset walks back half as far, so the dash stays
+   centred on the crossing the whole way. The two run on one clock (keyframes
+   only at the ends), which is what keeps them paired. */
+[data-animate='strike'] {
+	animation: ui-icon-strike calc(var(--duration-slow) * 1.25) var(--ease-out) var(--icon-entrance-delay, 0s) backwards;
+}
+@keyframes ui-icon-strike {
+	0% {
+		stroke-dasharray: 0 17;
+		stroke-dashoffset: -8.5;
+		opacity: 0;
+	}
+	20% {
+		opacity: 1;
+	}
+	70% {
+		scale: 1.08;
+	}
+	100% {
+		stroke-dasharray: 17 17;
+		stroke-dashoffset: 0;
+		scale: 1;
+		opacity: 1;
+	}
+}
+/* A ring closes: the circle draws round from twelve o'clock. A circle looks
+   the same turned, so the quarter turn that moves its start lifts off at the
+   end without a jump. */
+[data-animate='orbit'] {
+	animation: ui-icon-orbit calc(var(--duration-slow) * 1.25) var(--ease-in-out) var(--icon-entrance-delay, 0s) backwards;
+}
+@keyframes ui-icon-orbit {
+	from {
+		stroke-dasharray: 63;
+		stroke-dashoffset: 63;
+		rotate: -90deg;
+	}
+	to {
+		stroke-dasharray: 63;
+		stroke-dashoffset: 0;
+		rotate: -90deg;
+	}
+}
+/* Not allowed: the sign drops from above the page, lands like a stamp and
+   settles. The fall eases in; the landing eases out. */
+[data-animate='stamp'] {
+	animation: ui-icon-stamp calc(var(--duration-slow) * 1.1) linear var(--icon-entrance-delay, 0s) backwards;
+}
+@keyframes ui-icon-stamp {
+	0% {
+		scale: 1.9;
+		rotate: -16deg;
+		opacity: 0;
+		animation-timing-function: var(--ease-in);
+	}
+	55% {
+		scale: 0.88;
+		rotate: 3deg;
+		opacity: 1;
+		animation-timing-function: var(--ease-out, ease);
+	}
+	100% {
+		scale: 1;
+		rotate: 0deg;
+		opacity: 1;
+	}
+}
+/* A favourite: the star spins in, flares past its size with a glint, and
+   settles. */
+[data-animate='twinkle'] {
+	animation: ui-icon-twinkle calc(var(--duration-slow) * 1.4) var(--ease-out) var(--icon-entrance-delay, 0s) backwards;
+}
+@keyframes ui-icon-twinkle {
+	0% {
+		scale: 0.2;
+		rotate: -144deg;
+		opacity: 0;
+		filter: drop-shadow(0 0 0 transparent);
+	}
+	60% {
+		scale: 1.2;
+		rotate: 12deg;
+		opacity: 1;
+		filter: drop-shadow(0 0 0.3em currentColor);
+	}
+	100% {
+		scale: 1;
+		rotate: 0deg;
+		opacity: 1;
+		filter: drop-shadow(0 0 0 transparent);
+	}
+}
+/* Loved: the heart beats in twice, the second beat softer. */
+[data-animate='beat'] {
+	animation: ui-icon-beat var(--duration-slower) linear var(--icon-entrance-delay, 0s) backwards;
+}
+@keyframes ui-icon-beat {
+	0% {
+		scale: 0.3;
+		opacity: 0;
+		animation-timing-function: var(--ease-out, ease);
+	}
+	30% {
+		scale: 1.24;
+		opacity: 1;
+		animation-timing-function: var(--ease-in-out, ease-in-out);
+	}
+	46% {
+		scale: 0.94;
+		animation-timing-function: var(--ease-in-out, ease-in-out);
+	}
+	64% {
+		scale: 1.1;
+		animation-timing-function: var(--ease-in-out, ease-in-out);
+	}
+	82% {
+		scale: 0.98;
+		animation-timing-function: var(--ease-in-out, ease-in-out);
+	}
+	100% {
+		scale: 1;
+		opacity: 1;
+	}
+}
+/* Any other glyph wipes in from its start edge. */
+[data-animate='reveal'] {
+	animation: ui-icon-reveal var(--duration-base) var(--ease-out) var(--icon-entrance-delay, 0s) backwards;
+}
+@keyframes ui-icon-reveal {
+	from {
+		clip-path: inset(0 100% 0 0);
+		opacity: 0.2;
+		scale: 0.85;
+	}
+	to {
+		clip-path: inset(0 0 0 0);
+		opacity: 1;
+		scale: 1;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	:host {
+		transition: none;
+	}
+	.icon-layer[data-swap='in'],
+	.icon-layer[data-swap='out'],
+	.icon-base {
+		transition: none;
+	}
+	[data-spin] { animation-duration: 2.5s; }
+}

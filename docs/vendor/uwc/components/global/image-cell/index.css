@@ -1,0 +1,223 @@
+:host {
+	display: block;
+}
+/*
+ * The cell is a grid item of ui-image-list. Its width comes from the track and
+ * its height from the ratio the list hands down (--image-cell-aspect), so every
+ * cell of a list shares one shape. The list also hands down the corner
+ * (--image-cell-radius) and the fit (--image-cell-fit).
+ */
+.image-cell {
+	/* Each corner: the cell's own, or the set's edge radius where the list names it an outer corner (outerCorners). */
+	--image-cell-corner-ss: var(--image-cell-radius, var(--radius-md));
+	--image-cell-corner-se: var(--image-cell-radius, var(--radius-md));
+	--image-cell-corner-es: var(--image-cell-radius, var(--radius-md));
+	--image-cell-corner-ee: var(--image-cell-radius, var(--radius-md));
+	position: relative;
+	aspect-ratio: var(--image-cell-aspect, 1 / 1);
+	border-start-start-radius: var(--image-cell-corner-ss);
+	border-start-end-radius: var(--image-cell-corner-se);
+	border-end-start-radius: var(--image-cell-corner-es);
+	border-end-end-radius: var(--image-cell-corner-ee);
+	background: color-mix(in oklab, var(--cyan, var(--teal)) 0%, transparent);
+	transition: background-color var(--stretch-trail);
+}
+/*
+ * A corner on the edge of the list's sheet (ui-image-list mosaic) takes the
+ * sheet's radius. The press, the frame, the art edge and the focus ring inherit
+ * the cell's corners, so they all round with it.
+ */
+.image-cell[data-outer-corners~='start-start'] {
+	--image-cell-corner-ss: var(--image-cell-edge-radius, var(--radius-md));
+}
+.image-cell[data-outer-corners~='start-end'] {
+	--image-cell-corner-se: var(--image-cell-edge-radius, var(--radius-md));
+}
+.image-cell[data-outer-corners~='end-start'] {
+	--image-cell-corner-es: var(--image-cell-edge-radius, var(--radius-md));
+}
+.image-cell[data-outer-corners~='end-end'] {
+	--image-cell-corner-ee: var(--image-cell-edge-radius, var(--radius-md));
+}
+/* A focused cell paints over its neighbours: its ring reaches past it. */
+.image-cell:has(:focus-visible) {
+	z-index: 1;
+}
+.image-cell-press {
+	position: absolute;
+	inset: 0;
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: none;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition: scale var(--duration-fast) var(--ease-spring);
+}
+.image-cell[data-opens-dialog]:not([data-selectable]) .image-cell-press {
+	cursor: var(--cursor-override, var(--cursor-zoom-in));
+}
+/* The ring stands off the press by an outline offset, so the browser rounds it from the press's own corners. */
+.image-cell-press:focus-visible::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	outline: 2px solid var(--cyan, var(--teal));
+	outline-offset: 0.1875rem;
+	pointer-events: none;
+}
+.image-cell-press:active {
+	scale: var(--press-scale);
+}
+/*
+ * The frame clips the picture to the cell's corners. Its 1px border is the art
+ * edge's dark line, so the picture stops inside it and the light line sits on a
+ * concentric corner. A picked cell's frame steps in.
+ *
+ * clip-path: border-box clips the caption's frost as well. A backdrop-filter
+ * takes only the rectangle of an ancestor's rounded overflow clip, so the band
+ * painted the raw picture past the curve at both foot corners. The box clip
+ * follows each corner's own radius, so no inner radius is worked out here. It
+ * also makes the frame the band's backdrop root: the band frosts the picture
+ * alone, never the page behind a transparent one.
+ *
+ * The frame paints no ground. A solid one stood still behind a transparent
+ * picture while the picture grew under the pointer. The skeleton covers the
+ * frame until the picture loads.
+ */
+.image-cell-frame {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	clip-path: border-box;
+	border: 1px solid transparent;
+	border-radius: inherit;
+	--art-edge-inset: -1px;
+	transition: scale var(--stretch-trail);
+}
+/* A cell without the art edge meets its neighbours with no line between them: no rim, so the picture fills the frame. */
+.image-cell-frame:not([data-art-edge]) {
+	border-width: 0;
+}
+.image-cell-skeleton {
+	position: absolute;
+	inset: 0;
+}
+.image-cell-image {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: var(--image-cell-fit, cover);
+	opacity: 0;
+	scale: 1.04;
+	transition:
+		opacity var(--duration-base) var(--ease-out),
+		scale var(--duration-slow) var(--ease-out);
+}
+.image-cell[data-loaded] .image-cell-image {
+	opacity: 1;
+	scale: 1;
+}
+/*
+ * The hover is a zoom: the frame stays where it is and the picture grows
+ * inside it on the slow clock, while the art edge's light line brightens, so
+ * the cell answers without moving. The keys get the same zoom beside the
+ * ring. Every hover keys on the cell, which never moves: keyed on a part that
+ * moved, a pointer at its edge would lose it and the part would bob.
+ */
+.image-cell[data-loaded]:has(:focus-visible) .image-cell-image {
+	scale: 1.08;
+}
+.image-cell:has(:focus-visible) .image-cell-frame {
+	--art-edge-line: oklch(1 0 0 / 0.34);
+}
+@media (hover: hover) {
+	.image-cell[data-loaded]:hover .image-cell-image {
+		scale: 1.08;
+	}
+	.image-cell:hover .image-cell-frame {
+		--art-edge-line: oklch(1 0 0 / 0.34);
+	}
+}
+/*
+ * The caption is a glass band at the foot of the picture. Its words take the
+ * picture ink in every theme, with the legibility drop. data-picture-ground
+ * turns --text-main light but sets no colour, so the band reads the token: an
+ * inherited colour was the paper ink, dark on the dark band in the light theme.
+ */
+.image-cell-caption {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	display: block;
+	padding-block: var(--space-2);
+	padding-inline: var(--space-3);
+	/* The band names its face: a host that sets its own (ui-collection's mono shell) does not reach the words. */
+	font-family: var(--font-body, inherit);
+	font-size: var(--text-xs);
+	color: var(--text-main);
+	line-height: 1.3;
+	text-align: start;
+	text-shadow: var(--text-shadow-legible);
+	background: oklch(0.16 0.02 260 / 0.42);
+	backdrop-filter: var(--image-cell-caption-filter, blur(0.75rem) saturate(1.2));
+	pointer-events: none;
+}
+/*
+ * The check disc of a cell that can be picked. It waits at the start corner
+ * and shows under the pointer, on focus, and on every cell while the list holds
+ * a pick (the list sets --image-cell-check-rest to 1). A pick fills it with the
+ * accent and the check.
+ */
+.image-cell-check {
+	position: absolute;
+	inset-block-start: var(--space-2);
+	inset-inline-start: var(--space-2);
+	display: grid;
+	place-items: center;
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	border: 2px solid oklch(1 0 0 / 0.92);
+	border-radius: 50%;
+	background: oklch(0.16 0.02 260 / 0.38);
+	backdrop-filter: var(--slight-glass-filter);
+	color: transparent;
+	opacity: var(--image-cell-check-rest, 0);
+	scale: 0.8;
+	pointer-events: none;
+	--icon-size: 0.875rem;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--duration-fast) var(--ease-spring),
+		background-color var(--stretch-lead),
+		border-color var(--stretch-lead),
+		color var(--stretch-lead);
+}
+.image-cell-press:focus-visible .image-cell-check {
+	opacity: 1;
+	scale: 1;
+}
+@media (hover: hover) {
+	.image-cell:hover .image-cell-check {
+		opacity: 1;
+		scale: 1;
+	}
+}
+.image-cell[data-selected] {
+	background: color-mix(in oklab, var(--cyan, var(--teal)) 18%, transparent);
+}
+.image-cell[data-selected] .image-cell-frame {
+	scale: 0.88;
+}
+.image-cell[data-selected] .image-cell-check {
+	opacity: 1;
+	scale: 1;
+	border-color: var(--cyan, var(--teal));
+	background: var(--cyan, var(--teal));
+	color: var(--background-body);
+}

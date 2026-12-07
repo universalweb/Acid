@@ -1,0 +1,10 @@
+/*
+ * Light — the bar is a 2px ink rule and the mark has no glow. Bar mode
+ * reads the thickness token. The shape stays the pill from the base sheet.
+ */
+:host {
+	--dock-indicator-thickness: 2px;
+}
+.dock-indicator {
+	box-shadow: none;
+}

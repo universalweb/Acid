@@ -1,0 +1,67 @@
+:host {
+	display: inline-flex;
+	flex: 0 0 auto;
+	position: relative;
+}
+.overlay-badge {
+	position: relative;
+}
+/*
+ * The badge grows out of its corner when it has something to say and fades
+ * back into it when that goes: forward on the lead clock, back on the trail
+ * clock, with visibility flipping only once the trail has landed. It folds to
+ * 0.4, not 0: the trail curve lands past its mark, and past 0 is a mirror.
+ */
+.overlay-badge > ui-badge {
+	position: absolute;
+	z-index: var(--z-index-raised, 10);
+	pointer-events: none;
+	scale: 0.4;
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		scale var(--stretch-trail),
+		opacity var(--stretch-trail),
+		visibility 0s linear calc(var(--stretch-trail-duration) + var(--stretch-trail-delay));
+	--overlay-badge-block: var(--overlay-badge-offset-block, var(--overlay-badge-offset, 0));
+	--overlay-badge-inline: var(--overlay-badge-offset-inline, var(--overlay-badge-offset, 0));
+}
+.overlay-badge > ui-badge[data-shown] {
+	scale: 1;
+	opacity: 1;
+	visibility: visible;
+	transition:
+		scale var(--stretch-lead),
+		opacity var(--stretch-lead),
+		visibility 0s;
+}
+/*
+ * The badge centres on the content's corner. --overlay-badge-offset pulls it
+ * in along both edges, for content whose ink sits inside its box, such as a
+ * glyph centred in an icon button. --overlay-badge-offset-block and
+ * --overlay-badge-offset-inline set one edge each, for a badge that must stay
+ * inside a tight strip above its content and still clear the glyph beside it.
+ * A position names a screen corner, so the insets are physical: right to
+ * left, the badge stays on the corner it names, and translate, which is
+ * always physical, centres it there.
+ */
+.overlay-badge[data-position='top-right'] > ui-badge {
+	top: var(--overlay-badge-block);
+	right: var(--overlay-badge-inline);
+	translate: 50% -50%;
+}
+.overlay-badge[data-position='top-left'] > ui-badge {
+	top: var(--overlay-badge-block);
+	left: var(--overlay-badge-inline);
+	translate: -50% -50%;
+}
+.overlay-badge[data-position='bottom-right'] > ui-badge {
+	bottom: var(--overlay-badge-block);
+	right: var(--overlay-badge-inline);
+	translate: 50% 50%;
+}
+.overlay-badge[data-position='bottom-left'] > ui-badge {
+	bottom: var(--overlay-badge-block);
+	left: var(--overlay-badge-inline);
+	translate: -50% 50%;
+}

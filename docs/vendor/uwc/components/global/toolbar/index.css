@@ -1,0 +1,107 @@
+:host {
+	display: block;
+}
+/* Intrinsic height (no fixed `--bar-height`): the bar sizes to the action row
+   plus its own block padding, so the icon-button hover pills sit inset with
+   even breathing room on every side instead of filling the bar edge-to-edge. */
+/*
+ * The bar's step (size) sets its padding, the gap between its actions and a
+ * metro tile's range; a bar with no size is md. A caller's --toolbar-padding,
+ * --toolbar-gap, --toolbar-tile-min and --toolbar-tile-max win over the step.
+ */
+.toolbar {
+	--toolbar-step-block: var(--space-3);
+	--toolbar-step-inline: var(--space-5);
+	--toolbar-step-gap: var(--space-2);
+	--toolbar-step-tile-min: 2.25rem;
+	--toolbar-step-tile-max: 3rem;
+	--bar-padding: var(--toolbar-padding, var(--toolbar-step-block) var(--toolbar-step-inline));
+}
+.toolbar[data-size='sm'] {
+	--toolbar-step-block: var(--space-2);
+	--toolbar-step-inline: var(--space-3);
+	--toolbar-step-gap: var(--space-1);
+	--toolbar-step-tile-min: 2rem;
+	--toolbar-step-tile-max: 2.5rem;
+}
+.toolbar[data-size='lg'] {
+	--toolbar-step-block: var(--space-4);
+	--toolbar-step-inline: var(--space-7);
+	--toolbar-step-gap: var(--space-3);
+	--toolbar-step-tile-min: 2.75rem;
+	--toolbar-step-tile-max: 3.5rem;
+}
+/* A token, not data-gap: the step and a caller's --toolbar-gap both have to reach it. */
+.toolbar-actions {
+	--toolbar-action-gap: var(--toolbar-gap, var(--toolbar-step-gap));
+	gap: var(--toolbar-action-gap);
+}
+/* Toolbar-context colouring for the composed icon buttons. `color` is an
+   inherited property, so it crosses the shadow boundary down to each
+   `<ui-icon>`'s currentColor. */
+ui-icon-button {
+	color: var(--icon-color);
+	transition: color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+ui-icon-button:hover {
+	color: var(--icon-color-hover);
+}
+ui-icon-button[data-active],
+ui-icon-button[active] {
+	color: var(--icon-color-active);
+}
+/*
+ * A pressed toggle (an item with pressed: true) fills its own segment, so a
+ * pin or a lock that is on reads at a glance. The framework button has no
+ * pressed look, and a global one would light native toggles too.
+ */
+ui-icon-button[data-pressed] {
+	color: var(--icon-color-active, var(--text-main));
+}
+ui-icon-button[data-pressed]::part(button) {
+	background: var(--toolbar-pressed-fill, color-mix(in oklab, var(--text-main) 12%, transparent));
+	backdrop-filter: var(--button-glass-filter, blur(3px));
+}
+/* The box the ring is placed in: the actions sit in it. */
+.toolbar-stage {
+	position: relative;
+}
+/*
+ * Metro: each action floats as its own tile, and the ring (.metro-ring,
+ * core/metro/metro.css) paints over them. A pressed tile shrinks to the house
+ * press depth, and the ring presses in with it on the tile's clock, so the
+ * ring keeps the tile's edge.
+ */
+.toolbar[data-metro] .toolbar-actions > * {
+	position: relative;
+	z-index: 1;
+}
+/*
+ * A metro bar fills the width it is given and sizes its tiles from that width
+ * and the number of actions it shows (--toolbar-tile-count): each tile keeps
+ * its step's largest size while there is room (md 3rem) and shrinks toward
+ * its smallest (md 2.25rem) as the bar runs short, so the row never spills
+ * out of its box. The tiles float with no bar behind them, so the bar keeps
+ * no inline padding and no gap between its regions: the whole width is
+ * theirs. Tiles sit one --space-3 apart at every step.
+ */
+:host([data-metro]) {
+	inline-size: 100%;
+	container-type: inline-size;
+}
+.toolbar[data-metro] {
+	--bar-padding: var(--toolbar-step-block) 0;
+	--bar-gap: 0;
+	--toolbar-step-gap: var(--space-3);
+}
+.toolbar[data-metro] .toolbar-actions {
+	--toolbar-tile-room: calc(100cqi - (var(--toolbar-tile-count, 1) - 1) * var(--toolbar-action-gap));
+	--toolbar-tile-size: clamp(
+		var(--toolbar-tile-min, var(--toolbar-step-tile-min)),
+		var(--toolbar-tile-room) / var(--toolbar-tile-count, 1),
+		var(--toolbar-tile-max, var(--toolbar-step-tile-max))
+	);
+}
+.toolbar-pill:has(~ .toolbar-actions > :active) {
+	scale: var(--press-scale, 0.96);
+}

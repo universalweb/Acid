@@ -1,0 +1,39 @@
+/*
+ * The row pill: the hover pill (core/indicator/hoverPill.js) of a table's
+ * rows, in the look ui-table set. A component lists this sheet after
+ * glide-pill.css. The pill lies under the rows, so the box it sits in
+ * isolates its stack, and it fills the whole row band, end to end. While it
+ * marks the row the keys reached (data-keyed), a bar stretches in along its
+ * start edge, since focus rings are off on every component (util-focus).
+ *   --row-pill-fill        the band (--hover-fill)
+ *   --row-pill-press-fill  a deeper band for a row held down
+ * An owner whose rows press sets --row-pill-fill: var(--row-pill-press-fill)
+ * on the pill while one of its rows is :active.
+ */
+.row-pill {
+	--row-pill-press-fill: color-mix(in oklch, var(--text-main) 11%, transparent);
+	--glide-pill-fill: var(--row-pill-fill, var(--hover-fill));
+	--glide-pill-radius: 0;
+	z-index: -1;
+}
+.row-pill::after {
+	content: '';
+	position: absolute;
+	inset-block: 0.3rem;
+	inset-inline-start: 0;
+	inline-size: 2px;
+	border-radius: 1px;
+	background: var(--cyan, var(--teal));
+	opacity: 0;
+	scale: 1 0.4;
+	transition:
+		opacity var(--stretch-trail),
+		scale var(--stretch-trail);
+}
+.row-pill[data-keyed]::after {
+	opacity: 1;
+	scale: 1 1;
+	transition:
+		opacity var(--stretch-lead),
+		scale var(--stretch-lead);
+}

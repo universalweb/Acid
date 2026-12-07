@@ -1,0 +1,10 @@
+/*
+ * A strip keeps its options in view. It takes the width its label and
+ * options need and does not shrink below it, so a strip that does not fit
+ * the line moves to the next one instead of hiding options behind a scroll.
+ * A line narrower than one strip caps it, and only then does the strip scroll.
+ */
+.fb-row > ui-filter-bar-item[data-kind='toggle'] {
+	flex: 1 0 auto;
+	max-inline-size: 100%;
+}

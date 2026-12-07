@@ -1,0 +1,167 @@
+/* ui-button owns ONLY its host + slot internals. Every variant/tone/size/state
+   VISUAL lives in the framework button module (core/styles/modules/elements-buttons.css),
+   keyed off the data-variant/data-tone/data-size attributes this component sets. This
+   sheet declares NO color/background/border — doing so would re-shadow the framework
+   from uwc.components and resurrect the tone collision. */
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: inline-flex;
+	flex: 0 0 auto;
+	max-inline-size: 100%;
+}
+/*
+ * Inner control fills the host so a stretched group child (vertical
+ * ui-button-group) paints the full slot — host can grow via flex, the
+ * painted <button>/<a> stays content-sized without this.
+ */
+:is(button, a)[data-variant] {
+	flex: 1 1 auto;
+	inline-size: 100%;
+}
+/*
+ * circle is a real circle. A face with words takes its block size from the
+ * width the words need, so it is a disc and not a pill. An icon-only face
+ * is already square, and a full-width face stays a bar. A button-group row
+ * sets the ratio back to auto, so a circle cluster keeps pill end caps.
+ */
+:is(button, a)[data-radius='circle']:not([data-iconic]):not(.is-full) {
+	aspect-ratio: var(--ui-button-circle-ratio, 1);
+}
+/*
+ * Group seam. display stays none until ui-button-group sets
+ * --button-group-seam. Inset hairline, same geometry as ui-split-button.
+ * Not a variant fill — currentColor only, so it cannot reintroduce the
+ * tone-class collision this sheet stays out of.
+ */
+.button-seam {
+	display: var(--button-group-seam, none);
+	position: absolute;
+	z-index: 2;
+	pointer-events: none;
+	background: var(--button-seam-color, color-mix(in oklab, currentColor 22%, transparent));
+	inset-block: var(--button-seam-block-start, 22%) var(--button-seam-block-end, 22%);
+	inset-inline: var(--button-seam-inline-start, 0) var(--button-seam-inline-end, auto);
+	inline-size: var(--button-seam-inline-size, 1px);
+	block-size: var(--button-seam-block-size, auto);
+}
+/*
+ * pointer-events:none — the button is the only hit target (no icon-only hover race).
+ * ::slotted covers light-DOM glyphs (ui-icon-button); .button-icon covers leadicon
+ * elements created inside the shadow.
+ */
+.button-icon,
+::slotted(ui-icon) {
+	line-height: 1;
+	flex: 0 0 auto;
+	pointer-events: none;
+	color: currentColor;
+	--icon-color-active: currentColor;
+	/* Glyph tracks the button font-size; 0.8em keeps it subordinate to the label so
+	   the label leads, unless --button-label-glyph names another size. Icon-only
+	   restores a size that fills the face. */
+	--icon-size: var(--button-label-glyph, 0.8em);
+	/* Direction via --ui-button-icon-rotate (transform). Motion via
+	   --ui-button-icon-spin (independent rotate) so they compose: a 180deg
+	   arrow fidgets 180→540, not 0→360. Parent sets both on the host —
+	   custom props pierce; host transform would rotate chrome.
+	   --ui-button-icon-spin is registered in core/styles/modules/properties.css;
+	   @property in this shadow-adopted sheet is ignored. Do not transition `rotate`
+	   here — the registered property interpolates on the parent. */
+	transform: rotate(var(--ui-button-icon-rotate, 0deg));
+	rotate: var(--ui-button-icon-spin, 0deg);
+	transition: transform var(--duration-fast, 0.18s) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+button.is-icon-only .button-icon,
+a.is-icon-only .button-icon,
+button[data-iconic] .button-icon,
+a[data-iconic] .button-icon,
+button.is-icon-only ::slotted(ui-icon),
+a.is-icon-only ::slotted(ui-icon),
+button[data-iconic] ::slotted(ui-icon),
+a[data-iconic] ::slotted(ui-icon) {
+	/* The face font-size already steps with data-size, so the glyph follows
+	   the button. data-icon-size is an explicit glyph step and wins. */
+	--icon-size: 1.05em;
+}
+button[data-iconic][data-icon-size='xs'] .button-icon,
+a[data-iconic][data-icon-size='xs'] .button-icon,
+button[data-iconic][data-icon-size='xs'] ::slotted(ui-icon),
+a[data-iconic][data-icon-size='xs'] ::slotted(ui-icon) {
+	--icon-size: 0.875rem;
+}
+button[data-iconic][data-icon-size='sm'] .button-icon,
+a[data-iconic][data-icon-size='sm'] .button-icon,
+button[data-iconic][data-icon-size='sm'] ::slotted(ui-icon),
+a[data-iconic][data-icon-size='sm'] ::slotted(ui-icon) {
+	--icon-size: 1rem;
+}
+button[data-iconic][data-icon-size='md'] .button-icon,
+a[data-iconic][data-icon-size='md'] .button-icon,
+button[data-iconic][data-icon-size='md'] ::slotted(ui-icon),
+a[data-iconic][data-icon-size='md'] ::slotted(ui-icon) {
+	--icon-size: 1.125rem;
+}
+button[data-iconic][data-icon-size='lg'] .button-icon,
+a[data-iconic][data-icon-size='lg'] .button-icon,
+button[data-iconic][data-icon-size='lg'] ::slotted(ui-icon),
+a[data-iconic][data-icon-size='lg'] ::slotted(ui-icon) {
+	--icon-size: 1.5rem;
+}
+button[data-iconic][data-icon-size='xl'] .button-icon,
+a[data-iconic][data-icon-size='xl'] .button-icon,
+button[data-iconic][data-icon-size='xl'] ::slotted(ui-icon),
+a[data-iconic][data-icon-size='xl'] ::slotted(ui-icon) {
+	--icon-size: 2rem;
+}
+@media (prefers-reduced-motion: reduce) {
+	.button-icon,
+	::slotted(ui-icon) {
+		transition: none;
+		rotate: 0deg;
+	}
+}
+.button-label {
+	line-height: 1;
+}
+/*
+ * wrap: a long label runs onto more lines and the face grows with it. The
+ * lines keep reading room between them, and a word longer than the face
+ * breaks. The framework button rule keeps every other label on one line.
+ */
+:is(button, a)[data-multiline] {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+:is(button, a)[data-multiline] .button-label {
+	line-height: 1.35;
+}
+/*
+ * is-full is on the INNER control (framework .is-full → inline-size 100%).
+ * :host(.is-full) never matches. Chromium rejects :has() inside :host() — CSS.supports is false and replaceSync drops the rule. Do not use it; stretch via a reflected host flag.
+ */
+:host([data-fullwidth]) {
+	inline-size: 100%;
+	display: flex;
+}
+/* Loading spinner — borrows the button's (now correctly contrasting) text color. */
+.button-spinner {
+	inline-size: 1em;
+	block-size: 1em;
+	border: 2px solid currentColor;
+	border-inline-end-color: transparent;
+	border-radius: 50%;
+	display: inline-block;
+	animation: ui-button-spin 0.65s linear infinite;
+}
+@keyframes ui-button-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.button-spinner {
+		animation-duration: 1.6s;
+	}
+}

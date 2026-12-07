@@ -1,0 +1,37 @@
+/*
+ * A column that fills a bounded parent (ui-drawer's body is a flex column):
+ * the composer keeps its height and the feed scrolls in the rest. In a parent
+ * that scrolls itself (ui-modal's body), the feed grows and the parent scrolls.
+ */
+:host {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+.task-notes,
+.task-notes-scroll {
+	flex: 1 1 auto;
+	min-block-size: 0;
+}
+/*
+ * The title's room under it rides inside the fold, so a note's composer
+ * closes up where the title was, gap and all.
+ */
+.task-notes-title-room {
+	padding-block-end: var(--space-2, 0.25rem);
+}
+.task-notes-empty {
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+}
+/*
+ * Print: the feed on paper. The composer belongs to the screen. Important
+ * outranks the layout utilities, which would show it again.
+ */
+@media print {
+	.task-notes-composer {
+		display: none !important;
+	}
+}

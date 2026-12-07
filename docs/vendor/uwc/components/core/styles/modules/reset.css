@@ -1,0 +1,157 @@
+/* uwc.reset — the authoritative layer-order statement + base reset.
+   This module is adopted first in every root; its @layer statement fixes
+   the global cascade order regardless of later adoption order. uwc.motion
+   is the default motion of interactive chrome (animations.css): above the
+   element defaults, below the component sheets. */
+@layer uwc.reset, uwc.base, uwc.motion, uwc.components, uwc.util;
+@layer uwc.reset {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+	/* Chrome, Firefox and Safari all paint these standard properties. */
+	* {
+		scrollbar-width: var(--scrollbar-width, thin);
+		scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+		-webkit-tap-highlight-color: transparent;
+	}
+	/*
+	 * Right-to-left text, built in. Every box of words takes its direction from
+	 * its own first strong letter, so Arabic or Hebrew reads right to left and
+	 * sits at the box's right edge inside a left-to-right layout. Only the words
+	 * turn: plaintext never sets direction, so no row, grid or edge moves.
+	 * Inline phrasing stays normal: a plaintext inline isolates its words, and
+	 * the box around them would read as left to right. Phrasing laid out as an
+	 * item of a vocabulary row or grid is a box of its own and takes it again.
+	 * Code keeps the page's direction, and fields take dir="auto" in markup.
+	 * A declared direction beats the first letter. A box with its own dir keeps
+	 * it. Inside dir="rtl" every box keeps the declared direction, and so does
+	 * an empty dir="auto" field, which Chrome otherwise lays out left to right.
+	 * The context is read from --inline-flow, which crosses shadow roots where
+	 * :dir() goes stale. It is keyed on rtl alone, so a page that declares
+	 * dir="ltr" still reads each box's own words. An engine without style
+	 * queries keeps reading the first letter there too.
+	 */
+	:where(:not(
+		a, abbr, b, bdi, bdo, br, cite, code, data, del, dfn, em, i, img, input, ins, kbd, mark, pre, q,
+		s, samp, select, small, span, strong, sub, sup, textarea, time, u, var, wbr, [dir]
+	)) {
+		unicode-bidi: plaintext;
+	}
+	:where([data-direction], [data-grid]) > :where(a, abbr, b, cite, data, dfn, em, i, mark, q, s, small, span, strong, time, u):where(:not([dir])) {
+		unicode-bidi: plaintext;
+	}
+	:where(pre, code, kbd, samp) :where(*) {
+		unicode-bidi: normal;
+	}
+	@container style(--inline-flow: -1) {
+		:where(*) {
+			unicode-bidi: revert-layer;
+		}
+		:where(input[dir='auto']:placeholder-shown, textarea[dir='auto']:placeholder-shown) {
+			direction: rtl;
+		}
+	}
+	/*
+	 * Author `display` beats the UA `[hidden] { display: none }`.
+	 * `:host([hidden])` covers the host; `[hidden]` covers descendants.
+	 * `!important` is required: `uwc.components` beats `uwc.reset` for
+	 * normal declarations. Inside cascade layers `!important` also
+	 * REVERSES layer order, so this first-layer `!important` beats a
+	 * later-layer `!important` — a component cannot opt out. `[hidden]`
+	 * is an absolute contract, not a default.
+	 */
+	:host([hidden]),
+	[hidden] {
+		display: none !important;
+	}
+	/*
+	 * Every cursor reads a token (properties.css), so a theme restyles a kind
+	 * with --cursor-<kind>, and --cursor-override on a scope replaces every
+	 * cursor in it except the text caret. The cursors the browser sets on its
+	 * own read them too, at the values it gives them: a control, a label and a
+	 * picker take the arrow, a link and an image button the pointer, a field
+	 * its caret. A box made editable takes the caret too.
+	 */
+	:where(input, select, option, button, label) {
+		cursor: var(--cursor-override, var(--cursor-default));
+	}
+	:where(a:any-link, input[type='image' i]) {
+		cursor: var(--cursor-override, var(--cursor-pointer));
+	}
+	:where(input:is(:not([type]), [type='text' i], [type='search' i], [type='email' i], [type='url' i], [type='tel' i], [type='password' i], [type='number' i]), textarea, [contenteditable]:not([contenteditable='false' i])) {
+		cursor: var(--cursor-text);
+	}
+	/* A control takes the pointer, and so does a chart mark, which is a click target. */
+	button,
+	[role='button'],
+	summary,
+	[data-mark] {
+		cursor: var(--cursor-override, var(--cursor-pointer));
+	}
+	/*
+	 * data-cursor="none" hides the system cursor over an element and all it
+	 * holds, for a cursor drawn in its place (ui-cursor-follower cursor
+	 * 'virtual'). The override takes every gated cursor, and what sets none
+	 * inherits none. A field keeps its caret. A surface in the top layer
+	 * paints over a drawn cursor, so it takes the system cursor back: it
+	 * clears the override and reads --cursor-surface. Outside such a scope
+	 * that variable is unset, the declaration falls back to inherit, and a
+	 * surface keeps the cursor it always had.
+	 */
+	[data-cursor='none'] {
+		--cursor-override: none;
+		--cursor-surface: auto;
+		cursor: none;
+	}
+	:where(:modal, :popover-open) {
+		--cursor-override: initial;
+		cursor: var(--cursor-surface);
+	}
+	/*
+	 * A press or a drag on chrome must not paint a selection over its words.
+	 * The list is the controls and their roles, a link drawn as a button
+	 * (a[data-variant]), a chart mark, a press that must last, anything native
+	 * drag picks up, and data-interactive: the house mark for a clickable box
+	 * that is none of those, such as a link tile, a nav link or a pressable row.
+	 * A button-faced link takes no data-interactive: uwc.motion would replace
+	 * the button transition it has from elements-buttons.css. --control-user-select turns selection back on for an
+	 * app, a component or a subtree. data-user-select (util-type.css) sets it
+	 * for one element. A text field or an editable region inside still selects
+	 * its own text: the spec gives an editable element its own selection.
+	 */
+	:where(
+		button,
+		a[data-variant],
+		[role='button'],
+		[role='tab'],
+		[role='menuitem'],
+		[role='menuitemcheckbox'],
+		[role='menuitemradio'],
+		[role='option'],
+		[role='switch'],
+		[role='radio'],
+		[role='checkbox'],
+		[role='treeitem'],
+		summary,
+		[data-mark],
+		[data-hold],
+		[data-interactive],
+		[draggable='true']
+	) {
+		user-select: var(--control-user-select, none);
+		-webkit-user-select: var(--control-user-select, none);
+	}
+	button,
+	a,
+	[role='button'],
+	input,
+	textarea,
+	select,
+	summary {
+		touch-action: manipulation;
+	}
+}

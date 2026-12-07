@@ -1,0 +1,91 @@
+:host {
+	display: inline-block;
+	inline-size: var(--spark-inline-size, 6rem);
+	block-size: var(--spark-block-size, 2rem);
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+/*
+ * The first and last values sit on the box's edges. The clip keeps the plot
+ * in the box but leaves the crosshair ring and a selected dot room past it.
+ */
+.spark-stack {
+	position: relative;
+	display: grid;
+	inline-size: 100%;
+	block-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 0;
+	overflow: clip;
+	overflow-clip-margin: var(--space-2);
+	--visualization: var(--spark-color, var(--cyan));
+}
+.spark-stack > .spark {
+	grid-area: 1 / 1;
+	inline-size: 100%;
+	block-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 0;
+	overflow: hidden;
+}
+.spark {
+	pointer-events: none;
+}
+/*
+ * The crosshair layer has no viewBox, so it has no aspect of its own and a
+ * grid row would size it at the svg default (150px tall). It is pinned to the
+ * box instead.
+ */
+.spark-stack > .chart-crosshair {
+	position: absolute;
+	inset: 0;
+}
+/* tone sets the viz color via data-tone (no collision — these set --visualization, not
+   `color`; converting is consistency with the data-* standard). An owner that
+   draws the line in its own colour sets --spark-color, which wins over the tone. */
+[data-tone='accent'] { --visualization: var(--spark-color, var(--cyan)); }
+[data-tone='success'] { --visualization: var(--spark-color, var(--color-success)); }
+[data-tone='warning'] { --visualization: var(--spark-color, var(--color-warning)); }
+[data-tone='danger'] { --visualization: var(--spark-color, var(--color-danger)); }
+[data-tone='info'] { --visualization: var(--spark-color, var(--color-info)); }
+[data-tone='neutral'] { --visualization: var(--spark-color, var(--text-muted)); }
+.spark-line {
+	fill: none;
+	stroke: var(--visualization);
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+/* --spark-area-mix is how much of the colour the area takes. */
+.spark-area {
+	fill: color-mix(in oklab, var(--visualization) var(--spark-area-mix, 18%), transparent);
+	stroke: none;
+}
+.spark-hit {
+	--spark-hit-size: 0.35rem;
+	position: absolute;
+	z-index: 1;
+	inset-inline-start: var(--hit-offset-inline);
+	inset-block-start: var(--hit-offset-block);
+	inline-size: var(--spark-hit-size);
+	block-size: var(--spark-hit-size);
+	border-radius: 50%;
+	translate: -50% -50%;
+	box-sizing: border-box;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	background: transparent;
+	pointer-events: auto;
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		box-shadow var(--duration-fast) var(--ease-out);
+}
+.spark-hit:not([data-selected]):hover,
+.spark-hit:not([data-selected]):focus-visible {
+	background: color-mix(in oklab, var(--visualization) 28%, transparent);
+	box-shadow: 0 0 0 1px var(--visualization);
+}
+/* The selected point fills in under the shared ring. */
+.spark-hit[data-selected] {
+	background: var(--visualization);
+}

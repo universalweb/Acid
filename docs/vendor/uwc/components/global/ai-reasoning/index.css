@@ -1,0 +1,88 @@
+:host {
+	display: block;
+}
+/*
+ * The frame, header floor, summary toggle and body padding come from chat-row.css.
+ * While streaming, the brain pulses and the label shimmers through the core
+ * animation-pulse and animation-shimmer loops.
+ */
+.ai-reasoning-summary {
+	color: var(--text-muted, rgb(255 255 255 / 0.6));
+}
+/* The brain names the block in its tooltip, so no title word sits beside it. A hairline parts it from the thought. */
+.ai-reasoning-brain {
+	flex: none;
+}
+.ai-reasoning-rule {
+	flex: none;
+	align-self: center;
+	inline-size: 1px;
+	block-size: 1.1em;
+	background: var(--ai-reasoning-rule-color, var(--surface-border, var(--dark-divider, color-mix(in oklab, var(--text-main) 12%, transparent))));
+}
+/*
+ * A running thought names its work after the hairline, and the words fold
+ * away sideways when the stream ends. The fold carries the row's gap inside it
+ * and gives it back after, so a closed fold leaves one gap, not two.
+ */
+.ai-reasoning-working {
+	flex: none;
+	margin-inline-end: calc(-1 * var(--layout-gap, var(--space-2)));
+}
+.ai-reasoning-label {
+	display: inline-block;
+	padding-inline-end: var(--layout-gap, var(--space-2));
+	font-size: var(--text-xs);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+/*
+ * A closed block's line of thought fills the summary between the title and
+ * the chevron. It keeps its room while the block is open, so the summary never
+ * shifts: opening fades it out on the trail clock, and closing brings it back
+ * on the lead clock.
+ */
+.ai-reasoning-preview {
+	flex: 1;
+	font-size: var(--text-sm);
+	color: var(--text-muted, rgb(255 255 255 / 0.6));
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity var(--stretch-trail),
+		visibility 0s linear calc(var(--stretch-trail-delay) + var(--stretch-trail-duration));
+}
+.ai-reasoning-preview[data-shown] {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity var(--stretch-lead), visibility 0s;
+}
+.ai-reasoning-chevron {
+	margin-inline-start: auto;
+}
+.ai-reasoning-body {
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	line-height: 1.5;
+	font-size: var(--text-sm);
+	color: var(--text-muted, rgb(255 255 255 / 0.55));
+}
+/*
+ * The whole thought comes in as the closed line does: it fades in on the lead
+ * clock and settles inward from the start edge, so opening reads as the line
+ * unfolding into the block. Reduced motion collapses the clock to nothing.
+ */
+.ai-reasoning[open] .ai-reasoning-body {
+	animation: ai-reasoning-reveal var(--stretch-lead) backwards;
+}
+@keyframes ai-reasoning-reveal {
+	from {
+		opacity: 0;
+		translate: calc(var(--inline-flow, 1) * var(--ai-reasoning-reveal-shift, -0.75rem)) 0;
+	}
+}
+.ai-reasoning[data-display='fixedScrolling'] .ai-reasoning-body {
+	/* The thinking scroller caps at 12.5rem. */
+	max-block-size: 12.5rem;
+	overflow: auto;
+}

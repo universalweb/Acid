@@ -1,0 +1,30 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+.ai-session-unknown {
+	min-inline-size: 0;
+	padding-block: var(--space-3, 0.5rem);
+	padding-inline: var(--space-4, 0.75rem);
+	border: 1px dashed color-mix(in oklab, var(--text-muted) 35%, transparent);
+	border-radius: var(--radius-md, 0.5rem);
+	background: var(--background-panel, Canvas);
+	color: var(--text-main);
+}
+.ai-session-unknown-head {
+	min-inline-size: 0;
+	color: var(--text-muted);
+}
+.ai-session-unknown-kind {
+	font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+	font-size: var(--text-sm, 0.875rem);
+	overflow-wrap: anywhere;
+}
+.ai-session-unknown-time {
+	margin-inline-start: auto;
+	font-size: var(--text-xs, 0.75rem);
+	font-variant-numeric: tabular-nums;
+}
+.ai-session-unknown-body {
+	min-inline-size: 0;
+}

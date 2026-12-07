@@ -1,0 +1,9 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+}
+/* auto-fill, not the vocabulary's auto-fit: one or two workers keep the card
+   width instead of stretching across the row. Rows share one height. */
+.ai-worker-grid {
+	--grid-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}

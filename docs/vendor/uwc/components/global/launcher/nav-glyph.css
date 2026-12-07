@@ -1,0 +1,51 @@
+/*
+ * The glyph a launcher tile and row share: an arrow that goes, a plus that
+ * makes. Each child lists this sheet ahead of its own, and its press control
+ * carries .launcher-press and data-action. Under the pointer or the keys the
+ * arrow passes through its box, out toward where it points while a second
+ * arrow comes in behind it, and the plus turns a quarter. Both move on
+ * translate, rotate and opacity only.
+ */
+.launcher-glyph {
+	flex: none;
+	overflow: clip;
+	color: var(--nav-glyph-color, var(--text-muted));
+	transition: color var(--duration-fast) var(--ease-out);
+}
+.launcher-glyph > ui-icon {
+	grid-area: 1 / 1;
+	transition:
+		translate var(--duration-base) var(--ease-out),
+		rotate var(--duration-slow) var(--ease-spring),
+		scale var(--duration-slow) var(--ease-spring),
+		opacity var(--duration-fast) var(--ease-out);
+}
+/* The arrow that comes in waits behind the corner it travels from. */
+.launcher-glyph-in {
+	translate: -100% 100%;
+	opacity: 0;
+}
+/* A face drawn on a bold hue (a lit tile) sets both colours to the ink drawn on it. */
+.launcher-press:is(:hover, :focus-visible):not(:disabled) .launcher-glyph {
+	color: var(--nav-glyph-lit-color, var(--cyan, var(--teal)));
+}
+.launcher-press[data-action='navigate']:is(:hover, :focus-visible):not(:disabled) .launcher-glyph-out {
+	translate: 100% -100%;
+	opacity: 0;
+}
+.launcher-press[data-action='navigate']:is(:hover, :focus-visible):not(:disabled) .launcher-glyph-in {
+	translate: 0 0;
+	opacity: 1;
+}
+/*
+ * A plus has no direction to pass through, so only the first one shows. A
+ * quarter turn lands where it started, so it also grows a touch: the turn is
+ * the motion, the size is what stays.
+ */
+.launcher-press[data-action='spawn'] .launcher-glyph-in {
+	visibility: hidden;
+}
+.launcher-press[data-action='spawn']:is(:hover, :focus-visible):not(:disabled) .launcher-glyph-out {
+	rotate: 90deg;
+	scale: 1.18;
+}

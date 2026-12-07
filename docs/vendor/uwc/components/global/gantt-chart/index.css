@@ -1,0 +1,85 @@
+:host {
+	container-type: inline-size;
+	display: block;
+	inline-size: 100%;
+	color: var(--text-main);
+}
+/* A row's cells step back together when the legend leaves its group out, and ease back on the leading clock. */
+.gantt-cell {
+	transition: opacity var(--stretch-lead);
+}
+/* The whole bar is the plan in a quiet tint; the solid part from its start is the work done. */
+.gantt-bar {
+	fill: color-mix(in oklab, var(--task-fill) 38%, var(--background-panel, Canvas));
+}
+.gantt-done {
+	fill: var(--task-fill);
+	pointer-events: none;
+	/* Steps back with its bar, on the bar's clock. */
+	transition: opacity var(--stretch-lead);
+}
+/* The progress fill steps back with its bar when another mark is selected, and stays lit under the keyboard cursor as its bar does. */
+.chart-shell:has([data-selected]) .gantt-bar:not([data-selected], [data-cursor]) + .gantt-done {
+	opacity: var(--chart-unselected-opacity, 0.35);
+}
+/*
+	The selected bar's ring draws above the progress fill, which would cover the
+	bar's own stroke. It rests clear at no width and grows in with its bar.
+*/
+.gantt-ring {
+	fill: none;
+	pointer-events: none;
+	stroke: transparent;
+	stroke-width: 0;
+	transition:
+		stroke var(--chart-ring-clock),
+		stroke-width var(--chart-ring-clock);
+}
+.gantt-ring[data-selected] {
+	stroke: var(--chart-select-ring, var(--text-main));
+	stroke-width: var(--chart-select-ring-width, 4);
+}
+/* The keyboard cursor: the same ring, dashed in the accent, so it reads apart from the selection. */
+.gantt-ring[data-cursor] {
+	stroke: var(--chart-cursor-color);
+	stroke-width: var(--chart-select-ring-width, 4);
+	stroke-dasharray: var(--chart-cursor-dash, 4 3);
+}
+.gantt-summary {
+	fill: var(--task-fill);
+}
+.gantt-milestone {
+	fill: var(--task-fill);
+	stroke: var(--background-panel, Canvas);
+	stroke-width: 1.5;
+}
+/* A milestone's box is not clipped, so its ring, and the cursor's, shows at full width. */
+.gantt-milestone:is([data-selected], [data-cursor]) {
+	stroke-width: 2.5;
+}
+/* MIN_LABEL_SIZE (chartLayout.js): the gantt sizes the finished share's room from it. */
+.gantt-done-label {
+	font-size: 11px;
+}
+.gantt-task-label {
+	fill: var(--text-main);
+	font-size: 12px;
+}
+.gantt-group-label {
+	font-size: 12px;
+}
+.gantt-dependency {
+	fill: none;
+	stroke: color-mix(in oklab, var(--text-muted, currentColor) 85%, transparent);
+	stroke-width: 1.25;
+	vector-effect: non-scaling-stroke;
+}
+.gantt-arrow {
+	fill: color-mix(in oklab, var(--text-muted, currentColor) 85%, transparent);
+}
+.gantt-today {
+	stroke: var(--chart-today, var(--text-main));
+	stroke-dasharray: 4 3;
+	stroke-width: 1.5;
+	vector-effect: non-scaling-stroke;
+}

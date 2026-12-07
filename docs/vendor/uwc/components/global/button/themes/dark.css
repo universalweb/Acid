@@ -1,0 +1,10 @@
+/*
+ * Dark — ui-button RULE overrides, adopted into the shadow by theme. Unlayered,
+ * so it beats the uwc.base button module. x.ai icon buttons stay flat on hover:
+ * the glyph reacts (colour), but no background wash and no border appear.
+ */
+:is(button, a)[data-variant='icon']:hover:not(:disabled):not([aria-disabled='true']),
+:is(button, a)[data-iconic][data-variant='ghost']:hover:not(:disabled):not([aria-disabled='true']) {
+	background: transparent;
+	border-color: transparent;
+}

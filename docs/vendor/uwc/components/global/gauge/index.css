@@ -1,0 +1,98 @@
+:host {
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 16rem;
+	color: var(--text-main);
+}
+.gauge {
+	display: grid;
+	justify-items: center;
+	position: relative;
+	--gauge-fill: var(--cyan, oklch(0.72 0.14 210));
+}
+.gauge[data-tone='accent'] {
+	--gauge-fill: var(--cyan, oklch(0.72 0.14 210));
+}
+.gauge[data-tone='success'] {
+	--gauge-fill: var(--color-success, oklch(0.72 0.17 145));
+}
+.gauge[data-tone='warning'] {
+	--gauge-fill: var(--color-warning, oklch(0.8 0.16 85));
+}
+.gauge[data-tone='danger'] {
+	--gauge-fill: var(--color-danger, oklch(0.62 0.2 25));
+}
+.gauge[data-tone='info'] {
+	--gauge-fill: var(--color-info, oklch(0.7 0.12 250));
+}
+.gauge[data-tone='neutral'] {
+	--gauge-fill: var(--text-muted, oklch(0.6 0.02 250));
+}
+.gauge-svg {
+	display: block;
+	inline-size: 100%;
+	aspect-ratio: 200 / 120;
+	overflow: visible;
+}
+.gauge-track {
+	fill: color-mix(in oklab, var(--border-color, currentColor) 28%, transparent);
+	stroke: none;
+}
+.gauge-arcs {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+/* The value arc rests on chart-select.css's clear ring of no width, so its ring grows in. */
+.gauge-value {
+	fill: var(--gauge-fill);
+	transition:
+		filter var(--duration-fast, 0.12s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.12s) var(--ease-out, ease),
+		stroke var(--chart-ring-clock),
+		stroke-width var(--chart-ring-clock);
+}
+/* The arc is not clipped, so its whole ring shows and needs less width. */
+.gauge-value[data-selected] {
+	stroke-width: 2.5;
+}
+/*
+ * Overlay: the readout's bottom edge is the chord through both arc ends.
+ * That chord is viewBox y = CY, and the plot is VIEW_H tall, so the chord
+ * sits (VIEW_H - CY) / VIEW_H above the plot bottom. VIEW_H 120, CY 100.
+ * The block is capped at the inner diameter, 2 * INNER / VIEW_W of the
+ * dial. INNER 58, VIEW_W 200.
+ */
+.gauge[data-readout='overlay'] {
+	container-type: inline-size;
+}
+.gauge[data-readout='overlay'] .gauge-readout {
+	inline-size: fit-content;
+	inset-block-end: calc((120 - 100) / 120 * 100%);
+	inset-inline: 0;
+	margin-block-start: 0;
+	margin-inline: auto;
+	max-inline-size: calc(100cqi * (2 * 58) / 200);
+	pointer-events: none;
+	position: absolute;
+}
+.gauge[data-readout='overlay'] .gauge-value-text {
+	font-size: clamp(0.875rem, 11cqi, 1.75rem);
+	line-height: 1;
+}
+.gauge[data-readout='overlay'] .gauge-label {
+	line-height: 1;
+}
+.gauge[data-readout='below'] .gauge-readout {
+	margin-block-start: 0.15rem;
+	position: static;
+}
+.gauge-value-text {
+	font-size: var(--text-lg, 1.25rem);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.gauge-label {
+	font-size: var(--text-xs, 0.75rem);
+	color: var(--text-muted, var(--text-main));
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}

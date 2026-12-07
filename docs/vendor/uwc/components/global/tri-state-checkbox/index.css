@@ -1,0 +1,133 @@
+:host {
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: inline-flex;
+	max-inline-size: 100%;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+:host([aria-disabled='true']) {
+	pointer-events: none;
+}
+.tri-state-checkbox {
+	--tri-state-checkbox-size: 1.125rem;
+	--tri-state-checkbox-radius: 0.25rem;
+	--tri-state-checkbox-border: color-mix(in oklch, var(--text-muted) 42%, transparent);
+	--tri-state-checkbox-background: color-mix(in oklch, var(--background-panel, var(--background-body)) 70%, transparent);
+	--tri-state-checkbox-on-background: var(--text-main, oklch(0.2 0 0));
+	--tri-state-checkbox-on-foreground: var(--background-body, oklch(0.98 0 0));
+	--tri-state-checkbox-false: var(--color-danger, oklch(0.58 0.2 25));
+	--tri-state-checkbox-invalid: var(--color-danger, oklch(0.58 0.2 25));
+	position: relative;
+	display: inline-flex;
+	align-items: flex-start;
+	gap: var(--space-3, 0.5rem);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	font-family: var(--font-display, system-ui, sans-serif);
+	font-size: var(--text-sm, 0.875rem);
+	color: var(--text-main);
+	line-height: 1.35;
+	text-align: start;
+}
+.tri-state-checkbox[data-size='sm'] {
+	--tri-state-checkbox-size: 1rem;
+	--tri-state-checkbox-radius: 0.2rem;
+	font-size: var(--text-xs, 0.75rem);
+}
+.tri-state-checkbox[data-size='lg'] {
+	--tri-state-checkbox-size: 1.35rem;
+	--tri-state-checkbox-radius: 0.3rem;
+	font-size: var(--text-md, 1rem);
+}
+.tri-state-checkbox-face {
+	position: relative;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	inline-size: var(--tri-state-checkbox-size);
+	block-size: var(--tri-state-checkbox-size);
+	margin-block-start: 0.1em;
+	border-radius: var(--tri-state-checkbox-radius);
+	border: 1.5px solid var(--tri-state-checkbox-border);
+	background: var(--tri-state-checkbox-background);
+	backdrop-filter: var(--slight-glass-filter);
+	color: var(--tri-state-checkbox-on-foreground);
+	box-shadow: 0 1px 2px color-mix(in oklch, var(--text-main) 6%, transparent);
+	transition:
+		background var(--duration-fast, 0.18s) var(--ease-out, ease),
+		border-color var(--duration-fast, 0.18s) var(--ease-out, ease),
+		color var(--duration-fast, 0.18s) var(--ease-out, ease);
+	--icon-color-active: currentColor;
+}
+.tri-state-checkbox[data-face='true'] .tri-state-checkbox-face {
+	background: var(--tri-state-checkbox-on-background);
+	border-color: var(--tri-state-checkbox-on-background);
+	color: var(--tri-state-checkbox-on-foreground);
+	box-shadow: none;
+}
+.tri-state-checkbox[data-face='false'] .tri-state-checkbox-face {
+	background: color-mix(in oklch, var(--tri-state-checkbox-false) 16%, transparent);
+	border-color: var(--tri-state-checkbox-false);
+	color: var(--tri-state-checkbox-false);
+	box-shadow: none;
+}
+.tri-state-checkbox-slot,
+.tri-state-checkbox-icon {
+	position: absolute;
+	inset: 1px;
+	align-items: center;
+	justify-content: center;
+	color: inherit;
+}
+.tri-state-checkbox-slot {
+	display: none;
+}
+.tri-state-checkbox-slot::slotted(*) {
+	inline-size: 100%;
+	block-size: 100%;
+}
+.tri-state-checkbox-icon {
+	display: inline-flex;
+	--icon-size: 100%;
+	inline-size: auto;
+	block-size: auto;
+}
+:host([data-slot-unset]) .tri-state-checkbox[data-face='unset'] .tri-state-checkbox-slot-unset,
+:host([data-slot-false]) .tri-state-checkbox[data-face='false'] .tri-state-checkbox-slot-false,
+:host([data-slot-true]) .tri-state-checkbox[data-face='true'] .tri-state-checkbox-slot-true {
+	display: inline-flex;
+}
+:host([data-slot-unset]) .tri-state-checkbox[data-face='unset'] .tri-state-checkbox-icon,
+:host([data-slot-false]) .tri-state-checkbox[data-face='false'] .tri-state-checkbox-icon,
+:host([data-slot-true]) .tri-state-checkbox[data-face='true'] .tri-state-checkbox-icon {
+	display: none;
+}
+:host(:focus-visible) .tri-state-checkbox-face {
+	box-shadow: 0 0 0 2px var(--background-body, #fff), 0 0 0 4px var(--focus-ring-color, var(--cyan, oklch(0.7 0.12 200)));
+}
+.tri-state-checkbox[data-invalid] .tri-state-checkbox-face {
+	border-color: var(--tri-state-checkbox-invalid);
+}
+.tri-state-checkbox[data-disabled] {
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+	opacity: 0.72;
+}
+.tri-state-checkbox-copy {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1, 0.125rem);
+	min-inline-size: 0;
+	padding-block-start: 0.05em;
+}
+.tri-state-checkbox-label {
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	color: var(--text-main);
+}
+.tri-state-checkbox-description {
+	font-size: 0.9em;
+	font-weight: 400;
+	color: var(--text-muted);
+	line-height: 1.4;
+}
+.tri-state-checkbox[data-invalid] .tri-state-checkbox-description {
+	color: var(--tri-state-checkbox-invalid);
+}

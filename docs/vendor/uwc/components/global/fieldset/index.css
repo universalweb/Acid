@@ -1,0 +1,180 @@
+:host {
+	display: block;
+	/* A start-aligned parent sizes this box from its content. Inline
+	   containment ignores that content, so the frame would collapse. A
+	   stated width fills the parent instead. */
+	inline-size: 100%;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	container-type: inline-size;
+	container-name: fieldset;
+}
+/*
+ * The legend sits on the top border, which runs on both sides of it, whether
+ * or not the fieldset toggles. --fieldset-legend-offset is the distance from
+ * the frame's outer edge to the legend's edge: the toggle's hit band and a
+ * control parked away from the legend measure from it.
+ */
+.fieldset {
+	--fieldset-border-width: var(--border-width, 1px);
+	--fieldset-padding-inline: 1rem;
+	--fieldset-padding-block-end: 0.85rem;
+	--fieldset-legend-inset: 0.35rem;
+	--fieldset-legend-padding: 0.4rem;
+	--fieldset-legend-offset: calc(var(--fieldset-border-width) + var(--fieldset-padding-inline) + var(--fieldset-legend-inset));
+	--fieldset-body-gap: 0.35rem;
+	--fieldset-fill: var(--background-panel);
+	margin: 0;
+	min-inline-size: 0;
+	padding-block: 0 var(--fieldset-padding-block-end);
+	padding-inline: var(--fieldset-padding-inline);
+	border: var(--fieldset-border-width) solid var(--popup-border, var(--surface-border, var(--dark-divider)));
+	border-radius: var(--radius-lg, 0.875rem);
+	background: var(--fieldset-fill);
+}
+.fieldset-legend {
+	position: relative;
+	display: inline-flex;
+	float: none;
+	inline-size: auto;
+	max-inline-size: calc(100% - 1.5rem);
+	padding-inline: var(--fieldset-legend-padding);
+	margin: 0;
+	margin-inline-start: var(--fieldset-legend-inset);
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.fieldset-legend[data-legend-align='center'] {
+	inline-size: fit-content;
+	margin-inline: auto;
+}
+.fieldset-legend[data-legend-align='end'] {
+	inline-size: fit-content;
+	margin-inline: auto var(--fieldset-legend-inset);
+}
+.fieldset-trigger,
+.fieldset-static {
+	margin: 0;
+	padding-block: 0.15rem;
+	padding-inline: 0.15rem;
+	border: 0;
+	border-radius: var(--radius-sm, 0.3rem);
+	background: transparent;
+	color: var(--panel-header-color, var(--text-muted));
+	font-family: var(--font-display, inherit);
+	font-size: var(--panel-header-font-size, var(--text-xs, 0.6875rem));
+	font-weight: var(--weight-semibold, 600);
+	letter-spacing: var(--panel-header-letter-spacing, 0.12em);
+	line-height: var(--leading-tight, 1.2);
+	text-align: start;
+	text-transform: var(--panel-header-text-transform, uppercase);
+}
+.fieldset-static {
+	background: var(--fieldset-fill);
+}
+.fieldset-label {
+	min-inline-size: 0;
+	text-wrap: pretty;
+}
+/*
+ * The whole top band of a toggleable fieldset is the toggle. The trigger's
+ * hit area spans the frame's full width (100cqi: the host is the inline-size
+ * container) over the legend's row and down to the body, measured from the
+ * legend's own edge; while closed it covers the whole frame.
+ */
+.fieldset-trigger::before {
+	content: '';
+	position: absolute;
+	inset-block: 0 calc(var(--fieldset-body-gap) * -1);
+	inset-inline-start: calc(var(--fieldset-legend-offset) * -1);
+	inline-size: 100cqi;
+}
+.fieldset-legend[data-legend-align='center'] > .fieldset-trigger::before {
+	inset-inline-start: calc(50% - 50cqi);
+}
+.fieldset-legend[data-legend-align='end'] > .fieldset-trigger::before {
+	inset-inline: auto calc(var(--fieldset-legend-offset) * -1);
+}
+.fieldset:not([data-open]) > .fieldset-legend > .fieldset-trigger::before {
+	inset-block-end: calc((var(--fieldset-padding-block-end) + var(--fieldset-border-width)) * -1);
+}
+/*
+ * A control parked away from the legend (toggleAlign) sits on the border
+ * too, as far from its edge as a legend there would be, on a chip of the
+ * frame's fill that cuts the line. It stays inside the trigger, so a press
+ * on it is a press on the button.
+ */
+.fieldset-chevron[data-place] {
+	--fieldset-chip-size: calc(1rem + 2 * var(--fieldset-legend-padding));
+	position: absolute;
+	inset-block: 0;
+	block-size: fit-content;
+	margin-block: auto;
+	padding-inline: var(--fieldset-legend-padding);
+	background: var(--fieldset-fill);
+}
+.fieldset-legend[data-legend-align='start'] .fieldset-chevron[data-place='center'] {
+	inset-inline-start: calc(50cqi - var(--fieldset-legend-offset) - var(--fieldset-chip-size) / 2);
+}
+.fieldset-legend[data-legend-align='start'] .fieldset-chevron[data-place='end'] {
+	inset-inline-end: calc(100% + 2 * var(--fieldset-legend-offset) - 100cqi);
+}
+.fieldset-legend[data-legend-align='center'] .fieldset-chevron[data-place='start'] {
+	inset-inline-start: calc(50% + var(--fieldset-legend-offset) - 50cqi);
+}
+.fieldset-legend[data-legend-align='center'] .fieldset-chevron[data-place='end'] {
+	inset-inline-end: calc(50% + var(--fieldset-legend-offset) - 50cqi);
+}
+.fieldset-legend[data-legend-align='end'] .fieldset-chevron[data-place='start'] {
+	inset-inline-start: calc(100% + 2 * var(--fieldset-legend-offset) - 100cqi);
+}
+.fieldset-legend[data-legend-align='end'] .fieldset-chevron[data-place='center'] {
+	inset-inline-end: calc(50cqi - var(--fieldset-legend-offset) - var(--fieldset-chip-size) / 2);
+}
+.fieldset-trigger {
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		color var(--duration-fast, 0.16s) var(--ease-out, ease),
+		background var(--duration-fast, 0.16s) var(--ease-out, ease);
+}
+.fieldset-trigger:hover {
+	color: var(--text-main);
+}
+.fieldset-trigger:focus {
+	outline: none;
+}
+.fieldset-trigger:focus-visible {
+	outline: var(--border-width-thick, 2px) solid var(--focus-ring-color, var(--teal));
+	outline-offset: 2px;
+}
+.fieldset[data-disabled] .fieldset-trigger {
+	opacity: 0.55;
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+}
+.fieldset-chevron {
+	flex: 0 0 auto;
+	display: grid;
+	place-items: center;
+	color: var(--text-muted);
+	transition:
+		rotate var(--duration-fast, 0.18s) var(--ease-out, ease),
+		color var(--duration-fast, 0.16s) var(--ease-out, ease);
+}
+.fieldset-trigger:hover .fieldset-chevron {
+	color: var(--text-main);
+}
+.fieldset[data-open] .fieldset-chevron {
+	rotate: 180deg;
+}
+.fieldset[data-icon-swap] .fieldset-chevron,
+.fieldset[data-icon-swap][data-open] .fieldset-chevron {
+	rotate: none;
+}
+.fieldset-inner {
+	color: var(--text-main);
+	line-height: var(--leading-loose, 1.6);
+	background: transparent;
+}
+.fieldset-pad {
+	padding-block-start: var(--fieldset-body-gap);
+}

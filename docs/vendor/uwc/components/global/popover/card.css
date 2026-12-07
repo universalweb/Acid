@@ -1,0 +1,56 @@
+/*
+ * The compact card beside its anchor (card.js): compact, in the mono face, as
+ * wide as its content between 11rem and 20rem, on the small round with the
+ * popup's shadow. A host lowers the floor with --popover-card-min-inline-size,
+ * as a card of icons alone does. The glass is the dialog's style. The card
+ * rules hold only at the anchor, so a host that shows a window elsewhere keeps
+ * the window's look.
+ */
+:host([data-placement='anchor']) .modal {
+	--modal-inner-radius: calc(var(--radius-md) - 1px);
+	min-inline-size: min(var(--popover-card-min-inline-size, 11rem), 100%);
+	max-width: min(20rem, calc(100vw - 2rem));
+	border-radius: var(--radius-md);
+	box-shadow: var(--popup-shadow,
+	0 16px 40px rgb(0 0 0 / 0.5),
+	0 0 0 1px color-mix(in oklab, var(--teal) 8%, transparent));
+	font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+/*
+ * The heading, the description and the body scroll in a ui-scroll-area: the
+ * card's height cap and its room are the area's maxHeight and padding, so the
+ * edge fade passes over room rather than words. It takes the card's round,
+ * so its fade and its bar keep to the corners. The card never scrolls itself.
+ */
+.popover-scroll {
+	border-radius: inherit;
+}
+/* The dialog's arrow at a compact size: its tip stays inside the default 8px offset. */
+:host([data-placement='anchor']) .modal-arrow {
+	--dialog-arrow-size: 0.55rem;
+}
+/* The icon and the heading share one row. */
+.popover-title {
+	padding: 0 var(--space-1);
+}
+.popover-heading {
+	font-size: var(--text-sm, 0.875rem);
+	font-weight: var(--weight-semibold, 600);
+	letter-spacing: 0.02em;
+	color: var(--text-main);
+	line-height: 1.3;
+	user-select: var(--title-user-select, none);
+	-webkit-user-select: var(--title-user-select, none);
+}
+.popover-description {
+	margin: 0;
+	padding: 0 var(--space-1);
+	font-size: var(--text-xs);
+	line-height: 1.45;
+	color: var(--text-muted, rgb(255 255 255 / 0.55));
+}
+.popover-body {
+	padding: var(--space-1);
+	font-size: var(--text-xs);
+	line-height: 1.5;
+}

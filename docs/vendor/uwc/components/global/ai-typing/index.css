@@ -1,0 +1,39 @@
+:host {
+	display: block;
+}
+.ai-typing {
+	padding-block: var(--space-2);
+	padding-inline: var(--space-3);
+	border-radius: var(--radius-md);
+	background: var(--background-panel, rgb(255 255 255 / 0.03));
+	color: var(--text-muted, rgb(255 255 255 / 0.55));
+	font-size: var(--text-sm);
+}
+.ai-typing-author {
+	font-size: var(--text-xs);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--teal, var(--accent, currentColor));
+}
+.ai-typing-dot {
+	inline-size: 0.35rem;
+	block-size: 0.35rem;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0.35;
+}
+/* The wave itself is the core .animation-wave loop. */
+.ai-typing-dot:nth-child(2) {
+	--animation-delay: 0.15s;
+}
+.ai-typing-dot:nth-child(3) {
+	--animation-delay: 0.3s;
+}
+.ai-typing-label {
+	letter-spacing: 0.02em;
+}
+@media (prefers-reduced-motion: reduce) {
+	.ai-typing-dot {
+		opacity: 0.7;
+	}
+}

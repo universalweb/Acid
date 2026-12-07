@@ -1,0 +1,60 @@
+/*
+ * The pressed face is the framework's solid success button, except variant
+ * link, which keeps the clear face. The hover preview is ui-icon-button's
+ * success tone, so this sheet sets no colour. It holds the motion of the check.
+ *
+ * The check is one stroke, 22.6 units long in its 24 unit box. A dash that
+ * long and a gap that long lie on it, so an offset of a whole period shows
+ * all of the stroke and half a period shows none. Rest is one period back and
+ * pressed is zero: both show the whole check. Easing from rest to pressed
+ * crosses the half, so the check pulls back to its tip and then writes itself
+ * from the short arm, the way a hand draws it. The two properties are
+ * inherited, which is how they reach the stroke inside the icon's sprite.
+ */
+ui-icon {
+	stroke-dasharray: 23 23;
+	stroke-dashoffset: -46;
+}
+/*
+ * Pressed, the check is bolder and a little larger. The scale rides
+ * ui-icon-button's glyph token, and its curve carries the check past that
+ * size and back: one beat as the stroke lands.
+ */
+:host([data-pressed]) {
+	--icon-button-glyph-scale: 1.12;
+	--icon-stroke-width: 2.5;
+}
+/*
+ * The transition is declared on the pressed state only. Turning off, the
+ * offset returns at once, and since both ends show the whole check the stroke
+ * is not seen to redraw: the size eases back on ui-icon-button's own curve.
+ * A transition list replaces the one it overrides, so this one starts from
+ * ui-icon-button's glyph list and adds the stroke. Its scale item comes
+ * later than the list's own, so it is the one that runs: the pop waits for
+ * the stroke to start and lands as the stroke ends.
+ */
+:host([data-pressed]) ui-icon {
+	stroke-dashoffset: 0;
+	transition:
+		var(--icon-button-glyph-transition),
+		scale var(--duration-slow) var(--ease-spring) var(--duration-instant),
+		stroke-dashoffset calc(var(--duration-slow) * 1.25) var(--ease-in-out);
+}
+/*
+ * box is the empty square of a checklist. At rest the dash sits half a period
+ * back, so none of the check shows, and pressing writes it in from the short
+ * arm. A pointer that hovers draws the check in the done colour, from the
+ * short arm on the clock of ui-icon's tick, and takes it back when it leaves;
+ * a press keeps the stroke it drew. The list appends to ui-icon-button's.
+ */
+:host([data-box]:not([data-pressed])) ui-icon {
+	stroke-dashoffset: -23;
+	transition:
+		var(--icon-button-glyph-transition),
+		stroke-dashoffset var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) {
+	:host([data-box]:not([data-pressed]):hover) ui-icon {
+		stroke-dashoffset: 0;
+	}
+}

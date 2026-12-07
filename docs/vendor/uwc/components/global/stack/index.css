@@ -1,0 +1,8 @@
+:host {
+	display: block;
+}
+/* Flex root is attribute-keyed — never class `.stack`. uwc.util `.stack`
+   forces flex-direction:column and BEATS uwc.components (layer order), so a
+   classed root would ignore data-direction=row and keep stacking children.
+   Flex vocabulary lives in util-layout.css, gated on the four flex-direction
+   values. Do not re-declare it here. */

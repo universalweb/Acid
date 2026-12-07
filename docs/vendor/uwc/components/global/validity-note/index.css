@@ -1,0 +1,92 @@
+:host {
+	/* How much of the glass colour the fill takes. The rest is see-through. */
+	--validity-note-glass-fill: 70%;
+	/* The host holds no box: the note paints in the top layer. */
+	display: contents;
+}
+/*
+ * See-through glass: the house .glass fill and frost, with the fill
+ * re-derived at the note's own strength and a faint tint of the tone laid
+ * over it. The tint is a layer, not a mix of two mixes (WebKit), and the
+ * tip inherits both layers and the tinted border. A light rim along the top
+ * edge marks the pane, as on the dock and the drawer.
+ */
+.note-shell {
+	--validity-note-tint: color-mix(in oklab, var(--tone-fill) 8%, transparent);
+	--popup-glass-bg:
+		linear-gradient(var(--validity-note-tint) 0 0),
+		color-mix(
+			in oklab,
+			var(--popup-glass-color) var(--validity-note-glass-fill),
+			transparent
+		);
+	/* How far the note travels in from its tip side as it appears. */
+	--validity-note-rise: 0.375rem;
+	margin: 0;
+	inset: auto;
+	inline-size: max-content;
+	max-inline-size: min(20rem, calc(100% - 1.5rem));
+	padding: var(--surface-padding-block) var(--surface-padding-inline);
+	border: 1px solid
+		color-mix(in oklab, var(--tone-fill) 45%, var(--popup-border));
+	border-radius: var(--radius-md);
+	box-shadow:
+		var(--popup-shadow),
+		inset 0 1px 0 oklch(1 0 0 / 0.1);
+	color: var(--popup-text);
+	font-family: var(--font-body, var(--font-display, system-ui));
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal);
+	letter-spacing: normal;
+	text-transform: none;
+	pointer-events: none;
+	/*
+	 * The shared popover motion (core/dom/popover-motion.css). The fade leads
+	 * and the travel trails, so the note lands a touch past its place and settles.
+	 */
+	--popover-motion-scale: 0.94;
+	--popover-motion-reach: 0px;
+	--popover-motion-y: var(--validity-note-rise);
+	--popover-motion-fade: var(--stretch-lead);
+	--popover-motion-grow: var(--stretch-trail);
+}
+/* The note grows from its tip: above the anchor it rises, below it drops. */
+.note-shell[data-placement='bottom'] {
+	--popover-motion-y: calc(var(--validity-note-rise) * -1);
+}
+.note-shell[data-placement='left'] {
+	--popover-motion-x: var(--validity-note-rise);
+	--popover-motion-y: 0px;
+}
+.note-shell[data-placement='right'] {
+	--popover-motion-x: calc(var(--validity-note-rise) * -1);
+	--popover-motion-y: 0px;
+}
+/* Measured while hidden, then placed and shown. */
+.note-shell[data-placing] {
+	visibility: hidden;
+}
+.note-icon {
+	flex: none;
+	color: var(--tone-fill);
+}
+.note-text {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	text-wrap: pretty;
+}
+/*
+ * The house .glass drops its frost under reduced motion, so the fill closes
+ * up to the shared popup glass, as .header-glass does.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.note-shell {
+		--validity-note-glass-fill: calc(var(--popup-glass-alpha, 0.9) * 100%);
+	}
+}
+/* As ui-backdrop does: no see-through surface when transparency is reduced. */
+@media (prefers-reduced-transparency: reduce) {
+	.note-shell {
+		--popup-glass-bg: linear-gradient(var(--validity-note-tint) 0 0), var(--popup-bg);
+	}
+}

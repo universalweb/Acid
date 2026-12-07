@@ -1,0 +1,44 @@
+:host {
+	display: block;
+	container-type: inline-size;
+	box-sizing: border-box;
+	max-inline-size: 88rem;
+	margin-inline: auto;
+	padding-block: var(--space-8);
+	padding-inline: var(--space-6);
+}
+
+.docs-title {
+	margin: 0;
+	font-size: var(--text-4xl);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.docs-heading {
+	margin: 0;
+	font-size: var(--text-2xl);
+}
+
+.docs-muted {
+	margin: 0;
+	color: color-mix(in oklch, currentcolor 75%, transparent);
+}
+
+.docs-links a {
+	color: inherit;
+}
+
+.docs-nav {
+	position: sticky;
+	inset-block-start: var(--space-4);
+	max-block-size: calc(100svh - var(--space-8));
+	overflow-y: auto;
+}
+
+@container (inline-size < 56rem) {
+	.docs-nav {
+		position: static;
+		max-block-size: none;
+	}
+}

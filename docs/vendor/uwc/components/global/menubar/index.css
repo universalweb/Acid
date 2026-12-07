@@ -1,0 +1,46 @@
+/* Host wraps the trigger strip; the shared panel renders in the top layer (popover)
+   so it's unaffected by host layout. (:host{display:inline-block} comes from the
+   reused menu.css.) The .menu-surface + .menu-item rules also come from menu.css. */
+.menubar {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	padding: 0.2rem;
+	border: 1px solid var(--surface-border, rgb(255 255 255 / 0.14));
+	border-radius: var(--radius-md, 0.5rem);
+	background: var(--background-panel, transparent);
+}
+.menubar-trigger {
+	padding: 0.35rem 0.65rem;
+	border: 0;
+	border-radius: var(--radius-sm, 0.35rem);
+	background: transparent;
+	color: currentColor;
+	font: inherit;
+	font-size: var(--text-sm, 0.85rem);
+	line-height: 1.2;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition: background var(--duration-instant, 0.1s) var(--ease-out, ease);
+}
+/* An icon-only item is a square. Its label stays the name and the tooltip. */
+.menubar-trigger[data-display='icon'] {
+	padding: 0.35rem;
+}
+.menubar-trigger-icon {
+	flex: 0 0 auto;
+	pointer-events: none;
+}
+.menubar-trigger:hover,
+.menubar-trigger[aria-expanded='true'] {
+	background: var(--surface-tint, rgb(255 255 255 / 0.08));
+}
+.menubar-trigger:focus-visible {
+	outline: 2px solid var(--color-info, #3b82f6);
+	outline-offset: -2px;
+}
+/* Panes own inset; clip the slide. The open pose rests at transform none
+   (core/dom/popover-motion.css), so the .glass frost is not killed. */
+.menu-surface {
+	padding: 0;
+	overflow: hidden;
+}

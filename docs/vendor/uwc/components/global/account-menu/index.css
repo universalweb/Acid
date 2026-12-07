@@ -1,0 +1,84 @@
+/*
+ * The trigger is the menu's square icon box (data-icon: no border, no fill),
+ * so at rest only the face shows. Under a pointer, on keyboard focus and while
+ * the panel is open, the face takes a ring and lifts a little.
+ */
+:host {
+	--account-menu-ring-width: 0.125rem;
+	--account-menu-ring-color: color-mix(in oklab, var(--cyan, var(--teal)) 70%, transparent);
+	/* The icon face rests quieter than the text around it, as a bar's icons do. */
+	--account-menu-icon-color: color-mix(in oklch, var(--text-main) 62%, transparent);
+}
+.account-trigger {
+	border-radius: 50%;
+}
+/* ui-avatar draws --avatar-ring on its own face, so the ring follows its radius. */
+.account-trigger:focus-visible,
+.account-trigger[aria-expanded='true'] {
+	--avatar-ring: var(--account-menu-ring-width);
+	--avatar-ring-color: var(--account-menu-ring-color);
+}
+.account-avatar,
+.account-icon {
+	transition: transform var(--duration-fast, 0.16s) var(--ease-spring, ease), color var(--duration-fast, 0.16s) var(--ease-out, ease);
+}
+.account-icon {
+	color: var(--account-menu-icon-color);
+}
+.account-trigger:focus-visible .account-icon,
+.account-trigger[aria-expanded='true'] .account-icon {
+	color: var(--text-main);
+}
+@media (hover: hover) {
+	.account-trigger:hover {
+		--avatar-ring: var(--account-menu-ring-width);
+		--avatar-ring-color: var(--account-menu-ring-color);
+	}
+	.account-trigger:hover .account-avatar,
+	.account-trigger:hover .account-icon {
+		transform: scale(1.06);
+	}
+	.account-trigger:hover .account-icon {
+		color: var(--text-main);
+	}
+}
+.account-trigger:active .account-avatar,
+.account-trigger:active .account-icon {
+	transform: scale(0.94);
+}
+/*
+ * Who is signed in. Its inline padding is the rows' own, so the face lines up
+ * with the row icons below it, and a rule parts it from the rows.
+ */
+.account-head {
+	flex: none;
+	min-inline-size: 13rem;
+	padding: var(--space-3, 0.5rem) 0.55rem var(--space-4, 0.75rem);
+	border-block-end: 1px solid var(--surface-border, rgb(255 255 255 / 0.12));
+}
+.account-head-text {
+	min-inline-size: 0;
+}
+.account-head-name {
+	color: var(--text-main);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold, 600);
+	line-height: 1.3;
+}
+.account-head-handle {
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+	line-height: 1.3;
+}
+@media (prefers-reduced-motion: reduce) {
+	.account-avatar,
+	.account-icon {
+		transition: none;
+	}
+	.account-trigger:hover .account-avatar,
+	.account-trigger:hover .account-icon,
+	.account-trigger:active .account-avatar,
+	.account-trigger:active .account-icon {
+		transform: none;
+	}
+}

@@ -1,0 +1,263 @@
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	flex: 0 0 auto;
+	inline-size: fit-content;
+	block-size: fit-content;
+	max-inline-size: 100%;
+	max-block-size: 100%;
+	place-self: center center;
+	position: relative;
+	overflow: visible;
+	/* Frosted, the default: a see-through fill with a blur. */
+	background: var(--dock-background, var(--topbar-bg));
+	backdrop-filter: var(--dock-backdrop-filter, var(--popup-glass-blur));
+	border-radius: var(--radius-lg);
+	border: 1px solid var(--dark-divider);
+	box-shadow:
+		var(--panel-shadow),
+		inset 1px 0 0 rgb(255 255 255 / 0.03);
+	animation: dock-slide-in var(--duration-slow, 0.4s) var(--ease-out, ease) both;
+	/* Dot geometry until bar mode swaps the length and the thickness. */
+	--dock-indicator-size: 0.3125rem;
+	--dock-indicator-length: 1.25rem;
+	--dock-indicator-thickness: 0.1875rem;
+	--dock-indicator-l: var(--dock-indicator-size);
+	--dock-indicator-t: var(--dock-indicator-size);
+	/* How far the mark floats in from the rail's screen-edge side. */
+	--dock-indicator-inset: var(--space-1);
+}
+/*
+ * A horizontal rail keeps no strip for the mark. It rides over the active
+ * item, inside the touch-size face under the glyph: the rail's padding and
+ * as much again.
+ */
+:host([data-orientation='horizontal']) {
+	--dock-indicator-inset: var(--space-3);
+}
+:host([data-indicator='bar']) {
+	--dock-indicator-l: var(--dock-indicator-length);
+	--dock-indicator-t: var(--dock-indicator-thickness);
+}
+/* Opt-in: span the layout edge. `auto` lets grid stretch fill the dock track. */
+:host([data-stretch]) {
+	place-self: stretch stretch;
+	inline-size: auto;
+	block-size: auto;
+	/* It spans its whole edge (the full width of a horizontal rail, the full height of a vertical one), so it meets the layout square. */
+	border-radius: 0;
+}
+/*
+ * A stretched dock's bar fills it, so the rail sits centred along the whole
+ * edge, or shares it with fill. --bar-height is ui-region-bar's composer hook.
+ */
+:host([data-stretch]) .dock {
+	flex: 1 1 auto;
+	--bar-height: 100%;
+}
+/* fill on a vertical rail: the rail spans the bar's height so its items can share it. */
+:host([data-fill][data-orientation='vertical']) .dock-rail {
+	align-self: stretch;
+}
+/*
+ * solid paints the bar opaque. A theme or a design sets --dock-background and
+ * --dock-backdrop-filter for the frost, and --dock-solid-background for solid.
+ */
+:host([data-surface='solid']) {
+	background: var(--dock-solid-background, var(--background-panel));
+	backdrop-filter: none;
+}
+/* No see-through bar when transparency is reduced. */
+@media (prefers-reduced-transparency: reduce) {
+	:host {
+		background: var(--dock-solid-background, var(--background-panel));
+		backdrop-filter: none;
+	}
+}
+/* Entrance direction follows the axis: the vertical rail slides in from the
+   inline-start edge (base :host above); a horizontal (mobile / bottom-docked)
+   dock slides UP from the block-end instead. `:where()` pins this to :host
+   specificity (0,1,0) so the prefers-reduced-motion reset below still wins on
+   source order — moving the animation onto a bare `:host([data-orientation])`
+   (0,2,0) would silently out-rank it and re-enable motion for those users. */
+:host(:where([data-orientation='horizontal'])) {
+	animation: dock-slide-up var(--duration-slow, 0.4s) var(--ease-out, ease) both;
+}
+@keyframes dock-slide-in {
+	from {
+		opacity: 0;
+		transform: translateX(-100px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+@keyframes dock-slide-up {
+	from {
+		opacity: 0;
+		transform: translateY(100%);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	:host {
+		animation: none;
+	}
+}
+.dock {
+	--bar-padding: 0;
+	--bar-gap: 0;
+	inline-size: 100%;
+}
+/* The rail — the indicator's positioning context and the item flex line. */
+.dock-rail {
+	inline-size: 100%;
+	/* Symmetric inline padding insets the icon column from the panel's rounded
+	   edges (the vertical desktop rail). The horizontal rule below re-sets it. */
+	padding: var(--space-3);
+	flex-shrink: 0;
+	position: relative;
+}
+:host([data-orientation='horizontal']) .dock-rail {
+	padding: var(--space-2) var(--space-2);
+}
+/* Dock-context sizing for composed `<ui-dock-icon-button>`s. Colour /
+   hover-plate live on that child (toolbar dim/brighten + app-bar plate kill). */
+:host([data-orientation='vertical']) ui-dock-icon-button,
+:host([data-orientation='horizontal']) ui-dock-icon-button {
+	display: flex;
+	justify-content: center;
+}
+:host([data-orientation='vertical']) ui-dock-icon-button {
+	inline-size: 100%;
+}
+:host([data-orientation='horizontal']) ui-dock-icon-button {
+	inline-size: auto;
+	flex: 0 0 auto;
+	/* Bottom-docked = touch context. 44px floor is the WCAG target minimum —
+	   the root's floor is the browser's default size, so bare 2.75rem
+	   undershoots for a reader who set it below 16px; --hit-minimum keeps
+	   rem-scaling for larger user font sizes. */
+	--button-hit: var(--hit-minimum, max(2.75rem, 44px));
+	--button-face: var(--hit-minimum, max(2.75rem, 44px));
+	--button-face-clip: border-box;
+}
+/*
+ * The mark. MovingIndicator writes --dock-item-offset-* and the far edges,
+ * and marks the way each move goes. It floats over the rail's screen-edge
+ * side, centred on the active item, and takes no room: every indicator
+ * mode stands the dock the same size. The mark never takes a press.
+ */
+.dock-indicator {
+	position: absolute;
+	border-radius: 999px;
+	background: var(--cyan, var(--teal));
+	box-shadow: 0 0 0.5rem var(--teal-glow-faint);
+	opacity: 0;
+	pointer-events: none;
+	z-index: 2;
+}
+.dock-indicator.is-visible {
+	opacity: 1;
+}
+.dock-indicator.no-transition {
+	transition: none !important;
+}
+:host([data-indicator='none']) .dock-indicator {
+	display: none;
+}
+/*
+ * Stretch, horizontal. Both inline edges place the mark, centred on the
+ * item, and each edge has its own clock. The edge it travels toward leads.
+ * Colour and fade keep their own timing. Geometry times are duration tokens,
+ * so reduced motion lands the move at once.
+ *
+ * The far edge is not --dock-item-offset-inline-end. That var is integer
+ * pixels (offsetLeft, offsetWidth, clientWidth) and this rail's padding box
+ * is fractional, so the leftover becomes the mark's length. The end below is
+ * the padding box minus the start and half the difference, and start + end +
+ * length is then 100%.
+ *
+ * The trail curve peaks past its mark. On a long move that overshoot is
+ * wider than the dot, and an abs box with both edges set collapses and
+ * blinks. The minimum keeps a dot; the end inset gives way and the dot
+ * springs a few px past its spot.
+ */
+:host([data-orientation='horizontal'][data-indicator-motion='stretch']) .dock-indicator {
+	inset-inline:
+		calc(var(--dock-item-offset-inline, 0px) + (var(--dock-item-width, 0px) - var(--dock-indicator-l)) / 2)
+		calc(100% - var(--dock-item-offset-inline, 0px) - (var(--dock-item-width, 0px) + var(--dock-indicator-l)) / 2);
+	inline-size: auto;
+	block-size: var(--dock-indicator-t);
+	inset-block-end: var(--dock-indicator-inset);
+	min-inline-size: var(--dock-indicator-t);
+	transition:
+		inset-inline-start var(--stretch-lead),
+		inset-inline-end var(--stretch-trail),
+		opacity var(--duration-fast) var(--ease-out),
+		background-color var(--duration-base) var(--ease-out);
+}
+:host([data-orientation='horizontal'][data-indicator-motion='stretch']) .dock-indicator[data-travel-inline='end'] {
+	transition:
+		inset-inline-end var(--stretch-lead),
+		inset-inline-start var(--stretch-trail),
+		opacity var(--duration-fast) var(--ease-out),
+		background-color var(--duration-base) var(--ease-out);
+}
+/* Stretch, vertical. The far edge is derived the same way, on the block axis. */
+:host([data-orientation='vertical'][data-indicator-motion='stretch']) .dock-indicator {
+	inset-block:
+		calc(var(--dock-item-offset-block, 0px) + (var(--dock-item-height, 0px) - var(--dock-indicator-l)) / 2)
+		calc(100% - var(--dock-item-offset-block, 0px) - (var(--dock-item-height, 0px) + var(--dock-indicator-l)) / 2);
+	block-size: auto;
+	inline-size: var(--dock-indicator-t);
+	inset-inline-start: var(--dock-indicator-inset);
+	min-block-size: var(--dock-indicator-t);
+	transition:
+		inset-block-start var(--stretch-lead),
+		inset-block-end var(--stretch-trail),
+		opacity var(--duration-fast) var(--ease-out),
+		background-color var(--duration-base) var(--ease-out);
+}
+:host([data-orientation='vertical'][data-indicator-motion='stretch']) .dock-indicator[data-travel-block='end'] {
+	transition:
+		inset-block-end var(--stretch-lead),
+		inset-block-start var(--stretch-trail),
+		opacity var(--duration-fast) var(--ease-out),
+		background-color var(--duration-base) var(--ease-out);
+}
+/*
+ * Slide. One fixed length rides translate from the start edge, so the move
+ * runs on the GPU. translate is physical: --inline-flow turns it right to
+ * left, crossing the shadow root where :dir() goes stale.
+ */
+:host([data-orientation='horizontal'][data-indicator-motion='slide']) .dock-indicator {
+	inset-inline-start: 0;
+	inline-size: var(--dock-indicator-l);
+	block-size: var(--dock-indicator-t);
+	inset-block-end: var(--dock-indicator-inset);
+	translate: calc((var(--dock-item-offset-inline, 0px) + (var(--dock-item-width, 0px) - var(--dock-indicator-l)) / 2) * var(--inline-flow)) 0;
+	transition:
+		translate var(--duration-base) var(--ease-spring),
+		opacity var(--duration-fast) var(--ease-out),
+		background-color var(--duration-base) var(--ease-out);
+}
+:host([data-orientation='vertical'][data-indicator-motion='slide']) .dock-indicator {
+	inset-block-start: 0;
+	block-size: var(--dock-indicator-l);
+	inline-size: var(--dock-indicator-t);
+	inset-inline-start: var(--dock-indicator-inset);
+	translate: 0 calc(var(--dock-item-offset-block, 0px) + (var(--dock-item-height, 0px) - var(--dock-indicator-l)) / 2);
+	transition:
+		translate var(--duration-base) var(--ease-spring),
+		opacity var(--duration-fast) var(--ease-out),
+		background-color var(--duration-base) var(--ease-out);
+}

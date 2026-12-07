@@ -1,0 +1,95 @@
+:host {
+	container-type: inline-size;
+	display: block;
+	inline-size: 100%;
+	min-block-size: 12rem;
+	color: var(--text-main);
+}
+.pie-chart {
+	/* One series takes the first palette slot. */
+	--pie-chart-series: var(--chart-series-1, oklch(0.655 0.19 293));
+}
+.pie-chart-chart {
+	position: relative;
+	inline-size: 100%;
+	max-inline-size: 14rem;
+	justify-self: center;
+}
+/* Rings carry their own labels, so a layered chart takes more room. */
+.pie-chart[data-layered] .pie-chart-chart {
+	max-inline-size: 24rem;
+}
+.pie-chart-svg-stack {
+	display: grid;
+	inline-size: 100%;
+	aspect-ratio: 1;
+	position: relative;
+}
+.pie-chart-svg-stack > svg {
+	grid-area: 1 / 1;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+}
+.pie-chart-slice-svg {
+	pointer-events: none;
+	/* A slice and its label step back together when the legend leaves them out. */
+	transition: opacity var(--stretch-lead);
+}
+.pie-chart-slice-svg .pie-chart-slice {
+	pointer-events: auto;
+}
+/* Slices stack one svg each, so the selected slice, or the one under the keyboard cursor, rises above its neighbours to show its whole ring. */
+.pie-chart-slice-svg:has([data-selected], [data-cursor]) {
+	z-index: 1;
+}
+.pie-chart-slice:is([data-selected], [data-cursor]) {
+	stroke-width: 2.5;
+}
+.pie-chart-total-svg {
+	pointer-events: none;
+}
+.pie-chart-slice {
+	fill: var(--pie-chart-series);
+	stroke: color-mix(in oklab, var(--background-body, Canvas) 70%, transparent);
+	stroke-width: 1.5;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease),
+		filter var(--duration-instant, 0.1s) var(--ease-out, ease),
+		stroke var(--chart-ring-clock),
+		stroke-width var(--chart-ring-clock);
+}
+.pie-chart-slice:hover,
+.pie-chart-slice.is-hover {
+	opacity: 0.88;
+	filter: brightness(1.1);
+}
+.pie-chart-center-value {
+	fill: var(--text-main);
+	font-variant-numeric: tabular-nums;
+	font-weight: 650;
+	pointer-events: none;
+}
+.pie-chart-center-caption {
+	fill: var(--text-muted, var(--text-main));
+	font-weight: 500;
+	pointer-events: none;
+}
+/*
+	Arc fills sit at fixed palette lightness; their labels take the palette ink.
+	The size is the row's font-size attribute (sliceLabelSize): a CSS font-size
+	here would override it.
+*/
+.pie-chart-slice-label {
+	fill: var(--pie-chart-ink);
+	font-weight: 600;
+	pointer-events: none;
+}
+.pie-chart-empty {
+	display: grid;
+	place-items: center;
+	min-block-size: 11rem;
+	color: var(--text-muted, var(--text-main));
+	font-size: var(--text-sm, 0.875rem);
+}

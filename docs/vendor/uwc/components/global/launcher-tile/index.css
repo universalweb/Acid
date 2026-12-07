@@ -1,0 +1,111 @@
+/*
+ * The parent class brings core/metro/metro.css and the control-center tile's
+ * sheet: the metro part and disc, the lit face the current tile wears
+ * (data-lit), the label and the press. This sheet adds what a press tile has
+ * that a toggle does not.
+ */
+/* A tile fills its grid row, so a tile with a line or a badge does not stand taller than its neighbour. */
+.launcher-tile {
+	position: relative;
+	block-size: 100%;
+	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.launcher-tile-top {
+	inline-size: 100%;
+}
+.launcher-tile-copy,
+.launcher-tile-words {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+.launcher-tile-description {
+	font-size: var(--text-2xs);
+	line-height: 1.35;
+	color: var(--text-muted);
+	transition: color var(--duration-fast) var(--ease-out);
+}
+/*
+ * Lit by the panel's pill (data-pill-lit), or under the pointer or the keys
+ * with no panel: the tile shows its bold hue, and its words, disc and glyph
+ * take the dark ink drawn on the palette. Under a panel the pill brings the
+ * hue and glides it from tile to tile, so the lit tile clears its own fill,
+ * the current tile's lit face included; a tile on its own fills itself.
+ */
+.launcher-tile:is([data-pill-lit], :not([data-glide-hover], :disabled):is(:hover, :focus-visible)) {
+	--nav-glyph-color: var(--metro-ink);
+	--nav-glyph-lit-color: var(--metro-ink);
+	border-color: transparent;
+	box-shadow: none;
+	color: var(--metro-ink);
+}
+/* The glass blur would soften the pill's edges under the tile, so a lit tile drops it. */
+.launcher-tile[data-pill-lit] {
+	background: transparent;
+	backdrop-filter: none;
+}
+.launcher-tile:not([data-glide-hover], :disabled):is(:hover, :focus-visible) {
+	background: var(--metro-hue);
+}
+.launcher-tile:is([data-pill-lit], :not([data-glide-hover], :disabled):is(:hover, :focus-visible)) .launcher-tile-description {
+	color: color-mix(in oklab, var(--metro-ink) 72%, transparent);
+}
+.launcher-tile:is([data-pill-lit], :not([data-glide-hover], :disabled):is(:hover, :focus-visible)) .control-center-tile-tile-icon {
+	background: color-mix(in oklab, var(--metro-ink) 12%, transparent);
+	color: var(--metro-ink);
+}
+/*
+ * The marks are bold in the tile's own hue and ink. When the tile takes that
+ * hue itself they turn over, so the ink fills them and the hue writes them.
+ */
+.launcher-tile-meta {
+	--badge-bold-fill: var(--metro-hue);
+	--badge-bold-ink: var(--metro-ink);
+}
+.launcher-tile:is([data-pill-lit], :not([data-glide-hover], :disabled):is(:hover, :focus-visible)) .launcher-tile-meta {
+	--badge-bold-fill: var(--metro-ink);
+	--badge-bold-ink: var(--metro-hue);
+}
+/*
+ * Compact: the launcher face of a panel of three or four columns. The icon
+ * centres over the label, the glyph moves to the corner, and the line under
+ * the label gives the narrow tile its room back.
+ */
+.launcher-tile[data-compact] {
+	min-block-size: 0;
+	padding: var(--space-4) var(--space-2);
+	text-align: center;
+}
+.launcher-tile[data-compact] .launcher-glyph {
+	position: absolute;
+	inset-block-start: var(--space-2);
+	inset-inline-end: var(--space-2);
+}
+.launcher-tile[data-compact] .launcher-tile-description {
+	display: none;
+}
+/*
+ * The open floor plan's faces come with the control-center tile: the square
+ * cell, the floating fill, the large label and the small disc. A large nav
+ * tile's icon stands bare at the top, where a toggle keeps its disc.
+ */
+.launcher-tile[data-floor='large'] .launcher-tile-top > .control-center-tile-tile-icon {
+	--icon-size: clamp(1.5rem, 17cqi, 2.25rem);
+	inline-size: auto;
+	block-size: auto;
+	background: transparent;
+	color: inherit;
+}
+/* The current tile's bare icon wears its hue, where the lit disc would. */
+.launcher-tile[data-floor='large'][data-lit]:not([data-pill-lit]) .launcher-tile-top > .control-center-tile-tile-icon {
+	color: var(--metro-hue, var(--chart-series-1));
+}
+.launcher-tile[data-floor='large'] .launcher-tile-description {
+	font-size: clamp(var(--text-2xs), 6cqi, var(--text-sm));
+}
+/* A small tile's marks sit in its corner. */
+.launcher-tile[data-floor='small'] .launcher-tile-meta {
+	position: absolute;
+	inset-block-start: var(--space-2);
+	inset-inline-end: var(--space-2);
+}

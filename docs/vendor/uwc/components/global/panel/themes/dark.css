@@ -1,0 +1,14 @@
+/*
+ * Dark — panel RULE overrides, adopted into the panel shadow by theme. Tokens
+ * live in theme-select/themes/dark.css. Unlayered so it wins over base panel.css.
+ * x.ai aesthetic: sans titling, flat header — no mono uppercase, no underglow.
+ */
+.panel-header {
+	/* panel.css hardcodes the mono font; x.ai titles are sans/medium. */
+	font-family: var(--font-display);
+	font-weight: 500;
+}
+.panel-header .panel-header-subheading {
+	font-family: var(--font-mono);
+	font-weight: 400;
+}

@@ -1,0 +1,80 @@
+:host {
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: block;
+	overflow: visible;
+	--speed-dial-hit: var(--hit-minimum, max(2.75rem, 44px));
+	--speed-dial-size: var(--control-size-md);
+}
+.speed-dial-action {
+	position: relative;
+	display: var(--speed-dial-fan-display, flex);
+	place-items: var(--speed-dial-fan-place, unset);
+	align-items: center;
+	gap: var(--speed-dial-fan-gap, var(--speed-dial-gap, var(--space-3)));
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+}
+.speed-dial-action[data-icon] {
+	min-inline-size: var(--speed-dial-hit);
+	min-block-size: var(--speed-dial-hit);
+	inline-size: var(--speed-dial-fan-size, auto);
+	block-size: var(--speed-dial-fan-size, auto);
+	justify-content: center;
+}
+/*
+ * The dial places the label through --speed-dial-label-*: beside the disc in
+ * an up or down fan, out along the ray in an arc. Unset, the label sits in
+ * line after the disc.
+ */
+.speed-dial-action-label {
+	position: var(--speed-dial-label-position, static);
+	inset-inline-start: var(--speed-dial-label-offset-inline, auto);
+	inset-block-start: var(--speed-dial-label-offset-block, auto);
+	transform: var(--speed-dial-label-transform, none);
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-sm);
+	background: var(--background-panel);
+	border: 1px solid var(--surface-border, var(--dark-divider));
+	color: currentColor;
+	font-size: var(--text-xs);
+	white-space: nowrap;
+	box-shadow: var(--elevation-1, 0 2px 6px rgb(0 0 0 / 0.25));
+}
+/* A text-only action is its own chip, so it keeps the action's place. */
+.speed-dial-action:not([data-icon]) .speed-dial-action-label {
+	position: var(--speed-dial-label-solo-position, var(--speed-dial-label-position, static));
+	transform: var(--speed-dial-label-solo-transform, var(--speed-dial-label-transform, none));
+}
+.speed-dial-action-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--speed-dial-size);
+	block-size: var(--speed-dial-size);
+	border-radius: 999px;
+	background: var(--background-panel);
+	border: 1px solid var(--surface-border, var(--dark-divider));
+	box-shadow: var(--elevation-2, 0 6px 16px rgb(0 0 0 / 0.28));
+	color: currentColor;
+}
+/*
+ * A toned disc is filled. primary matches the dial's own trigger; success,
+ * danger, warning, info and accent read the tone map's --tone-fill. The ink
+ * on a fill is the page background.
+ */
+.speed-dial-action[data-tone='primary'] .speed-dial-action-icon {
+	background: var(--button-primary-bg, var(--text-light));
+	border-color: transparent;
+	color: var(--button-primary-color, var(--background-body));
+}
+.speed-dial-action:is([data-tone='success'], [data-tone='danger'], [data-tone='warning'], [data-tone='info'], [data-tone='accent']) .speed-dial-action-icon {
+	background: var(--tone-fill);
+	border-color: transparent;
+	color: var(--background-body);
+}

@@ -1,0 +1,100 @@
+:host {
+	display: block;
+	position: relative;
+	/*
+	 * Busy veil is the 55% panel mix. The lock is a state, so its scrim is
+	 * much lighter (12%). When both flags are set the lock wins: a transient
+	 * busy veil must not hide the padlock.
+	 */
+	--block-ui-scrim: color-mix(in oklab, var(--background-panel, canvas) 55%, transparent);
+	--lock-ui-scrim: color-mix(in oklab, var(--background-panel, canvas) 12%, transparent);
+}
+:host([hidden]) {
+	display: none;
+}
+.block-frame {
+	position: relative;
+	display: block;
+	min-inline-size: 0;
+}
+.block-panel {
+	display: block;
+	min-inline-size: 0;
+}
+.block-overlay {
+	display: flex;
+	position: absolute;
+	inset: 0;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	--backdrop-color: var(--block-ui-scrim);
+	/* The region veil ranks inside its frame. The fullscreen top layer does not. */
+	z-index: var(--z-index-raised, 10);
+	pointer-events: auto;
+}
+:host([data-locked]) .block-overlay {
+	--backdrop-color: var(--lock-ui-scrim);
+}
+:host([data-blocked][data-fullscreen]) .block-overlay,
+:host([data-locked][data-fullscreen]) .block-overlay {
+	position: fixed;
+}
+/* inset: 0 fills the visible viewport; auto replaces the popover's fit-content size. */
+.block-overlay:popover-open {
+	position: fixed;
+	inline-size: auto;
+	block-size: auto;
+}
+/* Relative so the mark and slotted overlay paint above the positioned scrim. The scale transform is entrance motion, not the stack. */
+.lock-mark,
+.block-overlay slot[name='overlay']::slotted(*) {
+	position: relative;
+}
+.lock-mark {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2, 0.25rem);
+	opacity: 1;
+	transform: scale(1);
+	transform-origin: center;
+	transition:
+		opacity var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+		transform var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+@starting-style {
+	.lock-mark {
+		opacity: 0;
+		transform: scale(0.85);
+	}
+}
+.lock-plate {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	border: var(--border-light, 1px solid color-mix(in oklab, var(--text-main, CanvasText) 18%, transparent));
+	border-radius: var(--radius-pill, 999px);
+	background: var(--background-panel, canvas);
+	color: var(--text-main, CanvasText);
+	box-shadow: var(--shadow-2, none);
+}
+/* The plate is the face. The unlock control is a house icon button that
+   fills it, inside the plate's own border. */
+.lock-unlock {
+	--button-hit: calc(2.75rem - 2px);
+}
+.lock-reason {
+	margin: 0;
+	max-inline-size: 16rem;
+	color: var(--text-main, CanvasText);
+	font-size: var(--text-sm, 0.75rem);
+	text-align: center;
+	text-shadow: var(--text-shadow-sm, none);
+}

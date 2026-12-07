@@ -1,0 +1,177 @@
+/*
+ * ui-icon-tag. The frame draws a hairline border in the tone. The cap is the
+ * tone fill: it covers that border on its start side and is cut on a diagonal
+ * at its end, so the words beside it stand on no fill. With hold, the cap is a
+ * ui-button drawn through its part, and a fill sweeps the tone across the words.
+ */
+:host {
+	/* How far the diagonal leans: the cap's end is this much shorter at the bottom. */
+	--icon-tag-slant: 0.55em;
+	--icon-tag-radius: var(--radius-sm);
+	display: inline-flex;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	vertical-align: middle;
+}
+/* --icon-tag-color (the color key, or set on the host) wins over the tone's theme token. */
+.icon-tag {
+	--icon-tag-tone: var(--icon-tag-color, var(--text-muted));
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	/* One line of words with its padding, so an icon-only tag is as tall as the rest. */
+	min-block-size: calc(1lh + 0.3em + 2px);
+	border: 1px solid color-mix(in oklab, var(--icon-tag-tone) 60%, transparent);
+	border-radius: var(--icon-tag-radius);
+	font-size: var(--text-sm, 0.875rem);
+	line-height: 1.35;
+}
+.icon-tag[data-size='sm'] {
+	font-size: var(--text-xs, 0.75rem);
+}
+/* The colour tokens ui-badge and ui-status-cell use. Any other tone is neutral. */
+.icon-tag[data-tone='success'] {
+	--icon-tag-tone: var(--icon-tag-color, var(--color-success));
+}
+.icon-tag[data-tone='warning'] {
+	--icon-tag-tone: var(--icon-tag-color, var(--color-warning));
+}
+.icon-tag[data-tone='danger'] {
+	--icon-tag-tone: var(--icon-tag-color, var(--color-danger));
+}
+.icon-tag:is([data-tone='info'], [data-tone='accent']) {
+	--icon-tag-tone: var(--icon-tag-color, var(--color-info));
+}
+/*
+ * Both caps: the passive span, and the press cap, a ui-button drawn through
+ * its part (an outer ::part rule beats the button's own sheet). The negative
+ * margins lay the cap over the frame's border on the top, the bottom and the
+ * start, so its fill reaches the outer edge. The diagonal takes the slant off
+ * the end, so the end padding adds half of it: at the glyph's middle the gap
+ * to the diagonal equals the start padding. clip-path is physical, so right
+ * to left mirrors the polygon. The cap holds it, so the press cap's part
+ * inherits it, and the query reads --inline-flow, which crosses the shadow
+ * root where :dir() goes stale.
+ */
+.icon-tag-cap {
+	--icon-tag-cap-clip: polygon(0 0, 100% 0, calc(100% - var(--icon-tag-slant)) 100%, 0 100%);
+	margin-block: -1px;
+	margin-inline-start: -1px;
+}
+@container style(--inline-flow: -1) {
+	.icon-tag-cap {
+		--icon-tag-cap-clip: polygon(0 0, 100% 0, 100% 100%, var(--icon-tag-slant) 100%);
+	}
+}
+span.icon-tag-cap,
+ui-button.icon-tag-cap::part(button) {
+	padding-block: 0;
+	padding-inline: 0.45em calc(0.45em + var(--icon-tag-slant) / 2);
+	border-radius: 0;
+	border-start-start-radius: var(--icon-tag-radius);
+	border-end-start-radius: var(--icon-tag-radius);
+	background: var(--icon-tag-tone);
+	color: var(--icon-tag-ink, var(--background-body));
+	clip-path: var(--icon-tag-cap-clip);
+}
+/* The button's size steps, square icon-only box and border give way to the cap's own. */
+ui-button.icon-tag-cap::part(button) {
+	inline-size: auto;
+	block-size: auto;
+	min-inline-size: 0;
+	min-block-size: 0;
+	border: 0;
+	font-size: inherit;
+	text-transform: none;
+}
+/*
+ * The button's hover layer and press ripple would shade the cap apart from
+ * the fill, so a held tag would not read as one colour. The sweep is the
+ * press feedback; hovering the cap brings the border up to the full tone.
+ */
+ui-button.icon-tag-cap::part(button)::before,
+ui-button.icon-tag-cap::part(button)::after {
+	content: none;
+}
+.icon-tag:has(> ui-button.icon-tag-cap:hover) {
+	border-color: var(--icon-tag-tone);
+}
+/*
+ * The words' box holds the hold fill, which reaches past it, so it does not
+ * clip. The padding sits here, not on the words: a start cut sets direction
+ * rtl on them, which would mirror their own inline padding.
+ */
+.icon-tag-words {
+	position: relative;
+	min-inline-size: 0;
+}
+.icon-tag-words,
+.icon-tag-copy {
+	padding-block: 0.15em;
+	padding-inline: 0.35em 0.6em;
+}
+.icon-tag-text {
+	color: var(--text-main);
+}
+/* An icon-only tag: the cap fills the whole frame, with no diagonal. */
+.icon-tag:not(:has(> .icon-tag-words)) > .icon-tag-cap {
+	margin-inline-end: -1px;
+}
+.icon-tag:not(:has(> .icon-tag-words)) > span.icon-tag-cap,
+.icon-tag:not(:has(> .icon-tag-words)) > ui-button.icon-tag-cap::part(button) {
+	padding-inline-end: 0.45em;
+	border-radius: var(--icon-tag-radius);
+	clip-path: none;
+}
+/*
+ * The hold fill: the tone over the words and the frame's border, with the
+ * words again in the ink. Its start edge runs along the cap's diagonal, 1px
+ * inside the cap so the two edges leave no seam. At rest that edge is all of
+ * it; while the cap is held it sweeps to the end, parallel to the diagonal,
+ * linear over the hold because it shows the time left (reduced motion keeps
+ * it). The drain after an early release uses a motion token, as the core
+ * [data-hold-fill] rule does. The fill is not inside the cap, so it keys off
+ * the cap with :has() and reads --hold-duration from the frame.
+ */
+.icon-tag-fill {
+	--icon-tag-fill-rest: polygon(var(--icon-tag-slant) 0, var(--icon-tag-slant) 0, 0 100%, 0 100%);
+	--icon-tag-fill-full: polygon(var(--icon-tag-slant) 0, calc(100% + var(--icon-tag-slant)) 0, 100% 100%, 0 100%);
+	position: absolute;
+	inset-block: -1px;
+	inset-inline: calc(-1 * var(--icon-tag-slant) - 1px) -1px;
+	border-start-end-radius: var(--icon-tag-radius);
+	border-end-end-radius: var(--icon-tag-radius);
+	background: var(--icon-tag-tone);
+	color: var(--icon-tag-ink, var(--background-body));
+	clip-path: var(--icon-tag-fill-rest);
+	pointer-events: none;
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	transition: clip-path var(--hold-drain, var(--duration-base, 0.3s)) var(--ease-out, ease);
+}
+@container style(--inline-flow: -1) {
+	.icon-tag-fill {
+		--icon-tag-fill-rest: polygon(calc(100% - var(--icon-tag-slant)) 0, calc(100% - var(--icon-tag-slant)) 0, 100% 100%, 100% 100%);
+		--icon-tag-fill-full: polygon(calc(100% - var(--icon-tag-slant)) 0, calc(-1 * var(--icon-tag-slant)) 0, 0 100%, 100% 100%);
+	}
+}
+.icon-tag:has(> .icon-tag-cap[data-holding]) .icon-tag-fill {
+	clip-path: var(--icon-tag-fill-full);
+	transition: clip-path var(--hold-duration, 1s) linear;
+}
+.icon-tag:has(> .icon-tag-cap[data-held]) .icon-tag-fill {
+	clip-path: var(--icon-tag-fill-full);
+	transition: none;
+}
+/*
+ * The copy's box sits exactly on the words' box, with the same padding, and
+ * holds the words with the same cut. It keeps the frame's direction, so its
+ * logical insets land on the right sides.
+ */
+.icon-tag-copy {
+	position: absolute;
+	inset-block: 1px;
+	inset-inline: calc(var(--icon-tag-slant) + 1px) 1px;
+}
+.icon-tag-copy > .icon-tag-text {
+	color: inherit;
+}

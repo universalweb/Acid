@@ -1,0 +1,190 @@
+:host {
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: var(--z-index-tooltip);
+	pointer-events: none;
+}
+.tooltip-shell {
+	--tooltip-offset-x: 0px;
+	--tooltip-offset-y: 14px;
+	--tooltip-rot: 0deg;
+	--tooltip-glow: rgb(109 74 255 / 0.22);
+	/* Label fill. Same opacity as --popup-glass-alpha: the fill's opacity,
+	   not its transparency, so a higher value is more solid. Flat black,
+	   not --popup-glass-color. A label floats over arbitrary page content,
+	   so a theme tint would read against whatever sits underneath. */
+	--tooltip-glass-alpha: 0.90;
+	/* Label ink. The label fill is flat black in every theme, so the ink
+	   is fixed with it. --popup-text follows the theme. */
+	--tooltip-text: oklch(1 0 0);
+	margin: 0;
+	padding: 7px 9px;
+	/* Pinned to the viewport's corner. The placement rides translate, so a slide
+	   from one target to the next runs on the compositor. */
+	inset: 0 auto auto 0;
+	/* Grows with its content up to the cap, then wraps. One cap for the label
+	   and the rich card. */
+	inline-size: max-content;
+	max-inline-size: min(28rem, calc(100vw - 1.5rem));
+	border: 1px solid var(--popup-border);
+	border-radius: var(--radius-lg);
+	background: rgb(0 0 0 / var(--tooltip-glass-alpha));
+	backdrop-filter: var(--popup-glass-blur);
+	box-shadow: var(--popup-shadow);
+	color: var(--tooltip-text);
+	font-size: 0.625rem;
+	line-height: 1.35;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	pointer-events: none;
+	/*
+	 * The shared popover motion (core/dom/popover-motion.css): the label pops
+	 * out of its target from a small, tilted, blurred pose, on the full
+	 * spring. The offset and the tilt are the placement's, below.
+	 */
+	--popover-motion-scale: 0.86;
+	--popover-motion-reach: 0px;
+	--popover-motion-x: var(--tooltip-offset-x);
+	--popover-motion-y: var(--tooltip-offset-y);
+	--popover-motion-rotate: var(--tooltip-rot);
+	--popover-motion-filter: blur(6px);
+	--popover-motion-grow: var(--duration-base) var(--ease-spring);
+}
+.tooltip-shell:popover-open {
+	animation: tooltip-breathe 2.6s ease-in-out 0.36s infinite;
+}
+/* Moving to the next target, the placement (translate) glides on the spring. */
+.tooltip-shell.is-sliding {
+	--popover-motion-travel: var(--duration-base) var(--ease-spring);
+}
+.tooltip-shell.is-sliding .tooltip-text {
+	animation: tooltip-text-swap var(--duration-base) var(--ease-out);
+}
+@keyframes tooltip-breathe {
+	0%,
+	100% {
+		box-shadow: var(--popup-shadow);
+	}
+	50% {
+		box-shadow:
+			var(--popup-shadow),
+			0 0 16px var(--tooltip-glow);
+	}
+}
+@keyframes tooltip-text-swap {
+	0% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	45% {
+		opacity: 0.35;
+		transform: scale(0.92);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+/* A word longer than the cap (a file path) breaks instead of running past the
+   padding. Set on the label only: inherited into a rich card it would let a
+   table column shrink to one character. */
+.tooltip-text {
+	display: inline-block;
+	overflow-wrap: anywhere;
+	transform-origin: center;
+	pointer-events: none;
+}
+/*
+ * Follow arrow (opt-in, tooltipArrow=): the shared tip (tip-arrow.css).
+ * --tip-arrow-offset is set from the pointer, and translate eases to it, so
+ * the compositor carries the move.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	.tooltip-shell[data-arrow] > .tip-arrow {
+		transition: translate var(--duration-fast) var(--ease-out);
+	}
+}
+/*
+ * Rich and verbatim share the label's opposite type: body size, normal
+ * tracking, the string as written. The card-only box stays on [data-rich].
+ */
+.tooltip-shell:is([data-rich], [data-verbatim]) {
+	font-size: var(--text-sm, 0.875rem);
+	line-height: var(--leading-snug, 1.35);
+	letter-spacing: normal;
+	text-transform: none;
+}
+/*
+ * Rich mode: the tooltip value was a template or an element. The card is a
+ * surface the pointer can travel onto, so it takes pointer events and
+ * selectable text, and scrolls past its cap. Content styling comes from the
+ * base sheets every component adopts (prose, layout vocabulary) and from
+ * its own components.
+ */
+.tooltip-shell[data-rich] {
+	/* A hover card takes the popup surface, so its theme ink stays readable. */
+	background: var(--popup-glass-bg);
+	--tooltip-text: var(--popup-text);
+	max-block-size: min(24rem, calc(100dvh - 1.5rem));
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: var(--surface-padding-block, 0.75rem) var(--surface-padding-inline, 1rem);
+	pointer-events: auto;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.tooltip-shell[data-rich]:popover-open {
+	animation: none;
+}
+.tooltip-shell[data-rich] .tooltip-text {
+	display: none;
+}
+/* A rich card is measured while hidden, then placed and shown. */
+.tooltip-shell[data-placing] {
+	visibility: hidden;
+}
+.tooltip-body[hidden] {
+	display: none;
+}
+/* The shared motion grows each from the edge that faces its target. */
+.tooltip-shell[data-placement='top'] {
+	--tooltip-offset-x: 0px;
+	--tooltip-offset-y: 14px;
+	--tooltip-rot: -1.5deg;
+}
+.tooltip-shell[data-placement='bottom'] {
+	--tooltip-offset-x: 0px;
+	--tooltip-offset-y: -14px;
+	--tooltip-rot: 1.5deg;
+}
+.tooltip-shell[data-placement='left'] {
+	--tooltip-offset-x: 14px;
+	--tooltip-offset-y: 0px;
+	--tooltip-rot: 1.5deg;
+}
+.tooltip-shell[data-placement='right'] {
+	--tooltip-offset-x: -14px;
+	--tooltip-offset-y: 0px;
+	--tooltip-rot: -1.5deg;
+}
+/* The duration tokens collapse the enter and the leave. These loops have their own clocks. */
+@media (prefers-reduced-motion: reduce) {
+	.tooltip-shell:popover-open {
+		animation: none;
+	}
+	.tooltip-shell.is-sliding .tooltip-text {
+		animation: none;
+	}
+}
+/* Belt-and-suspenders: even if the tooltip-service somehow asks the
+   popover to open on a touch-only device (e.g. someone bypasses the
+   hover-capable check), the CSS gate keeps it off-screen. `(hover:
+   none)` matches phones / most tablets — surfaces that cannot
+   express a hover affordance. Surface / iPad-with-keyboard report
+   `(hover: hover)` and keep tooltips. */
+@media (hover: none) {
+	.tooltip-shell {
+		display: none !important;
+	}
+}

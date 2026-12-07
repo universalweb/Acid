@@ -1,0 +1,32 @@
+:host {
+	display: block;
+	inline-size: 100%;
+	min-inline-size: 0;
+	color: var(--text-main);
+}
+.ai-session {
+	min-inline-size: 0;
+}
+.ai-session-head {
+	min-inline-size: 0;
+	padding-block-end: var(--space-4, 0.75rem);
+	border-block-end: 1px solid color-mix(in oklab, var(--text-muted) 18%, transparent);
+}
+.ai-session-meta {
+	margin: 0;
+	min-inline-size: 0;
+	color: var(--text-muted);
+	font-size: var(--text-sm, 0.875rem);
+}
+.ai-session-meta-item {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+.ai-session-entries {
+	min-inline-size: 0;
+}
+.ai-session-foot {
+	min-inline-size: 0;
+	padding-block-start: var(--space-4, 0.75rem);
+	border-block-start: 1px solid color-mix(in oklab, var(--text-muted) 14%, transparent);
+}

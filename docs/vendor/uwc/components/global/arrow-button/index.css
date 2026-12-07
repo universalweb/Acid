@@ -1,0 +1,74 @@
+/*
+ * The way the arrow steps, as a unit vector the chevron and the hop both
+ * read. start and end follow the writing direction: where text runs right to
+ * left the inline sign flips and the chevron turns to face the other way. The
+ * sign is --inline-flow, which crosses shadow roots where :dir() goes stale.
+ */
+:host {
+	position: relative;
+	border-radius: var(--arrow-button-radius, var(--radius-md, 0.5rem));
+	background: var(--arrow-button-disc, transparent);
+	/* The disc's frost. An arrow with a clear disc sets none, or the blur alone
+	   draws a soft patch over what is behind it. */
+	backdrop-filter: var(--arrow-button-glass, var(--slight-glass-filter));
+	/* The disc eases when its owner changes the tint, as a zone under a pointer does.
+	   It never moves or changes size: a press and a step move the chevron alone. */
+	transition: background-color var(--duration-fast, 0.18s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	--arrow-button-lean-x: 0;
+	--arrow-button-lean-y: 0;
+}
+:host([data-shape='circle']) {
+	border-radius: var(--arrow-button-radius, var(--radius-pill, 999px));
+}
+:host([data-direction='up']) {
+	--arrow-button-lean-y: -1;
+}
+:host([data-direction='down']) {
+	--arrow-button-lean-y: 1;
+}
+:host([data-direction='start']) {
+	--arrow-button-lean-x: calc(-1 * var(--inline-flow));
+}
+:host([data-direction='end']) {
+	--arrow-button-lean-x: var(--inline-flow);
+}
+:host([data-direction='start']),
+:host([data-direction='end']) {
+	--ui-button-icon-rotate: calc((1 - var(--inline-flow)) * 90deg);
+}
+/*
+ * The ring a step sends out, in the accent every indicator uses. It rests
+ * unseen on the button's edge and launch() plays its offset outward from
+ * there. It is an outline because an arrow can sit flush with the edge of a
+ * scroll container: an outline is paint only, where a box scaled past that
+ * edge would widen the container.
+ */
+:host::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	outline: 0.125rem solid var(--cyan, var(--teal));
+	outline-offset: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+/*
+ * Hover and press, all inside the button's own box for the same reason. Under
+ * a pointer that hovers the chevron grows and leans the way it steps. A press
+ * pushes the chevron further and the face stays as it is. The chevron moves through
+ * ui-icon-button's glyph tokens, set on the part, so a disabled button matches
+ * neither state and stays still. Hover is for a pointer that hovers, because
+ * a tap would leave it on.
+ */
+@media (hover: hover) {
+	ui-button::part(button):hover:not(:disabled) {
+		--icon-button-glyph-translate: calc(var(--arrow-button-lean-x) * 0.1875rem) calc(var(--arrow-button-lean-y) * 0.1875rem);
+		--icon-button-glyph-scale: 1.15;
+	}
+}
+ui-button::part(button):active:not(:disabled) {
+	--icon-button-glyph-translate: calc(var(--arrow-button-lean-x) * 0.3125rem) calc(var(--arrow-button-lean-y) * 0.3125rem);
+	--icon-button-glyph-scale: 0.88;
+}
+/* Reduced motion: the disc does not ease. launch() plays nothing. */

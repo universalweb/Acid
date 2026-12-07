@@ -1,0 +1,164 @@
+:host {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+}
+/* Align with .menu-item — full row hover, not cramped. */
+.nav-link {
+	inline-size: 100%;
+	min-inline-size: 100%;
+	padding: 0.45rem var(--nav-link-padding-inline, 0.75rem);
+	border-radius: var(--radius-sm, 0.35rem);
+	color: inherit;
+	font: inherit;
+	font-size: var(--text-sm, 0.85rem);
+	text-decoration: none;
+	text-align: start;
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	transition:
+		background var(--duration-fast, 0.18s) var(--ease-out, ease),
+		color var(--duration-fast, 0.18s) var(--ease-out, ease),
+		opacity var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.nav-link:hover {
+	background: var(--surface-tint, rgb(255 255 255 / 0.08));
+	color: var(--text-main, currentColor);
+}
+.nav-link[aria-current='page'],
+.nav-link[data-active] {
+	font-weight: 650;
+	background: var(--row-active-fill);
+	backdrop-filter: var(--slight-glass-filter);
+	color: var(--text-main, currentColor);
+}
+/* In a rail the active fill is the rail's glide pill, which slides here from the last active row. */
+:host([data-rail]) .nav-link[aria-current='page'],
+:host([data-rail]) .nav-link[data-active] {
+	background: transparent;
+	backdrop-filter: none;
+}
+.nav-link:focus-visible {
+	outline: none;
+	background: var(--surface-tint, rgb(255 255 255 / 0.08));
+	color: var(--text-main, currentColor);
+}
+.nav-link:active {
+	background: color-mix(in oklch, var(--cyan, currentColor) 18%, transparent);
+	opacity: 0.92;
+}
+/* In a rail the hover and the keys' cursor are the rail's hover pill, which glides from link to link, so the link paints no fill of its own. */
+:host([data-rail]) .nav-link:is(:hover, :focus-visible, :active) {
+	background: transparent;
+}
+.nav-link[aria-disabled='true'] {
+	opacity: 0.45;
+	pointer-events: none;
+}
+.nav-link-icon {
+	flex: 0 0 auto;
+	opacity: 0.85;
+	--icon-size: var(--nav-icon-size, 1rem);
+}
+/*
+ * Beside a description the row is top-aligned, and the icon is nudged onto the
+ * label's line. The nudge eases out as a rail folds to slim. A row with no
+ * description is centred, so it takes no nudge.
+ */
+.nav-link[data-align='start'] .nav-link-icon {
+	margin-block-start: calc(0.12em * (1 - var(--nav-fold, 0)));
+}
+/*
+ * Not on the layout vocabulary: the rail restyles this through the host's
+ * data-rail, and a vocabulary display attribute would beat those rules.
+ */
+.nav-link-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1, 0.125rem);
+	min-inline-size: 0;
+	flex: 1 1 auto;
+}
+.nav-link-label {
+	font-weight: 600;
+	line-height: 1.3;
+	white-space: nowrap;
+	color: var(--text-main, currentColor);
+}
+.nav-link-description {
+	font-size: var(--text-2xs, 0.7rem);
+	line-height: 1.35;
+	white-space: normal;
+	color: var(--text-muted, rgb(255 255 255 / 0.5));
+}
+.nav-link-count {
+	flex: 0 0 auto;
+	margin-inline-start: auto;
+	align-self: center;
+}
+/*
+ * In a ui-nav-rail the link folds with the rail. Its padding and height are
+ * functions of --nav-fold (0 full, 1 slim; ui-nav-rail eases it), so they move
+ * every frame with no transition of their own. The start padding blends to
+ * centring the slim icon: half of what the row has beside it, capped at half of
+ * a hit target's (100% is the row's width), which no transition could ease.
+ * Nothing inside spills sideways into the list while the row narrows.
+ */
+:host([data-rail]) .nav-link {
+	min-block-size: calc(var(--hit-minimum, max(2.75rem, 44px)) * var(--nav-fold, 0));
+	padding-block: calc(0.45rem + 0.1rem * var(--nav-fold, 0));
+	padding-inline:
+		calc(
+			0.75rem * (1 - var(--nav-fold, 0)) +
+			min(
+				calc((100% - var(--nav-icon-size-slim, 1.5rem)) / 2), calc((var(--hit-minimum, max(2.75rem, 44px)) - var(--nav-icon-size-slim, 1.5rem)) / 2)
+			)
+			* var(--nav-fold, 0)
+		)
+		calc(0.75rem - 0.4rem * var(--nav-fold, 0));
+	overflow-x: clip;
+}
+/*
+ * The words stay in flow and fade, never display: none. The slim link is
+ * icon-only, and its text is the link's accessible name. They fade back in
+ * after the fade delay, once the row has room again.
+ */
+:host([data-rail]) .nav-link-text {
+	overflow: clip;
+	transition: opacity var(--nav-fold-fade, var(--duration-fast, 0.18s)) var(--ease-out, ease) var(--nav-fold-fade, var(--duration-fast, 0.18s));
+}
+:host([data-rail='slim']) .nav-link-text {
+	opacity: 0;
+	white-space: nowrap;
+	transition: opacity var(--nav-fold-fade, var(--duration-fast, 0.18s)) var(--ease-out, ease);
+}
+/* The description would make a slim row taller; it leaves when the fold ends. */
+:host([data-rail]) .nav-link-description {
+	transition: display var(--nav-fold-duration, var(--duration-slow, 0.4s)) allow-discrete;
+}
+:host([data-rail='slim']) .nav-link-description {
+	display: none;
+}
+/* The slim count badge sits on the link's corner. */
+:host([data-rail='slim']) .nav-link {
+	position: relative;
+}
+/*
+ * `--nav-icon-size` is owned by ui-nav-rail (index.css: 1rem, 1.5rem at slim) and
+ * inherits in. The fallback carries the slim value so the rule still sizes
+ * correctly if this link is ever used outside a ui-nav-rail — and keeps the
+ * reference guarded, since the theme audit only walks ONE import hop and
+ * ui-nav-rail reaches us through nav-group (two).
+ */
+:host([data-rail='slim']) .nav-link-icon {
+	inline-size: var(--nav-icon-size, 1.5rem);
+	block-size: var(--nav-icon-size, 1.5rem);
+}
+:host([data-rail='slim']) .nav-link-count {
+	position: absolute;
+	inset-block-start: 0.1rem;
+	inset-inline-end: 0.1rem;
+	margin-inline-start: 0;
+	z-index: 1;
+	transform: scale(0.72);
+	transform-origin: top right;
+}

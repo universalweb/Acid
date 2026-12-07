@@ -1,0 +1,122 @@
+/*
+ * Shared fused-rail layout. No :host rules — imported by ui-toggle-group
+ * and ui-menu (a shared :host would leak onto every importer). The shell paints one
+ * bordered surface; lead/trail buttons pin on opposite edges; the middle
+ * scrolls. Policy (what each button does) stays with the caller.
+ *
+ * Class names `.toggle-group-*` are the rail vocabulary (born on ui-toggle-group).
+ * Callers add `rail-shell` on the fused surface; toggle-group also keeps
+ * `toggle-group` for its own size/indicator tokens.
+ */
+.rail-shell {
+	display: inline-flex;
+	align-items: stretch;
+	inline-size: 100%;
+	min-inline-size: 0;
+	background: color-mix(in oklab, var(--background-panel) 88%, transparent);
+	border: 1px solid color-mix(in oklab, currentColor 14%, transparent);
+	border-radius: var(--radius-md);
+	gap: 0;
+	overflow: hidden;
+	backdrop-filter: var(--slight-glass-filter);
+}
+/* Solid: the panel colour all the way, so the words read over a picture or a tinted page. */
+.rail-shell[data-surface='solid'] {
+	background: var(--background-panel);
+	backdrop-filter: none;
+}
+.toggle-group-scroll {
+	position: relative;
+	display: flex;
+	flex: 1 1 auto;
+	align-items: stretch;
+	min-inline-size: 0;
+	padding: var(--tg-strip-padding, 0.2rem);
+	gap: var(--space-2, 0.25rem);
+}
+[data-overflow='auto'] .toggle-group-scroll,
+[data-overflow='scroll'] .toggle-group-scroll {
+	overflow: auto hidden;
+	overscroll-behavior-inline: contain;
+	/* Stylesheet hide — an inline scrollbar-width:none aborts scrollTo(smooth) at 1px. */
+	scrollbar-width: none;
+}
+[data-overflow='wrap'] .toggle-group-scroll {
+	flex-wrap: wrap;
+	overflow: visible;
+}
+/*
+ * Rails are input-group addons: they fill the group's block axis, carry no
+ * own fill/radius, and separate from the strip with one inner hairline.
+ * Hover brightens colour; activation is transform/opacity only.
+ */
+.toggle-group-rail {
+	appearance: none;
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	align-self: stretch;
+	min-inline-size: var(--hit-minimum, 2.75rem);
+	margin: 0;
+	padding-block: 0;
+	padding-inline: 0.45rem;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted, currentColor);
+	cursor: var(--cursor-override, var(--cursor-pointer));
+	line-height: 0;
+	--icon-color-active: currentColor;
+	transition:
+		color var(--stretch-lead, var(--duration-fast, 0.18s) var(--ease-out, ease)),
+		background-color var(--stretch-lead, var(--duration-fast, 0.18s) var(--ease-out, ease)),
+		opacity var(--stretch-lead, var(--duration-fast, 0.18s) var(--ease-out, ease));
+}
+.toggle-group-rail ui-icon {
+	transition: transform var(--stretch-lead, var(--duration-fast, 0.18s) var(--ease-out, ease));
+}
+.toggle-group-rail-lead {
+	border-inline-end: 1px solid color-mix(in oklch, var(--text-muted) 16%, transparent);
+}
+.toggle-group-rail-trail {
+	border-inline-start: 1px solid color-mix(in oklch, var(--text-muted) 16%, transparent);
+}
+.toggle-group-rail:hover {
+	color: currentColor;
+	background: var(--hover-fill, color-mix(in oklch, var(--text-main) 6%, transparent));
+	box-shadow: none;
+}
+.toggle-group-rail:active ui-icon {
+	transform: scale(var(--press-scale, 0.92));
+}
+.toggle-group-rail[aria-pressed='true'],
+.toggle-group-rail[data-active] {
+	color: var(--cyan, var(--color-info));
+	background: color-mix(in oklch, var(--cyan, var(--color-info)) 6%, transparent);
+	animation: toggle-group-rail-activate var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+.toggle-group-rail:focus-visible {
+	outline: 2px solid var(--color-info, currentColor);
+	outline-offset: -2px;
+}
+@keyframes toggle-group-rail-activate {
+	from {
+		transform: scale(var(--press-scale, 0.96));
+		opacity: 0.72;
+	}
+	to {
+		transform: none;
+		opacity: 1;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.toggle-group-rail {
+		transition: none;
+		animation: none;
+	}
+	.toggle-group-rail:active ui-icon {
+		transform: none;
+	}
+}

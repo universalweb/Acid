@@ -1,0 +1,212 @@
+:host {
+	/* Interactive control chrome — never paint a text selection on a click or drag. */
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+	display: inline-flex;
+	flex: 0 0 auto;
+	/*
+	 * Never wider than the box it sits in: a longer label is cut instead of
+	 * running the pill out of its card or row. A chip that fits keeps its
+	 * width, because it still does not shrink.
+	 */
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+.chip {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	/*
+	 * The font, the padding, the remove's share of the font and its glyph
+	 * step are properties, set per size below. The glyph step is the icon
+	 * step the template asks for at that size.
+	 */
+	--chip-font: var(--text-sm, 0.75rem);
+	--chip-pad-block: 0.3em;
+	--chip-pad-inline: 0.7em;
+	--chip-remove-ratio: 1.5;
+	--chip-remove-glyph: 1rem;
+	/*
+	 * The pill's outer height: the line, its block padding and the border.
+	 * A leading glyph is that height over the golden ratio. Both keep their em
+	 * until they are used, where the em is the chip font.
+	 */
+	--chip-height: calc(1em + 2 * var(--chip-pad-block) + 2px);
+	--chip-lead-glyph: calc(var(--chip-height) / 1.618);
+	align-items: center;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	display: inline-flex;
+	gap: 0.4em;
+	font-size: var(--chip-font);
+	font-weight: var(--weight-medium, 500);
+	line-height: 1;
+	padding: var(--chip-pad-block) var(--chip-pad-inline);
+	white-space: nowrap;
+	transition:
+		background var(--duration-fast, 0.18s) var(--ease-out, ease),
+		border-color var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/* Sizes */
+.chip[data-size='sm'] { --chip-font: var(--text-2xs, 0.625rem); --chip-pad-block: 0.24em; --chip-pad-inline: 0.6em; --chip-remove-ratio: 1.4; --chip-remove-glyph: 0.875rem; gap: 0.32em; }
+.chip[data-size='lg'] { --chip-font: var(--text-md, 0.875rem); --chip-pad-block: 0.38em; --chip-pad-inline: 0.9em; --chip-remove-ratio: 1.6; --chip-remove-glyph: 1.125rem; }
+/* ── Interactivity ───────────────────────────────────────────────────────── */
+.chip[data-interactive] { cursor: var(--cursor-override, var(--cursor-pointer)); }
+.chip:focus-visible {
+	outline: 2px solid var(--color-info, #3b82f6);
+	outline-offset: 2px;
+}
+.chip[data-disabled] {
+	cursor: var(--cursor-override, var(--cursor-not-allowed));
+	opacity: 0.5;
+	pointer-events: none;
+}
+/* ── Tones (data-tone ATTRIBUTE so the util `.tone-*` text rules can't win) ─ */
+.chip[data-tone] {
+	backdrop-filter: var(--slight-glass-filter);
+}
+.chip[data-tone='neutral'] {
+	background: var(--chip-neutral-bg, color-mix(in oklab, var(--text-main) 7%, transparent));
+	border-color: color-mix(in oklab, var(--text-main) 14%, transparent);
+	color: currentColor;
+}
+.chip[data-tone='success'] { background: rgb(16 185 129 / 0.16); border-color: rgb(16 185 129 / 0.38); color: var(--color-success); }
+.chip[data-tone='warning'] { background: rgb(245 158 11 / 0.16); border-color: rgb(245 158 11 / 0.38); color: var(--color-warning); }
+.chip[data-tone='danger'] { background: rgb(239 68 68 / 0.16); border-color: rgb(239 68 68 / 0.38); color: var(--color-danger); }
+.chip[data-tone='info'] { background: rgb(59 130 246 / 0.16); border-color: rgb(59 130 246 / 0.38); color: var(--color-info); }
+.chip[data-tone='accent'] { background: rgb(99 102 241 / 0.2); border-color: rgb(99 102 241 / 0.42); color: var(--color-info); }
+/* Selected — fill with the tone's own color for a clear pressed state. */
+.chip[data-selected][data-interactive] {
+	background: color-mix(in oklab, currentColor 22%, transparent);
+	border-color: currentColor;
+}
+/*
+ * Selected + interactive — a check before the label, with or without a
+ * remove. The host is 1em. --icon-size is that same length, so the glyph
+ * box is the host.
+ */
+.chip-check {
+	--icon-size: 1em;
+	display: inline-flex;
+	align-items: center;
+	inline-size: 1em;
+	block-size: 1em;
+	flex: 0 0 auto;
+}
+.chip-check ui-icon {
+	inline-size: 1em;
+	block-size: 1em;
+}
+/*
+ * The class is on the wrapper. ::slotted() belongs to the slot, so the
+ * combinator reaches the child. A leading child is a 1.25em disc, such as
+ * an avatar or a picture. The block margin pulls the extra quarter-em back
+ * into the line, so a leading child stays as tall as the text. The start
+ * margin pulls the disc 0.15em into the padding. The margins sit on the
+ * wrapper: the tree a slotted child lives in resets its margins, and that
+ * outranks a ::slotted rule.
+ */
+.chip-leading {
+	display: none;
+	align-items: center;
+	margin-inline-start: -0.15em;
+	margin-block: calc((1em - 1.25em) / 2);
+}
+.chip-leading ::slotted(*) {
+	block-size: 1.25em;
+	inline-size: 1.25em;
+	border-radius: 50%;
+	object-fit: cover;
+}
+/*
+ * A glyph has no disc of its own, so a disc's size filled the pill. It is
+ * drawn at --chip-lead-glyph and centred in the pill's start cap: the start
+ * margin leaves as much room before it as above and below it. --icon-size
+ * belongs on the slotted ui-icon alone; on the wrapper it would reach every
+ * icon inside a slotted child. The em is the chip font: that icon inherits it.
+ */
+.chip[data-leading-glyph] .chip-leading {
+	margin-block: calc((1em - var(--chip-lead-glyph)) / 2);
+	margin-inline-start: calc((var(--chip-height) - var(--chip-lead-glyph)) / 2 - 1px - var(--chip-pad-inline));
+}
+.chip-leading ::slotted(ui-icon) {
+	--icon-size: var(--chip-lead-glyph);
+	block-size: var(--chip-lead-glyph);
+	inline-size: var(--chip-lead-glyph);
+}
+/*
+ * The face reads --avatar-group-size, not the host box. --chip-font is
+ * already a rem length. An em here would resolve against the avatar's
+ * own font.
+ */
+.chip-leading ::slotted(ui-avatar) {
+	--avatar-group-size: calc(var(--chip-font) * 1.25);
+	--avatar-group-font: calc(var(--chip-font) * 0.5);
+}
+/* A shadow sheet's :has() cannot see slotted children, so slotchange sets data-leading and this rule shows the disc. */
+.chip[data-leading] .chip-leading {
+	display: inline-flex;
+}
+/*
+ * The truncate utility cuts the text when the chip is narrower than its
+ * words. A line-height of 1 is shorter than the glyphs, so the block padding
+ * keeps the cut off their tails and the margin takes that room back: the
+ * pill's height does not change.
+ */
+.chip-text {
+	display: inline-block;
+	padding-block: 0.2em;
+	margin-block: -0.2em;
+}
+/* ── Remove ──────────────────────────────────────────────────────────────── */
+/*
+ * The remove is a ui-icon-button in the chip's ink. The disc is the
+ * button's box (--button-hit): the chip font times the size ratio, a rem
+ * length because the button resolves it in its own tree. The block margin
+ * and the start margin take back what the disc adds past a 1em line, so a
+ * removable chip stays as tall as a plain one and the disc begins just
+ * after the text. The glyph is the chip's step, drawn across half its box.
+ * The end margin sets that visible end on the padding edge, as far from
+ * the pill's end as the text is from its start. The ghost face has an
+ * unseen rim; it is cleared so the rim cannot widen the disc. Hover is
+ * opacity only: the inherit wash would paint a near-full-height disc
+ * closer to the top and bottom than to the end.
+ */
+.chip-remove {
+	--chip-remove-size: calc(var(--chip-font) * var(--chip-remove-ratio));
+	--chip-remove-overhang: calc((1em - var(--chip-remove-size)) / 2);
+	--button-hit: var(--chip-remove-size);
+	--ui-button-border-width: 0;
+	flex: none;
+	margin-block: var(--chip-remove-overhang);
+	margin-inline: var(--chip-remove-overhang) calc((var(--chip-remove-size) - var(--chip-remove-glyph) / 2) / -2);
+	opacity: 0.65;
+	transition: opacity var(--duration-instant, 0.1s) var(--ease-out, ease);
+}
+/*
+ * With a leading child, the remove is centred in the end cap the way the
+ * glyph is in the start cap, so the pill's two ends match.
+ */
+.chip[data-leading] .chip-remove {
+	margin-inline-end: calc((var(--chip-height) - var(--chip-remove-size)) / 2 - 1px - var(--chip-pad-inline));
+}
+.chip-remove:hover {
+	opacity: 1;
+}
+.chip-remove::part(button):hover {
+	background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+	.chip,
+	.chip-remove,
+	.chip[data-interactive]:hover,
+	.chip[data-interactive]:active {
+		transform: none;
+		transition: none;
+	}
+}
+/* Paper cannot remove a chip, so the remove stays on the screen and the pill prints plain. */
+@media print {
+	.chip-remove {
+		display: none;
+	}
+}

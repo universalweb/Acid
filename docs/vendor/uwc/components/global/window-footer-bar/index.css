@@ -1,0 +1,79 @@
+/*
+ * The foot of a dialog or window. Fill, frost, hairline, corner and clip live
+ * together on the host, as on ui-window-title-bar: the frost is a
+ * backdrop-filter, and a square blur under a rounded frame samples past the
+ * frame's curve, so the element that blurs owns the corner and the clip.
+ * Placement (in the flow, raised over a body) is the owner's job.
+ *
+ * The drop is --modal-foot-shadow, the head's --modal-bar-shadow at this
+ * edge, so a theme that drops both bars' shadows reaches this one too. The
+ * corner is --window-footer-bar-radius: an owner hands in its frame's inner
+ * corner, and a maximized window zeroes it there, so it eases square.
+ */
+:host {
+	display: block;
+	overflow: hidden;
+	background: var(--window-bar-bg);
+	backdrop-filter: var(--popup-glass-blur);
+	border-block-start: 1px solid var(--window-bar-rule);
+	box-shadow: var(--modal-foot-shadow, 0 -6px 18px -8px rgb(0 0 0 / 0.45));
+	border-end-start-radius: var(--window-footer-bar-radius, var(--radius-lg, 0.75rem));
+	border-end-end-radius: var(--window-footer-bar-radius, var(--radius-lg, 0.75rem));
+	transition: border-radius var(--duration-fast, 0.18s) var(--ease-out, ease);
+}
+/* style clear: no fill, frost or drop of its own. The bar sits on its frame's
+   fill, as a foot that nothing scrolls under does, and keeps its hairline.
+   With no frost there is no square blur to hold inside the corner, so the bar
+   clips nothing: a card's shadow or a focus ring at its edge still shows. */
+:host([data-style='clear']) {
+	overflow: visible;
+	background: none;
+	backdrop-filter: none;
+	box-shadow: none;
+}
+/*
+ * The bar's room. A host's own padding never shows, because the reset in the
+ * tree around it outranks :host, so the inset sits on this box, which holds
+ * the regions and the owner's own content alike.
+ */
+.footer-bar {
+	padding-block: var(--window-footer-bar-padding-block, var(--surface-header-padding-block));
+	padding-inline: var(--window-footer-bar-padding-inline, var(--surface-padding-inline));
+}
+/*
+ * LAYOUT ONLY, mounted with no cap, so the region bar draws no corner of its
+ * own inside the host's. Start and end share the bar evenly, so a center
+ * region sits on the bar's middle line and the end region keeps the bar's end
+ * edge. A region holding controls keeps their width, so on a bar too narrow
+ * for all three side by side the regions wrap onto another line rather than
+ * overlap, and the bar grows with them. The --bar-* tokens inherit, so every
+ * one the region bar reads is pinned here.
+ */
+.footer-bar-regions {
+	--bar-bg: transparent;
+	--bar-border: none;
+	--bar-padding: 0;
+	--bar-height: auto;
+	--bar-gap: var(--space-3);
+	--bar-wrap: wrap;
+	--bar-row-gap: var(--space-3);
+	--bar-start-flex: 1 1 0;
+	--bar-center-flex: 0 1 auto;
+	--bar-end-flex: 1 1 0;
+	--bar-start-justify: flex-start;
+	--bar-center-justify: center;
+	--bar-end-justify: flex-end;
+	--bar-start-min: max-content;
+	--bar-center-min: 0;
+	--bar-end-min: max-content;
+}
+/*
+ * Free content takes a whole line after the regions. Alone it fills the bar,
+ * since empty regions take no room, and beside filled regions the row wraps
+ * it onto its own line under them, the row gap apart. The wrapper is the
+ * line, so content an owner forwards through a slot of its own fills it too.
+ */
+.footer-bar-free {
+	flex: 1 1 100%;
+	min-inline-size: 0;
+}

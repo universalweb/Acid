@@ -1,0 +1,45 @@
+/*
+ * Hypr — panel RULE overrides, adopted into the panel shadow by theme
+ * (core/environment/themeStyles.js). Tokens live in theme-select/themes/hypr.css.
+ * Unlayered so it wins over base panel.css.
+ *
+ * THE IDENTITY — "panels focus like Hyprland windows":
+ * at rest a panel wears only the surface's dim hairline (col.inactive_border);
+ * on hover / focus-within an aqua→spring conic gradient RING fades in and
+ * slowly rotates around it (col.active_border + `animations { borders }`).
+ * The ring is the core flowing border (core/styles/modules/effects.css): a
+ * panel's flowBorder is auto, and theme-select/themes/hypr.css sets
+ * --flow-border-auto and the two colours. An open panel draws none.
+ * The header is flat glass with a waybar-style workspace pill for the id and
+ * a square two-tone "active workspace" marker for the dot.
+ */
+/* Header: flat glass, one faint hairline — the ring is the hero, the header
+   stays quiet. The hairline is the --panel-header-border-bottom token
+   (theme-select/themes/hypr.css), so open and collapsed can restyle it. */
+.panel-header {
+	position: relative;
+}
+/* Workspace pill — the panel id as a waybar workspace tag. */
+.panel-header .panel-header-subheading {
+	display: inline-block;
+	padding: 0.1em 0.55em;
+	border: 1px solid rgb(51 204 255 / 0.28);
+	border-radius: 999px;
+	background: rgb(51 204 255 / 0.06);
+	color: #7ae7ff;
+	opacity: 1;
+	letter-spacing: 0.14em;
+}
+/* Active-workspace marker — square, two-tone, no glow circle.
+   A status tone wins over the gradient. The square stays. */
+.panel-header .panel-header-dot {
+	display: block;
+	width: 0.3125rem;
+	height: 0.3125rem;
+	border-radius: 1px;
+	background: linear-gradient(135deg, #3cf 0%, #0f9 100%);
+	box-shadow: none;
+}
+.panel-header .panel-header-dot[data-tone] {
+	background: var(--tone-fill);
+}

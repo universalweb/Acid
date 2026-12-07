@@ -1,0 +1,107 @@
+:host {
+	display: block;
+	inline-size: 100%;
+}
+/*
+ * Addons after the clear, such as a menu that narrows what the search
+ * covers: each takes the field's height and a rule on its start side, as in
+ * an input group.
+ */
+.search-input-field {
+	--menu-trigger-hit: var(--control-size-md, 2.25rem);
+	/* The field is a tint. A parent that clears the popup blur for its own icon trigger must not blank this shell. */
+	--popup-glass-blur: blur(var(--popup-glass-blur-radius, 6px));
+}
+:host([data-size='sm']) .search-input-field,
+.search-input-field[data-size='sm'] {
+	--menu-trigger-hit: var(--control-size-sm, 2rem);
+}
+::slotted(ui-input-addon) {
+	align-self: stretch;
+	border-inline-start: 1px solid color-mix(in oklch, var(--text-muted) 16%, transparent);
+}
+/* The clear turns and shrinks away while the text sweeps out (core forms/clearMotion.js). */
+.search-input-clear[data-clearing] {
+	animation: uwc-clear-press var(--duration-base, 0.3s) var(--ease-in, ease-in) forwards;
+}
+/* The icon face is one icon in a row of them. */
+:host([data-face='icon']) {
+	display: inline-flex;
+	inline-size: auto;
+	flex: none;
+}
+/* In the popover the field takes a working width, never the icon's. */
+.search-input-pop .search-input-search {
+	inline-size: min(18rem, 80vw);
+}
+/* The growing face is one icon in a row of them until it opens. */
+:host([data-face='expand']) {
+	display: inline-flex;
+	inline-size: auto;
+	flex: none;
+}
+/*
+ * The icon and the field share one cell. The field grows from nothing on the
+ * core inline collapse, out from under the icon, and the icon fades as it
+ * goes, so the row beside it slides along with the field's edge.
+ */
+.search-input-expand {
+	display: inline-grid;
+	align-items: center;
+}
+.search-input-expand > * {
+	grid-area: 1 / 1;
+	justify-self: start;
+}
+.search-input-opener {
+	transition: opacity var(--duration-fast) var(--ease-out);
+}
+.search-input-expand[data-open] > .search-input-opener {
+	opacity: 0;
+	pointer-events: none;
+}
+.search-input-grow .search-input-search {
+	inline-size: var(--search-input-expand-size, 14rem);
+}
+/* The field's glyph sits where the small icon's stood: the inset is half the control less the glyph, inside the frame's rim. */
+.search-input-expand[data-size='sm'] .search-input-field {
+	--input-pad-inline: calc((var(--control-size-sm, 2rem) - 1rem) / 2 - 1px);
+}
+@media (prefers-reduced-motion: reduce) {
+	.search-input-opener {
+		transition: none;
+	}
+}
+/*
+ * A set query puts an accent dot in the icon's empty top corner. It scales
+ * in from its centre and out again, so nothing beside it moves.
+ */
+.search-input-pop {
+	position: relative;
+}
+.search-input-pop::after {
+	content: '';
+	position: absolute;
+	inset-block-start: 0.125rem;
+	inset-inline-end: 0.125rem;
+	inline-size: 0.375rem;
+	block-size: 0.375rem;
+	border-radius: 50%;
+	background: var(--cyan, var(--teal));
+	pointer-events: none;
+	opacity: 0;
+	scale: 0;
+	transition:
+		opacity var(--duration-fast) var(--ease-out),
+		scale var(--duration-fast) var(--ease-spring-subtle, var(--ease-out));
+}
+.search-input-pop[data-active]::after {
+	opacity: 1;
+	scale: 1;
+}
+.search-input-clear {
+	flex: none;
+}
+.search-input-clear[hidden] {
+	display: none;
+}

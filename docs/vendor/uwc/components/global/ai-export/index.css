@@ -1,0 +1,11 @@
+:host {
+	display: inline-flex;
+}
+/*
+ * ui-copy-button has no disabled state, so an empty or disabled copy is
+ * made inert. This mirrors the framework button's :disabled opacity
+ * (elements-buttons.css).
+ */
+ui-copy-button.ai-export[inert] {
+	opacity: 0.5;
+}

@@ -1,0 +1,75 @@
+:host {
+	display: block;
+	inline-size: 100%;
+	min-inline-size: calc(var(--schedule-board-rail, 9rem) + var(--schedule-board-canvas-min, 0px));
+	--event-track-height: 2.35rem;
+	--event-track-gap: 0.3rem;
+	--resource-fill: var(--tone-fill, var(--cyan));
+}
+.schedule-lane {
+	display: grid;
+	grid-template-columns: var(--schedule-board-rail, 9rem) minmax(var(--schedule-board-canvas-min, 0), 1fr);
+	align-items: stretch;
+	inline-size: 100%;
+	min-inline-size: 0;
+	border-block-end: 1px solid color-mix(in oklch, var(--text-muted) 18%, transparent);
+	--resource-fill: var(--tone-fill);
+}
+/* Sticks to the start while the board scrolls sideways; opaque so blocks pass under it. */
+.schedule-lane-rail {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: 2;
+	padding-inline: 0.7rem;
+	font-size: var(--text-sm, 0.875rem);
+	font-weight: var(--weight-semibold, 600);
+	color: var(--text-main);
+	background: color-mix(in oklch, var(--resource-fill) 10%, var(--background-panel));
+	border-inline-end: 1px solid color-mix(in oklch, var(--text-muted) 16%, transparent);
+	min-inline-size: 0;
+}
+.schedule-lane-name {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.schedule-lane-canvas {
+	position: relative;
+	min-inline-size: 0;
+	min-block-size: calc(var(--lane-tracks, 1) * (var(--event-track-height) + var(--event-track-gap)) + 0.35rem);
+	padding-block: 0.2rem;
+	/* The board's clock grid, so the lane lines meet the header ticks. */
+	background-image: var(--schedule-board-grid, none);
+}
+/* Landing preview: placed on the same time axis as the blocks, across every track, under the sticky rail. */
+.schedule-lane-ghost {
+	position: absolute;
+	z-index: 1;
+	inset-block: 0.2rem;
+	inset-inline-start: calc((var(--ghost-start, 0) - var(--schedule-board-start, 0)) / var(--schedule-board-span, 1440) * 100%);
+	inline-size: calc(max(var(--ghost-end, 0) - var(--ghost-start, 0), var(--schedule-board-min-span, 15)) / var(--schedule-board-span, 1440) * 100%);
+	box-sizing: border-box;
+	border: 1px dashed color-mix(in oklch, var(--resource-fill) 70%, transparent);
+	border-radius: var(--radius-sm, 0.35rem);
+	background: color-mix(in oklch, var(--resource-fill) 10%, transparent);
+	pointer-events: none;
+}
+.schedule-lane-ghost[data-refused] {
+	border-color: var(--color-danger, var(--text-main));
+	background: color-mix(in oklch, var(--color-danger, var(--text-main)) 14%, transparent);
+}
+.schedule-lane-canvas ui-scheduler-event {
+	position: absolute;
+	inset-inline-start: calc((var(--event-start, 0) - var(--schedule-board-start, 0)) / var(--schedule-board-span, 1440) * 100%);
+	/* The board stacks blocks by this same extent, so two blocks never paint over each other on one track. */
+	inline-size: calc(max(var(--event-end, 0) - var(--event-start, 0), var(--schedule-board-min-span, 15)) / var(--schedule-board-span, 1440) * 100%);
+	inset-block-start: calc(var(--event-track, 0) * (var(--event-track-height) + var(--event-track-gap)) + 0.2rem);
+	block-size: var(--event-track-height);
+	min-inline-size: 0;
+	padding-inline: 0.12rem;
+	box-sizing: border-box;
+	/* The lane sets this width, so the event can fit its text to it (scheduler-event's @container rules). */
+	container-type: inline-size;
+}

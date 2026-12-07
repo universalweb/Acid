@@ -1,0 +1,38 @@
+/*
+ * ui-pulldown is ui-drawer's full-screen top sheet, and the dialog's sheet
+ * draws it. These rules keep the pulldown's look and contract on it: the
+ * --pulldown-* variables feed the handle and the card's drop, the card fills
+ * the view, and the frost lets a press through to the clear scrim behind it,
+ * which closes the sheet or starts its drag. Only the handle and the slotted
+ * content take presses.
+ */
+:host {
+	user-select: var(--control-user-select, none);
+	-webkit-user-select: var(--control-user-select, none);
+}
+dialog.modal-layer {
+	--drawer-handle-size: var(--pulldown-handle-size, 1.75rem);
+	--drawer-handle-width: var(--pulldown-handle-width, 2.5rem);
+	--drawer-handle-thickness: var(--pulldown-handle-thickness, 0.25rem);
+	--drawer-handle-color: var(--pulldown-handle-color, color-mix(in oklab, var(--text-main) 32%, transparent));
+}
+/* The sheet is the whole view. Its drop is the pulldown's own offset in the edge card's colour: deep on a dark ground, soft and cool on paper. */
+:host([data-placement='edge']) dialog[data-variant] .modal {
+	box-shadow: var(--pulldown-shadow, 0 12px 32px var(--dialog-drop-color));
+	pointer-events: none;
+}
+/* Opens and closes run on the snap clock, the one a bar pinned to the sheet's edge snaps on. A drag holds them off. */
+:host([data-placement='edge']) dialog[data-variant] .modal:not(.is-dragging) {
+	transition:
+		transform var(--duration-snap) var(--ease-spring),
+		opacity var(--duration-base) var(--ease-out);
+}
+/* The handle and the slotted roots take presses while the sheet is down. Empty frost falls through to the scrim. */
+:host([data-open]) .modal-handle,
+:host([data-open]) ::slotted(*) {
+	pointer-events: auto;
+}
+/* The content pads itself, as it did on the sheet before. */
+.modal-body {
+	--drawer-body-padding: 0;
+}
