@@ -2023,40 +2023,6 @@
     "path": "arrays/sortNumberDescending.js"
   },
   {
-    "name": "sortNumberDescening",
-    "category": "array",
-    "description": "Sorts an array of numbers in descending order. Largest to smallest.",
-    "tags": [
-      {
-        "tag": "function",
-        "description": "sortNumberDescening"
-      },
-      {
-        "tag": "category",
-        "description": "array"
-      },
-      {
-        "tag": "param",
-        "type": "Array",
-        "name": "numberList",
-        "description": "Array of numbers."
-      },
-      {
-        "tag": "returns",
-        "type": "Array",
-        "description": "- The array this method was called on."
-      },
-      {
-        "tag": "example",
-        "description": "import { sortNumberDescening, assert } from '@universalweb/acid';\nassert(sortNumberDescening([10, 0, 2, 1]), [10, 2, 1, 0]);"
-      }
-    ],
-    "examples": [
-      "import { sortNumberDescening, assert } from '@universalweb/acid';\nassert(sortNumberDescening([10, 0, 2, 1]), [10, 2, 1, 0]);"
-    ],
-    "path": "arrays/sortNumberDescening.js"
-  },
-  {
     "name": "take",
     "category": "array",
     "description": "Returns a shallow copy of the array up to an amount.",
