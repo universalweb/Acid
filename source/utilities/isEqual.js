@@ -5,6 +5,7 @@ import { isDate } from '../types/isDate.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 import { isRegex } from '../types/isRegex.js';
 import { isTypedArray } from '../types/isTypedArray.js';
+import { noValue } from '../types/noValue.js';
 import { propertyMatch } from './propertyMatch.js';
 /**
  * Performs a deep comparison between two values.
@@ -32,7 +33,7 @@ export function isEqual(source, target) {
 	if (source === target) {
 		return true;
 	}
-	if (source === null || target === null || source === undefined || target === undefined) {
+	if (noValue(source) || noValue(target)) {
 		return false;
 	}
 	if (typeof source !== typeof target) {

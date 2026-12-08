@@ -2,7 +2,7 @@ import { eachArray } from '../arrays/each.js';
 import { eachObject } from '../objects/each.js';
 import { keys } from '../objects/keys.js';
 import { hasValue } from '../types/hasValue.js';
-import { isBoolean } from '../types/isBoolean.js';
+import { isTrue } from '../types/isTrue.js';
 /**
  * Checks to see of the browser agent has a string.
  *
@@ -23,7 +23,7 @@ export function isAgent(source) {
 const userAgent = globalThis.navigator?.userAgentData;
 if (userAgent) {
 	eachObject(userAgent, (value, key) => {
-		if (isBoolean(value) && value) {
+		if (isTrue(value)) {
 			isAgent[key] = value;
 		}
 	});
@@ -32,7 +32,7 @@ if (userAgent) {
 	});
 } else if (globalThis.navigator?.userAgent) {
 	let userAgentNormalized = globalThis.navigator.userAgent.toLowerCase();
-	userAgentNormalized = userAgentNormalized.replace(/_/g, '.');
+	userAgentNormalized = userAgentNormalized.replaceAll('_', '.');
 	userAgentNormalized = userAgentNormalized.replace(/[#_,;()]/g, '');
 	const userAgentSplit = userAgentNormalized.split(/ |\//);
 	eachArray(userAgentSplit, (item) => {

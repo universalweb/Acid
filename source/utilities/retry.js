@@ -1,3 +1,4 @@
+import { isFunction } from '../types/isFunction.js';
 import { delay } from './delay.js';
 /**
  * Invokes an async function, retrying on rejection up to `attempts` times with optional backoff delay.
@@ -60,7 +61,7 @@ export async function retry(method, {
  * assert(await withTimeout(delay(10, 'fast'), 100), 'fast');
  */
 export function withTimeout(target, ms, message = 'Timed out') {
-	const targetPromise = typeof target === 'function' ? target() : target;
+	const targetPromise = isFunction(target) ? target() : target;
 	return new Promise((resolve, reject) => {
 		const id = setTimeout(() => {
 			return reject(new Error(message));

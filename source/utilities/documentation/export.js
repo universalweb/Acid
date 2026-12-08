@@ -1,5 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isArray } from '../../types/isArray.js';
+import { noValue } from '../../types/noValue.js';
 const RAW_MARKER = Symbol.for('acid.docs.rawCode');
 const VALID_IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 // Shared by matchAll and replace only, so its lastIndex never carries over.
@@ -66,7 +68,7 @@ function indentOf(level, width) {
 	return ' '.repeat(level * width);
 }
 function serialize(value, level, width) {
-	if (value === null || value === undefined) {
+	if (noValue(value)) {
 		return 'null';
 	}
 	if (typeof value === 'boolean' || typeof value === 'number') {
@@ -81,7 +83,7 @@ function serialize(value, level, width) {
 	if (typeof value === 'object' && value[RAW_MARKER]) {
 		return value[RAW_MARKER];
 	}
-	if (Array.isArray(value)) {
+	if (isArray(value)) {
 		if (!value.length) {
 			return '[]';
 		}
@@ -169,14 +171,14 @@ function decorateRunners(tree, level = 0) {
 	if (level > 64 || !tree || typeof tree !== 'object') {
 		return tree;
 	}
-	if (Array.isArray(tree)) {
+	if (isArray(tree)) {
 		const treeLength = tree.length;
 		for (let arrayIndex = 0; arrayIndex < treeLength; arrayIndex++) {
 			decorateRunners(tree[arrayIndex], level + 1);
 		}
 		return tree;
 	}
-	if (Array.isArray(tree.examples) && Array.isArray(tree.tags)) {
+	if (isArray(tree.examples) && isArray(tree.tags)) {
 		const examplesLength = tree.examples.length;
 		const runners = new Array(examplesLength);
 		for (let exampleIndex = 0; exampleIndex < examplesLength; exampleIndex++) {

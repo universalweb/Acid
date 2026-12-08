@@ -1,3 +1,4 @@
+import { isFunction } from './isFunction.js';
 /**
  * Checks if an object is the child of another. Typically used for classes.
  *
@@ -18,7 +19,7 @@
  * assert(isParent(ParentClass, child1), false);
  */
 export function isParent(sourceParent, targetChild) {
-	if (!sourceParent || !targetChild || !targetChild.call) {
+	if (!sourceParent || !isFunction(targetChild)) {
 		return false;
 	}
 	return sourceParent instanceof targetChild;

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { walkDir } from '../../filesystem/walk.js';
+import { isArray } from '../../types/isArray.js';
 import { parseJSDoc } from './jsdoc.js';
 import { defaultSkip, hasExtension } from './sourceFiles.js';
 import { findTag } from './tags.js';
@@ -96,7 +97,7 @@ export async function readDocs(rootDir, options = {}) {
 }
 function ensureContainer(container, key) {
 	const existing = container[key];
-	if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+	if (existing && typeof existing === 'object' && !isArray(existing)) {
 		return existing;
 	}
 	const created = {};

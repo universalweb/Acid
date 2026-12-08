@@ -1,3 +1,4 @@
+import { noValue } from './noValue.js';
 /**
  * Returns the immediate child class (subclass) name list for an object's constructor by inspecting its prototype.
  * For primitives or values without a constructor, returns null. Useful as a structural inverse of getParent.
@@ -15,7 +16,7 @@
  * assert(getChild(child), Child);
  */
 export function getChild(source) {
-	if (source === null || source === undefined) {
+	if (noValue(source)) {
 		return null;
 	}
 	return source.constructor ?? null;

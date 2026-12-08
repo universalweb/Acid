@@ -1,4 +1,5 @@
 import { eachObject } from '../objects/each.js';
+import { isUndefined } from '../types/isUndefined.js';
 import { stringify } from '../utilities/json.js';
 const namedModules = new Map();
 const namedSources = new Map();
@@ -83,14 +84,14 @@ export function resolveNamedImport(importName) {
  * assert(resolveNamedImport('uuid'), 'https://esm.sh/uuid');
  */
 export function importMap(mapSpec, options = {}) {
-	if (!mapSpec || !mapSpec.imports) {
+	if (!mapSpec?.imports) {
 		return null;
 	}
 	eachObject(mapSpec.imports, (url, importName) => {
 		namedSources.set(importName, url);
 	});
 	const { append = false } = options;
-	if (!append || typeof globalThis.document === 'undefined') {
+	if (!append || isUndefined(globalThis.document)) {
 		return null;
 	}
 	const scriptElement = document.createElement('script');

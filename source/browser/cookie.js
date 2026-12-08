@@ -1,3 +1,4 @@
+import { isUndefined } from '../types/isUndefined.js';
 /**
  * Returns the value of a document cookie by name, or undefined.
  *
@@ -53,7 +54,7 @@ export function setCookie(cookieName, cookieValue, options = {}) {
 		sameSite,
 		secure,
 	} = options;
-	if (maxAge !== undefined) {
+	if (!isUndefined(maxAge)) {
 		cookieString += `; Max-Age=${maxAge}`;
 	}
 	if (expires) {

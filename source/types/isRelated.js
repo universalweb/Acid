@@ -1,3 +1,4 @@
+import { isFunction } from './isFunction.js';
 import { noValue } from './noValue.js';
 /**
  * Checks if objects are related to each other using instanceof. There is no required order for arguments given it will check all available ways.
@@ -24,10 +25,10 @@ export function isRelated(targetOne, targetTwo) {
 	if (noValue(targetOne) || noValue(targetTwo)) {
 		return false;
 	}
-	if (targetOne.call) {
+	if (isFunction(targetOne)) {
 		return targetTwo instanceof targetOne;
 	}
-	if (targetTwo.call) {
+	if (isFunction(targetTwo)) {
 		return targetOne instanceof targetTwo;
 	}
 	return targetTwo.constructor === targetOne.constructor;

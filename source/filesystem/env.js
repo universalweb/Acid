@@ -14,5 +14,5 @@
  */
 export function env(variableName, fallback) {
 	const variableValue = globalThis.process?.env?.[variableName];
-	return variableValue === undefined ? fallback : variableValue;
+	return variableValue ?? fallback;
 }

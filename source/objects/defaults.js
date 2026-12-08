@@ -1,3 +1,4 @@
+import { isUndefined } from '../types/isUndefined.js';
 /**
  * Returns a new object that fills missing keys on `target` from later source objects.
  * Existing keys on `target` (other than undefined) are preserved.
@@ -24,7 +25,7 @@ export function defaults(target, ...sources) {
 		const keysLength = keys.length;
 		for (let index = 0; index < keysLength; index++) {
 			const key = keys[index];
-			if (result[key] === undefined) {
+			if (isUndefined(result[key])) {
 				result[key] = source[key];
 			}
 		}

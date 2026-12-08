@@ -1,3 +1,4 @@
+import { noValue } from './noValue.js';
 /**
  * Returns the parent prototype of the given object's prototype chain.
  *
@@ -13,7 +14,7 @@
  * assert(getParent(Child.prototype), Parent.prototype);
  */
 export function getParent(source) {
-	if (source === null || source === undefined) {
+	if (noValue(source)) {
 		return null;
 	}
 	return Object.getPrototypeOf(source);

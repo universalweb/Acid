@@ -1,3 +1,5 @@
+import { isArray } from '../types/isArray.js';
+import { noValue } from '../types/noValue.js';
 /**
  * Parses a query string (with or without a leading '?') into a flat object.
  * Repeated keys become arrays. Values are URI-decoded.
@@ -23,7 +25,7 @@ export function parseQuery(source) {
 	] of params) {
 		if (key in result) {
 			const existing = result[key];
-			result[key] = Array.isArray(existing) ? [...existing, value] : [existing, value];
+			result[key] = isArray(existing) ? [...existing, value] : [existing, value];
 		} else {
 			result[key] = value;
 		}
@@ -52,10 +54,10 @@ export function stringifyQuery(source) {
 	for (let index = 0; index < keysLength; index++) {
 		const key = keys[index];
 		const value = source[key];
-		if (value === null || value === undefined) {
+		if (noValue(value)) {
 			continue;
 		}
-		if (Array.isArray(value)) {
+		if (isArray(value)) {
 			const valueLength = value.length;
 			for (let valueIndex = 0; valueIndex < valueLength; valueIndex++) {
 				params.append(key, value[valueIndex]);

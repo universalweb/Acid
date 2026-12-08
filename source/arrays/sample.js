@@ -1,4 +1,5 @@
 import { randomInt } from '../math/randomInt.js';
+import { isUndefined } from '../types/isUndefined.js';
 import { shuffle } from './shuffle.js';
 /**
  * Produce a random sample from `source`. Without `amount` returns a single random element. With `amount` returns an array of `amount` unique elements (clamped to source length).
@@ -37,7 +38,7 @@ export function sample(source, amount) {
 		return;
 	}
 	const arrayLength = source.length;
-	if (amount === undefined) {
+	if (isUndefined(amount)) {
 		return source[randomInt(arrayLength, 0)];
 	}
 	if (amount >= arrayLength) {

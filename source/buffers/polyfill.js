@@ -1,3 +1,5 @@
+import { isArray } from '../types/isArray.js';
+import { isUndefined } from '../types/isUndefined.js';
 const textEncoder = new TextEncoder();
 function decoderFor(encoding) {
 	return new TextDecoder(encoding);
@@ -132,14 +134,14 @@ export class BUFFER extends Uint8Array {
 		}
 		if (value instanceof ArrayBuffer) {
 			const offset = encodingOrOffset ?? 0;
-			const view = viewLength === undefined ? new Uint8Array(value, offset) : new Uint8Array(value, offset, viewLength);
+			const view = isUndefined(viewLength) ? new Uint8Array(value, offset) : new Uint8Array(value, offset, viewLength);
 			return new BUFFER(view.buffer, view.byteOffset, view.byteLength);
 		}
 		if (ArrayBuffer.isView(value)) {
 			const view = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
 			return new BUFFER(view.buffer, view.byteOffset, view.byteLength);
 		}
-		if (Array.isArray(value) || (value && typeof value.length === 'number')) {
+		if (isArray(value) || (value && typeof value.length === 'number')) {
 			return new BUFFER(Uint8Array.from(value).buffer);
 		}
 		throw new TypeError('Unsupported BUFFER.from input');
@@ -182,7 +184,7 @@ export class BUFFER extends Uint8Array {
 	static concat(buffers, totalLength) {
 		const buffersLength = buffers.length;
 		let runningTotal = totalLength;
-		if (runningTotal === undefined) {
+		if (isUndefined(runningTotal)) {
 			runningTotal = 0;
 			for (let bufferIndex = 0; bufferIndex < buffersLength; bufferIndex++) {
 				runningTotal += buffers[bufferIndex].length;

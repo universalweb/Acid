@@ -1,3 +1,4 @@
+import { isFunction } from '../types/isFunction.js';
 function compare(a, b) {
 	if (a < b) {
 		return -1;
@@ -23,7 +24,7 @@ function compare(a, b) {
  * assert(sortBy([{n: 3}, {n: 1}, {n: 2}], 'n'), [{n: 1}, {n: 2}, {n: 3}]);
  */
 export function sortBy(collection, iteratee) {
-	const isFn = typeof iteratee === 'function';
+	const isFn = isFunction(iteratee);
 	return [...collection].sort((a, b) => {
 		return compare(isFn ? iteratee(a) : a[iteratee], isFn ? iteratee(b) : b[iteratee]);
 	});

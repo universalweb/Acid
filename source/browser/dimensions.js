@@ -1,4 +1,5 @@
 import { assign } from '../objects/assign.js';
+import { isUndefined } from '../types/isUndefined.js';
 import { eventAdd } from './event.js';
 import { info } from './info.js';
 import { isDocumentReady } from './ready.js';
@@ -25,7 +26,7 @@ export function saveDimensions() {
 export function updateDimensions() {
 	saveDimensions();
 }
-if (typeof globalThis.window !== 'undefined') {
+if (!isUndefined(globalThis.window)) {
 	isDocumentReady(updateDimensions);
 	eventAdd(globalThis, 'load', updateDimensions, true);
 	eventAdd(globalThis, 'resize', updateDimensions, true);

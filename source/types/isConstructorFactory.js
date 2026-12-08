@@ -5,6 +5,6 @@ export function isConstructorFactory(source) {
 		};
 	}
 	return (target) => {
-		return target?.constructor === source || false;
+		return target?.constructor === source;
 	};
 }
