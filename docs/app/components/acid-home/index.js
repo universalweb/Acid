@@ -73,7 +73,7 @@ export class UIAcidHome extends WebComponent {
 				id: 'github',
 				label: 'GitHub',
 				language: 'sh',
-				code: 'echo "@universalweb:registry=https://npm.pkg.github.com" >> .npmrc\npnpm add @universalweb/acid',
+				code: 'pnpm i github:@universalweb/utilitylib',
 			},
 		],
 		usageSources: [
