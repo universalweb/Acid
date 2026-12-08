@@ -1,7 +1,7 @@
 import { lowerCase } from './lowerCase.js';
 const spacePattern = /[ ]+/g;
 /**
- * Converts a string into single space sepperated words in snake case.
+ * Converts a string into single space separated words in snake case.
  *
  * @function snakeCase
  * @category string

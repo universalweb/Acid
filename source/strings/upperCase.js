@@ -1,6 +1,6 @@
 import { spaceWords } from '../internal/spaceWords.js';
 /**
- * Converts a string into single space sepperated words in uppercase.
+ * Converts a string into single space separated words in uppercase.
  *
  * @function upperCase
  * @category string

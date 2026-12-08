@@ -1,12 +1,12 @@
 import { spaceWords } from '../internal/spaceWords.js';
 /**
- * Converts a string into single space sepperated words in lowerCase.
+ * Converts a string into single space separated words in lowerCase.
  *
  * @function lowerCase
  * @category string
  * @type {Function}
- * @param {String} source - String to be converted into upper case.
- * @returns {String} - Converted string in upper case.
+ * @param {String} source - String to be converted into lower case.
+ * @returns {String} - Converted string in lower case.
  *
  * @example
  * import { lowerCase, assert } from '@universalweb/acid';
