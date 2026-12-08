@@ -1,4 +1,4 @@
-import { eachAsyncObject } from './eachAsync.js';
+import { keys } from './keys.js';
 /**
  * Iterates through the calling object and creates an object with all elements that pass the test implemented by the iteratee.
  *
@@ -13,12 +13,27 @@ import { eachAsyncObject } from './eachAsync.js';
  * @example
  * import { filterAsyncObject, assert } from '@universalweb/acid';
  * assert(await filterAsyncObject({a: false, b: true, c: true}, async (item) => item), {b: true, c: true});
+ *
+ * @example
+ * import { filterAsyncObject, assert } from '@universalweb/acid';
+ * async function matchesCall(item, key, results, source, propertyCount, objectKeys) {
+ * 	return source[key] === item && propertyCount === 1 && objectKeys[0] === key;
+ * }
+ * assert(await filterAsyncObject({ a: 1 }, matchesCall), { a: 1 });
+ * assert(await filterAsyncObject(null, matchesCall), {});
  */
 export async function filterAsyncObject(source, iteratee, results = {}) {
-	await eachAsyncObject(source, async (item, key, original, propertyCount, objectKeys) => {
-		if (await iteratee(item, key, results, original, propertyCount, objectKeys) === true) {
+	if (!source) {
+		return results;
+	}
+	const objectKeys = keys(source);
+	const propertyCount = objectKeys.length;
+	for (let index = 0; index < propertyCount; index++) {
+		const key = objectKeys[index];
+		const item = source[key];
+		if (await iteratee(item, key, results, source, propertyCount, objectKeys) === true) {
 			results[key] = item;
 		}
-	});
+	}
 	return results;
 }

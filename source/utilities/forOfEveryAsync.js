@@ -1,7 +1,5 @@
-import { cloneType } from '../types/cloneType.js';
-import { hasValue } from '../types/hasValue.js';
+import { isAnyGenerator } from '../internal/isAnyGenerator.js';
 import { isArray } from '../types/isArray.js';
-import { isGenerator } from '../types/isGenerator.js';
 import { isSet } from '../types/isSet.js';
 import { returnValue } from './returnValue.js';
 /**
@@ -26,9 +24,20 @@ import { returnValue } from './returnValue.js';
  * 	yield 2;
  * }
  * assert(await forOfEveryAsync(numbers, async (item) => item > 0), true);
+ *
+ * @example
+ * import { forOfEveryAsync, assert } from '@universalweb/acid';
+ * async function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * async function isPositiveItem(item) {
+ * 	return item > 0;
+ * }
+ * assert(await forOfEveryAsync(numbers, isPositiveItem), true);
  */
 export async function forOfEveryAsync(source, iteratee = returnValue, generatorArgs = []) {
-	if (isGenerator(source)) {
+	if (isAnyGenerator(source)) {
 		for await (const item of source(...generatorArgs)) {
 			const result = await iteratee(item, source);
 			if (result === false) {

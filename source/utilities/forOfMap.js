@@ -1,3 +1,4 @@
+import { appendValue, assignEntry } from '../internal/writeResult.js';
 import { cloneType } from '../types/cloneType.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
@@ -24,11 +25,7 @@ export function forOfMap(source, iteratee = returnValue, resultsObject) {
 		const isSetResults = isSet(results);
 		for (const value of source) {
 			const result = iteratee(value, results, source);
-			if (isSetResults) {
-				results.add(result);
-			} else {
-				results.push(result);
-			}
+			appendValue(results, result, isSetResults);
 		}
 		return results;
 	}
@@ -38,11 +35,7 @@ export function forOfMap(source, iteratee = returnValue, resultsObject) {
 		value,
 	] of source) {
 		const result = iteratee(value, key, results, source);
-		if (hasSetMethod) {
-			results.set(key, result);
-		} else {
-			results[key] = result;
-		}
+		assignEntry(results, key, result, hasSetMethod);
 	}
 	return results;
 }

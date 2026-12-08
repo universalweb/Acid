@@ -1,4 +1,4 @@
-import { eachObject } from './each.js';
+import { keys } from './keys.js';
 /**
  * Iterates through the calling object and creates an object with all elements that pass the test implemented by the iteratee.
  *
@@ -13,12 +13,27 @@ import { eachObject } from './each.js';
  * @example
  * import { filterObject, assert } from '@universalweb/acid';
  * assert(filterObject({a: false, b: true, c: true}, (item) => item), {b: true, c: true});
+ *
+ * @example
+ * import { filterObject, assert } from '@universalweb/acid';
+ * function matchesCall(item, key, results, source, propertyCount, objectKeys) {
+ * 	return source[key] === item && propertyCount === 1 && objectKeys[0] === key;
+ * }
+ * assert(filterObject({ a: 1 }, matchesCall), { a: 1 });
+ * assert(filterObject(null, matchesCall), {});
  */
 export function filterObject(source, iteratee, results = {}) {
-	eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-		if (iteratee(item, key, results, original, propertyCount, objectKeys) === true) {
+	if (!source) {
+		return results;
+	}
+	const objectKeys = keys(source);
+	const propertyCount = objectKeys.length;
+	for (let index = 0; index < propertyCount; index++) {
+		const key = objectKeys[index];
+		const item = source[key];
+		if (iteratee(item, key, results, source, propertyCount, objectKeys) === true) {
 			results[key] = item;
 		}
-	});
+	}
 	return results;
 }

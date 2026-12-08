@@ -1,8 +1,6 @@
 import { hasValue } from '../types/hasValue.js';
 import { returnValue } from '../utilities/returnValue.js';
-import { compactMapAsyncObject } from './compactMapAsync.js';
-import { eachObject } from './each.js';
-import { mapAsyncObject } from './mapAsync.js';
+import { keys } from './keys.js';
 /**
  * Iterates through the calling object and creates an object with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling object.
  *
@@ -19,13 +17,27 @@ import { mapAsyncObject } from './mapAsync.js';
  * assert(compactMapObject({a: 1, b: undefined, c: 3}, (item) => {
  *   return item;
  * }), {a: 1, c: 3});
+ *
+ * @example
+ * import { compactMapObject, assert } from '@universalweb/acid';
+ * function describeCall(item, key, results, source, propertyCount, objectKeys) {
+ * 	return [item, key, source[key], propertyCount, objectKeys.join()].join();
+ * }
+ * assert(compactMapObject({ a: 1 }, describeCall), { a: '1,a,1,1,a' });
+ * assert(compactMapObject(null, describeCall), {});
  */
 export function compactMapObject(source, iteratee = returnValue, results = {}) {
-	eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-		const result = iteratee(item, key, results, original, propertyCount, objectKeys);
+	if (!source) {
+		return results;
+	}
+	const objectKeys = keys(source);
+	const propertyCount = objectKeys.length;
+	for (let index = 0; index < propertyCount; index++) {
+		const key = objectKeys[index];
+		const result = iteratee(source[key], key, results, source, propertyCount, objectKeys);
 		if (hasValue(result)) {
 			results[key] = result;
 		}
-	});
+	}
 	return results;
 }

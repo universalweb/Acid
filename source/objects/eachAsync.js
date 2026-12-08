@@ -1,4 +1,3 @@
-import { eachAsyncArray } from '../arrays/eachAsync.js';
 import { hasValue } from '../types/hasValue.js';
 import { keys } from './keys.js';
 /**
@@ -20,20 +19,33 @@ import { keys } from './keys.js';
  *   collected[key] = item;
  * });
  * assert(collected, {a: 1, b: 2, c: 3});
+ *
+ * @example
+ * import { eachAsyncObject, assert } from '@universalweb/acid';
+ * const calls = [];
+ * async function recordCall(item, key, source, propertyCount, objectKeys, additionalArg) {
+ * 	calls.push([item, key, source[key], propertyCount, objectKeys.join(), additionalArg].join());
+ * }
+ * await eachAsyncObject({ a: 1 }, recordCall, undefined, 'extra');
+ * assert(calls, ['1,a,1,1,a,extra']);
+ * assert(await eachAsyncObject(null, recordCall), undefined);
  */
 export async function eachAsyncObject(source, iteratee, thisCall, additionalArg) {
 	if (!source) {
 		return;
 	}
 	const objectKeys = keys(source);
+	const propertyCount = objectKeys.length;
 	if (hasValue(thisCall)) {
-		await eachAsyncArray(objectKeys, (key, index, array, propertyCount) => {
-			return iteratee.call(thisCall, source[key], key, source, propertyCount, objectKeys, additionalArg);
-		});
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			await iteratee.call(thisCall, source[key], key, source, propertyCount, objectKeys, additionalArg);
+		}
 	} else {
-		await eachAsyncArray(objectKeys, (key, index, array, propertyCount) => {
-			return iteratee(source[key], key, source, propertyCount, objectKeys, additionalArg);
-		});
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			await iteratee(source[key], key, source, propertyCount, objectKeys, additionalArg);
+		}
 	}
 	return source;
 }

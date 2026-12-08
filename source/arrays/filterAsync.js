@@ -1,6 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
-import { returnValue } from '../utilities/returnValue.js';
-import { eachAsyncArray } from './eachAsync.js';
 /**
  * Iterates through the calling array and creates an array with all elements that pass the test implemented by the iteratee.
  *
@@ -16,16 +13,29 @@ import { eachAsyncArray } from './eachAsync.js';
  *
  * @example
  * import { filterAsyncArray, assert } from '@universalweb/acid';
- * assert(filterAsyncArray([false, true, true], (item) => {
+ * assert(await filterAsyncArray([false, true, true], (item) => {
  *   return item;
  * }), [true, true]);
+ *
+ * @example
+ * import { filterAsyncArray, assert } from '@universalweb/acid';
+ * async function matchesExtra(item, index, results, source, arrayLength, additionalArgument) {
+ * 	return source[index] === item && arrayLength === 2 && item === additionalArgument;
+ * }
+ * assert(await filterAsyncArray([1, 2], matchesExtra, [], 2), [2]);
+ * assert(await filterAsyncArray(null, matchesExtra), []);
  */
 export async function filterAsyncArray(source, iteratee, results = [], additionalArgument) {
-	await eachAsyncArray(source, async (item, index, arrayOriginal, arrayLength) => {
-		if (await iteratee(item, index, results, arrayOriginal, arrayLength, additionalArgument) === true) {
+	if (!source) {
+		return results;
+	}
+	const arrayLength = source.length;
+	for (let index = 0; index < arrayLength; index++) {
+		const item = source[index];
+		if (await iteratee(item, index, results, source, arrayLength, additionalArgument) === true) {
 			results.push(item);
 		}
-	});
+	}
 	return results;
 }
 

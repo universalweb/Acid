@@ -1,10 +1,18 @@
 import { mapArray } from '../arrays/map.js';
 import { mapAsyncArray } from '../arrays/mapAsync.js';
+import { dispatchLoop } from '../internal/dispatchLoop.js';
 import { mapObject } from '../objects/map.js';
 import { mapAsyncObject } from '../objects/mapAsync.js';
 import { forOfMap } from './forOfMap.js';
 import { forOfMapAsync } from './forOfMapAsync.js';
-import { generateLoop } from './generateLoop.js';
+const mapLoops = Object.freeze({
+	array: mapArray,
+	arrayAsync: mapAsyncArray,
+	object: mapObject,
+	objectAsync: mapAsyncObject,
+	forOf: forOfMap,
+	forOfAsync: forOfMapAsync,
+});
 /**
  * Iterates through the calling object and creates a new object based on the calling object's type with the results of the iteratee on every element in the calling object.
  *
@@ -23,6 +31,17 @@ import { generateLoop } from './generateLoop.js';
  * assert(map({a: 1, b: 2, c: 3}, (item) => {
  *   return item * 2;
  * }), {a: 2, b: 4, c: 6});
+ *
+ * @example
+ * import { map, assert } from '@universalweb/acid';
+ * function double(item) {
+ * 	return item * 2;
+ * }
+ * assert(map([1, 2], double), [2, 4]);
+ * assert([...map(new Set([1, 2]), double)], [2, 4]);
+ * assert(map(null, double), undefined);
  */
-export const map = generateLoop(mapArray, mapAsyncArray, mapObject, mapAsyncObject, forOfMap, forOfMapAsync);
+export function map(source, iteratee, results, thisCall, additionalArg) {
+	return dispatchLoop(mapLoops, source, iteratee, results, thisCall, additionalArg);
+}
 

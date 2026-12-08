@@ -1,5 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
-import { eachAsyncObject } from './eachAsync.js';
 /**
  * Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
  *
@@ -21,9 +19,12 @@ export async function mapAsyncObject(source, iteratee, results = {}) {
 	if (!source) {
 		return;
 	}
-	await eachAsyncObject(source, async (item, key, thisObject, propertyCount, objectKeys) => {
-		results[key] = await iteratee(item, key, results, thisObject, propertyCount, objectKeys);
-	});
+	const objectKeys = Object.keys(source);
+	const propertyCount = objectKeys.length;
+	for (let index = 0; index < propertyCount; index++) {
+		const key = objectKeys[index];
+		results[key] = await iteratee(source[key], key, results, source, propertyCount, objectKeys);
+	}
 	return results;
 }
 

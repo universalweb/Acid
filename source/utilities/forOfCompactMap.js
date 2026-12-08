@@ -1,3 +1,4 @@
+import { appendValue, assignEntry } from '../internal/writeResult.js';
 import { cloneType } from '../types/cloneType.js';
 import { hasValue } from '../types/hasValue.js';
 import { isArray } from '../types/isArray.js';
@@ -26,11 +27,7 @@ export function forOfCompactMap(source, iteratee = returnValue, resultsObject) {
 		for (const value of source) {
 			const result = iteratee(value, results, source);
 			if (hasValue(result)) {
-				if (isSetResults) {
-					results.add(result);
-				} else {
-					results.push(result);
-				}
+				appendValue(results, result, isSetResults);
 			}
 		}
 		return results;
@@ -42,11 +39,7 @@ export function forOfCompactMap(source, iteratee = returnValue, resultsObject) {
 	] of source) {
 		const result = iteratee(value, key, results, source);
 		if (hasValue(result)) {
-			if (hasSetMethod) {
-				results.set(key, result);
-			} else {
-				results[key] = result;
-			}
+			assignEntry(results, key, result, hasSetMethod);
 		}
 	}
 	return results;

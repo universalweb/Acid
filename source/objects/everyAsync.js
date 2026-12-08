@@ -1,8 +1,6 @@
-import { everyAsyncArray } from '../arrays/everyAsync.js';
-import { each } from '../utilities/each.js';
 import { keys } from './keys.js';
 /**
- * Iterates through the given object while the iteratee returns true.
+ * Iterates through the given object while the iteratee returns true. An empty object returns true.
  *
  * @function everyAsyncObject
  * @category object
@@ -17,13 +15,27 @@ import { keys } from './keys.js';
  *   return item;
  * });
  * assert(result, true);
+ *
+ * @example
+ * import { everyAsyncObject, assert } from '@universalweb/acid';
+ * async function isPositiveItem(item) {
+ * 	return item > 0;
+ * }
+ * assert(await everyAsyncObject({ a: 1, b: -1 }, isPositiveItem), false);
+ * assert(await everyAsyncObject({}, isPositiveItem), true);
+ * assert(await everyAsyncObject(null, isPositiveItem), undefined);
  */
 export async function everyAsyncObject(source, iteratee) {
 	if (!source) {
 		return;
 	}
 	const objectKeys = keys(source);
-	return everyAsyncArray(objectKeys, (key, index, original, propertyCount) => {
-		return iteratee(source[key], key, source, propertyCount, original);
-	});
+	const propertyCount = objectKeys.length;
+	for (let index = 0; index < propertyCount; index++) {
+		const key = objectKeys[index];
+		if (await iteratee(source[key], key, source, propertyCount, objectKeys) === false) {
+			return false;
+		}
+	}
+	return true;
 }

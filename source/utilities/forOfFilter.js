@@ -1,3 +1,4 @@
+import { appendValue, assignEntry } from '../internal/writeResult.js';
 import { cloneType } from '../types/cloneType.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
@@ -25,11 +26,7 @@ export function forOfFilter(source, iteratee = returnValue, resultsObject) {
 		for (const value of source) {
 			const result = iteratee(value, results, source);
 			if (result === true) {
-				if (isSetResults) {
-					results.add(value);
-				} else {
-					results.push(value);
-				}
+				appendValue(results, value, isSetResults);
 			}
 		}
 	} else {
@@ -40,11 +37,7 @@ export function forOfFilter(source, iteratee = returnValue, resultsObject) {
 		] of source) {
 			const result = iteratee(value, key, results, source);
 			if (result === true) {
-				if (hasSetMethod) {
-					results.set(key, value);
-				} else {
-					results[key] = value;
-				}
+				assignEntry(results, key, value, hasSetMethod);
 			}
 		}
 	}

@@ -1,7 +1,8 @@
+import { isAnyGenerator } from '../internal/isAnyGenerator.js';
+import { appendValue, assignEntry } from '../internal/writeResult.js';
 import { cloneType } from '../types/cloneType.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
-import { isGenerator } from '../types/isGenerator.js';
 import { isSet } from '../types/isSet.js';
 import { returnValue } from './returnValue.js';
 /**
@@ -26,9 +27,20 @@ import { returnValue } from './returnValue.js';
  * 	yield 2;
  * }
  * assert(await forOfMapAsync(numbers, async (item) => item * 2), [2, 4]);
+ *
+ * @example
+ * import { forOfMapAsync, assert } from '@universalweb/acid';
+ * async function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * async function double(item) {
+ * 	return item * 2;
+ * }
+ * assert(await forOfMapAsync(numbers, double), [2, 4]);
  */
 export async function forOfMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
-	if (isGenerator(source)) {
+	if (isAnyGenerator(source)) {
 		const resultsGenerator = [];
 		for await (const item of source(...generatorArgs)) {
 			resultsGenerator.push(await iteratee(item, resultsGenerator, source));
@@ -40,11 +52,7 @@ export async function forOfMapAsync(source, iteratee = returnValue, resultsObjec
 		const isSetResults = isSet(results);
 		for (const value of source) {
 			const result = await iteratee(value, results, source);
-			if (isSetResults) {
-				results.add(result);
-			} else {
-				results.push(result);
-			}
+			appendValue(results, result, isSetResults);
 		}
 		return results;
 	}
@@ -54,11 +62,7 @@ export async function forOfMapAsync(source, iteratee = returnValue, resultsObjec
 		value,
 	] of source) {
 		const result = await iteratee(value, key, results, source);
-		if (hasSetMethod) {
-			results.set(key, result);
-		} else {
-			results[key] = result;
-		}
+		assignEntry(results, key, result, hasSetMethod);
 	}
 	return results;
 }

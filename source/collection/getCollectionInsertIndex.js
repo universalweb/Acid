@@ -1,4 +1,3 @@
-import { everyArray } from '../arrays/every.js';
 /**
  * What index should the object be inserted at to keep a sorted array still sorted.
  *
@@ -12,17 +11,24 @@ import { everyArray } from '../arrays/every.js';
  * @example
  * import { getCollectionInsertIndex, assert } from '@universalweb/acid';
  * assert(getCollectionInsertIndex([{a:1},{a:3},{a:4}], {a:2}, 'a'), 1);
+ *
+ * @example
+ * import { getCollectionInsertIndex, assert } from '@universalweb/acid';
+ * assert(getCollectionInsertIndex([], { a: 2 }, 'a'), 0);
+ * assert(getCollectionInsertIndex([{ a: 1 }], { a: 9 }, 'a'), 1);
  */
 export function getCollectionInsertIndex(source, target, propertyName) {
 	let insertIndex = 0;
-	everyArray(source, (item, index) => {
-		insertIndex = index;
-		if (target[propertyName] >= item[propertyName]) {
+	if (!source) {
+		return insertIndex;
+	}
+	const sourceLength = source.length;
+	for (let index = 0; index < sourceLength; index++) {
+		if (target[propertyName] >= source[index][propertyName]) {
 			insertIndex = index + 1;
-			return true;
 		} else {
-			return false;
+			break;
 		}
-	});
+	}
 	return insertIndex;
 }

@@ -1,4 +1,3 @@
-import { everyArray } from './every.js';
 /**
  * What index should the number be inserted at to keep a sorted array still sorted.
  *
@@ -12,17 +11,25 @@ import { everyArray } from './every.js';
  * @example
  * import { getNumberInsertIndex, assert } from '@universalweb/acid';
  * assert(getNumberInsertIndex([30, 39, 50], 40), 2);
+ *
+ * @example
+ * import { getNumberInsertIndex, assert } from '@universalweb/acid';
+ * assert(getNumberInsertIndex([], 4), 0);
+ * assert(getNumberInsertIndex([5, 6], 1), 0);
+ * assert(getNumberInsertIndex([5, 6], 9), 2);
  */
 export function getNumberInsertIndex(source, target) {
 	let insertIndex = 0;
-	everyArray(source, (item, index) => {
-		insertIndex = index;
-		if (target >= item) {
+	if (!source) {
+		return insertIndex;
+	}
+	const sourceLength = source.length;
+	for (let index = 0; index < sourceLength; index++) {
+		if (target >= source[index]) {
 			insertIndex = index + 1;
-			return true;
 		} else {
-			return false;
+			break;
 		}
-	});
+	}
 	return insertIndex;
 }

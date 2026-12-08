@@ -1,6 +1,5 @@
 import { hasValue } from '../types/hasValue.js';
-import { eachObject } from './each.js';
-import { mapAsyncObject } from './mapAsync.js';
+import { keys } from './keys.js';
 /**
  * Iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
  *
@@ -19,19 +18,31 @@ import { mapAsyncObject } from './mapAsync.js';
  * assert(mapObject({a: 1, b: undefined, c: 3}, (item) => {
  *   return item;
  * }), {a: 1, b: undefined, c: 3});
+ *
+ * @example
+ * import { mapObject, assert } from '@universalweb/acid';
+ * function describeCall(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+ * 	return [item, key, source[key], propertyCount, objectKeys.join(), additionalArg, this.tag].join();
+ * }
+ * assert(mapObject({ a: 1 }, describeCall, {}, { tag: 'bound' }, 'extra'), { a: '1,a,1,1,a,extra,bound' });
+ * assert(mapObject(null, describeCall), undefined);
  */
 export function mapObject(source, iteratee, results = {}, thisCall, additionalArg) {
 	if (!source) {
 		return;
 	}
+	const objectKeys = keys(source);
+	const propertyCount = objectKeys.length;
 	if (hasValue(thisCall)) {
-		eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-			results[key] = iteratee.call(thisCall, item, key, results, original, propertyCount, objectKeys, additionalArg);
-		});
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			results[key] = iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+		}
 	} else {
-		eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-			results[key] = iteratee(item, key, results, original, propertyCount, objectKeys, additionalArg);
-		});
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			results[key] = iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+		}
 	}
 	return results;
 }

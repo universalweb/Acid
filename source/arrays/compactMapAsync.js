@@ -1,6 +1,5 @@
 import { hasValue } from '../types/hasValue.js';
 import { returnValue } from '../utilities/returnValue.js';
-import { eachAsyncArray } from './eachAsync.js';
 /**
  * Asynchronously iterates through the calling array and creates an array with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling array.
  *
@@ -24,12 +23,16 @@ import { eachAsyncArray } from './eachAsync.js';
  */
 export async function compactMapAsyncArray(source, iteratee = returnValue) {
 	const results = [];
-	await eachAsyncArray(source, async (item, index, arrayOriginal, arrayLength) => {
-		const result = await iteratee(item, index, results, arrayOriginal, arrayLength);
+	if (!source) {
+		return results;
+	}
+	const arrayLength = source.length;
+	for (let index = 0; index < arrayLength; index++) {
+		const result = await iteratee(source[index], index, results, source, arrayLength);
 		if (hasValue(result)) {
 			results.push(result);
 		}
-	});
+	}
 	return results;
 }
 

@@ -1,4 +1,3 @@
-import { eachAsyncArray } from './eachAsync.js';
 /**
  * Asynchronously iterates through the calling array and creates an array with the results of the iteratee (invoked and awaited one at a time) on every element in the calling array. If you want things happenign in parallel, use mapAllAsyncArray.
  *
@@ -24,9 +23,13 @@ import { eachAsyncArray } from './eachAsync.js';
  */
 export async function mapAsyncArray(source, iteratee) {
 	const results = [];
-	await eachAsyncArray(source, async (item, index, arrayOriginal, arrayLength) => {
-		results[index] = await iteratee(item, index, results, arrayOriginal, arrayLength);
-	});
+	if (!source) {
+		return results;
+	}
+	const arrayLength = source.length;
+	for (let index = 0; index < arrayLength; index++) {
+		results[index] = await iteratee(source[index], index, results, source, arrayLength);
+	}
 	return results;
 }
 

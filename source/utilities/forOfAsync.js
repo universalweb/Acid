@@ -1,4 +1,4 @@
-import { isGenerator } from '../types/isGenerator.js';
+import { isAnyGenerator } from '../internal/isAnyGenerator.js';
 import { isSet } from '../types/isSet.js';
 /**
  * Asynchronously iterates (for of) through a Set, an iterable of [key, value] entries, or a generator function, awaiting the iteratee for each item.
@@ -23,6 +23,19 @@ import { isSet } from '../types/isSet.js';
  * 	seen.push(item);
  * });
  * assert(seen, [1, 2]);
+ *
+ * @example
+ * import { forOfAsync, assert } from '@universalweb/acid';
+ * async function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * const seen = [];
+ * function collect(item) {
+ * 	seen.push(item);
+ * }
+ * await forOfAsync(numbers, collect);
+ * assert(seen, [1, 2]);
  */
 export async function forOfAsync(source, iteratee, generatorArgs = []) {
 	if (isSet(source)) {
@@ -31,7 +44,7 @@ export async function forOfAsync(source, iteratee, generatorArgs = []) {
 		}
 		return source;
 	}
-	if (isGenerator(source)) {
+	if (isAnyGenerator(source)) {
 		for await (const item of source(...generatorArgs)) {
 			await iteratee(item, source);
 		}

@@ -1,7 +1,8 @@
+import { isAnyGenerator } from '../internal/isAnyGenerator.js';
+import { appendValue, assignEntry } from '../internal/writeResult.js';
 import { cloneType } from '../types/cloneType.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
-import { isGenerator } from '../types/isGenerator.js';
 import { isSet } from '../types/isSet.js';
 import { returnValue } from './returnValue.js';
 /**
@@ -26,9 +27,20 @@ import { returnValue } from './returnValue.js';
  * 	yield 2;
  * }
  * assert(await forOfFilterAsync(numbers, async (item) => item > 1), [2]);
+ *
+ * @example
+ * import { forOfFilterAsync, assert } from '@universalweb/acid';
+ * async function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * async function isAboveOne(item) {
+ * 	return item > 1;
+ * }
+ * assert(await forOfFilterAsync(numbers, isAboveOne), [2]);
  */
 export async function forOfFilterAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
-	if (isGenerator(source)) {
+	if (isAnyGenerator(source)) {
 		const resultsGenerator = [];
 		for await (const item of source(...generatorArgs)) {
 			if (await iteratee(item, resultsGenerator, source) === true) {
@@ -43,11 +55,7 @@ export async function forOfFilterAsync(source, iteratee = returnValue, resultsOb
 		for (const value of source) {
 			const result = await iteratee(value, results, source);
 			if (result === true) {
-				if (isSetResults) {
-					results.add(value);
-				} else {
-					results.push(value);
-				}
+				appendValue(results, value, isSetResults);
 			}
 		}
 	} else {
@@ -58,11 +66,7 @@ export async function forOfFilterAsync(source, iteratee = returnValue, resultsOb
 		] of source) {
 			const result = await iteratee(value, key, results, source);
 			if (result === true) {
-				if (hasSetMethod) {
-					results.set(key, value);
-				} else {
-					results[key] = value;
-				}
+				assignEntry(results, key, value, hasSetMethod);
 			}
 		}
 	}

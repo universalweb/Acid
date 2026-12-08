@@ -9,6 +9,7 @@ export * from './isArray.js';
 export * from './isArrayBuffer.js';
 export * from './isArrayLike.js';
 export * from './isAsync.js';
+export * from './isAsyncGenerator.js';
 export * from './isBigInt.js';
 export * from './isBoolean.js';
 export * from './isBuffer.js';

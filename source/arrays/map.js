@@ -1,6 +1,4 @@
 import { hasValue } from '../types/hasValue.js';
-import { returnValue } from '../utilities/returnValue.js';
-import { eachArray } from './each.js';
 /**
  * Iterates through the calling array and creates an object with the results of the iteratee on every element in the calling array.
  *
@@ -19,16 +17,28 @@ import { eachArray } from './each.js';
  * assert(mapArray([1, 2, 3], (item) => {
  *   return item * 2;
  * }), [2, 4, 6]);
+ *
+ * @example
+ * import { mapArray, assert } from '@universalweb/acid';
+ * function describeCall(item, index, results, source, arrayLength, additionalArg) {
+ * 	return [item, index, source.length, arrayLength, additionalArg, this.tag].join();
+ * }
+ * assert(mapArray([5], describeCall, [], { tag: 'bound' }, 'extra'), ['5,0,1,1,extra,bound']);
+ * assert(mapArray(null, describeCall), []);
  */
 export function mapArray(source, iteratee, results = [], thisCall, additionalArg) {
+	if (!source) {
+		return results;
+	}
+	const arrayLength = source.length;
 	if (hasValue(thisCall)) {
-		eachArray(source, (item, index, arrayOriginal, arrayLength) => {
-			results[index] = iteratee.call(thisCall, item, index, results, arrayOriginal, arrayLength, additionalArg);
-		});
+		for (let index = 0; index < arrayLength; index++) {
+			results[index] = iteratee.call(thisCall, source[index], index, results, source, arrayLength, additionalArg);
+		}
 	} else {
-		eachArray(source, (item, index, arrayOriginal, arrayLength) => {
-			results[index] = iteratee(item, index, results, arrayOriginal, arrayLength, additionalArg);
-		});
+		for (let index = 0; index < arrayLength; index++) {
+			results[index] = iteratee(source[index], index, results, source, arrayLength, additionalArg);
+		}
 	}
 	return results;
 }

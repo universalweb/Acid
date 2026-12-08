@@ -1,8 +1,9 @@
+import { isAnyGenerator } from '../internal/isAnyGenerator.js';
+import { appendValue, assignEntry } from '../internal/writeResult.js';
 import { cloneType } from '../types/cloneType.js';
 import { hasValue } from '../types/hasValue.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
-import { isGenerator } from '../types/isGenerator.js';
 import { isSet } from '../types/isSet.js';
 import { returnValue } from './returnValue.js';
 /**
@@ -27,9 +28,20 @@ import { returnValue } from './returnValue.js';
  * 	yield 2;
  * }
  * assert(await forOfCompactMapAsync(numbers, async (item) => item), [1, 2]);
+ *
+ * @example
+ * import { forOfCompactMapAsync, assert } from '@universalweb/acid';
+ * async function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * async function keepItem(item) {
+ * 	return item;
+ * }
+ * assert(await forOfCompactMapAsync(numbers, keepItem), [1, 2]);
  */
 export async function forOfCompactMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
-	if (isGenerator(source)) {
+	if (isAnyGenerator(source)) {
 		const resultsGenerator = [];
 		for await (const item of source(...generatorArgs)) {
 			const result = await iteratee(item, resultsGenerator, source);
@@ -45,11 +57,7 @@ export async function forOfCompactMapAsync(source, iteratee = returnValue, resul
 		for (const value of source) {
 			const result = await iteratee(value, results, source);
 			if (hasValue(result)) {
-				if (isSetResults) {
-					results.add(result);
-				} else {
-					results.push(result);
-				}
+				appendValue(results, result, isSetResults);
 			}
 		}
 		return results;
@@ -61,11 +69,7 @@ export async function forOfCompactMapAsync(source, iteratee = returnValue, resul
 	] of source) {
 		const result = await iteratee(value, key, results, source);
 		if (hasValue(result)) {
-			if (hasSetMethod) {
-				results.set(key, result);
-			} else {
-				results[key] = result;
-			}
+			assignEntry(results, key, result, hasSetMethod);
 		}
 	}
 	return results;
