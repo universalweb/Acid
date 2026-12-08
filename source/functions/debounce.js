@@ -1,6 +1,8 @@
+import { RateLimiter } from '../internal/rateLimiter.js';
 import { timer, timers } from '../utilities/timer.js';
 /**
  * Debounces a callable so it only fires after `time` ms have elapsed since the last `run()` invocation. Pending invocations can be canceled via `clear()`. Each instance is weakly tracked by `Debouncer.instances`, allowing `Debouncer.clearAll()` to cancel every live debouncer without affecting other timers.
+ * `Debouncer.clearAll()` returns the count of live debouncers it cleared. Dead entries are pruned as they are collected and on `clearAll()`.
  *
  * @class Debouncer
  * @category function
@@ -12,56 +14,54 @@ import { timer, timers } from '../utilities/timer.js';
  *   debouncer.run();
  * });
  * assert(result, 'debounced');
+ *
+ * @example
+ * import { Debouncer, assert } from '@universalweb/acid';
+ * const debouncer = Debouncer.create(() => {}, 1000);
+ * debouncer.run();
+ * const cleared = Debouncer.clearAll();
+ * assert(cleared >= 1, true);
+ *
+ * @example
+ * import { Debouncer, assert } from '@universalweb/acid';
+ * const calls = [];
+ * function record(value) {
+ * 	calls.push(value);
+ * }
+ * const debouncer = Debouncer.create(record, 5);
+ * debouncer.run(1);
+ * debouncer.run(2);
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 30);
+ * });
+ * assert(calls, [2]);
+ * assert(debouncer.id, false);
+ *
+ * @example
+ * import { Debouncer, assert } from '@universalweb/acid';
+ * const owners = [];
+ * function readOwner() {
+ * 	owners.push(this);
+ * }
+ * const debouncer = Debouncer.create(readOwner, 5);
+ * debouncer.run();
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 30);
+ * });
+ * assert(owners[0] === debouncer, true);
  */
-export class Debouncer {
+export class Debouncer extends RateLimiter {
 	static instances = new Set();
-	static create(callable, time) {
-		const instance = new Debouncer(callable, time);
-		Debouncer.instances.add(new WeakRef(instance));
-		return instance;
-	}
-	/**
-	 * Clears the pending invocation on every live `Debouncer` instance. Prunes any registry entries whose targets were garbage-collected. Other (non-debounce) timers are not touched.
-	 *
-	 * @function clearAll
-	 * @category function
-	 * @returns {Number} - Count of debouncers that were live and cleared.
-	 *
-	 * @example
-	 * import { Debouncer, assert } from '@universalweb/acid';
-	 * const debouncer = Debouncer.create(() => {}, 1000);
-	 * debouncer.run();
-	 * const cleared = Debouncer.clearAll();
-	 * assert(cleared >= 1, true);
-	 */
-	static clearAll() {
-		const stillAlive = new Set();
-		let clearedCount = 0;
-		for (const reference of Debouncer.instances) {
-			const instance = reference.deref();
-			if (instance) {
-				instance.clear();
-				stillAlive.add(reference);
-				clearedCount++;
-			}
-		}
-		Debouncer.instances = stillAlive;
-		return clearedCount;
-	}
-	id = false;
-	constructor(callable, time) {
-		this.callable = callable;
-		this.time = time;
+	static fire(instance) {
+		instance.callable(...instance.pendingArgs);
+		instance.id = false;
 	}
 	run(...args) {
 		if (this.id !== false) {
 			timers.remove(this.id);
 		}
 		this.pendingArgs = args;
-		this.id = timer(() => {
-			this.callable(...this.pendingArgs);
-			this.id = false;
-		}, this.time);
+		this.id = timer(Debouncer.fire, this.time, this);
 	}
 	clear() {
 		if (this.id !== false) {

@@ -1,6 +1,8 @@
+import { RateLimiter } from '../internal/rateLimiter.js';
 import { timer, timers } from '../utilities/timer.js';
 /**
  * Throttles a callable so it fires at most once per `time` ms window. A trailing call is queued when `run()` is invoked during the cooldown. Each instance is weakly tracked by `Throttler.instances`, allowing `Throttler.clearAll()` to cancel every live throttler without affecting other timers.
+ * `Throttler.clearAll()` returns the count of live throttlers it cleared. Dead entries are pruned as they are collected and on `clearAll()`.
  *
  * @class Throttler
  * @category function
@@ -11,48 +13,40 @@ import { timer, timers } from '../utilities/timer.js';
  * const throttler = Throttler.create(() => { calls++; }, 50);
  * throttler.run(); throttler.run(); throttler.run();
  * assert(calls, 1);
+ *
+ * @example
+ * import { Throttler, assert } from '@universalweb/acid';
+ * const throttler = Throttler.create(() => {}, 1000);
+ * throttler.run();
+ * const cleared = Throttler.clearAll();
+ * assert(cleared >= 1, true);
+ *
+ * @example
+ * import { Throttler, assert } from '@universalweb/acid';
+ * const calls = [];
+ * function record(value) {
+ * 	calls.push(value);
+ * }
+ * const throttler = Throttler.create(record, 5);
+ * throttler.run(1);
+ * throttler.run(2);
+ * assert(calls, [1]);
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 30);
+ * });
+ * assert(calls, [1, 2]);
+ * assert(throttler.id, false);
  */
-export class Throttler {
+export class Throttler extends RateLimiter {
 	static instances = new Set();
-	static create(callable, time) {
-		const instance = new Throttler(callable, time);
-		Throttler.instances.add(new WeakRef(instance));
-		return instance;
-	}
-	/**
-	 * Clears the pending trailing call on every live `Throttler` instance. Prunes registry entries whose targets were garbage-collected. Other (non-throttle) timers are not touched.
-	 *
-	 * @function clearAll
-	 * @category function
-	 * @returns {Number} - Count of throttlers that were live and cleared.
-	 *
-	 * @example
-	 * import { Throttler, assert } from '@universalweb/acid';
-	 * const throttler = Throttler.create(() => {}, 1000);
-	 * throttler.run();
-	 * const cleared = Throttler.clearAll();
-	 * assert(cleared >= 1, true);
-	 */
-	static clearAll() {
-		const stillAlive = new Set();
-		let clearedCount = 0;
-		for (const reference of Throttler.instances) {
-			const instance = reference.deref();
-			if (instance) {
-				instance.clear();
-				stillAlive.add(reference);
-				clearedCount++;
-			}
+	static fire(instance) {
+		if (instance.shouldThrottle) {
+			instance.callable(...instance.pendingArgs);
+			instance.shouldThrottle = false;
 		}
-		Throttler.instances = stillAlive;
-		return clearedCount;
+		instance.id = false;
 	}
-	id = false;
 	shouldThrottle = false;
-	constructor(callable, time) {
-		this.callable = callable;
-		this.time = time;
-	}
 	run(...args) {
 		if (this.id) {
 			this.shouldThrottle = true;
@@ -61,13 +55,7 @@ export class Throttler {
 		}
 		this.callable(...args);
 		this.pendingArgs = args;
-		this.id = timer(() => {
-			if (this.shouldThrottle) {
-				this.callable(...this.pendingArgs);
-				this.shouldThrottle = false;
-			}
-			this.id = false;
-		}, this.time);
+		this.id = timer(Throttler.fire, this.time, this);
 	}
 	clear() {
 		if (this.id) {
