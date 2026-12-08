@@ -3,6 +3,7 @@ const andRegex = /&/g;
 const lessThanRegex = /</g;
 const moreThanRegex = />/g;
 const doubleQuoteRegex = /"/g;
+const singleQuoteRegex = /'/g;
 /**
  * Raw URL decoder.
  *
@@ -32,13 +33,18 @@ export function rawURLDecode(string) {
  *
  * @example
  * import { htmlEntities, assert } from '@universalweb/acid';
- * assert(htmlEntities(`<script>console.log('Lucy & diamonds.')</script>`), `&lt;script&gt;console.log('Lucy &amp; diamonds.')&lt;/script&gt;`);
+ * assert(htmlEntities(`<script>console.log('Lucy & diamonds.')</script>`), `&lt;script&gt;console.log(&#39;Lucy &amp; diamonds.&#39;)&lt;/script&gt;`);
+ *
+ * @example
+ * import { htmlEntities, assert } from '@universalweb/acid';
+ * assert(htmlEntities("' onmouseover='x"), '&#39; onmouseover=&#39;x');
  */
 export function htmlEntities(string) {
 	return string.replace(andRegex, '&amp;')
 		.replace(lessThanRegex, '&lt;')
 		.replace(moreThanRegex, '&gt;')
-		.replace(doubleQuoteRegex, '&quot;');
+		.replace(doubleQuoteRegex, '&quot;')
+		.replace(singleQuoteRegex, '&#39;');
 }
 /**
  * Executes rawURLDecode followd by htmlEntities methods on a string.
@@ -51,7 +57,7 @@ export function htmlEntities(string) {
  *
  * @example
  * import { sanitize, assert } from '@universalweb/acid';
- * assert(sanitize(`<script>console.log('Lucy%20&%20diamonds.')</script>`),`&lt;script&gt;console.log('Lucy &amp; diamonds.')&lt;/script&gt;`);
+ * assert(sanitize(`<script>console.log('Lucy%20&%20diamonds.')</script>`),`&lt;script&gt;console.log(&#39;Lucy &amp; diamonds.&#39;)&lt;/script&gt;`);
  */
 export function sanitize(string) {
 	return htmlEntities(rawURLDecode(string));

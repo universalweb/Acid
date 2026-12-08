@@ -1,8 +1,13 @@
+import { isUnsafeKey } from '../internal/unsafeKey.js';
 import { isArray } from '../types/isArray.js';
+import { isFunction } from '../types/isFunction.js';
+import { noValue } from '../types/noValue.js';
 import { toPath } from './toPath.js';
 /**
  * Travels down an object based on a path string and sets a value on the last segment.
  * Auto-creates missing intermediate objects (or arrays when the next segment is a numeric index).
+ * A path holding `__proto__`, `constructor` or `prototype` leaves the target unchanged.
+ * An inherited function such as `toString` is never walked into; it is shadowed by a new own container.
  *
  * @function set
  * @category utility
@@ -17,21 +22,61 @@ import { toPath } from './toPath.js';
  * const objectTarget = { post: { like: ['a', 'b', 'c'] } };
  * set(objectTarget, 'post.like[2]', 'g');
  * assert(objectTarget.post.like[2], 'g');
+ *
+ * @example
+ * import { set, assert } from '@universalweb/acid';
+ * const guarded = { safe: 1 };
+ * set(guarded, '__proto__.pollutedBySetProto', 1);
+ * set(guarded, 'constructor.prototype.pollutedBySetCtor', 1);
+ * set(guarded, [['__proto__'], 'pollutedBySetArray'], 1);
+ * assert(({}).pollutedBySetProto, undefined);
+ * assert(({}).pollutedBySetCtor, undefined);
+ * assert(({}).pollutedBySetArray, undefined);
+ * assert(guarded, { safe: 1 });
+ *
+ * @example
+ * import { set, assert } from '@universalweb/acid';
+ * const shadowedBySet = set({}, 'toString.pollutedBySetBuiltin', 1);
+ * set(shadowedBySet, 'hasOwnProperty.pollutedBySetBuiltin', 1);
+ * assert(Object.prototype.toString.pollutedBySetBuiltin, undefined);
+ * assert(Object.prototype.hasOwnProperty.pollutedBySetBuiltin, undefined);
+ * assert(Object.hasOwn(shadowedBySet, 'toString'), true);
+ * assert(shadowedBySet.toString.pollutedBySetBuiltin, 1);
+ *
+ * @example
+ * import { set, assert } from '@universalweb/acid';
+ * class SetHolder {
+ * 	constructor() {
+ * 		this.store = { level: 1 };
+ * 	}
+ * 	get config() {
+ * 		return this.store;
+ * 	}
+ * }
+ * const setHolder = set(new SetHolder(), 'config.extra', 2);
+ * assert(setHolder.store, { level: 1, extra: 2 });
  */
 export function set(target, propertyString, value) {
 	if (!target) {
 		return target;
 	}
 	const pathArray = isArray(propertyString) ? propertyString : toPath(propertyString);
+	if (pathArray.some(isUnsafeKey)) {
+		return target;
+	}
 	const lastIndex = pathArray.length - 1;
 	let link = target;
 	for (let index = 0; index < lastIndex; index++) {
 		const key = pathArray[index];
-		if (link[key] === undefined || link[key] === null) {
+		const nextLink = link[key];
+		if (noValue(nextLink) || (!Object.hasOwn(link, key) && isFunction(nextLink))) {
 			const nextKey = pathArray[index + 1];
-			link[key] = (/^\d+$/).test(nextKey) ? [] : {};
+			const container = (/^\d+$/).test(nextKey) ? [] : {};
+			link[key] = container;
+			link = container;
+		} else {
+			link = nextLink;
 		}
-		link = link[key];
 	}
 	link[pathArray[lastIndex]] = value;
 	return target;
