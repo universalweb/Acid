@@ -1,3 +1,4 @@
+import { testPattern } from '../regexps/testPattern.js';
 const htmlRegex = /\.html$/;
 /**
  * Checks if the string has a .html extension.
@@ -12,5 +13,5 @@ const htmlRegex = /\.html$/;
  * assert(isFileHTML('test.html'), true);
  */
 export function isFileHTML(source) {
-	return source !== undefined && source !== null && htmlRegex.test(source);
+	return testPattern(htmlRegex, source);
 }

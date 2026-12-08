@@ -1,5 +1,4 @@
-import { eachArray } from '../arrays/each.js';
-import { eachObject } from './each.js';
+import { keys } from './keys.js';
 /**
  * Creates an object from two arrays, one of property identifiers and one of corresponding values.
  *
@@ -16,9 +15,10 @@ import { eachObject } from './each.js';
  */
 export function zipObject(properties, values) {
 	const source = {};
-	eachArray(properties, (item, key) => {
-		source[item] = values[key];
-	});
+	const propertyCount = properties?.length ?? 0;
+	for (let index = 0; index < propertyCount; index++) {
+		source[properties[index]] = values[index];
+	}
 	return source;
 }
 /**
@@ -35,15 +35,14 @@ export function zipObject(properties, values) {
  * assert(unZipObject({ a: 1, b: 2 }), [['a', 'b'], [1, 2]]);
  */
 export function unZipObject(object) {
-	const objectKeys = [];
+	const objectKeys = keys(object) ?? [];
+	const keyCount = objectKeys.length;
 	const objectValues = [];
-	eachObject(object, (item, key) => {
-		objectKeys.push(key);
-		objectValues.push(item);
-	});
+	for (let index = 0; index < keyCount; index++) {
+		objectValues.push(object[objectKeys[index]]);
+	}
 	return [
 		objectKeys,
 		objectValues,
 	];
 }
-

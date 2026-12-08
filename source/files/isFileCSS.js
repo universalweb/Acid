@@ -1,3 +1,4 @@
+import { testPattern } from '../regexps/testPattern.js';
 const cssRegex = /\.css$/;
 /**
  * Checks if the string has a .css extension.
@@ -12,5 +13,5 @@ const cssRegex = /\.css$/;
  * assert(isFileCSS('test.css'), true);
  */
 export function isFileCSS(source) {
-	return source !== undefined && source !== null && cssRegex.test(source);
+	return testPattern(cssRegex, source);
 }

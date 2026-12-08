@@ -1,3 +1,4 @@
+import { testPattern } from '../regexps/testPattern.js';
 const jsonRegex = /\.json$/;
 /**
  * Checks if the string has a .json extension.
@@ -12,5 +13,5 @@ const jsonRegex = /\.json$/;
  * assert(isFileJSON('test.json'), true);
  */
 export function isFileJSON(source) {
-	return source !== undefined && source !== null && jsonRegex.test(source);
+	return testPattern(jsonRegex, source);
 }

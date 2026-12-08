@@ -1,6 +1,6 @@
-import { hasValue } from '../types/hasValue.js';
+import { testPattern } from '../regexps/testPattern.js';
 export function regexTestFactory(regexType) {
 	return (item) => {
-		return (hasValue(item)) ? regexType.test(item) : false;
+		return testPattern(regexType, item);
 	};
 }

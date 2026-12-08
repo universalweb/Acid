@@ -1,3 +1,4 @@
+import { testPattern } from '../regexps/testPattern.js';
 const dotRegex = /\./;
 /**
  * Checks if the string has a '.'.
@@ -12,5 +13,5 @@ const dotRegex = /\./;
  * assert(hasDot('test.js'), true);
  */
 export function hasDot(source) {
-	return source !== undefined && source !== null && dotRegex.test(source);
+	return testPattern(dotRegex, source);
 }

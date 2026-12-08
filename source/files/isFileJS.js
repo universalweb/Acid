@@ -1,3 +1,4 @@
+import { testPattern } from '../regexps/testPattern.js';
 const jsRegex = /\.js$/;
 /**
  * Checks if the string has a .js extension.
@@ -12,5 +13,5 @@ const jsRegex = /\.js$/;
  * assert(isFileJS('test.js'), true);
  */
 export function isFileJS(source) {
-	return source !== undefined && source !== null && jsRegex.test(source);
+	return testPattern(jsRegex, source);
 }

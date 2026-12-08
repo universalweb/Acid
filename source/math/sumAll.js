@@ -1,3 +1,4 @@
+import { add } from './add.js';
 /**
  * Sum all numbers in a given array.
  *
@@ -12,8 +13,5 @@
  * assert(sumAll([10, 1, 2, 3]), 16);
  */
 export function sumAll(source) {
-	return source.reduce((a, b) => {
-		return a + b;
-	}, 0);
+	return source.reduce(add, 0);
 }
-

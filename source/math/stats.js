@@ -1,3 +1,6 @@
+import { largest } from '../arrays/largest.js';
+import { smallest } from '../arrays/smallest.js';
+import { subtract } from './subtract.js';
 /**
  * Returns the smallest value in a numeric array.
  *
@@ -15,7 +18,7 @@ export function min(numbers) {
 	if (!numbers?.length) {
 		return;
 	}
-	return Math.min(...numbers);
+	return smallest(numbers);
 }
 /**
  * Returns the largest value in a numeric array.
@@ -34,7 +37,7 @@ export function max(numbers) {
 	if (!numbers?.length) {
 		return;
 	}
-	return Math.max(...numbers);
+	return largest(numbers);
 }
 /**
  * Returns the arithmetic mean of a numeric array.
@@ -53,11 +56,12 @@ export function mean(numbers) {
 	if (!numbers?.length) {
 		return;
 	}
+	const numberCount = numbers.length;
 	let total = 0;
-	for (let index = 0; index < numbers.length; index++) {
+	for (let index = 0; index < numberCount; index++) {
 		total += numbers[index];
 	}
-	return total / numbers.length;
+	return total / numberCount;
 }
 /**
  * Returns the median value of a numeric array. Does not mutate the input.
@@ -76,9 +80,7 @@ export function median(numbers) {
 	if (!numbers?.length) {
 		return;
 	}
-	const sorted = [...numbers].sort((a, b) => {
-		return a - b;
-	});
+	const sorted = [...numbers].sort(subtract);
 	const mid = sorted.length >> 1;
 	if (sorted.length % 2) {
 		return sorted[mid];
