@@ -36,15 +36,42 @@ import { timer, timers } from '../utilities/timer.js';
  * });
  * assert(calls, [1, 2]);
  * assert(throttler.id, false);
+ *
+ * @example
+ * import { Throttler, assert } from '@universalweb/acid';
+ * const calls = [];
+ * function record(value) {
+ * 	calls.push(value);
+ * 	if (value === 2) {
+ * 		this.run(3);
+ * 	}
+ * }
+ * const throttler = Throttler.create(record, 20);
+ * throttler.run(1);
+ * throttler.run(2);
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 30);
+ * });
+ * assert(calls, [1, 2]);
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 30);
+ * });
+ * assert(calls, [1, 2, 3]);
+ * assert(throttler.id, false);
  */
 export class Throttler extends RateLimiter {
 	static instances = new Set();
 	static fire(instance) {
 		if (instance.shouldThrottle) {
-			instance.callable(...instance.pendingArgs);
 			instance.shouldThrottle = false;
+			instance.callable(...instance.pendingArgs);
 		}
-		instance.id = false;
+		// A run() made by the trailing call needs a window of its own, or it never fires.
+		if (instance.shouldThrottle) {
+			instance.id = timer(Throttler.fire, instance.time, instance);
+		} else {
+			instance.id = false;
+		}
 	}
 	shouldThrottle = false;
 	run(...args) {

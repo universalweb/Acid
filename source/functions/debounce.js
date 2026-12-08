@@ -49,12 +49,34 @@ import { timer, timers } from '../utilities/timer.js';
  * 	setTimeout(accept, 30);
  * });
  * assert(owners[0] === debouncer, true);
+ *
+ * @example
+ * import { Debouncer, assert } from '@universalweb/acid';
+ * let callCount = 0;
+ * function runAgainOnce() {
+ * 	callCount++;
+ * 	if (callCount === 1) {
+ * 		this.run();
+ * 	}
+ * }
+ * const debouncer = Debouncer.create(runAgainOnce, 20);
+ * debouncer.run();
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 30);
+ * });
+ * assert(callCount, 1);
+ * assert(debouncer.id !== false, true);
+ * debouncer.clear();
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 30);
+ * });
+ * assert(callCount, 1);
  */
 export class Debouncer extends RateLimiter {
 	static instances = new Set();
 	static fire(instance) {
-		instance.callable(...instance.pendingArgs);
 		instance.id = false;
+		instance.callable(...instance.pendingArgs);
 	}
 	run(...args) {
 		if (this.id !== false) {
