@@ -2,6 +2,7 @@ import { readDocs } from './tree.js';
 function normalizeParam(tag) {
 	return {
 		name: tag.name || '',
+		/* eslint-disable-next-line no-restricted-syntax -- JSDoc type field of the public DocMap record */
 		type: tag.type || '',
 		optional: Boolean(tag.optional),
 		defaultValue: tag.defaultValue ?? null,
@@ -12,7 +13,11 @@ function normalizeReturn(tag) {
 	if (!tag) {
 		return null;
 	}
-	return { type: tag.type || '', description: tag.description || '' };
+	return {
+		/* eslint-disable-next-line no-restricted-syntax -- JSDoc type field of the public DocMap record */
+		type: tag.type || '',
+		description: tag.description || '',
+	};
 }
 function pickTagDescriptions(tags, tagName) {
 	const collected = [];
@@ -40,10 +45,14 @@ function normalizeDoc(record) {
 	const params = tagsByName(record.tags, 'param').map(normalizeParam);
 	const returnTag = tagsByName(record.tags, 'returns')[0] || tagsByName(record.tags, 'return')[0];
 	const see = pickTagDescriptions(record.tags, 'see');
-	const isAsync = Boolean(tagsByName(record.tags, 'async').length || record.tags.find((tag) => tag.tag === 'function' && /Async\b/.test(tag.description || '')));
+	const isAsync = Boolean(tagsByName(record.tags, 'async').length || record.tags.find((tag) => {
+		return tag.tag === 'function' && (/Async\b/).test(tag.description || '');
+	}));
 	const isIgnoredTest = Boolean(tagsByName(record.tags, 'ignoreTest').length);
 	const typeTag = tagsByName(record.tags, 'type')[0];
-	const kind = (record.tags.find((tag) => tag.tag === 'class') && 'class') || 'function';
+	const kind = (record.tags.find((tag) => {
+		return tag.tag === 'class';
+	}) && 'class') || 'function';
 	return {
 		name: record.name,
 		category: record.category,
@@ -51,7 +60,12 @@ function normalizeDoc(record) {
 		kind,
 		isAsync,
 		isIgnoredTest,
-		signature: { params, returns: normalizeReturn(returnTag), type: typeTag?.type || typeTag?.description || '' },
+		signature: {
+			params,
+			returns: normalizeReturn(returnTag),
+			/* eslint-disable-next-line no-restricted-syntax -- JSDoc type field of the public DocMap record */
+			type: typeTag?.type || typeTag?.description || '',
+		},
 		examples: record.examples.slice(),
 		see,
 		filePath: record.filePath,
@@ -84,8 +98,11 @@ function buildMapByPath(normalized) {
 }
 function categoryToObject(categoryMap) {
 	const out = {};
-	for (const [name, doc] of categoryMap) {
-		out[name] = doc;
+	for (const [
+		docName,
+		doc,
+	] of categoryMap) {
+		out[docName] = doc;
 	}
 	return out;
 }
@@ -105,7 +122,9 @@ function categoryToObject(categoryMap) {
 export class DocMap {
 	static async create(rootDir, options = {}) {
 		const flat = await readDocs(rootDir, options);
-		return new DocMap(flat, { rootDir });
+		return new DocMap(flat, {
+			rootDir,
+		});
 	}
 	static fromDocs(flat, options = {}) {
 		return new DocMap(flat, options);
@@ -137,8 +156,12 @@ export class DocMap {
 		return entries ? entries.size : 0;
 	}
 	summary() {
-		const exampleCount = this.flat.reduce((total, doc) => total + doc.examples.length, 0);
-		const testableCount = this.flat.reduce((total, doc) => total + (doc.isIgnoredTest ? 0 : doc.examples.length), 0);
+		const exampleCount = this.flat.reduce((total, doc) => {
+			return total + doc.examples.length;
+		}, 0);
+		const testableCount = this.flat.reduce((total, doc) => {
+			return total + (doc.isIgnoredTest ? 0 : doc.examples.length);
+		}, 0);
 		return {
 			generatedAt: this.generatedAt,
 			totalDocs: this.flat.length,
@@ -154,14 +177,20 @@ export class DocMap {
 		const sortedCategoriesLength = sortedCategories.length;
 		for (let categoryIndex = 0; categoryIndex < sortedCategoriesLength; categoryIndex++) {
 			const categoryName = sortedCategories[categoryIndex];
-			categories.push({ name: categoryName, items: categoryToObject(this.byCategory.get(categoryName)) });
+			categories.push({
+				name: categoryName,
+				items: categoryToObject(this.byCategory.get(categoryName)),
+			});
 		}
 		const paths = [];
 		const sortedPaths = this.paths();
 		const sortedPathsLength = sortedPaths.length;
 		for (let pathIndex = 0; pathIndex < sortedPathsLength; pathIndex++) {
 			const pathKey = sortedPaths[pathIndex];
-			paths.push({ path: pathKey, items: this.byPath.get(pathKey) });
+			paths.push({
+				path: pathKey,
+				items: this.byPath.get(pathKey),
+			});
 		}
 		return {
 			summary: this.summary(),

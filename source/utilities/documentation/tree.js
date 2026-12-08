@@ -1,12 +1,12 @@
-import path from 'node:path';
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { walkDir } from '../../filesystem/walk.js';
 import { parseJSDoc } from './jsdoc.js';
-
-const NAME_TAGS = ['function', 'class', 'name', 'method'];
+const NAME_TAGS = [
+	'function', 'class', 'name', 'method',
+];
 const CATEGORY_TAG = 'category';
 const DEFAULT_SKIP_NAMES = new Set(['node_modules', '.git']);
-
 function defaultSkip(entryName) {
 	return entryName.startsWith('.') || DEFAULT_SKIP_NAMES.has(entryName);
 }
@@ -52,7 +52,7 @@ function pathSegmentsFor(filePath, rootDir) {
  * @async
  * @type {Function}
  * @param {String} rootDir - Directory to crawl.
- * @param {Object} [options]
+ * @param {Object} [options] - Crawl options.
  * @param {String[]} [options.extensions=['.js']] - File extensions to include.
  * @param {Function} [options.skip] - Skip predicate `(name, fullPath) => boolean`. Defaults to skipping dotfiles and `node_modules`.
  * @returns {Promise<Array<Object>>} - Flat list of `{name, category, description, tags, examples, filePath, relPath}`.
@@ -62,22 +62,32 @@ function pathSegmentsFor(filePath, rootDir) {
  * const docs = await readDocs('./source');
  */
 export async function readDocs(rootDir, options = {}) {
-	const { extensions = ['.js'], skip = defaultSkip } = options;
+	const {
+		extensions = ['.js'], skip = defaultSkip,
+	} = options;
 	const absoluteRoot = path.resolve(rootDir);
-	const allFiles = await walkDir(absoluteRoot, { skip });
+	const allFiles = await walkDir(absoluteRoot, {
+		skip,
+	});
 	const docs = [];
 	const filesLength = allFiles.length;
 	for (let fileIndex = 0; fileIndex < filesLength; fileIndex++) {
 		const filePath = allFiles[fileIndex];
-		const matchesExtension = extensions.some((ext) => filePath.endsWith(ext));
-		if (!matchesExtension) continue;
+		const matchesExtension = extensions.some((ext) => {
+			return filePath.endsWith(ext);
+		});
+		if (!matchesExtension) {
+			continue;
+		}
 		const content = await readFile(filePath, 'utf8');
 		const blocks = parseJSDoc(content);
 		const blocksLength = blocks.length;
 		for (let blockIndex = 0; blockIndex < blocksLength; blockIndex++) {
 			const block = blocks[blockIndex];
 			const blockName = extractName(block);
-			if (!blockName) continue;
+			if (!blockName) {
+				continue;
+			}
 			docs.push({
 				name: blockName,
 				category: extractCategory(block),
@@ -91,13 +101,13 @@ export async function readDocs(rootDir, options = {}) {
 	}
 	return docs;
 }
-function ensureContainer(parent, key) {
-	const existing = parent[key];
+function ensureContainer(container, key) {
+	const existing = container[key];
 	if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
 		return existing;
 	}
 	const created = {};
-	parent[key] = created;
+	container[key] = created;
 	return created;
 }
 /**
@@ -110,7 +120,7 @@ function ensureContainer(parent, key) {
  * @ignoreTest
  * @type {Function}
  * @param {Array<Object>} docs - Flat list from {@link readDocs}.
- * @param {Object} [options]
+ * @param {Object} [options] - Tree options.
  * @param {String} [options.rootKey='source'] - Top-level key wrapping the tree. Pass an empty string to omit.
  * @param {String} [options.rootDir=process.cwd()] - Used to compute relative segments. Pass the same value used for {@link readDocs}.
  * @returns {Object} - Nested tree.
@@ -121,7 +131,9 @@ function ensureContainer(parent, key) {
  * const byPath = buildPathTree(docs, { rootDir: './source', rootKey: 'source' });
  */
 export function buildPathTree(docs, options = {}) {
-	const { rootKey = 'source', rootDir = process.cwd() } = options;
+	const {
+		rootKey = 'source', rootDir = process.cwd(),
+	} = options;
 	const absoluteRoot = path.resolve(rootDir);
 	const tree = {};
 	const docsLength = docs.length;
@@ -184,7 +196,14 @@ export function buildCategoryTree(docs) {
  */
 export async function generateDocs(rootDir, options = {}) {
 	const flat = await readDocs(rootDir, options);
-	const path = buildPathTree(flat, { ...options, rootDir });
+	const pathTree = buildPathTree(flat, {
+		...options,
+		rootDir,
+	});
 	const category = buildCategoryTree(flat);
-	return { flat, path, category };
+	return {
+		flat,
+		path: pathTree,
+		category,
+	};
 }

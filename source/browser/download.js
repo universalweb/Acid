@@ -16,6 +16,7 @@
  */
 export function download(source, filename, mime = 'application/octet-stream') {
 	const blob = source instanceof Blob ? source : new Blob([source], {
+		/* eslint-disable-next-line no-restricted-syntax -- native Blob option */
 		type: mime,
 	});
 	const url = URL.createObjectURL(blob);

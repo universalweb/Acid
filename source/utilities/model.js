@@ -59,10 +59,11 @@ export class Model {
  * model('test', {a: 1});
  * assert(model('test'), {a: 1});
  */
-export function model(modelName, modelSource) {
+function modelAccessor(modelName, modelSource) {
 	if (hasValue(modelSource)) {
 		Model.create(modelName, modelSource);
 		return modelSource;
 	}
 	return Model.models.get(modelName);
 }
+export { modelAccessor as model };

@@ -16,12 +16,6 @@ function createAssertError(source, expected, localOptions) {
 		options
 	);
 }
-async function unwrap(value) {
-	if (isPromise(value) || isKindAsync(value)) {
-		return await value;
-	}
-	return value;
-}
 const classPattern = /^class[\s{]/;
 function isClassConstructor(target) {
 	return typeof target === 'function' && classPattern.test(Function.prototype.toString.call(target));
@@ -51,7 +45,7 @@ function isPredicate(target) {
  * await assertAsync(Promise.resolve(3), async (value) => value === 3);
  */
 export async function assertAsync(sourceArg, expected, options) {
-	const source = await unwrap(sourceArg);
+	const source = await sourceArg;
 	if (source === expected) {
 		return true;
 	}
@@ -62,7 +56,7 @@ export async function assertAsync(sourceArg, expected, options) {
 		}
 		return true;
 	}
-	const expectedValue = await unwrap(expected);
+	const expectedValue = await expected;
 	if (notEqual(source, expectedValue)) {
 		return createAssertError(source, expectedValue, options);
 	}

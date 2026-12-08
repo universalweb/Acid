@@ -9,7 +9,7 @@ import path from 'node:path';
  * @async
  * @type {Function}
  * @param {String} root - Root directory to walk.
- * @param {Object} [options]
+ * @param {Object} [options] - Walk options.
  * @param {Function} [options.skip] - Predicate `(name, fullPath) => boolean`. Return true to skip.
  * @returns {Promise<String[]>} - Flat array of absolute file paths.
  *

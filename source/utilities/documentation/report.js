@@ -2,14 +2,15 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { walkDir } from '../../filesystem/walk.js';
 import { extractExamples, runExample } from './jsdoc.js';
-import { readDocs, buildPathTree, buildCategoryTree } from './tree.js';
-
+import { buildCategoryTree, buildPathTree, readDocs } from './tree.js';
 const DEFAULT_SKIP_NAMES = new Set(['node_modules', '.git']);
 function defaultSkip(entryName) {
 	return entryName.startsWith('.') || DEFAULT_SKIP_NAMES.has(entryName);
 }
 function serializeError(error) {
-	if (!error) return null;
+	if (!error) {
+		return null;
+	}
 	return {
 		name: error.name || 'Error',
 		message: error.message || String(error),
@@ -17,7 +18,9 @@ function serializeError(error) {
 	};
 }
 function nextTick() {
-	return new Promise((resolve) => setImmediate(resolve));
+	return new Promise((resolve) => {
+		return setImmediate(resolve);
+	});
 }
 async function runExamplesForFile(filePath, content, options) {
 	const examples = extractExamples(content);
@@ -41,7 +44,12 @@ async function runExamplesForFile(filePath, content, options) {
 					throw capturedRejection;
 				}
 				passed++;
-				results.push({ index: exampleIndex, ok: true, durationMs: Date.now() - startMs, code });
+				results.push({
+					index: exampleIndex,
+					ok: true,
+					durationMs: Date.now() - startMs,
+					code,
+				});
 			} catch (error) {
 				const normalized = error instanceof Error ? error : new Error(String(error));
 				results.push({
@@ -56,7 +64,13 @@ async function runExamplesForFile(filePath, content, options) {
 	} finally {
 		process.off('unhandledRejection', rejectionHandler);
 	}
-	return { filePath, total: examplesLength, passed, failed: examplesLength - passed, results };
+	return {
+		filePath,
+		total: examplesLength,
+		passed,
+		failed: examplesLength - passed,
+		results,
+	};
 }
 /**
  * Runs every JSDoc example under `rootDir`, captures failures with their errors, and returns a structured report.
@@ -79,10 +93,14 @@ async function runExamplesForFile(filePath, content, options) {
  * const report = await runReport('./source');
  */
 export async function runReport(rootDir, options = {}) {
-	const { extensions = ['.js'], skip = defaultSkip } = options;
+	const {
+		extensions = ['.js'], skip = defaultSkip,
+	} = options;
 	const absoluteRoot = path.resolve(rootDir);
 	const startMs = Date.now();
-	const allFiles = await walkDir(absoluteRoot, { skip });
+	const allFiles = await walkDir(absoluteRoot, {
+		skip,
+	});
 	const filesLength = allFiles.length;
 	const files = [];
 	const failures = [];
@@ -90,11 +108,17 @@ export async function runReport(rootDir, options = {}) {
 	let totalPassed = 0;
 	for (let fileIndex = 0; fileIndex < filesLength; fileIndex++) {
 		const filePath = allFiles[fileIndex];
-		const matchesExtension = extensions.some((ext) => filePath.endsWith(ext));
-		if (!matchesExtension) continue;
+		const matchesExtension = extensions.some((ext) => {
+			return filePath.endsWith(ext);
+		});
+		if (!matchesExtension) {
+			continue;
+		}
 		const content = await readFile(filePath, 'utf8');
 		const fileReport = await runExamplesForFile(filePath, content, options);
-		if (fileReport.total === 0) continue;
+		if (fileReport.total === 0) {
+			continue;
+		}
 		fileReport.relPath = path.relative(absoluteRoot, filePath);
 		files.push(fileReport);
 		totalExamples += fileReport.total;
@@ -114,7 +138,10 @@ export async function runReport(rootDir, options = {}) {
 			}
 		}
 	}
-	const docs = await readDocs(absoluteRoot, { extensions, skip });
+	const docs = await readDocs(absoluteRoot, {
+		extensions,
+		skip,
+	});
 	const resultsByFile = new Map();
 	for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
 		resultsByFile.set(files[fileIndex].filePath, files[fileIndex].results);
@@ -124,7 +151,11 @@ export async function runReport(rootDir, options = {}) {
 		const doc = docs[docIndex];
 		const fileResults = resultsByFile.get(doc.filePath);
 		if (!fileResults) {
-			doc.examplesResults = doc.examples.map(() => ({ ok: null }));
+			doc.examplesResults = doc.examples.map(() => {
+				return {
+					ok: null,
+				};
+			});
 			continue;
 		}
 		// Match this doc's examples to file-level results by code identity.
@@ -132,12 +163,21 @@ export async function runReport(rootDir, options = {}) {
 		const docExamplesLength = doc.examples.length;
 		for (let exampleIndex = 0; exampleIndex < docExamplesLength; exampleIndex++) {
 			const code = doc.examples[exampleIndex];
-			const match = fileResults.find((entry) => entry.code === code);
-			docResults.push(match ? { ok: match.ok, error: match.error ?? null } : { ok: null });
+			const match = fileResults.find((entry) => {
+				return entry.code === code;
+			});
+			docResults.push(match ? {
+				ok: match.ok,
+				error: match.error ?? null,
+			} : {
+				ok: null,
+			});
 		}
 		doc.examplesResults = docResults;
 	}
-	const pathTree = buildPathTree(docs, { rootDir: absoluteRoot });
+	const pathTree = buildPathTree(docs, {
+		rootDir: absoluteRoot,
+	});
 	const categoryTree = buildCategoryTree(docs);
 	return {
 		summary: {

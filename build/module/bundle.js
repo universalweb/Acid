@@ -486,6 +486,9 @@ function ensureArray(source) {
 }
 
 // source/arrays/every.js
+function returnBoolean(value) {
+	return Boolean(value);
+}
 /**
 * Iterates through the given array while the iteratee returns true else the loop exits & returns false.
 *
@@ -506,9 +509,6 @@ function ensureArray(source) {
 *   return item;
 * }), true);
 */
-function returnBoolean(value) {
-	return Boolean(value);
-}
 function everyArray(source, iteratee = returnBoolean, additionalArgument) {
 	if (!source) return;
 	const sourceLength = source.length;
@@ -1385,7 +1385,7 @@ function shuffle(target, amount = target.length) {
 * @category array
 * @param {Array} source - The array to pull sample(s) from.
 * @param {Number} [amount] - The amount of samples to take. Omit for a single random element.
-* @returns {*|Array} - The single element or an array of samples.
+* @returns {*|Array|undefined} - The single element or an array of samples.
 *
 * @example
 * import { sample, assert } from '@universalweb/acid';
@@ -4897,8 +4897,8 @@ function consolidate(...sources) {
 *
 * @function copy
 * @category object
-* @param {...Object} source - The source object.
-* @returns {Object} - Returns the copied object.
+* @param {Object} target - The source object.
+* @returns {Object|undefined} - Returns the copied object.
 *
 * @example
 * import { copy, assert } from '@universalweb/acid';
@@ -6749,10 +6749,6 @@ function createAssertError(source, expected, localOptions) {
 	else if (options) errorTitle = `${options.title || options.method.name} -> ${options.file}`;
 	return new Error(`Test Failed: ${errorTitle}\n\t\t\tResult: ${stringify(source)}\n\t\t\tExpected: ${stringify(expected)}`, options);
 }
-async function unwrap(value) {
-	if (isPromise(value) || isKindAsync(value)) return await value;
-	return value;
-}
 const classPattern = /^class[\s{]/;
 function isClassConstructor(target) {
 	return typeof target === "function" && classPattern.test(Function.prototype.toString.call(target));
@@ -6782,13 +6778,13 @@ function isPredicate(target) {
 * await assertAsync(Promise.resolve(3), async (value) => value === 3);
 */
 async function assertAsync(sourceArg, expected, options) {
-	const source = await unwrap(sourceArg);
+	const source = await sourceArg;
 	if (source === expected) return true;
 	if (isPredicate(expected)) {
 		if (await expected(source, options) === false) return createAssertError(source, expected, options);
 		return true;
 	}
-	const expectedValue = await unwrap(expected);
+	const expectedValue = await expected;
 	if (notEqual(source, expectedValue)) return createAssertError(source, expectedValue, options);
 	return true;
 }
@@ -7849,7 +7845,7 @@ var Model = class Model {
 * model('test', {a: 1});
 * assert(model('test'), {a: 1});
 */
-function model(modelName, modelSource) {
+function modelAccessor(modelName, modelSource) {
 	if (hasValue(modelSource)) {
 		Model.create(modelName, modelSource);
 		return modelSource;
@@ -8129,17 +8125,8 @@ function setValue(source, value, key) {
 }
 
 // source/utilities/store.js
-const proxyHandler = {
-	get(proxySource, property) {
-		return proxySource[property];
-	},
-	set(proxySource, property, value) {
-		proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
-		return true;
-	}
-};
 /**
-* Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.
+* Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `Store.proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.
 *
 * @class Store
 * @category utility
@@ -8151,6 +8138,15 @@ const proxyHandler = {
 * assert(store.source.a, 2);
 */
 var Store = class Store {
+	static proxyHandler = {
+		get(proxySource, property) {
+			return proxySource[property];
+		},
+		set(proxySource, property, value) {
+			proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
+			return true;
+		}
+	};
 	static create(source = {}) {
 		return new Store(source);
 	}
@@ -8160,7 +8156,7 @@ var Store = class Store {
 		eachObject(source, (value, key) => {
 			if (isPlainObject(value)) source[key] = Store.create(value);
 		});
-		this.data = new Proxy(source, proxyHandler);
+		this.data = new Proxy(source, Store.proxyHandler);
 	}
 };
 
@@ -8780,7 +8776,7 @@ async function pathExists(path) {
 * @async
 * @type {Function}
 * @param {String} path - Path to check.
-* @returns {Promise<Boolean>}
+* @returns {Promise<Boolean>} - True when the path is a directory.
 *
 * @example
 * import { isDirectoryPath } from '@universalweb/acid';
@@ -8801,7 +8797,7 @@ async function isDirectoryPath(path) {
 * @async
 * @type {Function}
 * @param {String} path - Path to check.
-* @returns {Promise<Boolean>}
+* @returns {Promise<Boolean>} - True when the path is a regular file.
 *
 * @example
 * import { isFilePath } from '@universalweb/acid';
@@ -8825,7 +8821,7 @@ async function isFilePath(path) {
 * @async
 * @type {Function}
 * @param {String} root - Root directory to walk.
-* @param {Object} [options]
+* @param {Object} [options] - Walk options.
 * @param {Function} [options.skip] - Predicate `(name, fullPath) => boolean`. Return true to skip.
 * @returns {Promise<String[]>} - Flat array of absolute file paths.
 *
@@ -8848,5 +8844,5 @@ async function walkDir(root, { skip } = {}) {
 	return out;
 }
 
-export { Chain, Debouncer, Emitter, Intervals, LRUCache, Memoizer, Model, Store, Throttler, Timers, UniqID, VirtualStorage, add, after, apply, arrayToRegex, arraysToObject, ary, assert, assertAsync, assign, assignToClass, assignToObject, before, bindAll, cacheNativeMethod, calcProgress, camelCase, ceilTo, chunk, chunkString, clamp, clear, clearAllRateLimiters, clearArray, clearBuffer, clearIntervals, clearTimers, clone, cloneArray, cloneType, compact, compactKeys, compactMap, compactMapArray, compactMapAsyncArray, compactMapAsyncObject, compactMapObject, concurrent, concurrentEach, concurrentEachArray, concurrentStatus, cond, consolidate, constant, construct, copy, copyFolder, countBy, countKey, countWithoutKey, currentFile, currentPath, curry, curryRight, deduct, defProp, defaults, delay, difference, divide, drop, dropRight, each, eachArray, eachAsyncArray, eachAsyncObject, eachObject, eachRight, eachRightAsync, ensureArray, ensureBuffer, env, isZero as equalsZero, isZero, escapeRegex, escapeRegexRegex, every, everyArg, everyArray, everyAsyncArray, everyAsyncObject, everyObject, extendClass, filter, filterArray, filterAsyncArray, filterAsyncObject, filterObject, findIndex, findIndexCache, findItem, findLastIndex, findLastItem, first, flatten, flattenDeep, floorTo, flow, flowAsync, flowAsyncRight, flowRight, forCompactMap, forEach, forEachAsync, forMap, forOf, forOfAsync, forOfCompactMap, forOfCompactMapAsync, forOfEvery, forOfEveryAsync, forOfFilter, forOfFilterAsync, forOfMap, forOfMapAsync, generateLoop, get, getChild, getCollectionInsertIndex, getType as getConstructor, getType, getTypeName as getConstructorName, getTypeName, getEntries, getFileExtension, getFilename, getHighest, getLowest, getNumberInsertIndex, getParent, getPropDesc, getPropNames, groupBy, has, hasAnyKeys, hasDot, hasKeys, hasLength, hasProp, hasValue, htmlEntities, ifInvoke, ifNotAssign, ifValue, inAsync, inSync, increment, indexBy, initial, initialString, insertInRange, intersection, interval, intervals, invert, invokeArray, invokeCollection, invokeCollectionAsync, isArguments, isArray, isArrayBuffer, isArrayLike, isAsync, isBigInt, isBoolean, isBuffer, isChild, isCloneable, isType as isConstructor, isType, isConstructorFactory, isDate, isDeno, isDirectoryPath, isEmpty, isEqual, isError, isEven, isF32, isF64, isFalse, isFalsy, isFileCSS, isFileHTML, isFileJS, isFileJSON, isFilePath, isFloat, isFunction, isGenerator, isI16, isI32, isI8, isIndexable, isIterable, isKindAsync, isMap, isMatchArray, isMatchObject, isNegative, isNodejs, isNotArray, isNotNumber, isNotString, isNull, isNumber, isNumberEqual, isNumberInRange, isNumberNotInRange, isOdd, isParent, isPlainObject, isPositive, isPrimitive, isPromise, isRegex, isRelated, isSafeInt, isSame, isSameType, isSet, isString, isTrue, isTruthy, isTypeNameFactory, isTypedArray, isU16, isU32, isU8, isU8C, isUndefined, isWeakMap, jsonParse, jsonParseNative, jsonParseTry, kebabCase, keyBy, keys, largest, last, lowerCase, map, mapArray, mapAsyncArray, mapAsyncObject, mapKeys, mapObject, mapRightArray, mapValues, mapWhile, max, mean, median, merge, min, model, multiply, negate, nextFrame, noValue, noop, notEmpty, notEqual, nthArg, objectAssign, objectEntries, objectSize, omit, once, onlyUnique, over, overArgs, overAsync, overEvery, pair, partition, pathExists, pick, pluck, pluckObject, promise, property, propertyMatch, propertyOf, randomFloat, randomInt, randomString, range, rangeDown, rangeUp, rawURLDecode, reArg, readJSON, readText, regexTestFactory, remainder, remove, removeBy, replaceList, rest, restString, retry, returnValue, right, rightString, roundTo, sameClass, sameType, sample, sanitize, set, setKey, setValue, shuffle, slugify, smallest, snakeCase, sortBy, sortCollectionAlphabetically, sortCollectionAlphabeticallyReverse, sortCollectionAscending, sortCollectionAscendingFilter, sortCollectionDescending, sortCollectionDescendingFilter, sortNumberAscending, sortNumberDescending, sortObjectsAlphabetically, sortObjectsAlphabeticallyReverse, sortUnique, stringify, stubArray, stubFalse, stubObject, stubString, stubTrue, subtract, subtractAll, subtractReverse, sumAll, take, takeRight, timer, timers, times, timesAsync, timesMap, timesMapAsync, toArray, toPath, toggle, tokenize, truncate, truncateRight, unZip, unZipObject, union, uniqID, unique, untilFalseArray, untilTrueArray, upperCase, upperFirst, upperFirstAll, upperFirstLetter, upperFirstOnly, upperFirstOnlyAll, uuid, walkDir, whileCompactMap, whileEachArray, whileMapArray, withTimeout, without, words, wrap, writeJSON, writeText, xor, zip, zipObject };
+export { Chain, Debouncer, Emitter, Intervals, LRUCache, Memoizer, Model, Store, Throttler, Timers, UniqID, VirtualStorage, add, after, apply, arrayToRegex, arraysToObject, ary, assert, assertAsync, assign, assignToClass, assignToObject, before, bindAll, cacheNativeMethod, calcProgress, camelCase, ceilTo, chunk, chunkString, clamp, clear, clearAllRateLimiters, clearArray, clearBuffer, clearIntervals, clearTimers, clone, cloneArray, cloneType, compact, compactKeys, compactMap, compactMapArray, compactMapAsyncArray, compactMapAsyncObject, compactMapObject, concurrent, concurrentEach, concurrentEachArray, concurrentStatus, cond, consolidate, constant, construct, copy, copyFolder, countBy, countKey, countWithoutKey, currentFile, currentPath, curry, curryRight, deduct, defProp, defaults, delay, difference, divide, drop, dropRight, each, eachArray, eachAsyncArray, eachAsyncObject, eachObject, eachRight, eachRightAsync, ensureArray, ensureBuffer, env, isZero as equalsZero, isZero, escapeRegex, escapeRegexRegex, every, everyArg, everyArray, everyAsyncArray, everyAsyncObject, everyObject, extendClass, filter, filterArray, filterAsyncArray, filterAsyncObject, filterObject, findIndex, findIndexCache, findItem, findLastIndex, findLastItem, first, flatten, flattenDeep, floorTo, flow, flowAsync, flowAsyncRight, flowRight, forCompactMap, forEach, forEachAsync, forMap, forOf, forOfAsync, forOfCompactMap, forOfCompactMapAsync, forOfEvery, forOfEveryAsync, forOfFilter, forOfFilterAsync, forOfMap, forOfMapAsync, generateLoop, get, getChild, getCollectionInsertIndex, getType as getConstructor, getType, getTypeName as getConstructorName, getTypeName, getEntries, getFileExtension, getFilename, getHighest, getLowest, getNumberInsertIndex, getParent, getPropDesc, getPropNames, groupBy, has, hasAnyKeys, hasDot, hasKeys, hasLength, hasProp, hasValue, htmlEntities, ifInvoke, ifNotAssign, ifValue, inAsync, inSync, increment, indexBy, initial, initialString, insertInRange, intersection, interval, intervals, invert, invokeArray, invokeCollection, invokeCollectionAsync, isArguments, isArray, isArrayBuffer, isArrayLike, isAsync, isBigInt, isBoolean, isBuffer, isChild, isCloneable, isType as isConstructor, isType, isConstructorFactory, isDate, isDeno, isDirectoryPath, isEmpty, isEqual, isError, isEven, isF32, isF64, isFalse, isFalsy, isFileCSS, isFileHTML, isFileJS, isFileJSON, isFilePath, isFloat, isFunction, isGenerator, isI16, isI32, isI8, isIndexable, isIterable, isKindAsync, isMap, isMatchArray, isMatchObject, isNegative, isNodejs, isNotArray, isNotNumber, isNotString, isNull, isNumber, isNumberEqual, isNumberInRange, isNumberNotInRange, isOdd, isParent, isPlainObject, isPositive, isPrimitive, isPromise, isRegex, isRelated, isSafeInt, isSame, isSameType, isSet, isString, isTrue, isTruthy, isTypeNameFactory, isTypedArray, isU16, isU32, isU8, isU8C, isUndefined, isWeakMap, jsonParse, jsonParseNative, jsonParseTry, kebabCase, keyBy, keys, largest, last, lowerCase, map, mapArray, mapAsyncArray, mapAsyncObject, mapKeys, mapObject, mapRightArray, mapValues, mapWhile, max, mean, median, merge, min, modelAccessor as model, multiply, negate, nextFrame, noValue, noop, notEmpty, notEqual, nthArg, objectAssign, objectEntries, objectSize, omit, once, onlyUnique, over, overArgs, overAsync, overEvery, pair, partition, pathExists, pick, pluck, pluckObject, promise, property, propertyMatch, propertyOf, randomFloat, randomInt, randomString, range, rangeDown, rangeUp, rawURLDecode, reArg, readJSON, readText, regexTestFactory, remainder, remove, removeBy, replaceList, rest, restString, retry, returnValue, right, rightString, roundTo, sameClass, sameType, sample, sanitize, set, setKey, setValue, shuffle, slugify, smallest, snakeCase, sortBy, sortCollectionAlphabetically, sortCollectionAlphabeticallyReverse, sortCollectionAscending, sortCollectionAscendingFilter, sortCollectionDescending, sortCollectionDescendingFilter, sortNumberAscending, sortNumberDescending, sortObjectsAlphabetically, sortObjectsAlphabeticallyReverse, sortUnique, stringify, stubArray, stubFalse, stubObject, stubString, stubTrue, subtract, subtractAll, subtractReverse, sumAll, take, takeRight, timer, timers, times, timesAsync, timesMap, timesMapAsync, toArray, toPath, toggle, tokenize, truncate, truncateRight, unZip, unZipObject, union, uniqID, unique, untilFalseArray, untilTrueArray, upperCase, upperFirst, upperFirstAll, upperFirstLetter, upperFirstOnly, upperFirstOnlyAll, uuid, walkDir, whileCompactMap, whileEachArray, whileMapArray, withTimeout, without, words, wrap, writeJSON, writeText, xor, zip, zipObject };
 //# sourceMappingURL=bundle.js.map

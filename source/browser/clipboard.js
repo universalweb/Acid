@@ -24,7 +24,7 @@ export function copyToClipboard(text) {
  * @ignoreTest
  * @async
  * @type {Function}
- * @returns {Promise<String>}
+ * @returns {Promise<String>} - The clipboard text.
  *
  * @example
  * import { readFromClipboard } from '@universalweb/acid';

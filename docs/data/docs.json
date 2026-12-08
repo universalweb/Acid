@@ -1862,7 +1862,7 @@
       },
       {
         "tag": "returns",
-        "type": "*|Array",
+        "type": "*|Array|undefined",
         "description": "- The single element or an array of samples."
       },
       {
@@ -2832,7 +2832,7 @@
       {
         "tag": "returns",
         "type": "Promise<String>",
-        "description": ""
+        "description": "- The clipboard text."
       },
       {
         "tag": "example",
@@ -3029,7 +3029,7 @@
         "tag": "param",
         "type": "Object",
         "name": "[options]",
-        "description": ""
+        "description": "Cookie attributes."
       },
       {
         "tag": "param",
@@ -6191,7 +6191,7 @@
       {
         "tag": "returns",
         "type": "Promise<Boolean>",
-        "description": ""
+        "description": "- True when the path is a directory."
       },
       {
         "tag": "example",
@@ -6234,7 +6234,7 @@
       {
         "tag": "returns",
         "type": "Promise<Boolean>",
-        "description": ""
+        "description": "- True when the path is a regular file."
       },
       {
         "tag": "example",
@@ -6278,7 +6278,7 @@
         "tag": "param",
         "type": "Object",
         "name": "[options]",
-        "description": ""
+        "description": "Walk options."
       },
       {
         "tag": "param",
@@ -8988,13 +8988,13 @@
       },
       {
         "tag": "param",
-        "type": "...Object",
-        "name": "source",
+        "type": "Object",
+        "name": "target",
         "description": "The source object."
       },
       {
         "tag": "returns",
-        "type": "Object",
+        "type": "Object|undefined",
         "description": "- Returns the copied object."
       },
       {
@@ -14139,7 +14139,7 @@
         "tag": "param",
         "type": "Object",
         "name": "[options]",
-        "description": ""
+        "description": "Output options."
       },
       {
         "tag": "param",
@@ -14204,7 +14204,7 @@
         "tag": "param",
         "type": "Object",
         "name": "[options]",
-        "description": ""
+        "description": "Output options."
       },
       {
         "tag": "param",
@@ -14369,7 +14369,7 @@
         "tag": "param",
         "type": "Object",
         "name": "[options]",
-        "description": ""
+        "description": "Remap options."
       },
       {
         "tag": "param",
@@ -14611,7 +14611,7 @@
         "tag": "param",
         "type": "Object",
         "name": "[options]",
-        "description": ""
+        "description": "Crawl options."
       },
       {
         "tag": "param",
@@ -14672,7 +14672,7 @@
         "tag": "param",
         "type": "Object",
         "name": "[options]",
-        "description": ""
+        "description": "Tree options."
       },
       {
         "tag": "param",
@@ -17033,7 +17033,7 @@
   {
     "name": "Store",
     "category": "utility",
-    "description": "Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.",
+    "description": "Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `Store.proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.",
     "tags": [
       {
         "tag": "class",

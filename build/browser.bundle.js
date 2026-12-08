@@ -488,7 +488,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/arrays/every.js
-/**
+	function returnBoolean(value) {
+		return Boolean(value);
+	}
+	/**
 	* Iterates through the given array while the iteratee returns true else the loop exits & returns false.
 	*
 	* @function everyArray
@@ -508,9 +511,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*   return item;
 	* }), true);
 	*/
-	function returnBoolean(value) {
-		return Boolean(value);
-	}
 	function everyArray(source, iteratee = returnBoolean, additionalArgument) {
 		if (!source) return;
 		const sourceLength = source.length;
@@ -1387,7 +1387,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category array
 	* @param {Array} source - The array to pull sample(s) from.
 	* @param {Number} [amount] - The amount of samples to take. Omit for a single random element.
-	* @returns {*|Array} - The single element or an array of samples.
+	* @returns {*|Array|undefined} - The single element or an array of samples.
 	*
 	* @example
 	* import { sample, assert } from '@universalweb/acid';
@@ -4899,8 +4899,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*
 	* @function copy
 	* @category object
-	* @param {...Object} source - The source object.
-	* @returns {Object} - Returns the copied object.
+	* @param {Object} target - The source object.
+	* @returns {Object|undefined} - Returns the copied object.
 	*
 	* @example
 	* import { copy, assert } from '@universalweb/acid';
@@ -6751,10 +6751,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		else if (options) errorTitle = `${options.title || options.method.name} -> ${options.file}`;
 		return new Error(`Test Failed: ${errorTitle}\n\t\t\tResult: ${stringify(source)}\n\t\t\tExpected: ${stringify(expected)}`, options);
 	}
-	async function unwrap(value) {
-		if (isPromise(value) || isKindAsync(value)) return await value;
-		return value;
-	}
 	const classPattern = /^class[\s{]/;
 	function isClassConstructor(target) {
 		return typeof target === "function" && classPattern.test(Function.prototype.toString.call(target));
@@ -6784,13 +6780,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* await assertAsync(Promise.resolve(3), async (value) => value === 3);
 	*/
 	async function assertAsync(sourceArg, expected, options) {
-		const source = await unwrap(sourceArg);
+		const source = await sourceArg;
 		if (source === expected) return true;
 		if (isPredicate(expected)) {
 			if (await expected(source, options) === false) return createAssertError(source, expected, options);
 			return true;
 		}
-		const expectedValue = await unwrap(expected);
+		const expectedValue = await expected;
 		if (notEqual(source, expectedValue)) return createAssertError(source, expectedValue, options);
 		return true;
 	}
@@ -7851,7 +7847,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* model('test', {a: 1});
 	* assert(model('test'), {a: 1});
 	*/
-	function model(modelName, modelSource) {
+	function modelAccessor(modelName, modelSource) {
 		if (hasValue(modelSource)) {
 			Model.create(modelName, modelSource);
 			return modelSource;
@@ -8131,17 +8127,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/utilities/store.js
-	const proxyHandler = {
-		get(proxySource, property) {
-			return proxySource[property];
-		},
-		set(proxySource, property, value) {
-			proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
-			return true;
-		}
-	};
-	/**
-	* Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.
+/**
+	* Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `Store.proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.
 	*
 	* @class Store
 	* @category utility
@@ -8153,6 +8140,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(store.source.a, 2);
 	*/
 	var Store = class Store {
+		static proxyHandler = {
+			get(proxySource, property) {
+				return proxySource[property];
+			},
+			set(proxySource, property, value) {
+				proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
+				return true;
+			}
+		};
 		static create(source = {}) {
 			return new Store(source);
 		}
@@ -8162,7 +8158,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			eachObject(source, (value, key) => {
 				if (isPlainObject(value)) source[key] = Store.create(value);
 			});
-			this.data = new Proxy(source, proxyHandler);
+			this.data = new Proxy(source, Store.proxyHandler);
 		}
 	};
 
@@ -8702,7 +8698,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @ignoreTest
 	* @async
 	* @type {Function}
-	* @returns {Promise<String>}
+	* @returns {Promise<String>} - The clipboard text.
 	*
 	* @example
 	* import { readFromClipboard } from '@universalweb/acid';
@@ -8790,7 +8786,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @type {Function}
 	* @param {String} cookieName - Cookie name.
 	* @param {String} cookieValue - Cookie value (will be URI-encoded).
-	* @param {Object} [options]
+	* @param {Object} [options] - Cookie attributes.
 	* @param {Number} [options.maxAge] - Max-age in seconds.
 	* @param {Date} [options.expires] - Expiry date.
 	* @param {String} [options.path='/'] - Cookie path.
@@ -9210,7 +9206,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* importjs('core');
 	*/
 	function importjs(url) {
-		const src = hasDot(url) && url || `${url}.js`;
+		const src = hasDot(url) ? url : `${url}.js`;
 		return nodeAttachLoadingEvents(nodeAttribute(createScriptElement(), {
 			async: "",
 			src
@@ -9968,7 +9964,7 @@ exports.mean = mean;
 exports.median = median;
 exports.merge = merge;
 exports.min = min;
-exports.model = model;
+exports.model = modelAccessor;
 exports.multiply = multiply;
 exports.negate = negate;
 exports.nextFrame = nextFrame;

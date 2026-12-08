@@ -516,7 +516,10 @@ node_path = __toESM(node_path, 1);
 	}
 
 // source/arrays/every.js
-/**
+	function returnBoolean(value) {
+		return Boolean(value);
+	}
+	/**
 	* Iterates through the given array while the iteratee returns true else the loop exits & returns false.
 	*
 	* @function everyArray
@@ -536,9 +539,6 @@ node_path = __toESM(node_path, 1);
 	*   return item;
 	* }), true);
 	*/
-	function returnBoolean(value) {
-		return Boolean(value);
-	}
 	function everyArray(source, iteratee = returnBoolean, additionalArgument) {
 		if (!source) return;
 		const sourceLength = source.length;
@@ -1415,7 +1415,7 @@ node_path = __toESM(node_path, 1);
 	* @category array
 	* @param {Array} source - The array to pull sample(s) from.
 	* @param {Number} [amount] - The amount of samples to take. Omit for a single random element.
-	* @returns {*|Array} - The single element or an array of samples.
+	* @returns {*|Array|undefined} - The single element or an array of samples.
 	*
 	* @example
 	* import { sample, assert } from '@universalweb/acid';
@@ -4927,8 +4927,8 @@ node_path = __toESM(node_path, 1);
 	*
 	* @function copy
 	* @category object
-	* @param {...Object} source - The source object.
-	* @returns {Object} - Returns the copied object.
+	* @param {Object} target - The source object.
+	* @returns {Object|undefined} - Returns the copied object.
 	*
 	* @example
 	* import { copy, assert } from '@universalweb/acid';
@@ -6779,10 +6779,6 @@ node_path = __toESM(node_path, 1);
 		else if (options) errorTitle = `${options.title || options.method.name} -> ${options.file}`;
 		return new Error(`Test Failed: ${errorTitle}\n\t\t\tResult: ${stringify(source)}\n\t\t\tExpected: ${stringify(expected)}`, options);
 	}
-	async function unwrap(value) {
-		if (isPromise(value) || isKindAsync(value)) return await value;
-		return value;
-	}
 	const classPattern = /^class[\s{]/;
 	function isClassConstructor(target) {
 		return typeof target === "function" && classPattern.test(Function.prototype.toString.call(target));
@@ -6812,13 +6808,13 @@ node_path = __toESM(node_path, 1);
 	* await assertAsync(Promise.resolve(3), async (value) => value === 3);
 	*/
 	async function assertAsync(sourceArg, expected, options) {
-		const source = await unwrap(sourceArg);
+		const source = await sourceArg;
 		if (source === expected) return true;
 		if (isPredicate(expected)) {
 			if (await expected(source, options) === false) return createAssertError(source, expected, options);
 			return true;
 		}
-		const expectedValue = await unwrap(expected);
+		const expectedValue = await expected;
 		if (notEqual(source, expectedValue)) return createAssertError(source, expectedValue, options);
 		return true;
 	}
@@ -7879,7 +7875,7 @@ node_path = __toESM(node_path, 1);
 	* model('test', {a: 1});
 	* assert(model('test'), {a: 1});
 	*/
-	function model(modelName, modelSource) {
+	function modelAccessor(modelName, modelSource) {
 		if (hasValue(modelSource)) {
 			Model.create(modelName, modelSource);
 			return modelSource;
@@ -8159,17 +8155,8 @@ node_path = __toESM(node_path, 1);
 	}
 
 // source/utilities/store.js
-	const proxyHandler = {
-		get(proxySource, property) {
-			return proxySource[property];
-		},
-		set(proxySource, property, value) {
-			proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
-			return true;
-		}
-	};
-	/**
-	* Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.
+/**
+	* Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `Store.proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.
 	*
 	* @class Store
 	* @category utility
@@ -8181,6 +8168,15 @@ node_path = __toESM(node_path, 1);
 	* assert(store.source.a, 2);
 	*/
 	var Store = class Store {
+		static proxyHandler = {
+			get(proxySource, property) {
+				return proxySource[property];
+			},
+			set(proxySource, property, value) {
+				proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
+				return true;
+			}
+		};
 		static create(source = {}) {
 			return new Store(source);
 		}
@@ -8190,7 +8186,7 @@ node_path = __toESM(node_path, 1);
 			eachObject(source, (value, key) => {
 				if (isPlainObject(value)) source[key] = Store.create(value);
 			});
-			this.data = new Proxy(source, proxyHandler);
+			this.data = new Proxy(source, Store.proxyHandler);
 		}
 	};
 
@@ -8810,7 +8806,7 @@ node_path = __toESM(node_path, 1);
 	* @async
 	* @type {Function}
 	* @param {String} path - Path to check.
-	* @returns {Promise<Boolean>}
+	* @returns {Promise<Boolean>} - True when the path is a directory.
 	*
 	* @example
 	* import { isDirectoryPath } from '@universalweb/acid';
@@ -8831,7 +8827,7 @@ node_path = __toESM(node_path, 1);
 	* @async
 	* @type {Function}
 	* @param {String} path - Path to check.
-	* @returns {Promise<Boolean>}
+	* @returns {Promise<Boolean>} - True when the path is a regular file.
 	*
 	* @example
 	* import { isFilePath } from '@universalweb/acid';
@@ -8855,7 +8851,7 @@ node_path = __toESM(node_path, 1);
 	* @async
 	* @type {Function}
 	* @param {String} root - Root directory to walk.
-	* @param {Object} [options]
+	* @param {Object} [options] - Walk options.
 	* @param {Function} [options.skip] - Predicate `(name, fullPath) => boolean`. Return true to skip.
 	* @returns {Promise<String[]>} - Flat array of absolute file paths.
 	*
@@ -9144,7 +9140,7 @@ exports.mean = mean;
 exports.median = median;
 exports.merge = merge;
 exports.min = min;
-exports.model = model;
+exports.model = modelAccessor;
 exports.multiply = multiply;
 exports.negate = negate;
 exports.nextFrame = nextFrame;

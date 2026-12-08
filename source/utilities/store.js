@@ -1,16 +1,7 @@
 import { eachObject } from '../objects/each.js';
 import { isPlainObject } from '../types/isPlainObject.js';
-const proxyHandler = {
-	get(proxySource, property) {
-		return proxySource[property];
-	},
-	set(proxySource, property, value) {
-		proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
-		return true;
-	},
-};
 /**
- * Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.
+ * Reactive store backed by a Proxy. Nested plain-object branches are wrapped recursively so writes anywhere in the tree go through `Store.proxyHandler`. Read `.data` to interact with the proxied tree; `.source` exposes the underlying object.
  *
  * @class Store
  * @category utility
@@ -22,6 +13,15 @@ const proxyHandler = {
  * assert(store.source.a, 2);
  */
 export class Store {
+	static proxyHandler = {
+		get(proxySource, property) {
+			return proxySource[property];
+		},
+		set(proxySource, property, value) {
+			proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
+			return true;
+		},
+	};
 	static create(source = {}) {
 		return new Store(source);
 	}
@@ -35,6 +35,6 @@ export class Store {
 				source[key] = Store.create(value);
 			}
 		});
-		this.data = new Proxy(source, proxyHandler);
+		this.data = new Proxy(source, Store.proxyHandler);
 	}
 }

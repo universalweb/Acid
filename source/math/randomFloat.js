@@ -15,5 +15,5 @@ const { random } = Math;
  * assert(value >= 0 && value < 10, true);
  */
 export function randomFloat(max, min = 0) {
-	return random() * (max - min) + min;
+	return (random() * (max - min)) + min;
 }

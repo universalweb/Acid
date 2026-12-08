@@ -108,7 +108,7 @@ export async function pathExists(path) {
  * @async
  * @type {Function}
  * @param {String} path - Path to check.
- * @returns {Promise<Boolean>}
+ * @returns {Promise<Boolean>} - True when the path is a directory.
  *
  * @example
  * import { isDirectoryPath } from '@universalweb/acid';
@@ -130,7 +130,7 @@ export async function isDirectoryPath(path) {
  * @async
  * @type {Function}
  * @param {String} path - Path to check.
- * @returns {Promise<Boolean>}
+ * @returns {Promise<Boolean>} - True when the path is a regular file.
  *
  * @example
  * import { isFilePath } from '@universalweb/acid';

@@ -1,5 +1,8 @@
 import { hasValue } from '../types/hasValue.js';
 import { returnValue } from '../utilities/returnValue.js';
+function returnBoolean(value) {
+	return Boolean(value);
+}
 /**
  * Iterates through the given array while the iteratee returns true else the loop exits & returns false.
  *
@@ -20,9 +23,6 @@ import { returnValue } from '../utilities/returnValue.js';
  *   return item;
  * }), true);
  */
-function returnBoolean(value) {
-	return Boolean(value);
-}
 export function everyArray(source, iteratee = returnBoolean, additionalArgument) {
 	if (!source) {
 		return;

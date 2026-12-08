@@ -1,8 +1,9 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-
 const DEFAULT_PACKAGE = '@universalweb/acid';
-const NAMED_TAGS = new Set(['param', 'property', 'arg', 'argument']);
+const NAMED_TAGS = new Set([
+	'param', 'property', 'arg', 'argument',
+]);
 const PRESERVE_NEWLINES_TAGS = new Set(['example']);
 const BLOCK_PATTERN = /\/\*\*\s*([\s\S]*?)\s*\*\//g;
 const TAG_PATTERN = /^@(\w+)(?:\s+\{([^}]+)\})?\s*(.*)$/;
@@ -25,9 +26,7 @@ const STAR_PREFIX_PATTERN = /^\s*\*\s?/;
 export function parseJSDoc(source) {
 	const content = typeof source === 'string' ? source : source.toString();
 	const blocks = [];
-	let match;
-	BLOCK_PATTERN.lastIndex = 0;
-	while ((match = BLOCK_PATTERN.exec(content)) !== null) {
+	for (const match of content.matchAll(BLOCK_PATTERN)) {
 		blocks.push(parseBlock(match[1]));
 	}
 	return blocks;
@@ -35,7 +34,11 @@ export function parseJSDoc(source) {
 function parseBlock(rawComment) {
 	const lines = rawComment.split('\n');
 	const linesLength = lines.length;
-	const block = { description: '', tags: [], examples: [] };
+	const block = {
+		description: '',
+		tags: [],
+		examples: [],
+	};
 	let currentTag = null;
 	for (let lineIndex = 0; lineIndex < linesLength; lineIndex++) {
 		const stripped = lines[lineIndex].replace(STAR_PREFIX_PATTERN, '');
@@ -48,13 +51,9 @@ function parseBlock(rawComment) {
 		if (currentTag) {
 			const preserveNewlines = PRESERVE_NEWLINES_TAGS.has(currentTag.tag);
 			if (preserveNewlines) {
-				currentTag.description = currentTag.description
-					? `${currentTag.description}\n${stripped}`
-					: stripped;
+				currentTag.description = currentTag.description ? `${currentTag.description}\n${stripped}` : stripped;
 			} else if (trimmed) {
-				currentTag.description = currentTag.description
-					? `${currentTag.description} ${trimmed}`
-					: trimmed;
+				currentTag.description = currentTag.description ? `${currentTag.description} ${trimmed}` : trimmed;
 			}
 		} else if (trimmed) {
 			block.description = block.description ? `${block.description}\n${trimmed}` : trimmed;
@@ -78,26 +77,31 @@ function parseBlock(rawComment) {
 function parseTagOpener(line) {
 	const match = TAG_PATTERN.exec(line);
 	if (!match) {
-		return { tag: line.slice(1), description: '' };
+		return {
+			tag: line.slice(1),
+			description: '',
+		};
 	}
 	const tagName = match[1];
-	const opener = { tag: tagName };
+	const tagRecord = {
+		tag: tagName,
+	};
 	if (match[2]) {
-		opener.type = match[2];
+		tagRecord.type = match[2];
 	}
 	const rest = match[3] || '';
 	if (NAMED_TAGS.has(tagName)) {
 		const nameMatch = NAMED_TAG_PATTERN.exec(rest);
 		if (nameMatch) {
-			opener.name = nameMatch[1];
-			opener.description = nameMatch[2] || '';
+			tagRecord.name = nameMatch[1];
+			tagRecord.description = nameMatch[2] || '';
 		} else {
-			opener.description = rest;
+			tagRecord.description = rest;
 		}
 	} else {
-		opener.description = rest;
+		tagRecord.description = rest;
 	}
-	return opener;
+	return tagRecord;
 }
 /**
  * Extracts the code from every `@example` block in a source string.
@@ -120,7 +124,9 @@ export function extractExamples(source, options = {}) {
 	const blocksLength = blocks.length;
 	for (let blockIndex = 0; blockIndex < blocksLength; blockIndex++) {
 		const block = blocks[blockIndex];
-		if (skipIgnored && block.tags.some((tag) => tag.tag === 'ignoreTest')) {
+		if (skipIgnored && block.tags.some((tag) => {
+			return tag.tag === 'ignoreTest';
+		})) {
 			continue;
 		}
 		const examples = block.examples;
@@ -132,7 +138,7 @@ export function extractExamples(source, options = {}) {
 	return out;
 }
 function resolveTargetUrl(to, baseDir) {
-	if (/^[a-z][a-z0-9+.-]*:/i.test(to)) {
+	if ((/^[a-z][a-z0-9+.-]*:/i).test(to)) {
 		return to;
 	}
 	return pathToFileURL(path.resolve(baseDir, to)).href;
@@ -146,7 +152,7 @@ function resolveTargetUrl(to, baseDir) {
  * @ignoreTest
  * @type {Function}
  * @param {String} code - The code to transform.
- * @param {Object} [options]
+ * @param {Object} [options] - Remap options.
  * @param {String} [options.from='@universalweb/acid'] - Specifier to replace.
  * @param {String} [options.to='./source/index.js'] - Replacement path or URL. Relative paths are resolved against `baseDir`.
  * @param {String} [options.baseDir=process.cwd()] - Base directory used to resolve a relative `to`.
@@ -157,7 +163,9 @@ function resolveTargetUrl(to, baseDir) {
  * const out = remapImports("import { add } from '@universalweb/acid'");
  */
 export function remapImports(code, options = {}) {
-	const { from = DEFAULT_PACKAGE, to = './source/index.js', baseDir = process.cwd() } = options;
+	const {
+		from = DEFAULT_PACKAGE, to = './source/index.js', baseDir = process.cwd(),
+	} = options;
 	const targetUrl = resolveTargetUrl(to, baseDir);
 	const escapedFrom = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 	const specifierPattern = new RegExp(`(['"])${escapedFrom}\\1`, 'g');
@@ -177,12 +185,12 @@ function __acidStrictAssert(__acidOriginalAssert) {
 function applyStrictAssert(code) {
 	const importPattern = /import\s*\{\s*([^}]+)\}\s*from\s*(['"][^'"]+['"])\s*;?/g;
 	return code.replace(importPattern, (full, namedSection, fromClause) => {
-		if (!/\bassert\b/.test(namedSection)) {
+		if (!(/\bassert\b/).test(namedSection)) {
 			return full;
 		}
 		const rewrittenNamed = namedSection.replace(
 			/(^|[\s,])assert(\s*(?:,|$))/,
-			'$1assert as __acidOriginalAssert$2',
+			'$1assert as __acidOriginalAssert$2'
 		);
 		return `import { ${rewrittenNamed.trim()} } from ${fromClause};\n${STRICT_ASSERT_GUARD}\nconst assert = __acidStrictAssert(__acidOriginalAssert);`;
 	});
@@ -236,9 +244,18 @@ export async function runExamples(source, options = {}) {
 		const code = examples[exampleIndex];
 		try {
 			await runExample(code, options);
-			results.push({ index: exampleIndex, code, ok: true });
+			results.push({
+				index: exampleIndex,
+				code,
+				ok: true,
+			});
 		} catch (error) {
-			results.push({ index: exampleIndex, code, ok: false, error });
+			results.push({
+				index: exampleIndex,
+				code,
+				ok: false,
+				error,
+			});
 		}
 	}
 	return results;
@@ -248,7 +265,9 @@ function parseFlags(args) {
 	const argsLength = args.length;
 	for (let argIndex = 0; argIndex < argsLength; argIndex++) {
 		const raw = args[argIndex];
-		if (!raw.startsWith('--')) continue;
+		if (!raw.startsWith('--')) {
+			continue;
+		}
 		const equals = raw.indexOf('=');
 		const key = equals === -1 ? raw.slice(2) : raw.slice(2, equals);
 		const value = equals === -1 ? true : raw.slice(equals + 1);
@@ -258,14 +277,24 @@ function parseFlags(args) {
 }
 function pickRunnerOptions(flags) {
 	const options = {};
-	if (flags.from) options.from = flags.from;
-	if (flags.to) options.to = flags.to;
-	if (flags['base-dir']) options.baseDir = flags['base-dir'];
-	if (flags['no-strict']) options.strict = false;
+	if (flags.from) {
+		options.from = flags.from;
+	}
+	if (flags.to) {
+		options.to = flags.to;
+	}
+	if (flags['base-dir']) {
+		options.baseDir = flags['base-dir'];
+	}
+	if (flags['no-strict']) {
+		options.strict = false;
+	}
 	return options;
 }
 async function cliRun(filePath, flags) {
-	const { readFile, writeFile, mkdir } = await import('node:fs/promises');
+	const {
+		readFile, writeFile, mkdir,
+	} = await import('node:fs/promises');
 	const pathModule = await import('node:path');
 	const text = await readFile(filePath, 'utf8');
 	const options = pickRunnerOptions(flags);
@@ -287,32 +316,48 @@ async function cliRun(filePath, flags) {
 	console.log(`\n${resultsLength - failed}/${resultsLength} examples passed`);
 	if (typeof flags.report === 'string') {
 		const failures = results
-			.filter((entry) => !entry.ok)
-			.map((entry) => ({
-				index: entry.index,
-				code: entry.code,
-				error: entry.error
-					? { name: entry.error.name, message: entry.error.message, stack: entry.error.stack }
-					: null,
-			}));
+			.filter((entry) => {
+				return !entry.ok;
+			})
+			.map((entry) => {
+				return {
+					index: entry.index,
+					code: entry.code,
+					error: entry.error ? {
+						name: entry.error.name,
+						message: entry.error.message,
+						stack: entry.error.stack,
+					} : null,
+				};
+			});
 		const payload = {
 			filePath,
-			summary: { total: resultsLength, passed: resultsLength - failed, failed },
+			summary: {
+				total: resultsLength,
+				passed: resultsLength - failed,
+				failed,
+			},
 			failures,
 		};
-		await mkdir(pathModule.dirname(flags.report), { recursive: true });
+		await mkdir(pathModule.dirname(flags.report), {
+			recursive: true,
+		});
 		await writeFile(flags.report, JSON.stringify(payload, null, 2), 'utf8');
 		console.log(`report written to ${flags.report}`);
 	}
-	process.exit(failed ? 1 : 0);
+	process.exitCode = failed ? 1 : 0;
 }
 async function cliReport(rootDir, flags) {
 	const { runReport } = await import('./report.js');
-	const { writeFile, mkdir } = await import('node:fs/promises');
+	const {
+		writeFile, mkdir,
+	} = await import('node:fs/promises');
 	const pathModule = await import('node:path');
 	const options = pickRunnerOptions(flags);
 	const report = await runReport(rootDir, options);
-	const { summary, failures } = report;
+	const {
+		summary, failures,
+	} = report;
 	console.log(`${summary.passed}/${summary.examples} examples passed across ${summary.files} files (${summary.failed} failed, ${summary.durationMs}ms)`);
 	const failuresLength = failures.length;
 	if (failuresLength) {
@@ -323,22 +368,40 @@ async function cliReport(rootDir, flags) {
 		}
 	}
 	if (typeof flags.report === 'string') {
-		await mkdir(pathModule.dirname(flags.report), { recursive: true });
+		await mkdir(pathModule.dirname(flags.report), {
+			recursive: true,
+		});
 		await writeFile(flags.report, JSON.stringify(report, null, 2), 'utf8');
 		console.log(`report written to ${flags.report}`);
 	}
-	process.exit(summary.failed ? 1 : 0);
+	process.exitCode = summary.failed ? 1 : 0;
+}
+function pickDocsView(docs, viewName) {
+	switch (viewName) {
+		case 'category': {
+			return docs.category;
+		}
+		case 'flat': {
+			return docs.flat;
+		}
+		default: {
+			return docs.path;
+		}
+	}
 }
 async function cliBuild(rootDir, flags) {
 	const { generateDocs } = await import('./tree.js');
-	const { writeDocsJSON, writeDocsModule } = await import('./export.js');
+	const {
+		writeDocsJSON, writeDocsModule,
+	} = await import('./export.js');
 	const docs = await generateDocs(rootDir, {});
 	const outputPath = flags.out;
 	if (!outputPath) {
 		console.error('--out is required for build');
-		process.exit(1);
+		process.exitCode = 1;
+		return;
 	}
-	const view = flags.view === 'category' ? docs.category : flags.view === 'flat' ? docs.flat : docs.path;
+	const view = pickDocsView(docs, flags.view);
 	if (flags.module || outputPath.endsWith('.js') || outputPath.endsWith('.mjs')) {
 		await writeDocsModule(view, outputPath, {
 			embedRunners: Boolean(flags['embed-runners']),
@@ -349,6 +412,10 @@ async function cliBuild(rootDir, flags) {
 	}
 	console.log(`docs written to ${outputPath}`);
 }
+function reportCliFailure(error) {
+	console.error(error);
+	process.exitCode = 1;
+}
 async function cli(argv) {
 	const args = argv.slice(2);
 	if (!args.length) {
@@ -358,7 +425,8 @@ async function cli(argv) {
 			'  node jsdoc.js test <root> [--report=<path>] [--from=<pkg>] [--to=<path>] [--base-dir=<dir>] [--no-strict]',
 			'  node jsdoc.js build <root> --out=<path> [--view=path|category|flat] [--module] [--embed-runners] [--export-name=<name>]',
 		].join('\n'));
-		process.exit(1);
+		process.exitCode = 1;
+		return;
 	}
 	const command = args[0];
 	if (command === 'test') {
@@ -380,8 +448,5 @@ async function cli(argv) {
 	console.log(JSON.stringify(parseJSDoc(text), null, 2));
 }
 if (typeof process !== 'undefined' && process.argv?.[1] === fileURLToPath(import.meta.url)) {
-	cli(process.argv).catch((error) => {
-		console.error(error);
-		process.exit(1);
-	});
+	cli(process.argv).catch(reportCliFailure);
 }

@@ -3,8 +3,8 @@
  *
  * @function copy
  * @category object
- * @param {...Object} source - The source object.
- * @returns {Object} - Returns the copied object.
+ * @param {Object} target - The source object.
+ * @returns {Object|undefined} - Returns the copied object.
  *
  * @example
  * import { copy, assert } from '@universalweb/acid';

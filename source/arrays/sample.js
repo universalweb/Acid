@@ -7,7 +7,7 @@ import { shuffle } from './shuffle.js';
  * @category array
  * @param {Array} source - The array to pull sample(s) from.
  * @param {Number} [amount] - The amount of samples to take. Omit for a single random element.
- * @returns {*|Array} - The single element or an array of samples.
+ * @returns {*|Array|undefined} - The single element or an array of samples.
  *
  * @example
  * import { sample, assert } from '@universalweb/acid';

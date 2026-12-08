@@ -30,7 +30,7 @@ export function getCookie(cookieName) {
  * @type {Function}
  * @param {String} cookieName - Cookie name.
  * @param {String} cookieValue - Cookie value (will be URI-encoded).
- * @param {Object} [options]
+ * @param {Object} [options] - Cookie attributes.
  * @param {Number} [options.maxAge] - Max-age in seconds.
  * @param {Date} [options.expires] - Expiry date.
  * @param {String} [options.path='/'] - Cookie path.

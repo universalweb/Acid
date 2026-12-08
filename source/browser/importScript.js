@@ -31,7 +31,7 @@ function nodeAttachLoadingEvents(node) {
  * importjs('core');
  */
 export function importjs(url) {
-	const src = hasDot(url) && url || `${url}.js`;
+	const src = hasDot(url) ? url : `${url}.js`;
 	const node = nodeAttribute(createScriptElement(), {
 		async: '',
 		src,
