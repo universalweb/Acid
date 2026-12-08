@@ -9,6 +9,18 @@
  * const bus = Emitter.create();
  * bus.on('greet', (recipient) => console.log(`hello ${recipient}`));
  * bus.emit('greet', 'world');
+ *
+ * @example
+ * import { Emitter, assert } from '@universalweb/acid';
+ * const emitter = Emitter.create();
+ * let calls = 0;
+ * function countCall() {
+ * 	calls++;
+ * }
+ * emitter.once('ping', countCall);
+ * emitter.off('ping', countCall);
+ * emitter.emit('ping');
+ * assert(calls, 0);
  */
 class OnceHandler {
 	constructor(emitter, eventName, handler) {
@@ -16,10 +28,16 @@ class OnceHandler {
 		this.eventName = eventName;
 		this.handler = handler;
 	}
+	matches(handler) {
+		return this.handler === handler;
+	}
 	invoke(...handlerArgs) {
 		this.emitter.off(this.eventName, this);
 		this.handler(...handlerArgs);
 	}
+}
+function isRegistrationOf(registered, handler) {
+	return registered === handler || (registered instanceof OnceHandler && registered.matches(handler));
 }
 export class Emitter {
 	static create() {
@@ -51,7 +69,7 @@ export class Emitter {
 			return this;
 		}
 		const remaining = handlers.filter((registered) => {
-			return registered !== handler;
+			return !isRegistrationOf(registered, handler);
 		});
 		if (remaining.length) {
 			this.listeners.set(eventName, remaining);

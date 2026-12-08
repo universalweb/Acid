@@ -12,12 +12,13 @@ export function generateLoop(arrayLoop, arrayLoopAsync, objectLoop, objectLoopAs
 			return;
 		} else if (isArray(source)) {
 			returned = isIterateeAsync ? arrayLoopAsync : arrayLoop;
+		} else if (isGenerator(source)) {
+			// A generator function is also a function, so it must be matched before the object branch.
+			returned = forOfLoopAsync;
 		} else if (isPlainObject(source) || isFunction(source)) {
 			returned = isIterateeAsync ? objectLoopAsync : objectLoop;
 		} else if (forOfLoop) {
 			returned = isIterateeAsync ? forOfLoopAsync : forOfLoop;
-		} else if (isGenerator(source)) {
-			returned = forOfLoopAsync;
 		} else {
 			returned = isIterateeAsync ? objectLoopAsync : objectLoop;
 		}

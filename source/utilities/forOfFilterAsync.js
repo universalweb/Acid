@@ -18,8 +18,16 @@ import { returnValue } from './returnValue.js';
  * @example
  * import { forOfFilterAsync, assert } from '@universalweb/acid';
  * assert(await forOfFilterAsync([1, 2, 3, 4], async (item) => item % 2 === 0), [2, 4]);
+ *
+ * @example
+ * import { forOfFilterAsync, assert } from '@universalweb/acid';
+ * function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * assert(await forOfFilterAsync(numbers, async (item) => item > 1), [2]);
  */
-export async function forOfFilterAsync(source, iteratee = returnValue, resultsObject, generatorArgs) {
+export async function forOfFilterAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
 	if (isGenerator(source)) {
 		const resultsGenerator = [];
 		for await (const item of source(...generatorArgs)) {

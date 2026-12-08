@@ -18,8 +18,16 @@ import { returnValue } from './returnValue.js';
  * import { forOfEveryAsync, assert } from '@universalweb/acid';
  * assert(await forOfEveryAsync([true, true, true], async (item) => item), true);
  * assert(await forOfEveryAsync([true, false, true], async (item) => item), false);
+ *
+ * @example
+ * import { forOfEveryAsync, assert } from '@universalweb/acid';
+ * function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * assert(await forOfEveryAsync(numbers, async (item) => item > 0), true);
  */
-export async function forOfEveryAsync(source, iteratee = returnValue, generatorArgs) {
+export async function forOfEveryAsync(source, iteratee = returnValue, generatorArgs = []) {
 	if (isGenerator(source)) {
 		for await (const item of source(...generatorArgs)) {
 			const result = await iteratee(item, source);

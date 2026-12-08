@@ -1,4 +1,3 @@
-import { everyArray } from '../arrays/every.js';
 import { keys } from '../objects/keys.js';
 import { isEqual } from './isEqual.js';
 /**
@@ -10,7 +9,7 @@ import { isEqual } from './isEqual.js';
  * @param {Object} source - The source object to compare.
  * @param {Object} compared - Object to be compared to source.
  * @param {Array} properties - List of properties to compare defaults to keys(source).
- * @returns {Array} - Returns an array of properties.
+ * @returns {Boolean} - Returns true or false.
  *
  * @example
  * import { propertyMatch, assert } from '@universalweb/acid';
@@ -21,10 +20,22 @@ import { isEqual } from './isEqual.js';
  *   a: 1,
  *   b: 2
  * }, ['a', 'b']), true);
+ *
+ * @example
+ * import { propertyMatch, assert } from '@universalweb/acid';
+ * assert(propertyMatch({}, {}), true);
  */
 export function propertyMatch(source, compared, properties = keys(source)) {
-	return everyArray(properties, (property) => {
-		return isEqual(source[property], compared[property]);
-	});
+	if (!properties) {
+		return false;
+	}
+	const propertyCount = properties.length;
+	for (let propertyIndex = 0; propertyIndex < propertyCount; propertyIndex++) {
+		const property = properties[propertyIndex];
+		if (!isEqual(source[property], compared[property])) {
+			return false;
+		}
+	}
+	return true;
 }
 

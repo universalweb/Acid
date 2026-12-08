@@ -19,8 +19,16 @@ import { returnValue } from './returnValue.js';
  * @example
  * import { forOfCompactMapAsync, assert } from '@universalweb/acid';
  * assert(await forOfCompactMapAsync([1, null, 2, undefined, 3], async (item) => item), [1, 2, 3]);
+ *
+ * @example
+ * import { forOfCompactMapAsync, assert } from '@universalweb/acid';
+ * function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * assert(await forOfCompactMapAsync(numbers, async (item) => item), [1, 2]);
  */
-export async function forOfCompactMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs) {
+export async function forOfCompactMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
 	if (isGenerator(source)) {
 		const resultsGenerator = [];
 		for await (const item of source(...generatorArgs)) {

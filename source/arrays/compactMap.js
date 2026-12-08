@@ -19,6 +19,12 @@ import { eachArray } from './each.js';
  * assert(compactMapArray([null, 2, 3], (item) => {
  *   return item;
  * }), [2, 3]);
+ *
+ * @example
+ * import { compactMapArray, assert } from '@universalweb/acid';
+ * assert(compactMapArray([1], (item, index, results, arrayOriginal, arrayLength, additionalArg) => {
+ * 	return additionalArg;
+ * }, [], undefined, 'extra'), ['extra']);
  */
 export function compactMapArray(source, iteratee = returnValue, results = [], thisCall, additionalArg) {
 	if (hasValue(thisCall)) {
@@ -30,7 +36,7 @@ export function compactMapArray(source, iteratee = returnValue, results = [], th
 		});
 	} else {
 		eachArray(source, (item, index, arrayOriginal, arrayLength) => {
-			const returned = iteratee(item, index, results, arrayOriginal, arrayLength, thisCall, additionalArg);
+			const returned = iteratee(item, index, results, arrayOriginal, arrayLength, additionalArg);
 			if (hasValue(returned)) {
 				results.push(returned);
 			}

@@ -1,5 +1,3 @@
-import { difference } from '../arrays/difference.js';
-import { hasValue } from '../types/hasValue.js';
 /**
  * Checks if value is a plain DOM Node.
  *
@@ -14,7 +12,7 @@ import { hasValue } from '../types/hasValue.js';
  * assert(isDom(document.querySelectorAll('head')), true);
  */
 export function isDom(source) {
-	return source && source.nodeType !== 9;
+	return Boolean(source) && source.nodeType !== 9;
 }
 /**
  * Checks if the value is a HTMLCollection.

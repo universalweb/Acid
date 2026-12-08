@@ -1,5 +1,4 @@
 import { forEach } from '../utilities/forEach.js';
-import { difference } from './difference.js';
 import { eachArray } from './each.js';
 /**
  * Creates an array that is the symmetric difference of the provided arrays.
@@ -13,14 +12,14 @@ import { eachArray } from './each.js';
  * @example
  * import { xor, assert } from '@universalweb/acid';
  * assert(xor([2, 1], [2, 3, 5], [6]), [1, 3, 5, 6]);
+ *
+ * @example
+ * import { xor, assert } from '@universalweb/acid';
+ * assert(xor([1, 2], [2, 3]), [1, 3]);
  */
 export function xor(...sources) {
 	const xorMap = new Map();
 	const xored = [];
-	const sourcesLength = sources.length;
-	if (sourcesLength === 2) {
-		return difference(sources[0], sources[1]);
-	}
 	eachArray(sources, (currentArray, parentIndex) => {
 		eachArray(currentArray, (child) => {
 			let childRoot = xorMap.get(child);

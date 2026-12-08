@@ -1,12 +1,10 @@
-import { hasProp } from '../internal/object.js';
 import { keys } from '../objects/keys.js';
-import { every } from '../utilities/every.js';
 import { isArray } from './isArray.js';
 import { isFunction } from './isFunction.js';
-import { isMap } from './isMap.js';
 import { isNumber } from './isNumber.js';
 import { isTypedArray } from './isTypedArray.js';
 import { noValue } from './noValue.js';
+const canonicalIndexRegex = /^(?:0|[1-9]\d*)$/;
 /**
  * Checks if an object has a .length property that's greater than or equal to 0 & is not a function. If strict is enabled it will check to see if there is an item returned in range of the number returned bu the length property.
  *
@@ -20,6 +18,13 @@ import { noValue } from './noValue.js';
  * import { isArrayLike, assert } from '@universalweb/acid';
  * assert(isArrayLike([]), true);
  * assert(isArrayLike(2), false);
+ *
+ * @example
+ * import { isArrayLike, assert } from '@universalweb/acid';
+ * assert(isArrayLike({ length: 2, foo: 1, bar: 2 }, true), false);
+ * assert(isArrayLike({ 0: 'a', length: 1 }, true), true);
+ * assert(isArrayLike({ 1: 'b', length: 1 }, true), false);
+ * assert(isArrayLike({ '01': 'a', length: 2 }, true), false);
  */
 export function isArrayLike(source, strictFlag) {
 	if (noValue(source) || isFunction(source)) {
@@ -33,11 +38,16 @@ export function isArrayLike(source, strictFlag) {
 		return false;
 	}
 	if (strictFlag) {
-		const indexes = keys(source);
-		if (indexes) {
-			return every(indexes, (value, index) => {
-				return index >= 0 && isNumber(index);
-			});
+		const sourceKeys = keys(source);
+		if (sourceKeys) {
+			const keyCount = sourceKeys.length;
+			for (let keyIndex = 0; keyIndex < keyCount; keyIndex++) {
+				const key = sourceKeys[keyIndex];
+				if (key !== 'length' && !(canonicalIndexRegex.test(key) && Number(key) < sourceLength)) {
+					return false;
+				}
+			}
+			return true;
 		}
 		return false;
 	}

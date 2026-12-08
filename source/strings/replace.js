@@ -1,3 +1,4 @@
+import { escapeRegex } from '../regexps/escapeRegex.js';
 /**
  * Replaces all occurrences of strings in an array with a value.
  *
@@ -12,7 +13,13 @@
  * @example
  * import { replaceList, assert } from '@universalweb/acid';
  * assert(replaceList('user name was user.', ['user'], 'this'), 'this name was this.');
+ *
+ * @example
+ * import { replaceList, assert } from '@universalweb/acid';
+ * assert(replaceList('catx xdog', ['cat', 'dog'], 'X'), 'catx xdog');
+ * assert(replaceList('axb a.b', ['a.b'], 'X'), 'axb X');
  */
 export function replaceList(string, words, value) {
-	return string.replace(new RegExp(`\\b${words.join('|')}\\b`, 'gi'), value);
+	const alternation = words.map(escapeRegex).join('|');
+	return string.replace(new RegExp(`\\b(?:${alternation})\\b`, 'gi'), value);
 }

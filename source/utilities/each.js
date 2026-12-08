@@ -26,6 +26,18 @@ import { generateLoop } from './generateLoop.js';
  *   list[key] = item;
  * });
  * assert(list, {a: 1, b: 2, c: 3});
+ *
+ * @example
+ * import { each, assert } from '@universalweb/acid';
+ * const collected = [];
+ * function* letters() {
+ * 	yield 'a';
+ * 	yield 'b';
+ * }
+ * await each(letters, (item) => {
+ * 	collected.push(item);
+ * });
+ * assert(collected, ['a', 'b']);
  */
 export const each = generateLoop(eachArray, eachAsyncArray, eachObject, eachAsyncObject, forOf, forOfAsync);
 

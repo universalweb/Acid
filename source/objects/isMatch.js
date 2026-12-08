@@ -1,4 +1,3 @@
-import { everyArray } from '../arrays/every.js';
 import { keys } from './keys.js';
 /**
  * Performs a shallow strict comparison between two objects.
@@ -13,6 +12,10 @@ import { keys } from './keys.js';
  * @example
  * import { assert, isMatchObject } from '@universalweb/acid';
  * assert(isMatchObject({a: 1}, {a: 1}), true);
+ *
+ * @example
+ * import { isMatchObject, assert } from '@universalweb/acid';
+ * assert(isMatchObject({}, {}), true);
  */
 export function isMatchObject(source, target) {
 	if (source === target) {
@@ -20,11 +23,16 @@ export function isMatchObject(source, target) {
 	}
 	const sourceKeys = keys(source);
 	const targetKeys = keys(target);
-	if (sourceKeys.length === targetKeys.length) {
-		return everyArray(sourceKeys, (key) => {
-			return source[key] === target[key];
-		});
+	const keyCount = sourceKeys.length;
+	if (keyCount !== targetKeys.length) {
+		return false;
 	}
-	return false;
+	for (let keyIndex = 0; keyIndex < keyCount; keyIndex++) {
+		const key = sourceKeys[keyIndex];
+		if (source[key] !== target[key]) {
+			return false;
+		}
+	}
+	return true;
 }
 

@@ -1,4 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
 /**
  * Creates a function that is restricted to execute method once. Repeat calls to the function will return the value of the first call. The method is executed with the this binding of the created function.
  *
@@ -13,12 +12,25 @@ import { hasValue } from '../types/hasValue.js';
  * const onceOnly = once((item) => item);
  * onceOnly(5);
  * assert(onceOnly(3), 5);
+ *
+ * @example
+ * import { once, assert } from '@universalweb/acid';
+ * let runs = 0;
+ * const returnsNothing = once(() => {
+ * 	runs++;
+ * });
+ * returnsNothing();
+ * returnsNothing();
+ * returnsNothing();
+ * assert(runs, 1);
  */
 export function once(callable) {
 	let value;
+	let calledFlag = false;
 	function onlyOnce(...args) {
-		if (!hasValue(value)) {
+		if (!calledFlag) {
 			value = callable(...args);
+			calledFlag = true;
 		}
 		return value;
 	}

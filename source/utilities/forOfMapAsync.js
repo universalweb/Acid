@@ -18,8 +18,16 @@ import { returnValue } from './returnValue.js';
  * @example
  * import { forOfMapAsync, assert } from '@universalweb/acid';
  * assert(await forOfMapAsync([1, 2, 3], async (item) => item * 2), [2, 4, 6]);
+ *
+ * @example
+ * import { forOfMapAsync, assert } from '@universalweb/acid';
+ * function* numbers() {
+ * 	yield 1;
+ * 	yield 2;
+ * }
+ * assert(await forOfMapAsync(numbers, async (item) => item * 2), [2, 4]);
  */
-export async function forOfMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs) {
+export async function forOfMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
 	if (isGenerator(source)) {
 		const resultsGenerator = [];
 		for await (const item of source(...generatorArgs)) {

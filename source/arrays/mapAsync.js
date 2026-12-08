@@ -15,11 +15,17 @@ import { eachAsyncArray } from './eachAsync.js';
  * assert(await mapAsyncArray([1, 2, 3], async (item) => {
  *   return item * 2;
  * }), [2, 4, 6]);
+ *
+ * @example
+ * import { mapAsyncArray, assert } from '@universalweb/acid';
+ * assert(await mapAsyncArray([1, 2], async (item, index, results, arrayOriginal, arrayLength) => {
+ * 	return arrayOriginal[index] + arrayLength;
+ * }), [3, 4]);
  */
 export async function mapAsyncArray(source, iteratee) {
 	const results = [];
-	await eachAsyncArray(source, async (item, index, arrayLength) => {
-		results[index] = await iteratee(item, index, results, arrayLength);
+	await eachAsyncArray(source, async (item, index, arrayOriginal, arrayLength) => {
+		results[index] = await iteratee(item, index, results, arrayOriginal, arrayLength);
 	});
 	return results;
 }

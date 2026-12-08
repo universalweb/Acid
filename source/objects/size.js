@@ -12,6 +12,11 @@ import { keys } from './keys.js';
  * @example
  * import { objectSize, assert } from '@universalweb/acid';
  * assert(objectSize({ 0: 'a', 1: 'b', 2: 'c' }), 3);
+ *
+ * @example
+ * import { objectSize, assert } from '@universalweb/acid';
+ * assert(objectSize(new Map([[1, 1], [2, 2]])), 2);
+ * assert(objectSize(new Set([1, 2, 3])), 3);
  */
 export function objectSize(source) {
 	if (!source) {
@@ -25,7 +30,7 @@ export function objectSize(source) {
 		return objectLengthProperty;
 	}
 	const objectSizeProperty = source.size;
-	if (hasValue(objectLengthProperty)) {
+	if (hasValue(objectSizeProperty)) {
 		return objectSizeProperty;
 	}
 	return keys(source).length;

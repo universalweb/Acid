@@ -3,13 +3,12 @@ import { isKindAsync } from '../types/isKindAsync.js';
 import { isPromise } from '../types/isPromise.js';
 import { stringify } from './json.js';
 import { notEqual } from './notEqual.js';
-function createAssertError(source, expected, localOptions) {
-	const options = globalThis.options || localOptions;
+function createAssertError(source, expected, options) {
 	let errorTitle;
 	if (isFunction(options)) {
 		errorTitle = `${options.name} : ${options.constructor.name}`;
 	} else if (options) {
-		errorTitle = `${options.title || options.method.name} -> ${options.file}`;
+		errorTitle = `${options.title ?? options.method?.name} -> ${options.file}`;
 	}
 	return new Error(
 		`Test Failed: ${errorTitle}\n\t\t\tResult: ${stringify(source)}\n\t\t\tExpected: ${stringify(expected)}`,
@@ -43,6 +42,13 @@ function isPredicate(target) {
  * await assertAsync(Promise.resolve(2), 2);
  * await assertAsync(Promise.resolve(2), Promise.resolve(2));
  * await assertAsync(Promise.resolve(3), async (value) => value === 3);
+ *
+ * @example
+ * import { assert, assertAsync } from '@universalweb/acid';
+ * const untitled = await assertAsync(1, 2, { file: 'math.js' });
+ * assert(untitled.message.includes('undefined -> math.js'), true);
+ * const titled = await assertAsync(1, 2, { title: 'passed', file: 'math.js' });
+ * assert(titled.message.includes('passed -> math.js'), true);
  */
 export async function assertAsync(sourceArg, expected, options) {
 	const source = await sourceArg;

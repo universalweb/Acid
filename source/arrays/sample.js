@@ -15,6 +15,22 @@ import { shuffle } from './shuffle.js';
  * assert([1, 2, 3, 4].includes(one), true);
  * const two = sample([1, 2, 3, 4], 2);
  * assert(two.length, 2);
+ *
+ * @example
+ * import { sample, assert } from '@universalweb/acid';
+ * function countDrawn(source, amount, draws) {
+ * 	const seen = new Set();
+ * 	for (let draw = 0; draw < draws; draw++) {
+ * 		for (const item of [sample(source, amount)].flat()) {
+ * 			seen.add(item);
+ * 		}
+ * 	}
+ * 	return seen.size;
+ * }
+ * assert(countDrawn(['a', 'b'], undefined, 400), 2);
+ * assert(countDrawn(['a', 'b'], 1, 400), 2);
+ * assert(countDrawn([1, 2, 3], 2, 400), 3);
+ * assert(sample([1, 2, 3], -2).length, 0);
  */
 export function sample(source, amount) {
 	if (!source) {
@@ -22,24 +38,16 @@ export function sample(source, amount) {
 	}
 	const arrayLength = source.length;
 	if (amount === undefined) {
-		return source[randomInt(arrayLength - 1, 0)];
+		return source[randomInt(arrayLength, 0)];
 	}
 	if (amount >= arrayLength) {
 		return shuffle(source);
 	}
 	if (amount === 1) {
-		return [source[randomInt(arrayLength - 1, 0)]];
+		return [source[randomInt(arrayLength, 0)]];
 	}
-	const sampleArray = [];
-	const used = new Set();
-	let count = 0;
-	while (count < amount) {
-		const index = randomInt(arrayLength - 1, 0);
-		if (!used.has(index)) {
-			sampleArray.push(source[index]);
-			used.add(index);
-			count++;
-		}
+	if (amount > 1) {
+		return shuffle(source, amount).slice(0, amount);
 	}
-	return sampleArray;
+	return [];
 }
