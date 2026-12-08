@@ -1,3 +1,4 @@
+import { escapeRegex } from '../regexps/escapeRegex.js';
 const diacriticsRegex = /[̀-ͯ]/g;
 const nonAlnumRegex = /[^a-z0-9]+/g;
 const trimDashRegex = /^-+|-+$/g;
@@ -15,6 +16,12 @@ const trimDashRegex = /^-+|-+$/g;
  * @example
  * import { slugify, assert } from '@universalweb/acid';
  * assert(slugify('Héllo World!'), 'hello-world');
+ *
+ * @example
+ * import { slugify, assert } from '@universalweb/acid';
+ * assert(slugify('Hello World', '.'), 'hello.world');
+ * assert(slugify('..Hello World..', '.'), 'hello.world');
+ * assert(slugify('a b', '+'), 'a+b');
  */
 export function slugify(source, separator = '-') {
 	const normalized = source.normalize('NFKD').replace(diacriticsRegex, '').toLowerCase();
@@ -22,6 +29,6 @@ export function slugify(source, separator = '-') {
 	if (separator === '-') {
 		return replaced.replace(trimDashRegex, '');
 	}
-	const escaped = separator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const escaped = escapeRegex(separator);
 	return replaced.replace(new RegExp(`^${escaped}+|${escaped}+$`, 'g'), '');
 }

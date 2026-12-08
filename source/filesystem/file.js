@@ -1,4 +1,12 @@
 import { readFile, stat, writeFile } from 'node:fs/promises';
+async function statOrNull(path) {
+	try {
+		return await stat(path);
+	} catch {
+		// A missing or unreadable path is an expected outcome here, not a failure.
+		return null;
+	}
+}
 /**
  * Reads a file as UTF-8 text.
  *
@@ -93,12 +101,7 @@ export function writeJSON(path, value, indent = 2) {
  * await pathExists('./package.json');
  */
 export async function pathExists(path) {
-	try {
-		await stat(path);
-		return true;
-	} catch {
-		return false;
-	}
+	return (await statOrNull(path)) !== null;
 }
 /**
  * Returns true if the path is an existing directory.
@@ -115,12 +118,7 @@ export async function pathExists(path) {
  * await isDirectoryPath('./source');
  */
 export async function isDirectoryPath(path) {
-	try {
-		const result = await stat(path);
-		return result.isDirectory();
-	} catch {
-		return false;
-	}
+	return (await statOrNull(path))?.isDirectory() ?? false;
 }
 /**
  * Returns true if the path is an existing regular file.
@@ -137,10 +135,5 @@ export async function isDirectoryPath(path) {
  * await isFilePath('./package.json');
  */
 export async function isFilePath(path) {
-	try {
-		const result = await stat(path);
-		return result.isFile();
-	} catch {
-		return false;
-	}
+	return (await statOrNull(path))?.isFile() ?? false;
 }

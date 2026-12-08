@@ -1,3 +1,4 @@
+import { isFunction } from '../types/isFunction.js';
 /**
  * Indexes a collection of items by the result of an iteratee or property name.
  * Like indexBy, but the second argument may be a function returning the key.
@@ -16,10 +17,11 @@
  */
 export function keyBy(collection, iteratee) {
 	const accumulator = {};
-	const isFn = typeof iteratee === 'function';
-	for (let index = 0; index < collection.length; index++) {
+	const iterateeIsFunction = isFunction(iteratee);
+	const itemCount = collection.length;
+	for (let index = 0; index < itemCount; index++) {
 		const item = collection[index];
-		const key = isFn ? iteratee(item, index, collection) : item[iteratee];
+		const key = iterateeIsFunction ? iteratee(item, index, collection) : item[iteratee];
 		accumulator[key] = item;
 	}
 	return accumulator;

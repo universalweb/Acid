@@ -1,8 +1,22 @@
 import { everyArray } from '../arrays/every.js';
 import { get } from '../utilities/get.js';
 import { toPath } from '../utilities/toPath.js';
-import { keys } from './keys.js';
 const hasOwn = Object.hasOwn;
+function hasKeyPath(source, property) {
+	const pathArray = toPath(property);
+	if (pathArray.length === 1) {
+		return hasOwn(source, property);
+	}
+	const lastPath = pathArray.pop();
+	const initialPathObject = get(pathArray, source);
+	if (initialPathObject) {
+		return hasOwn(initialPathObject, lastPath);
+	}
+	return false;
+}
+function matchKeyPath(property, index, properties, propertyCount, source) {
+	return hasKeyPath(source, property);
+}
 /**
  * Checks to see if an object has all of the given property names.
  *
@@ -16,24 +30,17 @@ const hasOwn = Object.hasOwn;
  * @example
  * import { hasKeys, assert } from '@universalweb/acid';
  * assert(hasKeys({a: {b: { c: 1}}}, 'a', 'a.b', 'a.b.c'), true);
+ *
+ * @example
+ * import { hasKeys, assert } from '@universalweb/acid';
+ * assert(hasKeys({ a: { b: 1 } }, 'a.b'), true);
+ * assert(hasKeys({ a: { b: 1 } }, 'a.c'), false);
  */
 export function hasKeys(source, ...properties) {
 	if (!source) {
 		return;
 	}
-	return everyArray(properties, (item) => {
-		const pathArray = toPath(item);
-		if (pathArray.length === 1) {
-			return hasOwn(source, item);
-		} else {
-			const lastPath = pathArray.pop();
-			const initialPathObject = get(pathArray, source);
-			if (initialPathObject) {
-				return hasOwn(initialPathObject, lastPath);
-			}
-			return false;
-		}
-	});
+	return everyArray(properties, matchKeyPath, source);
 }
 /**
  * Checks to see if an object has any of the given property names.
@@ -49,23 +56,22 @@ export function hasKeys(source, ...properties) {
  * import { hasAnyKeys, assert } from '@universalweb/acid';
  * assert(hasAnyKeys({a: {b: { yes : 1}}}, 'no', 'nope', 'a.b.yes'), true);
  * assert(hasAnyKeys({a: {b: { yes : 1}}}, 'no', 'nope', 'a.b.noped'), false);
+ *
+ * @example
+ * import { hasAnyKeys, assert } from '@universalweb/acid';
+ * assert(hasAnyKeys({ a: { b: 1 } }, 'a.b'), true);
+ * assert(hasAnyKeys({ a: { b: 1 } }, 'a.c'), false);
+ * assert(hasAnyKeys({ '': 1 }, ''), true);
  */
 export function hasAnyKeys(source, ...properties) {
 	if (!source) {
 		return;
 	}
-	return Boolean(properties.find((item) => {
-		const pathArray = toPath(item);
-		if (pathArray.length === 1) {
-			return hasOwn(source, item);
-		} else {
-			const lastPath = pathArray.pop();
-			const initialPathObject = get(pathArray, source);
-			if (initialPathObject) {
-				return hasOwn(initialPathObject, lastPath);
-			}
-			return false;
+	const propertyCount = properties.length;
+	for (let index = 0; index < propertyCount; index++) {
+		if (hasKeyPath(source, properties[index])) {
+			return true;
 		}
-	}));
+	}
+	return false;
 }
-

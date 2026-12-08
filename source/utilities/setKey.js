@@ -1,6 +1,7 @@
 import { isArray } from '../types/isArray.js';
 import { isNumber } from '../types/isNumber.js';
 import { isPlainObject } from '../types/isPlainObject.js';
+import { setValue } from './setValue.js';
 /**
  * Sets `value` on `source` under `key`, dispatching to the appropriate write method based on source type. Falls back to property assignment for unknown shapes.
  *
@@ -26,12 +27,8 @@ export function setKey(source, key, value) {
 		source[key] = value;
 	} else if (source.set) {
 		source.set(key, value);
-	} else if (source.push) {
-		source.push(value);
-	} else if (source.add) {
-		source.add(value);
 	} else {
-		source[key] = value;
+		return setValue(source, value, key);
 	}
 	return source;
 }

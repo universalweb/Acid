@@ -1,5 +1,4 @@
-import { eachObject } from './each.js';
-const objectAssign = Object.assign;
+import { objectAssign } from './assign.js';
 /**
  * Copy the values (which are not undefined or null) of all enumerable own properties from one or more source objects to a new object. It will return a new object.
  *
