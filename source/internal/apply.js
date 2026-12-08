@@ -1,5 +1,5 @@
-const applyNative = Reflect.apply;
 import { isFunction } from '../types/isFunction.js';
+const applyNative = Reflect.apply;
 /**
  * Calls a target function with an optional "this" and optional arguments as specified. Same as Reflect.apply but with a function check.
  *

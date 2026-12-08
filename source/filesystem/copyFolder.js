@@ -5,27 +5,31 @@ import {
 	stat,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { eachAsyncArray } from '../arrays/eachAsync.js';
 async function copyToPath(sourceFolder, destinationFolder, file) {
 	const sourcePath = path.join(sourceFolder, file);
 	const destinationPath = path.join(destinationFolder, file);
 	await copyFile(sourcePath, destinationPath);
 }
 export async function copyFolder(sourceFolder, destinationFolder) {
-	const files = await readdir(sourceFolder);
-	await eachAsyncArray(files, async (file) => {
-		const sourcePath = path.join(sourceFolder, file);
-		const filestats = await stat(sourcePath);
-		if (filestats.isDirectory()) {
-			const folderDestination = path.join(destinationFolder, file.replace(sourceFolder, ''));
+	const entries = await readdir(sourceFolder, {
+		withFileTypes: true,
+	});
+	const entryCount = entries.length;
+	for (let index = 0; index < entryCount; index++) {
+		const entry = entries[index];
+		const sourcePath = path.join(sourceFolder, entry.name);
+		// A link's own entry never reads as a folder, so stat follows it to its target.
+		const entryStats = entry.isSymbolicLink() ? await stat(sourcePath) : entry;
+		if (entryStats.isDirectory()) {
+			const folderDestination = path.join(destinationFolder, entry.name);
 			await mkdir(folderDestination, {
 				recursive: true,
 			});
 			await copyFolder(sourcePath, folderDestination);
 		} else {
-			await copyToPath(sourceFolder, destinationFolder, file);
+			await copyToPath(sourceFolder, destinationFolder, entry.name);
 		}
-	});
+	}
 	return true;
 }
 

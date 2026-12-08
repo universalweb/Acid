@@ -1,3 +1,4 @@
+import { isArray } from '../types/isArray.js';
 /**
  * A function which acts like the "new" operator and can pass arguments. This is a safe version of the original which will error if given undefined
  * This is useful when working with classes and prefering to avoid the new operator and it's potential side effects.
@@ -20,7 +21,6 @@
  * assert(greeter.name, 'world');
  */
 const reflectConstruct = Reflect.construct;
-import { isArray } from '../types/isArray.js';
 export function construct(target, argumentsList = [], newTarget) {
 	const args = (isArray(argumentsList)) ? argumentsList : [argumentsList];
 	if (newTarget) {

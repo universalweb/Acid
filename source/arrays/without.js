@@ -1,4 +1,6 @@
-import { construct } from '../classes/construct.js';
+function isNotInSet(item) {
+	return !this.has(item);
+}
 /**
  * Returns a copy of the array with all instances of the values removed.
  *
@@ -17,9 +19,6 @@ export function without(target, sources) {
 	if (!sources) {
 		return target;
 	}
-	const sourcesSet = construct(Set, [sources]);
-	return target.filter((item) => {
-		return !sourcesSet.has(item);
-	});
+	return target.filter(isNotInSet, new Set(sources));
 }
 

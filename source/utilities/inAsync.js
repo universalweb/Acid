@@ -25,9 +25,10 @@ export async function inAsync(source, thisBind, ...args) {
 	if (thisBind) {
 		for (let index = 0; index < arrayLength; index++) {
 			const callable = source[index];
-			results[index] = await source[index].call(thisBind, ...args, index, callable);
+			results[index] = await callable.call(thisBind, ...args, index, callable);
 		}
 	} else {
+		// Called as a member of source, not as callable(...), so that this stays source.
 		for (let index = 0; index < arrayLength; index++) {
 			const callable = source[index];
 			results[index] = await source[index](...args, index, callable);

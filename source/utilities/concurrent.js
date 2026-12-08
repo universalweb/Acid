@@ -24,9 +24,10 @@ export async function concurrent(source, thisBind, ...args) {
 	if (thisBind) {
 		for (let index = 0; index < arrayLength; index++) {
 			const callable = source[index];
-			results[index] = source[index].call(thisBind, ...args, index, results, callable);
+			results[index] = callable.call(thisBind, ...args, index, results, callable);
 		}
 	} else {
+		// Called as a member of source, not as callable(...), so that this stays source.
 		for (let index = 0; index < arrayLength; index++) {
 			const callable = source[index];
 			results[index] = source[index](...args, index, results, callable);
