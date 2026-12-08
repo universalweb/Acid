@@ -1,5 +1,5 @@
 /**
- * Checks if the value is an Error object.
+ * Checks if the value is an Error object, including subclasses such as TypeError.
  *
  * @function isError
  * @category type
@@ -10,7 +10,9 @@
  * import { isError, assert } from '@universalweb/acid';
  * assert(isError(new Error()), true);
  * assert([new Error(), null].filter(isError).length, 1);
+ * assert(isError(new TypeError('x')), true);
+ * assert(isError({ message: 'x' }), false);
  */
 export function isError(source) {
-	return source?.constructor === Error;
+	return source instanceof Error;
 }

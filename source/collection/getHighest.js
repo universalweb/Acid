@@ -1,18 +1,23 @@
-import { sortCollectionAscending } from './sortCollectionAscending.js';
+import { pickByProperty } from '../internal/pickByProperty.js';
 /**
- * Sorts an array in place using a key from oldest to newest and returns the oldest. Does not mutate the array.
+ * Returns the item whose value at propertyName is the highest. Items without a value there are skipped and the first of equal values wins. Does not mutate the collection.
  *
  * @function getHighest
  * @category collection
  * @type {Function}
- * @param {Array} collection - Collection to be sorted.
- * @param {String} propertyName - The property name to sort by based on it's value.
- * @returns {Object} - The newest object in the collection.
+ * @param {Array} collection - Collection to search.
+ * @param {String} [propertyName = 'id'] - Property whose value is compared.
+ * @returns {Object|undefined} - The item with the highest value, or undefined when no item has one.
  *
  * @example
  * import { getHighest, assert } from '@universalweb/acid';
- * assert(getHighest([{id: 1}, {id: 0}], 'id'), {id: 0});
+ * const collection = [{id: 1}, {id: 3}, {id: 2}];
+ * assert(getHighest(collection), {id: 3});
+ * assert(collection, [{id: 1}, {id: 3}, {id: 2}]);
+ * assert(getHighest([{id: 1}, {id: 0}], 'id'), {id: 1});
+ * assert(getHighest([{}, {id: 0}]), {id: 0});
+ * assert(getHighest([{id: 2, tag: 'a'}, {id: 2, tag: 'b'}]), {id: 2, tag: 'a'});
  */
 export function getHighest(collection, propertyName = 'id') {
-	return sortCollectionAscending(collection, propertyName)[0];
+	return pickByProperty(collection, propertyName, true);
 }

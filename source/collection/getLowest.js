@@ -1,18 +1,23 @@
-import { sortCollectionDescending } from './sortCollectionDescending.js';
+import { pickByProperty } from '../internal/pickByProperty.js';
 /**
- * Sorts an array in place using a key from newest to oldest and returns the latest. Does not mutate the array.
+ * Returns the item whose value at propertyName is the lowest. Items without a value there are skipped and the first of equal values wins. Does not mutate the collection.
  *
  * @function getLowest
  * @category collection
  * @type {Function}
- * @param {Array} collection - Collection to be sorted.
- * @param {String} propertyName - The property name to sort by based on it's value.
- * @returns {Object} - The newest object in the collection.
+ * @param {Array} collection - Collection to search.
+ * @param {String} [propertyName = 'id'] - Property whose value is compared.
+ * @returns {Object|undefined} - The item with the lowest value, or undefined when no item has one.
  *
  * @example
  * import { getLowest, assert } from '@universalweb/acid';
- * assert(getLowest([{id: 1}, {id: 0}], 'id'), {id: 1});
+ * const collection = [{id: 2}, {id: 1}, {id: 3}];
+ * assert(getLowest(collection), {id: 1});
+ * assert(collection, [{id: 2}, {id: 1}, {id: 3}]);
+ * assert(getLowest([{id: 1}, {id: 0}], 'id'), {id: 0});
+ * assert(getLowest([{id: 2}, {}, {id: 0}]), {id: 0});
+ * assert(getLowest([]), undefined);
  */
-export function getLowest(collection, propertyName) {
-	return sortCollectionDescending(collection, propertyName, false)[0];
+export function getLowest(collection, propertyName = 'id') {
+	return pickByProperty(collection, propertyName, false);
 }

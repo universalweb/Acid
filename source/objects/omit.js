@@ -1,4 +1,4 @@
-import { arrayToRegex } from '../regexps/arrayToRegex.js';
+import { mapArray } from '../arrays/map.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
 import { isNumber } from '../types/isNumber.js';
@@ -12,7 +12,7 @@ import { filterObject } from './filter.js';
  * @category object
  * @type {Function}
  * @param {Object} source - Object from which keys are extracted.
- * @param {Array|RegExp|String} blacklist - List of property keys to omit from the returned object.
+ * @param {Array|RegExp|String|Number|Function} blacklist - Keys to omit (an array matches whole keys), a RegExp tested against each key, a single key, or a predicate.
  * @returns {Object|undefined} - A new object with the removed.
  *
  * @example
@@ -20,15 +20,18 @@ import { filterObject } from './filter.js';
  * assert(omit({a:1, b:2}, ['a']), {b:2});
  * assert(omit({a:1, b:2}, 'a'), {b:2});
  * assert(omit({1:'test', b:2}, 1), {b:2});
+ * assert(omit({a: 1, ab: 2}, ['a']), {ab: 2});
+ * assert(omit({'a.b': 1, axb: 2}, ['a.b']), {axb: 2});
+ * assert(omit({1: 'x', 10: 'y'}, [1]), {10: 'y'});
  */
 export function omit(source, blacklist) {
 	if (!source) {
 		return {};
 	}
 	if (isArray(blacklist)) {
-		const blacklistRegex = arrayToRegex(blacklist);
+		const blacklistKeys = new Set(mapArray(blacklist, String));
 		return filterObject(source, (item, key) => {
-			return !blacklistRegex.test(key);
+			return !blacklistKeys.has(key);
 		});
 	}
 	if (isRegex(blacklist)) {

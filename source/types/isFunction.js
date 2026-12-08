@@ -8,8 +8,11 @@
  *
  * @example
  * import { isFunction, assert } from '@universalweb/acid';
- * assert(isFunction(() => {}), true)
+ * assert(isFunction(() => {}), true);
+ * assert(isFunction(class {}), true);
+ * assert(isFunction(Object.create(Function.prototype)), false);
+ * assert(isFunction(null), false);
  */
 export function isFunction(source) {
-	return source instanceof Function;
+	return typeof source === 'function';
 }

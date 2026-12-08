@@ -3,6 +3,7 @@ import { keys } from '../objects/keys.js';
 import { cloneType } from '../types/cloneType.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
+import { isIterable } from '../types/isIterable.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 import { isSet } from '../types/isSet.js';
 /**
@@ -11,7 +12,7 @@ import { isSet } from '../types/isSet.js';
  * @function forMap
  * @category utility
  * @type {Function}
- * @param {Array|Object|Map|Set} source - Object that will be looped through.
+ * @param {Array|Object|Map|Set} source - Collection to loop through: an array, Set, Map, plain object, or a custom collection with its own forEach.
  * @param {Function} callback - Called with item and the clone, or with item, key and the clone for a Map or object.
  * @returns {Array|Object|Map|Set} - A new collection of the same type containing the mapped values.
  *
@@ -25,6 +26,31 @@ import { isSet } from '../types/isSet.js';
  * assert([...forMap(new Set([1, 2]), double)], [2, 4]);
  * assert([...forMap(new Map([['a', 1]]), double)], [['a', 2]]);
  * assert(forMap({ a: 1 }, double), { a: 2 });
+ *
+ * @example
+ * import { forMap, assert } from '@universalweb/acid';
+ * function double(item) {
+ * 	return item * 2;
+ * }
+ * class Bag {
+ * 	constructor() {
+ * 		this.store = [];
+ * 	}
+ * 	push(item) {
+ * 		this.store.push(item);
+ * 	}
+ * 	forEach(visit) {
+ * 		const store = this.store;
+ * 		const storeLength = store.length;
+ * 		for (let index = 0; index < storeLength; index++) {
+ * 			visit(store[index], index);
+ * 		}
+ * 	}
+ * }
+ * const bag = new Bag();
+ * bag.push(1);
+ * bag.push(2);
+ * assert(forMap(bag, double).store, [2, 4]);
  */
 export function forMap(source, callback) {
 	const cloned = cloneType(source);
@@ -38,17 +64,28 @@ export function forMap(source, callback) {
 					appendValue(cloned, callback(source[index], cloned), isSetCloned);
 				}
 			}
+		} else if (!isIterable(source) && isFunction(source.forEach)) {
+			// A custom collection without the standard protocol is walked through its own forEach, as before 806943c4.
+			source.forEach((item) => {
+				return appendValue(cloned, callback(item, cloned), isSetCloned);
+			});
 		} else {
 			for (const item of source) {
 				appendValue(cloned, callback(item, cloned), isSetCloned);
 			}
 		}
 	} else if (isFunction(cloned.set)) {
-		for (const [
-			key,
-			item,
-		] of source.entries()) {
-			assignEntry(cloned, key, callback(item, key, cloned), true);
+		if (!isFunction(source.entries) && isFunction(source.forEach)) {
+			source.forEach((item, key) => {
+				return assignEntry(cloned, key, callback(item, key, cloned), true);
+			});
+		} else {
+			for (const [
+				key,
+				item,
+			] of source.entries()) {
+				assignEntry(cloned, key, callback(item, key, cloned), true);
+			}
 		}
 	} else if (isPlainObject(source)) {
 		const sourceKeys = keys(source);
@@ -57,6 +94,10 @@ export function forMap(source, callback) {
 			const key = sourceKeys[keyIndex];
 			assignEntry(cloned, key, callback(source[key], key, cloned), false);
 		}
+	} else if (isFunction(source.forEach)) {
+		source.forEach((item, key) => {
+			return assignEntry(cloned, key, callback(item, key, cloned), false);
+		});
 	}
 	return cloned;
 }

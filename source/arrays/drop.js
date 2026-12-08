@@ -1,5 +1,5 @@
 /**
- * Removes all items from an array after a specified index.
+ * Removes all items from an array after a specified index. Mutates the given array: the returned items are removed from it.
  *
  * @function drop
  * @category array
@@ -13,6 +13,12 @@
  * import { drop, assert } from '@universalweb/acid';
  * assert(drop([1, 2, 3]), [2, 3]);
  * assert(drop([1, 2, 3], 2), [3]);
+ *
+ * @example
+ * import { drop, assert } from '@universalweb/acid';
+ * const source = [1, 2, 3];
+ * assert(drop(source), [2, 3]);
+ * assert(source, [1]);
  */
 export function drop(array, amount = 1, upTo = array.length) {
 	return array.splice(amount, upTo);

@@ -1,5 +1,5 @@
 import { isAnyGenerator } from '../internal/isAnyGenerator.js';
-import { appendValue, assignEntry } from '../internal/writeResult.js';
+import { appendDefinedValue, assignDefinedEntry } from '../internal/writeResult.js';
 import { cloneType } from '../types/cloneType.js';
 import { hasValue } from '../types/hasValue.js';
 import { isArray } from '../types/isArray.js';
@@ -55,10 +55,7 @@ export async function forOfCompactMapAsync(source, iteratee = returnValue, resul
 	if (isArray(source) || isSet(source)) {
 		const isSetResults = isSet(results);
 		for (const value of source) {
-			const result = await iteratee(value, results, source);
-			if (hasValue(result)) {
-				appendValue(results, result, isSetResults);
-			}
+			appendDefinedValue(results, await iteratee(value, results, source), isSetResults);
 		}
 		return results;
 	}
@@ -67,10 +64,7 @@ export async function forOfCompactMapAsync(source, iteratee = returnValue, resul
 		key,
 		value,
 	] of source) {
-		const result = await iteratee(value, key, results, source);
-		if (hasValue(result)) {
-			assignEntry(results, key, result, hasSetMethod);
-		}
+		assignDefinedEntry(results, key, await iteratee(value, key, results, source), hasSetMethod);
 	}
 	return results;
 }

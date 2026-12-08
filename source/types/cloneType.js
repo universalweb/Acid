@@ -1,5 +1,6 @@
 import { construct } from '../classes/construct.js';
 import { getType } from './getType.js';
+import { isBuffer } from './isBuffer.js';
 import { isFunction } from './isFunction.js';
 function emptyFunction() {}
 async function emptyAsyncFunction() {}
@@ -19,7 +20,7 @@ const emptyByConstructor = new Map([
  * @function cloneType
  * @category type
  * @param {*} source - Object to be checked.
- * @param {Array} [args] - Constructor arguments, unused for a function source.
+ * @param {Array} [args] - Constructor arguments, unused for a function or Buffer source.
  * @returns {*} - The empty value of the same type.
  *
  * @example
@@ -33,12 +34,17 @@ const emptyByConstructor = new Map([
  * assert(cloneType(function* () {}).name, 'emptyGeneratorFunction');
  * assert(cloneType(async function* () {}).name, 'emptyAsyncGeneratorFunction');
  * assert(cloneType(Function.prototype).name, 'emptyFunction');
+ * assert(cloneType(Buffer.from('ab')).length, 0);
  */
 export function cloneType(source, args = []) {
 	const sourceType = getType(source);
 	const emptyCallable = emptyByConstructor.get(sourceType);
 	if (emptyCallable || isFunction(source)) {
 		return emptyCallable ?? emptyFunction;
+	}
+	// The Buffer constructor is deprecated (DEP0005) and throws without arguments; alloc builds the empty Buffer.
+	if (isBuffer(source)) {
+		return sourceType.alloc(0);
 	}
 	return construct(sourceType, args);
 }
