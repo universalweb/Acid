@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { walkDir } from '../../filesystem/walk.js';
 import { parseJSDoc } from './jsdoc.js';
+import { defaultSkip, hasExtension } from './sourceFiles.js';
+import { findTag } from './tags.js';
 const NAME_TAGS = [
 	'function',
 	'class',
@@ -9,19 +11,6 @@ const NAME_TAGS = [
 	'method',
 ];
 const CATEGORY_TAG = 'category';
-const DEFAULT_SKIP_NAMES = new Set(['node_modules', '.git']);
-function defaultSkip(entryName) {
-	return entryName.startsWith('.') || DEFAULT_SKIP_NAMES.has(entryName);
-}
-function findTag(tags, tagName) {
-	const tagsLength = tags.length;
-	for (let tagIndex = 0; tagIndex < tagsLength; tagIndex++) {
-		const tag = tags[tagIndex];
-		if (tag.tag === tagName) {
-			return tag;
-		}
-	}
-}
 function extractName(block) {
 	const nameTagsLength = NAME_TAGS.length;
 	for (let nameIndex = 0; nameIndex < nameTagsLength; nameIndex++) {
@@ -44,6 +33,26 @@ function pathSegmentsFor(filePath, rootDir) {
 	const segments = dir === '.' ? [] : dir.split(path.sep);
 	segments.push(base);
 	return segments;
+}
+// Appends the record of every named block in one parsed file. Shared by readDocs and runReport.
+export function appendDocRecords(docs, blocks, filePath, relPath) {
+	const blocksLength = blocks.length;
+	for (let blockIndex = 0; blockIndex < blocksLength; blockIndex++) {
+		const block = blocks[blockIndex];
+		const blockName = extractName(block);
+		if (!blockName) {
+			continue;
+		}
+		docs.push({
+			name: blockName,
+			category: extractCategory(block),
+			description: block.description,
+			tags: block.tags,
+			examples: block.examples,
+			filePath,
+			relPath,
+		});
+	}
 }
 /**
  * Reads every JS file under `rootDir`, parses the JSDoc blocks, and returns a flat list
@@ -77,31 +86,11 @@ export async function readDocs(rootDir, options = {}) {
 	const filesLength = allFiles.length;
 	for (let fileIndex = 0; fileIndex < filesLength; fileIndex++) {
 		const filePath = allFiles[fileIndex];
-		const matchesExtension = extensions.some((ext) => {
-			return filePath.endsWith(ext);
-		});
-		if (!matchesExtension) {
+		if (!hasExtension(filePath, extensions)) {
 			continue;
 		}
 		const content = await readFile(filePath, 'utf8');
-		const blocks = parseJSDoc(content);
-		const blocksLength = blocks.length;
-		for (let blockIndex = 0; blockIndex < blocksLength; blockIndex++) {
-			const block = blocks[blockIndex];
-			const blockName = extractName(block);
-			if (!blockName) {
-				continue;
-			}
-			docs.push({
-				name: blockName,
-				category: extractCategory(block),
-				description: block.description,
-				tags: block.tags,
-				examples: block.examples,
-				filePath,
-				relPath: path.relative(absoluteRoot, filePath),
-			});
-		}
+		appendDocRecords(docs, parseJSDoc(content), filePath, path.relative(absoluteRoot, filePath));
 	}
 	return docs;
 }

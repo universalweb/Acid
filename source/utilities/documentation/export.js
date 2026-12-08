@@ -2,6 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 const RAW_MARKER = Symbol.for('acid.docs.rawCode');
 const VALID_IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+// Shared by matchAll and replace only, so its lastIndex never carries over.
+const EXAMPLE_IMPORT_PATTERN = /import\s*\{\s*([^}]+)\}\s*from\s*['"][^'"]+['"]\s*;?/g;
 const RESERVED_WORDS = new Set([
 	'break',
 	'case',
@@ -137,9 +139,8 @@ export async function writeDocsJSON(tree, outputPath, options = {}) {
 	await writeFile(outputPath, JSON.stringify(tree, null, indent), 'utf8');
 }
 function importsFromExample(code) {
-	const importPattern = /import\s*\{\s*([^}]+)\}\s*from\s*['"][^'"]+['"]\s*;?/g;
 	const used = new Set();
-	for (const match of code.matchAll(importPattern)) {
+	for (const match of code.matchAll(EXAMPLE_IMPORT_PATTERN)) {
 		const named = match[1].split(',');
 		const namedLength = named.length;
 		for (let namedIndex = 0; namedIndex < namedLength; namedIndex++) {
@@ -156,8 +157,7 @@ function importsFromExample(code) {
 	return [...used];
 }
 function exampleToRunner(code) {
-	const importPattern = /import\s*\{\s*[^}]+\}\s*from\s*['"][^'"]+['"]\s*;?/g;
-	const stripped = code.replace(importPattern, '').replace(/^\s*\n+/, '');
+	const stripped = code.replace(EXAMPLE_IMPORT_PATTERN, '').replace(/^\s*\n+/, '');
 	const names = importsFromExample(code);
 	const destructure = names.length ? `\t\tconst { ${names.join(', ')} } = imports;\n` : '';
 	const indented = stripped.split('\n').map((line) => {

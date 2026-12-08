@@ -1,4 +1,9 @@
+import { findTag, hasTag } from './tags.js';
 import { readDocs } from './tree.js';
+const ASYNC_NAME_PATTERN = /Async\b/;
+function isAsyncFunctionTag(tag) {
+	return tag.tag === 'function' && ASYNC_NAME_PATTERN.test(tag.description || '');
+}
 function normalizeParam(tag) {
 	return {
 		name: tag.name || '',
@@ -43,16 +48,12 @@ function tagsByName(tags, tagName) {
 }
 function normalizeDoc(record) {
 	const params = tagsByName(record.tags, 'param').map(normalizeParam);
-	const returnTag = tagsByName(record.tags, 'returns')[0] || tagsByName(record.tags, 'return')[0];
+	const returnTag = findTag(record.tags, 'returns') || findTag(record.tags, 'return');
 	const see = pickTagDescriptions(record.tags, 'see');
-	const isAsync = Boolean(tagsByName(record.tags, 'async').length || record.tags.find((tag) => {
-		return tag.tag === 'function' && (/Async\b/).test(tag.description || '');
-	}));
-	const isIgnoredTest = Boolean(tagsByName(record.tags, 'ignoreTest').length);
-	const typeTag = tagsByName(record.tags, 'type')[0];
-	const kind = (record.tags.find((tag) => {
-		return tag.tag === 'class';
-	}) && 'class') || 'function';
+	const isAsync = hasTag(record.tags, 'async') || record.tags.some(isAsyncFunctionTag);
+	const isIgnoredTest = hasTag(record.tags, 'ignoreTest');
+	const typeTag = findTag(record.tags, 'type');
+	const kind = hasTag(record.tags, 'class') ? 'class' : 'function';
 	return {
 		name: record.name,
 		category: record.category,

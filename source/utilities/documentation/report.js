@@ -1,12 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { walkDir } from '../../filesystem/walk.js';
-import { extractExamples, runExample } from './jsdoc.js';
-import { buildCategoryTree, buildPathTree, readDocs } from './tree.js';
-const DEFAULT_SKIP_NAMES = new Set(['node_modules', '.git']);
-function defaultSkip(entryName) {
-	return entryName.startsWith('.') || DEFAULT_SKIP_NAMES.has(entryName);
-}
+import { parseJSDoc, runExample } from './jsdoc.js';
+import { defaultSkip, hasExtension } from './sourceFiles.js';
+import { examplesFromBlocks } from './tags.js';
+import { appendDocRecords, buildCategoryTree, buildPathTree } from './tree.js';
 function serializeError(error) {
 	if (!error) {
 		return null;
@@ -22,8 +20,7 @@ function nextTick() {
 		return setImmediate(resolve);
 	});
 }
-async function runExamplesForFile(filePath, content, options) {
-	const examples = extractExamples(content);
+async function runExamplesForFile(filePath, examples, options) {
 	const examplesLength = examples.length;
 	const results = [];
 	let passed = 0;
@@ -72,6 +69,18 @@ async function runExamplesForFile(filePath, content, options) {
 		results,
 	};
 }
+// The first result for a code string wins, so identical examples share one outcome.
+function indexResultsByCode(results) {
+	const resultsByCode = new Map();
+	const resultsLength = results.length;
+	for (let resultIndex = 0; resultIndex < resultsLength; resultIndex++) {
+		const result = results[resultIndex];
+		if (!resultsByCode.has(result.code)) {
+			resultsByCode.set(result.code, result);
+		}
+	}
+	return resultsByCode;
+}
 /**
  * Runs every JSDoc example under `rootDir`, captures failures with their errors, and returns a structured report.
  *
@@ -105,23 +114,25 @@ export async function runReport(rootDir, options = {}) {
 	const filesLength = allFiles.length;
 	const files = [];
 	const failures = [];
+	const docs = [];
+	const resultsByFile = new Map();
 	let totalExamples = 0;
 	let totalPassed = 0;
 	for (let fileIndex = 0; fileIndex < filesLength; fileIndex++) {
 		const filePath = allFiles[fileIndex];
-		const matchesExtension = extensions.some((ext) => {
-			return filePath.endsWith(ext);
-		});
-		if (!matchesExtension) {
+		if (!hasExtension(filePath, extensions)) {
 			continue;
 		}
-		const content = await readFile(filePath, 'utf8');
-		const fileReport = await runExamplesForFile(filePath, content, options);
+		const blocks = parseJSDoc(await readFile(filePath, 'utf8'));
+		const relPath = path.relative(absoluteRoot, filePath);
+		appendDocRecords(docs, blocks, filePath, relPath);
+		const fileReport = await runExamplesForFile(filePath, examplesFromBlocks(blocks), options);
 		if (fileReport.total === 0) {
 			continue;
 		}
-		fileReport.relPath = path.relative(absoluteRoot, filePath);
+		fileReport.relPath = relPath;
 		files.push(fileReport);
+		resultsByFile.set(filePath, indexResultsByCode(fileReport.results));
 		totalExamples += fileReport.total;
 		totalPassed += fileReport.passed;
 		const fileResults = fileReport.results;
@@ -139,34 +150,15 @@ export async function runReport(rootDir, options = {}) {
 			}
 		}
 	}
-	const docs = await readDocs(absoluteRoot, {
-		extensions,
-		skip,
-	});
-	const resultsByFile = new Map();
-	for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
-		resultsByFile.set(files[fileIndex].filePath, files[fileIndex].results);
-	}
 	const docsLength = docs.length;
 	for (let docIndex = 0; docIndex < docsLength; docIndex++) {
 		const doc = docs[docIndex];
-		const fileResults = resultsByFile.get(doc.filePath);
-		if (!fileResults) {
-			doc.examplesResults = doc.examples.map(() => {
-				return {
-					ok: null,
-				};
-			});
-			continue;
-		}
+		const resultsByCode = resultsByFile.get(doc.filePath);
 		// Match this doc's examples to file-level results by code identity.
 		const docResults = [];
 		const docExamplesLength = doc.examples.length;
 		for (let exampleIndex = 0; exampleIndex < docExamplesLength; exampleIndex++) {
-			const code = doc.examples[exampleIndex];
-			const match = fileResults.find((entry) => {
-				return entry.code === code;
-			});
+			const match = resultsByCode?.get(doc.examples[exampleIndex]);
 			docResults.push(match ? {
 				ok: match.ok,
 				error: match.error ?? null,

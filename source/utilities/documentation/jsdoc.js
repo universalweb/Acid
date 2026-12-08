@@ -1,6 +1,9 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { escapeRegex } from '../../regexps/escapeRegex.js';
 import { isUndefined } from '../../types/isUndefined.js';
+import { writeDocsJSON, writeDocsModule } from './export.js';
+import { examplesFromBlocks } from './tags.js';
 const DEFAULT_PACKAGE = '@universalweb/acid';
 const NAMED_TAGS = new Set([
 	'param',
@@ -245,23 +248,7 @@ function parseTagOpener(line) {
  */
 export function extractExamples(source, options = {}) {
 	const { skipIgnored = true } = options;
-	const blocks = parseJSDoc(source);
-	const out = [];
-	const blocksLength = blocks.length;
-	for (let blockIndex = 0; blockIndex < blocksLength; blockIndex++) {
-		const block = blocks[blockIndex];
-		if (skipIgnored && block.tags.some((tag) => {
-			return tag.tag === 'ignoreTest';
-		})) {
-			continue;
-		}
-		const examples = block.examples;
-		const examplesLength = examples.length;
-		for (let exampleIndex = 0; exampleIndex < examplesLength; exampleIndex++) {
-			out.push(examples[exampleIndex]);
-		}
-	}
-	return out;
+	return examplesFromBlocks(parseJSDoc(source), skipIgnored);
 }
 function resolveTargetUrl(to, baseDir) {
 	if ((/^[a-z][a-z0-9+.-]*:/i).test(to)) {
@@ -295,7 +282,7 @@ export function remapImports(code, options = {}) {
 		baseDir = process.cwd(),
 	} = options;
 	const targetUrl = resolveTargetUrl(to, baseDir);
-	const escapedFrom = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const escapedFrom = escapeRegex(from);
 	const specifierPattern = new RegExp(`(['"])${escapedFrom}\\1`, 'g');
 	return code.replace(specifierPattern, `'${targetUrl}'`);
 }
@@ -453,12 +440,7 @@ function pickRunnerOptions(flags) {
 	return options;
 }
 async function cliRun(filePath, flags) {
-	const {
-		readFile,
-		writeFile,
-		mkdir,
-	} = await import('node:fs/promises');
-	const pathModule = await import('node:path');
+	const { readFile } = await import('node:fs/promises');
 	const text = await readFile(filePath, 'utf8');
 	const options = pickRunnerOptions(flags);
 	const results = await runExamples(text, options);
@@ -502,21 +484,13 @@ async function cliRun(filePath, flags) {
 			},
 			failures,
 		};
-		await mkdir(pathModule.dirname(flags.report), {
-			recursive: true,
-		});
-		await writeFile(flags.report, JSON.stringify(payload, null, 2), 'utf8');
+		await writeDocsJSON(payload, flags.report);
 		console.log(`report written to ${flags.report}`);
 	}
 	process.exitCode = failed ? 1 : 0;
 }
 async function cliReport(rootDir, flags) {
 	const { runReport } = await import('./report.js');
-	const {
-		writeFile,
-		mkdir,
-	} = await import('node:fs/promises');
-	const pathModule = await import('node:path');
 	const options = pickRunnerOptions(flags);
 	const report = await runReport(rootDir, options);
 	const {
@@ -533,10 +507,7 @@ async function cliReport(rootDir, flags) {
 		}
 	}
 	if (typeof flags.report === 'string') {
-		await mkdir(pathModule.dirname(flags.report), {
-			recursive: true,
-		});
-		await writeFile(flags.report, JSON.stringify(report, null, 2), 'utf8');
+		await writeDocsJSON(report, flags.report);
 		console.log(`report written to ${flags.report}`);
 	}
 	process.exitCode = summary.failed ? 1 : 0;
@@ -556,10 +527,6 @@ function pickDocsView(docs, viewName) {
 }
 async function cliBuild(rootDir, flags) {
 	const { generateDocs } = await import('./tree.js');
-	const {
-		writeDocsJSON,
-		writeDocsModule,
-	} = await import('./export.js');
 	const docs = await generateDocs(rootDir, {});
 	const outputPath = flags.out;
 	if (!outputPath) {
