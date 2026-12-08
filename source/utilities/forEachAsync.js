@@ -1,4 +1,8 @@
 import { isPlainObject } from '../types/isPlainObject.js';
+function collectEntry(collector, item, key) {
+	collector.values.push(item);
+	collector.keys.push(key);
+}
 /**
  * Iterates the source with `forEach` to collect (value, key) pairs, then awaits the callback sequentially for each pair and stores the awaited return value. For Array/Set/Map sources returns an Array indexed in iteration order. For plain objects returns an object mapped by the original keys.
  *
@@ -21,23 +25,24 @@ export async function forEachAsync(source, callback) {
 	const sourceIsPlainObject = isPlainObject(source);
 	const values = [];
 	const keys = [];
-	let collectedCount = 0;
 	if (sourceIsPlainObject) {
 		const sourceKeys = Object.keys(source);
 		const sourceKeysLength = sourceKeys.length;
 		for (let index = 0; index < sourceKeysLength; index++) {
 			const key = sourceKeys[index];
-			values[collectedCount] = source[key];
-			keys[collectedCount] = key;
-			collectedCount++;
+			values.push(source[key]);
+			keys.push(key);
 		}
 	} else {
+		const collector = {
+			values,
+			keys,
+		};
 		source.forEach((item, key) => {
-			values[collectedCount] = item;
-			keys[collectedCount] = key;
-			collectedCount++;
+			return collectEntry(collector, item, key);
 		});
 	}
+	const collectedCount = values.length;
 	if (sourceIsPlainObject) {
 		const keyedResults = {};
 		for (let index = 0; index < collectedCount; index++) {

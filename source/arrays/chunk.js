@@ -14,15 +14,19 @@
  */
 export function chunk(array, size = 1) {
 	const chunked = [];
-	let index = 0;
-	array.forEach((item, key) => {
-		if (!(key % size)) {
+	let chunkIndex = 0;
+	const arrayLength = array.length;
+	for (let index = 0; index < arrayLength; index++) {
+		if (!(index in array)) {
+			continue;
+		}
+		if (!(index % size)) {
 			chunked.push([]);
-			if (key) {
-				index++;
+			if (index) {
+				chunkIndex++;
 			}
 		}
-		chunked[index].push(item);
-	});
+		chunked[chunkIndex].push(array[index]);
+	}
 	return chunked;
 }

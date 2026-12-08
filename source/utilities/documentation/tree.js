@@ -29,9 +29,9 @@ function extractCategory(block) {
 }
 function pathSegmentsFor(filePath, rootDir) {
 	const relative = path.relative(rootDir, filePath);
-	const dir = path.dirname(relative);
+	const directory = path.dirname(relative);
 	const base = path.basename(relative, path.extname(relative));
-	const segments = dir === '.' ? [] : dir.split(path.sep);
+	const segments = directory === '.' ? [] : directory.split(path.sep);
 	segments.push(base);
 	return segments;
 }
