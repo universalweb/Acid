@@ -1,4 +1,4 @@
-const normalizeCase = /[ _-]+/g;
+import { spaceWords } from '../internal/spaceWords.js';
 /**
  * Converts a string into single space sepperated words in uppercase.
  *
@@ -12,11 +12,11 @@ const normalizeCase = /[ _-]+/g;
  * import { upperCase, assert } from '@universalweb/acid';
  * assert(upperCase('upper-case'), 'UPPER CASE');
  * assert(upperCase('upper_case'), 'UPPER CASE');
+ *
+ * @example
+ * import { upperCase, assert } from '@universalweb/acid';
+ * assert(upperCase('Hello World_fooBar-baz'), 'HELLO WORLD FOO BAR BAZ');
  */
 export function upperCase(source) {
-	return source
-		.replace(/([A-Z]+)/g, ' $1')
-		.replace(normalizeCase, ' ')
-		.trim()
-		.toUpperCase();
+	return spaceWords(source).toUpperCase();
 }

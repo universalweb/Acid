@@ -1,5 +1,5 @@
-const normalizeCase = /[ _-]+/g;
-const space = /[ ]+/g;
+import { lowerCase } from './lowerCase.js';
+const spacePattern = /[ ]+/g;
 /**
  * Converts a string into single space sepperated words in snake case.
  *
@@ -12,11 +12,11 @@ const space = /[ ]+/g;
  * @example
  * import { snakeCase, assert } from '@universalweb/acid';
  * assert(snakeCase('snake case'), 'snake_case');
+ *
+ * @example
+ * import { snakeCase, assert } from '@universalweb/acid';
+ * assert(snakeCase('Hello World_fooBar-baz'), 'hello_world_foo_bar_baz');
  */
 export function snakeCase(source) {
-	return source.replace(/([A-Z]+)/g, ' $1')
-		.replace(normalizeCase, ' ')
-		.trim()
-		.toLowerCase()
-		.replace(space, '_');
+	return lowerCase(source).replace(spacePattern, '_');
 }

@@ -11,17 +11,21 @@ const normalizeCase = /[ _-]+/g;
  * @example
  * import { camelCase, assert } from '@universalweb/acid';
  * assert(camelCase('camel case'), 'camelCase');
+ *
+ * @example
+ * import { camelCase, assert } from '@universalweb/acid';
+ * assert(camelCase('  hello_world-FOO '), 'helloWorldFoo');
+ * assert(camelCase(''), '');
+ * assert(camelCase('-lead'), 'lead');
  */
 export function camelCase(source) {
-	let result = '';
-	source.replace(normalizeCase, ' ').trim()
-		.split(' ')
-		.forEach((item, index) => {
-			if (index === 0) {
-				result += item.toLowerCase();
-			} else {
-				result += item[0].toUpperCase() + item.slice(1).toLowerCase();
-			}
-		});
+	const words = source.replace(normalizeCase, ' ').trim()
+		.split(' ');
+	const wordCount = words.length;
+	let result = words[0].toLowerCase();
+	for (let wordIndex = 1; wordIndex < wordCount; wordIndex++) {
+		const word = words[wordIndex];
+		result += word[0].toUpperCase() + word.slice(1).toLowerCase();
+	}
 	return result;
 }

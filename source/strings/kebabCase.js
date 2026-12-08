@@ -1,5 +1,5 @@
-const normalizeCase = /[ _-]+/g;
-const space = /[ ]+/g;
+import { lowerCase } from './lowerCase.js';
+const spacePattern = /[ ]+/g;
 /**
  * Converts a string into single space sepperated words in Kebab case.
  *
@@ -12,12 +12,12 @@ const space = /[ ]+/g;
  * @example
  * import { kebabCase, assert } from '@universalweb/acid';
  * assert(kebabCase('kebab case'), 'kebab-case');
+ *
+ * @example
+ * import { kebabCase, assert } from '@universalweb/acid';
+ * assert(kebabCase('Hello World_fooBar-baz'), 'hello-world-foo-bar-baz');
+ * assert(kebabCase('XMLHttp request'), 'xmlhttp-request');
  */
 export function kebabCase(source) {
-	return source.replace(/([A-Z]+)/g, ' $1')
-		.replace(normalizeCase, ' ')
-		.trim()
-		.toLowerCase()
-		.replace(space, '-');
+	return lowerCase(source).replace(spacePattern, '-');
 }
-

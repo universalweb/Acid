@@ -1,4 +1,4 @@
-const normalizeCase = /[ _-]+/g;
+import { spaceWords } from '../internal/spaceWords.js';
 /**
  * Converts a string into single space sepperated words in lowerCase.
  *
@@ -11,11 +11,11 @@ const normalizeCase = /[ _-]+/g;
  * @example
  * import { lowerCase, assert } from '@universalweb/acid';
  * assert(lowerCase('lower-CASE'), 'lower case');
+ *
+ * @example
+ * import { lowerCase, assert } from '@universalweb/acid';
+ * assert(lowerCase('Hello World_fooBar-baz'), 'hello world foo bar baz');
  */
 export function lowerCase(source) {
-	return source
-		.replace(/([A-Z]+)/g, ' $1')
-		.replace(normalizeCase, ' ')
-		.trim()
-		.toLowerCase();
+	return spaceWords(source).toLowerCase();
 }
