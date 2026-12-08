@@ -1,5 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
-import { returnValue } from '../utilities/returnValue.js';
 function returnBoolean(value) {
 	return Boolean(value);
 }

@@ -1,4 +1,3 @@
-import { eachRight } from '../arrays/eachRight.js';
 /**
  * Takes the first two arguments given and returns them inside a new array.
  *

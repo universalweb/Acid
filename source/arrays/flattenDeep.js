@@ -1,4 +1,3 @@
-import { ensureArray } from './ensure.js';
 /**
  * Flattens an array to a single level.
  *

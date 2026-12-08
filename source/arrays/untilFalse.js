@@ -1,5 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
-import { returnValue } from '../utilities/returnValue.js';
 /**
  * Loops through an array invoking an iteratee with (value, key). If the iteratee always yields true then true is returned.
  * If and when the iteratee yields false the loop stops & false is returned.

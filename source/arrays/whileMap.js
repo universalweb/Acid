@@ -1,5 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
-import { returnValue } from '../utilities/returnValue.js';
 /**
  * Iterates through the calling array and creates an object with the results of the iteratee on every element in the calling array.
  * Re-checks the length each loop.

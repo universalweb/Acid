@@ -1,5 +1,4 @@
 import { eachObject } from './each.js';
-import { hasAnyKeys } from './hasKeys.js';
 /**
  * Creates an inverted version of a given object by switching it's keys and values.
  *

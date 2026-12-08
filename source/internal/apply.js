@@ -1,5 +1,4 @@
 const applyNative = Reflect.apply;
-import { hasValue } from '../types/hasValue.js';
 import { isFunction } from '../types/isFunction.js';
 /**
  * Calls a target function with an optional "this" and optional arguments as specified. Same as Reflect.apply but with a function check.

@@ -1,4 +1,3 @@
-import { hasValue } from './hasValue.js';
 /**
  * Checks to see if the constructor is that of a native object.
  *

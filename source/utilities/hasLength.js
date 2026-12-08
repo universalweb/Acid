@@ -1,4 +1,3 @@
-import { isUndefined } from '../types/isUndefined.js';
 /**
  * Checks if the value has length greater than 0.
  *

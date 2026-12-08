@@ -19,11 +19,11 @@ import { mapArray } from '../arrays/map.js';
  */
 export function invokeCollection(collection, property, value, thisBind) {
 	if (thisBind) {
-		return mapArray(collection, (item, index) => {
+		return mapArray(collection, (item) => {
 			return item[property].call(thisBind, value);
 		});
 	}
-	return mapArray(collection, (item, index) => {
+	return mapArray(collection, (item) => {
 		return item[property](value);
 	});
 }

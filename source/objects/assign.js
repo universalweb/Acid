@@ -1,4 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
 import { isFunction } from '../types/isFunction.js';
 import { isNumber } from '../types/isNumber.js';
 import { isPlainObject } from '../types/isPlainObject.js';

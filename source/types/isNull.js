@@ -1,4 +1,3 @@
-import { hasLength } from '../utilities/hasLength.js';
 /**
  * Checks if the value is null.
  *

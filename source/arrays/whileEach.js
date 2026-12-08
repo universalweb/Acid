@@ -1,5 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
-import { returnValue } from '../utilities/returnValue.js';
 /**
  * Iterates through the given array but re-checks the length each loop. Usefull while mutating the same array being looped over.
  *
