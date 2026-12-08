@@ -1,15 +1,15 @@
 /**
- * <i0-component name="acid-doc-entry" tag="acid-doc-entry" version="1.0.0">
+ * <i0-component name="acid-doc-entry" tag="acid-doc-entry" version="2.0.0">
  *
  * NAME: acid-doc-entry
  * TAG: acid-doc-entry
- * VERSION: 1.0.0
+ * VERSION: 2.0.0
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
- * acid-doc-entry — one documented Acid function: signature,
- * description, parameters, return value, source link and its
- * highlighted example. It derives every display field from the doc
- * record it is given.
+ * acid-doc-entry — one documented Acid function as an open section:
+ * its signature, a deep link and its source file, the description, a
+ * parameter table, the return value and the highlighted example. Its
+ * host id is the anchor a deep link and the page outline name.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -33,11 +33,11 @@
  * </i0-component>
  */
 import 'uwc/code-block/index.js';
-import 'uwc/detail-list/index.js';
-import 'uwc/surface/index.js';
-import { WebComponent } from 'uwc';
+import 'uwc/icon/index.js';
+import 'uwc/icon-button/index.js';
+import { componentHTML, WebComponent } from 'uwc';
 import { isArray } from 'uwc/core/utilities.js';
-const SOURCE_BASE_URL = 'https://github.com/universalweb/Acid/blob/master/source/';
+import { functionHref, SOURCE_BASE_URL } from '../../catalog.js';
 const PARAM_TAGS = new Set([
 	'param',
 	'arg',
@@ -46,6 +46,13 @@ const PARAM_TAGS = new Set([
 const RETURN_TAGS = new Set(['returns', 'return']);
 function cleanDescription(text) {
 	return (text ?? '').replace(/^-\s*/, '').trim();
+}
+/* JSDoc writes "any" as "*". */
+function typeText(type) {
+	if (!type || type === '*') {
+		return 'any';
+	}
+	return type;
 }
 function isParamTag(tag) {
 	return PARAM_TAGS.has(tag.tag) && Boolean(tag.name);
@@ -56,35 +63,60 @@ function paramRows(tags) {
 	for (let tagIndex = 0; tagIndex < tagCount; tagIndex++) {
 		const tag = tags[tagIndex];
 		if (isParamTag(tag)) {
-			const description = cleanDescription(tag.description);
 			rows.push({
-				label: tag.name,
-				value: [tag.type, description].filter(Boolean).join(' — '),
+				id: tag.name,
+				name: tag.name,
+				typeLabel: typeText(tag.type),
+				description: cleanDescription(tag.description),
+				optional: tag.optional === true,
+				defaultValue: tag.defaultValue ?? '',
 			});
 		}
 	}
 	return rows;
 }
-function signatureText(functionName, tags) {
+function paramLabel(row) {
+	if (row.optional) {
+		return `[${row.name}]`;
+	}
+	return row.name;
+}
+/* The call shape: top-level params only, an optional one in brackets. */
+function signatureText(rows) {
 	const names = [];
-	const tagCount = isArray(tags) ? tags.length : 0;
-	for (let tagIndex = 0; tagIndex < tagCount; tagIndex++) {
-		const tag = tags[tagIndex];
-		if (isParamTag(tag) && !tag.name.includes('.')) {
-			names.push(tag.name);
+	const rowCount = rows.length;
+	for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+		const row = rows[rowIndex];
+		if (!row.name.includes('.')) {
+			names.push(paramLabel(row));
 		}
 	}
-	return `${functionName}(${names.join(', ')})`;
+	return `(${names.join(', ')})`;
 }
-function returnsText(tags) {
+function returnTag(tags) {
 	const tagCount = isArray(tags) ? tags.length : 0;
 	for (let tagIndex = 0; tagIndex < tagCount; tagIndex++) {
 		const tag = tags[tagIndex];
 		if (RETURN_TAGS.has(tag.tag)) {
-			return [tag.type, cleanDescription(tag.description)].filter(Boolean).join(' — ');
+			return tag;
 		}
 	}
-	return '';
+	return null;
+}
+function paramRow(item) {
+	return componentHTML`
+		<tr>
+			<th scope="row" class="param-name">
+				<code>${item.name}</code>
+				<span class="param-flag" ?hidden=${!item.optional}>optional</span>
+			</th>
+			<td class="param-type"><code>^text${item.typeLabel}</code></td>
+			<td class="param-text">
+				<span>^text${item.description}</span>
+				<span class="param-default" ?hidden=${!item.defaultValue}>Default: <code>^text${item.defaultValue}</code></span>
+			</td>
+		</tr>
+	`;
 }
 export class UIAcidDocEntry extends WebComponent {
 	static url = import.meta.url;
@@ -93,34 +125,42 @@ export class UIAcidDocEntry extends WebComponent {
 	};
 	static state = {
 		key: '',
+		anchor: '',
+		label: '',
 		name: '',
 		category: '',
 		description: '',
 		path: '',
 		tags: [],
 		examples: [],
+		params: [],
+		signature: '()',
+		returnsType: '',
+		returnsText: '',
 	};
-	/* The parameter rows keep one identity per record, so ui-detail-list is not handed a new array on every pass. */
-	paramKey = null;
-	paramList = [];
-	paramItems() {
-		if (this.paramKey !== this.state.key) {
-			this.paramKey = this.state.key;
-			this.paramList = paramRows(this.state.tags);
-		}
-		return this.paramList;
+	onConnect() {
+		super.onConnect();
+		this.syncRecord();
+		this.observe(['key', 'tags'], this.syncRecord);
+	}
+	/* The display fields derive from the record once per record, not on every pass. The host id is the deep-link anchor the outline spies. */
+	syncRecord() {
+		const tags = this.state.tags;
+		const params = paramRows(tags);
+		const returns = returnTag(tags);
+		this.id = this.state.anchor;
+		this.assignState({
+			params,
+			signature: signatureText(params),
+			returnsType: returns ? typeText(returns.type) : '',
+			returnsText: returns ? cleanDescription(returns.description) : '',
+		});
 	}
 	hasNoParams() {
-		return !this.paramItems().length;
-	}
-	signatureLabel() {
-		return signatureText(this.state.name, this.state.tags);
-	}
-	returnsLabel() {
-		return returnsText(this.state.tags);
+		return !this.state.params.length;
 	}
 	hasNoReturns() {
-		return !this.returnsLabel();
+		return !this.state.returnsType && !this.state.returnsText;
 	}
 	exampleCode() {
 		return this.state.examples?.[0] ?? '';
@@ -128,21 +168,56 @@ export class UIAcidDocEntry extends WebComponent {
 	hasNoExample() {
 		return !this.exampleCode();
 	}
+	permalink() {
+		return functionHref(this.state.category, this.state.anchor);
+	}
+	permalinkTip() {
+		return `Link to ${this.state.name}`;
+	}
 	sourceUrl() {
 		return `${SOURCE_BASE_URL}${encodeURI(this.state.path)}`;
 	}
 	render() {
 		this.html`
-			<ui-surface class="doc-entry" data-direction="column" data-gap="md" .state.tone=${'panel'} .state.border=${true}>
-				<div class="doc-entry-head" data-direction="row" data-align="baseline" data-justify="between" data-gap="sm" data-wrap>
-					<h3 class="doc-entry-signature"><code>${this.signatureLabel}</code></h3>
-					<a class="doc-entry-source" href=${this.sourceUrl} target="_blank" rel="noopener noreferrer">${this.state.path}</a>
-				</div>
-				<p class="doc-entry-text">${this.state.description}</p>
-				<ui-detail-list ?hidden=${this.hasNoParams} .state.items=${this.paramItems} .state.wrap=${true}></ui-detail-list>
-				<p class="doc-entry-text" ?hidden=${this.hasNoReturns}><strong>Returns</strong> ${this.returnsLabel}</p>
-				<ui-code-block ?hidden=${this.hasNoExample} .state.code=${this.exampleCode} .state.language=${'js'} .state.highlight=${true}></ui-code-block>
-			</ui-surface>
+			<article class="entry" data-direction="column" data-gap="md">
+				<header class="entry-head" data-direction="row" data-align="center" data-justify="between" data-gap="sm" data-wrap>
+					<h2 class="entry-title"><code><span class="entry-name">${this.state.name}</span><span class="entry-signature">${this.state.signature}</span></code></h2>
+					<div class="entry-actions" data-direction="row" data-align="center" data-gap="xs" data-flex="none">
+						<ui-icon-button
+							.state.icon=${'link'}
+							.state.href=${this.permalink}
+							.state.tooltip=${this.permalinkTip}
+							.state.size=${'sm'}
+							.state.tone=${'neutral'}></ui-icon-button>
+						<a class="entry-source" href=${this.sourceUrl} target="_blank" rel="noopener noreferrer" data-direction="row" data-align="center" data-gap="2xs">
+							<span>${this.state.path}</span>
+							<ui-icon .state.name=${'external-link'} .state.size=${'sm'}></ui-icon>
+						</a>
+					</div>
+				</header>
+				<p class="entry-text">^text${this.state.description}</p>
+				<section class="entry-part" data-direction="column" data-gap="xs" ?hidden=${this.hasNoParams}>
+					<h3 class="entry-label">Parameters</h3>
+					<table class="param-table">
+						<thead>
+							<tr>
+								<th scope="col">Name</th>
+								<th scope="col">Type</th>
+								<th scope="col">Description</th>
+							</tr>
+						</thead>
+						<tbody>${this.list('params', paramRow)}</tbody>
+					</table>
+				</section>
+				<section class="entry-part" data-direction="column" data-gap="xs" ?hidden=${this.hasNoReturns}>
+					<h3 class="entry-label">Returns</h3>
+					<p class="entry-text"><code class="entry-type">^text${this.state.returnsType}</code> ^text${this.state.returnsText}</p>
+				</section>
+				<section class="entry-part" data-direction="column" data-gap="xs" ?hidden=${this.hasNoExample}>
+					<h3 class="entry-label">Example</h3>
+					<ui-code-block .state.code=${this.exampleCode} .state.language=${'js'} .state.highlight=${true}></ui-code-block>
+				</section>
+			</article>
 		`;
 	}
 }

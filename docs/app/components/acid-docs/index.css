@@ -5,7 +5,7 @@
 	background: var(--background-body);
 	color: var(--text-main);
 
-	--docs-content-max: 72rem;
+	--docs-content-max: 76rem;
 }
 
 .docs-layout > .docs-footer {
@@ -42,33 +42,22 @@
 	inline-size: 1.75rem;
 	block-size: 1.75rem;
 	flex: none;
-	overflow: hidden;
 }
 
 .docs-footer-mark {
 	inline-size: 4.5rem;
 	block-size: 4.5rem;
 	flex: none;
-	overflow: hidden;
 }
 
-.page-column {
+.docs-page {
 	inline-size: 100%;
 	max-inline-size: var(--docs-content-max);
 	margin-inline: auto;
 	min-inline-size: 0;
 }
 
-.page-head {
-	padding-block-end: var(--surface-padding-block);
-	border-block-end: 1px solid var(--strip-rule);
-}
-
-.page-title,
-.page-summary {
-	margin: 0;
-}
-
-.page-title {
-	font: inherit;
+.docs-status {
+	margin-block: var(--space-8);
+	color: var(--text-muted);
 }

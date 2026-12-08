@@ -6,9 +6,10 @@
  * VERSION: 1.0.0
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
- * acid-docs — the Acid documentation site. An AppShell frame: the bar,
- * the category sidebar and the footer. The place is the query
- * (?category=&fn=). The page lists one category's functions.
+ * acid-docs — the Acid documentation site. An AppShell frame: the bar
+ * beside a full-height category sidebar, the overview or one category
+ * page, the footer and a command palette over every function. The
+ * place is the query (?category=&fn=); no category is the overview.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -33,6 +34,7 @@
  */
 import 'uwc/app-bar/index.js';
 import 'uwc/app-layout/index.js';
+import 'uwc/command-palette/index.js';
 import 'uwc/footer/index.js';
 import 'uwc/grid/index.js';
 import 'uwc/icon-button/index.js';
@@ -41,156 +43,29 @@ import 'uwc/meta-list/index.js';
 import 'uwc/sidebar/index.js';
 import 'uwc/text/index.js';
 import 'uwc/theme-select/index.js';
+import '../acid-category/index.js';
+import '../acid-home/index.js';
 import { componentHTML, routerStore } from 'uwc';
 import { AppShell } from 'uwc/app-shell/index.js';
-import { isArray, isString, upperFirst } from 'uwc/core/utilities.js';
-import { UIAcidDocEntry } from '../acid-doc-entry/index.js';
+import { isArray, isString } from 'uwc/core/utilities.js';
+import {
+	buildCategories,
+	buildHomeCards,
+	buildNavGroups,
+	buildPaletteItems,
+	buildSiteLinks,
+	categoryById,
+	categoryHref,
+	countFunctions,
+	GITHUB_HREF,
+	MARK_SRC,
+	NPM_HREF,
+	overviewNavItems,
+	PACKAGES_HREF,
+} from '../../catalog.js';
 const DOCS_URL = 'data/docs.json';
-const MARK_SRC = '/images/brand/acid-mark.svg';
-const GITHUB_HREF = 'https://github.com/universalweb/Acid';
-const NPM_HREF = 'https://www.npmjs.com/package/Acid';
-const PACKAGES_HREF = 'https://github.com/universalweb/Acid/pkgs/npm/acid';
-const PROJECT_LINKS = [
-	{
-		id: 'github',
-		label: 'GitHub',
-		href: GITHUB_HREF,
-		external: true,
-	},
-	{
-		id: 'npm',
-		label: 'Acid',
-		href: NPM_HREF,
-		external: true,
-	},
-	{
-		id: 'packages',
-		label: 'GitHub Packages',
-		href: PACKAGES_HREF,
-		external: true,
-	},
-];
-const FOOTER_META = [
-	{
-		id: 'license',
-		label: 'ISC License',
-	},
-	{
-		id: 'org',
-		label: 'Universal Web',
-	},
-];
-const OVERVIEW_LINK = {
-	id: 'overview',
-	label: 'Overview',
-	href: '/',
-};
 function returnNull() {
 	return null;
-}
-function compareLabels(first, second) {
-	return first.label.localeCompare(second.label);
-}
-function categoryHref(categoryId) {
-	return `/?category=${encodeURIComponent(categoryId)}`;
-}
-function functionHref(categoryId, functionName) {
-	return `/?category=${encodeURIComponent(categoryId)}&fn=${encodeURIComponent(functionName)}`;
-}
-function categorySummary(count, label) {
-	if (count === 1) {
-		return `1 function in ${label}.`;
-	}
-	return `${count} functions in ${label}.`;
-}
-function categoryById(categories, categoryId) {
-	const categoryCount = categories.length;
-	for (let categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
-		const category = categories[categoryIndex];
-		if (category.id === categoryId) {
-			return category;
-		}
-	}
-	return null;
-}
-function resolvedCategory(categories, categoryId) {
-	const match = categoryById(categories, categoryId);
-	if (match) {
-		return match;
-	}
-	return categories[0] ?? null;
-}
-function linkItems(records, categoryId, categoryOpen, functionName) {
-	const items = [];
-	const recordCount = records.length;
-	for (let recordIndex = 0; recordIndex < recordCount; recordIndex++) {
-		const record = records[recordIndex];
-		const functionLabel = record.name;
-		items.push({
-			key: record.key,
-			id: functionLabel,
-			linkId: functionLabel,
-			label: functionLabel,
-			href: functionHref(categoryId, functionLabel),
-			active: categoryOpen && functionLabel === functionName,
-		});
-	}
-	items.sort(compareLabels);
-	return items;
-}
-function buildNavGroups(categories, categoryId, functionName) {
-	const groups = [];
-	const categoryCount = categories.length;
-	for (let categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
-		const category = categories[categoryIndex];
-		const categoryOpen = category.id === categoryId;
-		groups.push({
-			id: category.id,
-			label: category.label,
-			count: category.count,
-			open: categoryOpen,
-			items: linkItems(category.records, category.id, categoryOpen, functionName),
-		});
-	}
-	return groups;
-}
-function buildSiteLinks(categories) {
-	const links = [OVERVIEW_LINK];
-	const categoryCount = categories.length;
-	for (let categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
-		const category = categories[categoryIndex];
-		links.push({
-			id: category.id,
-			label: category.label,
-			href: categoryHref(category.id),
-		});
-	}
-	return links;
-}
-function buildCategories(records) {
-	const byId = new Map();
-	const categories = [];
-	const recordCount = records.length;
-	for (let recordIndex = 0; recordIndex < recordCount; recordIndex++) {
-		const record = records[recordIndex];
-		const categoryId = record.category;
-		record.key = `${record.path}#${record.name}`;
-		let category = byId.get(categoryId);
-		if (!category) {
-			category = {
-				id: categoryId,
-				label: upperFirst(categoryId),
-				count: 0,
-				records: [],
-			};
-			byId.set(categoryId, category);
-			categories.push(category);
-		}
-		category.records.push(record);
-		category.count += 1;
-	}
-	categories.sort(compareLabels);
-	return categories;
 }
 function footerLinkRow(item) {
 	if (item.external === true) {
@@ -201,6 +76,9 @@ function footerLinkRow(item) {
 	return componentHTML`
 		<a data-interactive href=${item.href}>${item.label}</a>
 	`;
+}
+function queryText(value) {
+	return isString(value) ? value : '';
 }
 export class UIAcidDocs extends AppShell {
 	static url = import.meta.url;
@@ -217,21 +95,59 @@ export class UIAcidDocs extends AppShell {
 		router: routerStore,
 	};
 	static state = {
-		heading: 'Loading documentation',
-		summary: 'The function list is loading.',
-		navGroups: [],
+		// loading, home, category or error.
+		view: 'loading',
+		statusText: 'Loading the documentation.',
+		categoryId: '',
+		categoryLabel: '',
+		categoryDescription: '',
 		entries: [],
-		siteLinks: [OVERVIEW_LINK],
-		projectLinks: PROJECT_LINKS,
-		footerMeta: FOOTER_META,
+		homeCards: [],
+		statLine: '',
+		browseHref: '/',
+		navQuery: '',
+		navItems: overviewNavItems(true),
+		navGroups: [],
+		paletteItems: [],
+		paletteOpen: false,
+		siteLinks: [],
+		projectLinks: [
+			{
+				id: 'github',
+				label: 'GitHub',
+				href: GITHUB_HREF,
+				external: true,
+			},
+			{
+				id: 'npm',
+				label: 'npm: Acid',
+				href: NPM_HREF,
+				external: true,
+			},
+			{
+				id: 'packages',
+				label: 'GitHub Packages: @universalweb/acid',
+				href: PACKAGES_HREF,
+				external: true,
+			},
+		],
+		footerMeta: [
+			{
+				id: 'license',
+				label: 'ISC License',
+			},
+			{
+				id: 'org',
+				label: 'Universal Web',
+			},
+		],
 		brandWordmark: 'Acid',
 		footerCaption: 'A modern, modular, async-focused JavaScript utility library.',
 	};
-	records = [];
 	categories = [];
 	/* The route can publish before the catalog arrives. The place waits here and is applied once the records exist. */
 	placeCategory = '';
-	placeFunction = '';
+	placeAnchor = '';
 	onConnect() {
 		super.onConnect();
 		this.observeStore('router', ['query'], this.handleRouteQuery, {
@@ -247,45 +163,100 @@ export class UIAcidDocs extends AppShell {
 			return;
 		}
 		this.assignState({
-			heading: 'Documentation unavailable',
-			summary: 'The documentation data could not be loaded.',
+			view: 'error',
+			statusText: 'The documentation data could not be loaded.',
 		});
 	}
 	applyRecords(records) {
 		const categories = buildCategories(records);
-		this.records = records;
 		this.categories = categories;
-		this.state.siteLinks = buildSiteLinks(categories);
-		this.showCategory();
-	}
-	showCategory() {
-		const category = resolvedCategory(this.categories, this.placeCategory);
-		if (!category) {
-			return;
-		}
-		const label = category.label;
 		this.assignState({
-			heading: label,
-			summary: categorySummary(category.count, label),
-			entries: category.records,
-			navGroups: buildNavGroups(this.categories, category.id, this.placeFunction),
+			homeCards: buildHomeCards(categories),
+			statLine: `${countFunctions(categories)} functions · ${categories.length} categories`,
+			browseHref: categoryHref(categories[0].id),
+			siteLinks: buildSiteLinks(categories),
+			paletteItems: buildPaletteItems(categories),
 		});
+		this.showPlace();
 	}
 	handleRouteQuery() {
 		const query = this.stores.router.query;
-		const categoryId = query?.category;
-		const functionName = query?.fn;
-		this.placeCategory = isString(categoryId) ? categoryId : '';
-		this.placeFunction = isString(functionName) ? functionName : '';
-		this.showCategory();
+		this.placeCategory = queryText(query?.category);
+		this.placeAnchor = queryText(query?.fn);
+		this.showPlace();
+	}
+	/* No category, or one the catalog does not hold, is the overview. */
+	showPlace() {
+		if (!this.categories.length) {
+			return;
+		}
+		const category = categoryById(this.categories, this.placeCategory);
+		if (category) {
+			this.assignState({
+				view: 'category',
+				categoryId: category.id,
+				categoryLabel: category.label,
+				categoryDescription: category.description,
+				entries: category.records,
+				navItems: overviewNavItems(false),
+			});
+		} else {
+			this.assignState({
+				view: 'home',
+				categoryId: '',
+				navItems: overviewNavItems(true),
+			});
+		}
+		this.syncNavGroups();
+	}
+	syncNavGroups() {
+		const isCategory = this.state.view === 'category';
+		this.state.navGroups = buildNavGroups(this.categories, isCategory ? this.state.categoryId : '', isCategory ? this.placeAnchor : '', this.state.navQuery);
+	}
+	handleNavSearch(domEvent) {
+		this.state.navQuery = queryText(domEvent.detail?.data?.value);
+		this.syncNavGroups();
 	}
 	toggleNav() {
 		this.refs.nav_sidebar?.toggle();
 	}
+	openPalette() {
+		this.state.paletteOpen = true;
+	}
+	handlePaletteOpen() {
+		this.state.paletteOpen = true;
+	}
+	handlePaletteClose() {
+		this.state.paletteOpen = false;
+	}
+	handlePaletteSelect(domEvent) {
+		const item = domEvent.detail?.data?.item;
+		if (!item?.categoryId) {
+			return;
+		}
+		this.state.paletteOpen = false;
+		this.navigate('docs', {}, {
+			category: item.categoryId,
+			fn: item.anchor,
+		});
+	}
+	hidesHome() {
+		return this.state.view !== 'home';
+	}
+	hidesCategory() {
+		return this.state.view !== 'category';
+	}
+	hidesStatus() {
+		return this.state.view !== 'loading' && this.state.view !== 'error';
+	}
 	render() {
 		this.html`
-			<ui-app-layout class="docs-layout">
-				<ui-app-bar slot="bar">
+			<ui-app-layout class="docs-layout" .state.variant=${'sidebar'}>
+				<ui-app-bar slot="bar"
+					.state.float=${true}
+					.state.merge=${true}
+					.state.glass=${true}
+					.state.contentWidth=${'full'}>
 					<ui-icon-button slot="start"
 						.state.icon=${'menu'}
 						.state.tooltip=${'Navigation'}
@@ -298,10 +269,15 @@ export class UIAcidDocs extends AppShell {
 							.state.alt=${''}
 							.state.fit=${'contain'}
 							.state.aspect=${'1'}
-							.state.radius=${'sm'}
 							.state.lazy=${false}></ui-image>
 						<ui-text .state.variant=${'h4'}>${this.state.brandWordmark}</ui-text>
 					</a>
+					<ui-icon-button slot="end"
+						.state.icon=${'search'}
+						.state.tooltip=${'Search functions'}
+						.state.size=${'md'}
+						.state.tone=${'neutral'}
+						@icon-button:click=${this.openPalette}></ui-icon-button>
 					<ui-icon-button slot="end"
 						.state.icon=${'github'}
 						.state.tooltip=${'GitHub'}
@@ -328,39 +304,45 @@ export class UIAcidDocs extends AppShell {
 					.state.backdrop=${false}
 					.state.swipe=${true}
 					.state.heading=${'Acid'}
-					.state.showSearch=${false}
+					.state.showBrand=${true}
+					.state.showSearch=${true}
+					.state.searchPlaceholder=${'Filter functions…'}
+					.state.query=${this.state.navQuery}
 					.state.showSettings=${false}
 					.state.showDensityToggle=${false}
 					.state.showProfile=${false}
 					.state.guides=${true}
-					.state.groups=${this.state.navGroups}>
+					.state.items=${this.state.navItems}
+					.state.groups=${this.state.navGroups}
+					@nav-rail:search=${this.handleNavSearch}>
 					<a slot="brand" class="docs-brand" href="/" data-hover="wash" data-direction="row" data-align="center" data-gap="sm">
 						<ui-image class="docs-brand-mark"
 							.state.src=${MARK_SRC}
 							.state.alt=${''}
 							.state.fit=${'contain'}
 							.state.aspect=${'1'}
-							.state.radius=${'sm'}
 							.state.lazy=${false}></ui-image>
 						<ui-text .state.variant=${'h4'}>${this.state.brandWordmark}</ui-text>
 					</a>
 				</ui-sidebar>
-				<div class="page-column" data-direction="column" data-gap="lg">
-					<header class="page-head" data-direction="column" data-gap="2xs">
-						<h1 class="page-title"><ui-text .state.variant=${'h1'}>${this.state.heading}</ui-text></h1>
-						<p class="page-summary" aria-live="polite"><ui-text .state.variant=${'body'} .state.tone=${'muted'}>${this.state.summary}</ui-text></p>
-					</header>
-					<div data-direction="column" data-gap="md">
-						${this.list('entries', UIAcidDocEntry)}
-					</div>
-				</div>
+				<p class="docs-page docs-status" aria-live="polite" ?detached=${this.hidesStatus}>${this.state.statusText}</p>
+				<acid-home class="docs-page"
+					?detached=${this.hidesHome}
+					.state.cards=${this.state.homeCards}
+					.state.statLine=${this.state.statLine}
+					.state.browseHref=${this.state.browseHref}></acid-home>
+				<acid-category class="docs-page"
+					?detached=${this.hidesCategory}
+					.state.categoryId=${this.state.categoryId}
+					.state.label=${this.state.categoryLabel}
+					.state.description=${this.state.categoryDescription}
+					.state.entries=${this.state.entries}></acid-category>
 				<ui-footer class="docs-footer">
 					<ui-image slot="brand" class="docs-footer-mark"
 						.state.src=${MARK_SRC}
 						.state.alt=${''}
 						.state.fit=${'contain'}
 						.state.aspect=${'1'}
-						.state.radius=${'md'}
 						.state.lazy=${false}></ui-image>
 					<div slot="brand" data-direction="column" data-gap="2xs">
 						<ui-text .state.variant=${'h3'}>${this.state.brandWordmark}</ui-text>
@@ -379,6 +361,15 @@ export class UIAcidDocs extends AppShell {
 					<ui-meta-list slot="bottom" .state.items=${this.state.footerMeta} .state.separator=${'·'}></ui-meta-list>
 				</ui-footer>
 			</ui-app-layout>
+			<div class="docs-command">
+				<ui-command-palette
+					.state.items=${this.state.paletteItems}
+					.state.open=${this.state.paletteOpen}
+					.state.placeholder=${'Search functions'}
+					@command-palette:open=${this.handlePaletteOpen}
+					@command-palette:close=${this.handlePaletteClose}
+					@command-palette:select=${this.handlePaletteSelect}></ui-command-palette>
+			</div>
 		`;
 	}
 }

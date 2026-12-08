@@ -1,0 +1,30 @@
+:host {
+	display: block;
+	scroll-margin-block-start: var(--top-bar-offset-live, 0);
+}
+
+.category-head {
+	padding-block-end: var(--space-4);
+	border-block-end: 1px solid var(--strip-rule);
+}
+
+.category-title,
+.category-text,
+.category-count {
+	margin: 0;
+}
+
+.category-title {
+	font: inherit;
+}
+
+.category-text {
+	max-inline-size: 60ch;
+	font-size: var(--text-lg);
+	line-height: var(--leading-normal);
+}
+
+.category-count {
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+}
