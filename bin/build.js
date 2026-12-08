@@ -99,6 +99,7 @@ const DOCS_COPIES = Object.freeze([
 	['build/module/basic.js', 'docs/basic.es.js'],
 	['build/index.js', 'docs/index.js'],
 	['build/basic.js', 'docs/basic.js'],
+	['build/basic.js', 'docs/acid.js'],
 ]);
 const PUBLISH_ARTIFACTS = Object.freeze([
 	['build/index.js', 'index.js'],
