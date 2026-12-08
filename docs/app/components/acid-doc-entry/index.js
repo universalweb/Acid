@@ -6,8 +6,8 @@
  * VERSION: 2.0.0
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
- * acid-doc-entry — one documented Acid function as an open section:
- * its signature, a deep link and its source file, the description, a
+ * acid-doc-entry — one documented Acid function as an open section: its
+ * signature, a deep link and its source file, the description, a
  * parameter table, the return value and the highlighted example. Its
  * host id is the anchor a deep link and the page outline name.
  * ─────────────────────────────────────────────────────────────────────

@@ -9,8 +9,8 @@ export const manifest = {
 	tag: `acid-doc-entry`,
 	className: `UIAcidDocEntry`,
 	dirName: `acid-doc-entry`,
-	version: `1.0.0`,
-	description: `acid-doc-entry — one documented Acid function: signature, description, parameters, return value, source link and its highlighted example. It derives every display field from the doc record it is given.`,
+	version: `2.0.0`,
+	description: `acid-doc-entry — one documented Acid function as an open section: its signature, a deep link and its source file, the description, a parameter table, the return value and the highlighted example. Its host id is the anchor a deep link and the page outline name.`,
 	examples: [
 		{
 			title: `Basic`,
@@ -30,10 +30,10 @@ export const manifest = {
 	checksums: {
 		algo: `shake256-256`,
 		files: {
-			'README.md': `c4e7d9507d714c1efdadeca7b2721e61890df584bb729978e449a875c17bdc13`,
-			'index.css': `b46d7d760fa54dac3a858cb8f31ef640396e2a9874bf891f32b22f012a863d5f`,
-			'index.js': `dafbb3c41c5576c118b056c6161255cc5efa7bd41fce936a58b811128b250cbe`,
-			'manifest.js': `dfbabbfd82f3d6b1b51bc20a0bc6365f408392a16e7dfecf9b3e3f4b554b238a`,
+			'README.md': `eecfd430d1e34ac4a716fc7c5fa06c5674a6375025abfe98220ffe0be1cd54d8`,
+			'index.css': `c0416ee84187e6780f4e84cfc9812925b913475fb92e4b7168bceb26f8624e67`,
+			'index.js': `1de68f871aa842fe4c03cc8da951007eb959f67cbce34d7671832e1ef155303b`,
+			'manifest.js': `bd0c9b352d5aa161763cd6fda227ce409546bf2e9ab5e00962e350c8924d1fcf`,
 		},
 	},
 };

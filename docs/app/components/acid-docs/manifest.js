@@ -10,7 +10,7 @@ export const manifest = {
 	className: `UIAcidDocs`,
 	dirName: `acid-docs`,
 	version: `1.0.0`,
-	description: `acid-docs — the Acid documentation site. Loads data/docs.json, lists the functions of one category or the matches of a search, and holds the install snippet, project links and theme toggle.`,
+	description: `acid-docs — the Acid documentation site. An AppShell frame: the bar beside a full-height category sidebar, the overview or one category page, the footer and a command palette over every function. The place is the query (?category=&fn=); no category is the overview.`,
 	examples: [
 		{
 			title: `Basic`,
@@ -30,10 +30,10 @@ export const manifest = {
 	checksums: {
 		algo: `shake256-256`,
 		files: {
-			'README.md': `6e3c0ef29bfb7a28c1a5d84459c6ace94f89599244100706d5b51cf15016e110`,
-			'index.css': `90c846ed2810a2d6591a4d9e572910e5a8e0bc69ef9f7738eda34c14df6603e0`,
-			'index.js': `eb899cfbb5e252880b4e1ad7006418f685d517f02589c66514e3723256abecae`,
-			'manifest.js': `3bc00c3e706ebbf9a6fc4e1fb63fc08c19291e4c3b31aac35f4428550071a60c`,
+			'README.md': `51dba79c62101df8c86bd628b2bf90ac10b9a761f1ef5fed3176885be4820f08`,
+			'index.css': `2a3b541fd527ce273a2055bcbdc3cc6b60c1db55b0e8f45406f0e633e29ae709`,
+			'index.js': `0d159c3eed7d815539c4df0c04246100632ec9b755a4a32800751d06f18d9164`,
+			'manifest.js': `5b79213cb467fe43d6cb1601f165ccbe075aed13f7bc362106364e7b245dd446`,
 		},
 	},
 };

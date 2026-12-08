@@ -10,7 +10,7 @@
 | **Author** | Universal Web |
 | **Date** | 2026-12-07 |
 
-acid-docs — the Acid documentation site. Loads data/docs.json, lists the functions of one category or the matches of a search, and holds the install snippet, project links and theme toggle.
+acid-docs — the Acid documentation site. An AppShell frame: the bar beside a full-height category sidebar, the overview or one category page, the footer and a command palette over every function. The place is the query (?category=&fn=); no category is the overview.
 
 ## Installation / Usage
 

@@ -8,8 +8,8 @@
  * ── DESCRIPTION ──────────────────────────────────────────────────────
  * acid-docs — the Acid documentation site. An AppShell frame: the bar
  * beside a full-height category sidebar, the overview or one category
- * page, the footer and a command palette over every function. The
- * place is the query (?category=&fn=); no category is the overview.
+ * page, the footer and a command palette over every function. The place
+ * is the query (?category=&fn=); no category is the overview.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────

@@ -6,9 +6,9 @@
  * VERSION: 1.0.0
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
- * acid-home — the Acid overview: the hero, the install routes (npm
- * Acid and GitHub Packages @universalweb/acid), usage, and a card for
- * each function category.
+ * acid-home — the Acid overview: the hero, the install routes (npm Acid
+ * and GitHub Packages @universalweb/acid), usage, and a card for each
+ * function category.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────

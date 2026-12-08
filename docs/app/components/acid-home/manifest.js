@@ -1,0 +1,40 @@
+/**
+ * i0-component identity — GENERATED SCAFFOLD, hand-maintained content.
+ * Edit every field ABOVE `checksums`. `checksums` is a generated block.
+ * Re-render views: `generateManifest.js --from-dir <this-dir> --sync`.
+ */
+export const manifest = {
+	schema: 1,
+	name: `acid-home`,
+	tag: `acid-home`,
+	className: `UIAcidHome`,
+	dirName: `acid-home`,
+	version: `1.0.0`,
+	description: `acid-home — the Acid overview: the hero, the install routes (npm Acid and GitHub Packages @universalweb/acid), usage, and a card for each function category.`,
+	examples: [
+		{
+			title: `Basic`,
+			html: `  <acid-home></acid-home>`,
+			js: `  import { UIAcidHome } from './index.js';
+  const host = new UIAcidHome({ cards, statLine: '416 functions · 16 categories', browseHref: '/?category=array' });
+  document.body.append(host);`,
+		},
+	],
+	attributes: [],
+	slots: [],
+	cssVars: [],
+	events: [],
+	sections: [],
+	author: `Universal Web`,
+	date: `2026-12-07`,
+	checksums: {
+		algo: `shake256-256`,
+		files: {
+			'README.md': `f0d396481190c5637377d74f214498b5723b304168676bd1c2594370cf5003d7`,
+			'index.css': `dc98e5dc65016fc7eb04c300e14448630bd223cff6ec15d2580d94439eb26b61`,
+			'index.js': `6a12592a9926daa557b0e9d8513ce2e936e6c64fa962f8028982bcbcb896aae7`,
+			'manifest.js': `46f16e5e78f3a81f112fcc6d9abc77949fc1a3dce887658ee8019557f3146bba`,
+		},
+	},
+};
+export default manifest;

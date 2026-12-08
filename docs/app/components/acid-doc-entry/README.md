@@ -1,4 +1,4 @@
-<i0-component-readme name="acid-doc-entry" tag="acid-doc-entry" version="1.0.0">
+<i0-component-readme name="acid-doc-entry" tag="acid-doc-entry" version="2.0.0">
 
 # acid-doc-entry — `acid-doc-entry`
 
@@ -6,11 +6,11 @@
 | --- | --- |
 | **Tag** | `acid-doc-entry` |
 | **Class** | `UIAcidDocEntry` |
-| **Version** | 1.0.0 |
+| **Version** | 2.0.0 |
 | **Author** | Universal Web |
 | **Date** | 2026-12-07 |
 
-acid-doc-entry — one documented Acid function: signature, description, parameters, return value, source link and its highlighted example. It derives every display field from the doc record it is given.
+acid-doc-entry — one documented Acid function as an open section: its signature, a deep link and its source file, the description, a parameter table, the return value and the highlighted example. Its host id is the anchor a deep link and the page outline name.
 
 ## Installation / Usage
 
