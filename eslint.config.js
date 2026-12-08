@@ -49,7 +49,6 @@ export default [
 			'github/**',
 			'npm/**',
 			'package/**',
-			'target/**',
 			'utilitylib/**',
 		],
 	},
