@@ -1,28 +1,19 @@
-export class Intervals {
-	static create() {
-		return new Intervals();
-	}
-	list = new Map();
-	/**
-	 * Remove a setInterval that was created using the intervals function.
-	 *
-	 * @param {Number} id - The id of the setInterval to remove.
-	 * @returns {undefined} - Returns nothing.
-	 *
-	 * @example
-	 * import { intervals } from '@universalweb/acid';
-	 * const id = intervals.set(() => {}, 100);
-	 * intervals.remove(id);
-	 */
-	remove(id) {
+import { TimerRegistry } from '../internal/timerRegistry.js';
+/**
+ * Registry of setInterval ids with has, get, remove and clear.
+ *
+ * @example
+ * import { intervals } from '@universalweb/acid';
+ * const id = intervals.set(() => {}, 100);
+ * intervals.remove(id);
+ *
+ * @example
+ * import { intervals } from '@universalweb/acid';
+ * intervals.clear();
+ */
+export class Intervals extends TimerRegistry {
+	cancel(id) {
 		clearInterval(id);
-		this.list.delete(id);
-	}
-	has(id) {
-		return this.list.has(id);
-	}
-	get(id) {
-		return this.list.get(id);
 	}
 	/**
 	 * Create a setInterval & add it to the list of interval timers.
@@ -30,6 +21,7 @@ export class Intervals {
 	 * @type {Function}
 	 * @param {Function} callable - The function to be invoked.
 	 * @param {Number} time - The time in milliseconds.
+	 * @param {...*} args - Extra arguments passed to callable, the way setInterval passes them.
 	 * @returns {Object} - Returns setTimeoutId ID.
 	 *
 	 * @example
@@ -37,24 +29,10 @@ export class Intervals {
 	 * const id = intervals.set(() => {}, 100);
 	 * intervals.remove(id);
 	 */
-	set(callable, time) {
-		const id = setInterval(callable, time);
+	set(callable, time, ...args) {
+		const id = setInterval(callable, time, ...args);
 		this.list.set(id, true);
 		return id;
-	}
-	/**
-	 * Clear all active setIntervals.
-	 *
-	 * @returns {undefined} - Returns undefined.
-	 *
-	 * @example
-	 * import { intervals } from '@universalweb/acid';
-	 * intervals.clear();
-	 */
-	clear() {
-		for (const id of this.list.keys()) {
-			this.remove(id);
-		}
 	}
 }
 export const intervals = Intervals.create();
@@ -66,6 +44,7 @@ export const intervals = Intervals.create();
  * @type {Function}
  * @param {Function} callable - The function to be invoked.
  * @param {Number} time - The time in milliseconds.
+ * @param {...*} args - Extra arguments passed to callable, the way setInterval passes them.
  * @returns {Object} - Returns setInterval ID.
  *
  * @example
@@ -73,8 +52,8 @@ export const intervals = Intervals.create();
  * const id = interval(() => {}, 100);
  * clearIntervals();
  */
-export function interval(callable, time) {
-	return intervals.set(callable, time);
+export function interval(callable, time, ...args) {
+	return intervals.set(callable, time, ...args);
 }
 /**
  * Clears all intervals tracked by the Intervals registry.

@@ -1,27 +1,25 @@
-export class Timers {
-	static create() {
-		return new Timers();
+import { TimerRegistry } from '../internal/timerRegistry.js';
+/**
+ * Registry of setTimeout ids with has, get, remove and clear. An id leaves the registry once its callback has run.
+ *
+ * @example
+ * import { timer, hasValue, assert } from '@universalweb/acid';
+ * assert(hasValue(timer(() => {}, 100)), true);
+ *
+ * @example
+ * import { timers, assert } from '@universalweb/acid';
+ * timers.clear();
+ * assert(timers.list.size, 0);
+ */
+export class Timers extends TimerRegistry {
+	static fire(entry) {
+		// Called unbound, so callable never receives the entry as this.
+		const { callable } = entry;
+		callable(...entry.args);
+		entry.registry.remove(entry.id);
 	}
-	list = new Map();
-	/**
-	 * Remove a timer that was created using the timer function.
-	 *
-	 * @param {Number} id - The id of the timer to remove.
-	 * @returns {undefined} - Returns nothing.
-	 *
-	 * @example
-	 * import { timer, hasValue, assert } from '@universalweb/acid';
-	 * assert(hasValue(timer(() => {}, 100)), true);
-	 */
-	remove(id) {
+	cancel(id) {
 		clearTimeout(id);
-		this.list.delete(id);
-	}
-	has(id) {
-		return this.list.has(id);
-	}
-	get(id) {
-		return this.list.get(id);
 	}
 	/**
 	 * Create a timer and add it to the list of timers.
@@ -29,34 +27,23 @@ export class Timers {
 	 * @type {Function}
 	 * @param {Function} callable - The function to be invoked.
 	 * @param {Number} time - The time in milliseconds.
+	 * @param {...*} args - Extra arguments passed to callable, the way setTimeout passes them.
 	 * @returns {Object} - Returns setTimeoutId ID.
 	 *
 	 * @example
 	 * import { timers, hasValue, assert } from '@universalweb/acid';
 	 * assert(hasValue(timers.set(() => {}, 100)), true);
 	 */
-	set(callable, time) {
-		const id = setTimeout(() => {
-			callable();
-			this.remove(id);
-		}, time);
-		this.list.set(id, true);
-		return id;
-	}
-	/**
-	 * Clear all active timers.
-	 *
-	 * @returns {undefined} - Returns undefined.
-	 *
-	 * @example
-	 * import { timers, assert } from '@universalweb/acid';
-	 * timers.clear();
-	 * assert(timers.list.size, 0);
-	 */
-	clear() {
-		for (const id of this.list.keys()) {
-			this.remove(id);
-		}
+	set(callable, time, ...args) {
+		const entry = {
+			registry: this,
+			callable,
+			args,
+			id: undefined,
+		};
+		entry.id = setTimeout(Timers.fire, time, entry);
+		this.list.set(entry.id, true);
+		return entry.id;
 	}
 }
 export const timers = Timers.create();
@@ -68,14 +55,28 @@ export const timers = Timers.create();
  * @type {Function}
  * @param {Function} callable - The function to be invoked.
  * @param {Number} time - The time in milliseconds.
+ * @param {...*} args - Extra arguments passed to callable, the way setTimeout passes them.
  * @returns {Object} - Returns setTimeoutId ID.
  *
  * @example
  * import { timer, hasValue, assert } from '@universalweb/acid';
  * assert(hasValue(timer(() => {}, 100)), true);
+ *
+ * @example
+ * import { timer, timers, assert } from '@universalweb/acid';
+ * const received = [];
+ * function collect(first, second) {
+ * 	received.push(first, second);
+ * }
+ * const id = timer(collect, 1, 'a', 'b');
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 20);
+ * });
+ * assert(received, ['a', 'b']);
+ * assert(timers.has(id), false);
  */
-export function timer(callable, time) {
-	return timers.set(callable, time);
+export function timer(callable, time, ...args) {
+	return timers.set(callable, time, ...args);
 }
 /**
  * Clears all timers tracked by the Timers registry.
