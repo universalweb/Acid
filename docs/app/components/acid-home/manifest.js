@@ -32,7 +32,7 @@ export const manifest = {
 		files: {
 			'README.md': `f0d396481190c5637377d74f214498b5723b304168676bd1c2594370cf5003d7`,
 			'index.css': `dc98e5dc65016fc7eb04c300e14448630bd223cff6ec15d2580d94439eb26b61`,
-			'index.js': `6a12592a9926daa557b0e9d8513ce2e936e6c64fa962f8028982bcbcb896aae7`,
+			'index.js': `d2a0014690a81b0f8ff142088456ddee1a78934fb30bdf4b4aafc322c07b7efc`,
 			'manifest.js': `46f16e5e78f3a81f112fcc6d9abc77949fc1a3dce887658ee8019557f3146bba`,
 		},
 	},
