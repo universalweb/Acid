@@ -1,15 +1,16 @@
 /**
- * <i0-component name="acid-doc-entry" tag="acid-doc-entry" version="2.0.0">
+ * <i0-component name="acid-doc-entry" tag="acid-doc-entry" version="2.1.0">
  *
  * NAME: acid-doc-entry
  * TAG: acid-doc-entry
- * VERSION: 2.0.0
+ * VERSION: 2.1.0
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
- * acid-doc-entry — one documented Acid function as an open section: its
- * signature, a deep link and its source file, the description, a
- * parameter table, the return value and the highlighted example. Its
- * host id is the anchor a deep link and the page outline name.
+ * acid-doc-entry — one documented Acid function as a card: its
+ * signature and a deep link in the header, then the description, a
+ * parameter table, the return value and the highlighted example, with
+ * its source file at the foot. Its host id is the anchor a deep link
+ * and the page outline name.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -32,6 +33,7 @@
  * ─────────────────────────────────────────────────────────────────────
  * </i0-component>
  */
+import 'uwc/card/index.js';
 import 'uwc/code-block/index.js';
 import 'uwc/icon/index.js';
 import 'uwc/icon-button/index.js';
@@ -179,45 +181,46 @@ export class UIAcidDocEntry extends WebComponent {
 	}
 	render() {
 		this.html`
-			<article class="entry" data-direction="column" data-gap="md">
-				<header class="entry-head" data-direction="row" data-align="center" data-justify="between" data-gap="sm" data-wrap>
-					<h2 class="entry-title"><code><span class="entry-name">${this.state.name}</span><span class="entry-signature">${this.state.signature}</span></code></h2>
-					<div class="entry-actions" data-direction="row" data-align="center" data-gap="xs" data-flex="none">
-						<ui-icon-button
-							.state.icon=${'link'}
-							.state.href=${this.permalink}
-							.state.tooltip=${this.permalinkTip}
-							.state.size=${'sm'}
-							.state.tone=${'neutral'}></ui-icon-button>
-						<a class="entry-source" href=${this.sourceUrl} target="_blank" rel="noopener noreferrer" data-direction="row" data-align="center" data-gap="2xs">
-							<span>${this.state.path}</span>
-							<ui-icon .state.name=${'external-link'} .state.size=${'sm'}></ui-icon>
-						</a>
-					</div>
-				</header>
-				<p class="entry-text">^text${this.state.description}</p>
-				<section class="entry-part" data-direction="column" data-gap="xs" ?hidden=${this.hasNoParams}>
-					<h3 class="entry-label">Parameters</h3>
-					<table class="param-table">
-						<thead>
-							<tr>
-								<th scope="col">Name</th>
-								<th scope="col">Type</th>
-								<th scope="col">Description</th>
-							</tr>
-						</thead>
-						<tbody>${this.list('params', paramRow)}</tbody>
-					</table>
-				</section>
-				<section class="entry-part" data-direction="column" data-gap="xs" ?hidden=${this.hasNoReturns}>
-					<h3 class="entry-label">Returns</h3>
-					<p class="entry-text"><code class="entry-type">^text${this.state.returnsType}</code> ^text${this.state.returnsText}</p>
-				</section>
-				<section class="entry-part" data-direction="column" data-gap="xs" ?hidden=${this.hasNoExample}>
-					<h3 class="entry-label">Example</h3>
-					<ui-code-block .state.code=${this.exampleCode} .state.language=${'js'} .state.highlight=${true}></ui-code-block>
-				</section>
-			</article>
+			<ui-card class="entry">
+				<h2 slot="header" class="entry-title"><code><span class="entry-name">${this.state.name}</span><span class="entry-signature">${this.state.signature}</span></code></h2>
+				<ui-icon-button slot="header-action"
+					.state.icon=${'link'}
+					.state.href=${this.permalink}
+					.state.tooltip=${this.permalinkTip}
+					.state.size=${'sm'}
+					.state.tone=${'neutral'}></ui-icon-button>
+				<div class="entry-body" data-direction="column" data-gap="lg">
+					<p class="entry-text" ?hidden=${!this.state.description}>^text${this.state.description}</p>
+					<section class="entry-part" data-direction="column" data-gap="sm" ?hidden=${this.hasNoParams}>
+						<h3 class="entry-label">Parameters</h3>
+						<div class="param-frame">
+							<table class="param-table">
+								<thead>
+									<tr>
+										<th scope="col">Name</th>
+										<th scope="col">Type</th>
+										<th scope="col">Description</th>
+									</tr>
+								</thead>
+								<tbody>${this.list('params', paramRow)}</tbody>
+							</table>
+						</div>
+					</section>
+					<section class="entry-part" data-direction="column" data-gap="sm" ?hidden=${this.hasNoReturns}>
+						<h3 class="entry-label">Returns</h3>
+						<p class="entry-text" data-direction="row" data-align="baseline" data-gap="sm" data-wrap><code class="entry-type">^text${this.state.returnsType}</code><span>^text${this.state.returnsText}</span></p>
+					</section>
+					<section class="entry-part" data-direction="column" data-gap="sm" ?hidden=${this.hasNoExample}>
+						<h3 class="entry-label">Example</h3>
+						<ui-code-block .state.code=${this.exampleCode} .state.language=${'js'} .state.highlight=${true}></ui-code-block>
+					</section>
+				</div>
+				<a slot="actions" class="entry-source" href=${this.sourceUrl} target="_blank" rel="noopener noreferrer" data-direction="row" data-align="center" data-gap="xs">
+					<ui-icon .state.name=${'file-code'} .state.size=${'sm'}></ui-icon>
+					<span>${this.state.path}</span>
+					<ui-icon .state.name=${'external-link'} .state.size=${'sm'}></ui-icon>
+				</a>
+			</ui-card>
 		`;
 	}
 }

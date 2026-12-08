@@ -14,75 +14,132 @@ export const SOURCE_BASE_URL = 'https://github.com/universalweb/Acid/blob/master
 /* One icon and one sentence per category, each drawn from the function names that category holds. */
 const CATEGORY_META = new Map([
 	['array', {
+		group: 'data',
 		icon: 'brackets',
 		description: 'Chunk, map, filter and walk arrays, sync or async, plus set operations such as union, difference and zip.',
 	}],
 	['browser', {
+		group: 'runtime',
 		icon: 'globe',
 		description: 'DOM lookup, events, cookies, storage, clipboard and dynamic import helpers for the browser.',
 	}],
 	['buffer', {
+		group: 'data',
 		icon: 'binary',
 		description: 'Detect, clear and ensure a buffer, and install the buffer polyfill.',
 	}],
 	['class', {
+		group: 'logic',
 		icon: 'box',
 		description: 'Construct and extend a class, plus the Emitter and LRUCache classes.',
 	}],
 	['collection', {
+		group: 'data',
 		icon: 'layers',
 		description: 'Find, count, group, index, sort and pluck the items of a collection.',
 	}],
 	['file', {
+		group: 'runtime',
 		icon: 'file',
 		description: 'File names and extensions, and checks for JS, JSON, HTML and CSS paths.',
 	}],
 	['filesystem', {
+		group: 'runtime',
 		icon: 'folder-tree',
 		description: 'Read and write text and JSON, walk a directory and test a path in Node.js.',
 	}],
 	['function', {
+		group: 'logic',
 		icon: 'square-function',
 		description: 'Curry, debounce, throttle and rate-limit functions, plus once, negate, noop, wrap and timers.',
 	}],
 	['math', {
+		group: 'logic',
 		icon: 'calculator',
 		description: 'Add, subtract, multiply, divide, round, clamp, average and pick random numbers.',
 	}],
 	['number', {
+		group: 'data',
 		icon: 'hash',
 		description: 'Checks for even, odd, sign, zero, equality and a numeric range.',
 	}],
 	['object', {
+		group: 'data',
 		icon: 'braces',
 		description: 'Copy, pick, omit, map, filter and walk the keys and values of an object.',
 	}],
 	['regex', {
+		group: 'logic',
 		icon: 'regex',
 		description: 'Escape a string for a regular expression, and build one from an array of strings.',
 	}],
 	['string', {
+		group: 'data',
 		icon: 'case-sensitive',
 		description: 'Change case, slugify, truncate, tokenize and sanitize strings.',
 	}],
 	['type', {
+		group: 'logic',
 		icon: 'shapes',
 		description: 'Type checks such as isArray, isString and isPlainObject, plus type names and cloneType.',
 	}],
 	['uncategorized', {
+		group: 'logic',
 		icon: 'circle-dashed',
 		description: 'curryRight and words, which sit outside the other categories.',
 	}],
 	['utility', {
+		group: 'logic',
 		icon: 'wrench',
 		description: 'Shared helpers such as assert, clone, delay, retry, flow, JSON parsing and timers.',
 	}],
 ]);
 const FALLBACK_META = Object.freeze({
+	group: 'logic',
 	icon: 'circle-dashed',
 	description: '',
 });
 const OVERVIEW_ID = 'overview';
+/* The footer's category columns, in order. Each category names its group in CATEGORY_META. */
+const FOOTER_GROUPS = [
+	{
+		id: 'data',
+		label: 'Data',
+	},
+	{
+		id: 'logic',
+		label: 'Logic',
+	},
+	{
+		id: 'runtime',
+		label: 'Runtime',
+	},
+];
+const PROJECT_LINKS = [
+	{
+		id: OVERVIEW_ID,
+		label: 'Overview',
+		href: '/',
+	},
+	{
+		id: 'github',
+		label: 'GitHub',
+		href: GITHUB_HREF,
+		external: true,
+	},
+	{
+		id: 'npm',
+		label: 'npm: Acid',
+		href: NPM_HREF,
+		external: true,
+	},
+	{
+		id: 'packages',
+		label: 'GitHub Packages: @universalweb/acid',
+		href: PACKAGES_HREF,
+		external: true,
+	},
+];
 function compareLabels(first, second) {
 	return first.label.localeCompare(second.label);
 }
@@ -154,6 +211,7 @@ export function buildCategories(records) {
 			category = {
 				id: categoryId,
 				label: upperFirst(categoryId),
+				group: meta.group,
 				icon: meta.icon,
 				count: 0,
 				description: meta.description,
@@ -271,29 +329,42 @@ export function overviewNavItems(active) {
 	];
 }
 /**
- * The footer's site column: the overview, then each category.
+ * The footer's link columns: one per category group, then the project links.
  *
  * @param {Array<Object>} categories - The categories.
- * @returns {Array<Object>} The links.
+ * @returns {Array<Object>} The columns, each with a label and its links.
  */
-export function buildSiteLinks(categories) {
-	const links = [
-		{
-			id: OVERVIEW_ID,
-			label: 'Overview',
-			href: '/',
-		},
-	];
+export function buildFooterColumns(categories) {
+	const columns = [];
+	const groupCount = FOOTER_GROUPS.length;
 	const categoryCount = categories.length;
-	for (let categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
-		const category = categories[categoryIndex];
-		links.push({
-			id: category.id,
-			label: category.label,
-			href: categoryHref(category.id),
-		});
+	for (let groupIndex = 0; groupIndex < groupCount; groupIndex++) {
+		const group = FOOTER_GROUPS[groupIndex];
+		const links = [];
+		for (let categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
+			const category = categories[categoryIndex];
+			if (category.group === group.id) {
+				links.push({
+					id: category.id,
+					label: category.label,
+					href: categoryHref(category.id),
+				});
+			}
+		}
+		if (links.length) {
+			columns.push({
+				id: group.id,
+				label: group.label,
+				links,
+			});
+		}
 	}
-	return links;
+	columns.push({
+		id: 'project',
+		label: 'Project',
+		links: PROJECT_LINKS,
+	});
+	return columns;
 }
 /**
  * The overview's category cards.

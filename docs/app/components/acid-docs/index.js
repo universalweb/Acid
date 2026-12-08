@@ -1,15 +1,16 @@
 /**
- * <i0-component name="acid-docs" tag="acid-docs" version="1.0.0">
+ * <i0-component name="acid-docs" tag="acid-docs" version="1.1.0">
  *
  * NAME: acid-docs
  * TAG: acid-docs
- * VERSION: 1.0.0
+ * VERSION: 1.1.0
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
  * acid-docs — the Acid documentation site. An AppShell frame: the bar
  * beside a full-height category sidebar, the overview or one category
- * page, the footer and a command palette over every function. The place
- * is the query (?category=&fn=); no category is the overview.
+ * page, the footer with its links in columns (the category groups, then
+ * the project) and a command palette over every function. The place is
+ * the query (?category=&fn=); no category is the overview.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -50,10 +51,10 @@ import { AppShell } from 'uwc/app-shell/index.js';
 import { isArray, isString } from 'uwc/core/utilities.js';
 import {
 	buildCategories,
+	buildFooterColumns,
 	buildHomeCards,
 	buildNavGroups,
 	buildPaletteItems,
-	buildSiteLinks,
 	categoryById,
 	categoryHref,
 	countFunctions,
@@ -61,7 +62,6 @@ import {
 	MARK_SRC,
 	NPM_HREF,
 	overviewNavItems,
-	PACKAGES_HREF,
 } from '../../catalog.js';
 const DOCS_URL = 'data/docs.json';
 function returnNull() {
@@ -110,27 +110,7 @@ export class UIAcidDocs extends AppShell {
 		navGroups: [],
 		paletteItems: [],
 		paletteOpen: false,
-		siteLinks: [],
-		projectLinks: [
-			{
-				id: 'github',
-				label: 'GitHub',
-				href: GITHUB_HREF,
-				external: true,
-			},
-			{
-				id: 'npm',
-				label: 'npm: Acid',
-				href: NPM_HREF,
-				external: true,
-			},
-			{
-				id: 'packages',
-				label: 'GitHub Packages: @universalweb/acid',
-				href: PACKAGES_HREF,
-				external: true,
-			},
-		],
+		footerColumns: buildFooterColumns([]),
 		footerMeta: [
 			{
 				id: 'license',
@@ -174,7 +154,7 @@ export class UIAcidDocs extends AppShell {
 			homeCards: buildHomeCards(categories),
 			statLine: `${countFunctions(categories)} functions · ${categories.length} categories`,
 			browseHref: categoryHref(categories[0].id),
-			siteLinks: buildSiteLinks(categories),
+			footerColumns: buildFooterColumns(categories),
 			paletteItems: buildPaletteItems(categories),
 		});
 		this.showPlace();
@@ -248,6 +228,15 @@ export class UIAcidDocs extends AppShell {
 	}
 	hidesStatus() {
 		return this.state.view !== 'loading' && this.state.view !== 'error';
+	}
+	/* One footer column: its label over its links. A partial row, so the links nest as a list of their own. */
+	footerColumnRow(column) {
+		return this.partial`
+			<div data-direction="column" data-gap="sm">
+				<ui-text .state.variant=${'overline'} .state.tone=${'accent'}>${column.label}</ui-text>
+				${this.each(column.links, footerLinkRow)}
+			</div>
+		`;
 	}
 	render() {
 		this.html`
@@ -348,15 +337,8 @@ export class UIAcidDocs extends AppShell {
 						<ui-text .state.variant=${'h3'}>${this.state.brandWordmark}</ui-text>
 						<ui-text .state.variant=${'caption'} .state.tone=${'muted'}>${this.state.footerCaption}</ui-text>
 					</div>
-					<ui-grid slot="columns" .state.columns=${0} .state.minimumColumnWidth=${'12rem'} .state.gap=${'lg'}>
-						<div data-direction="column" data-gap="sm">
-							<ui-text .state.variant=${'overline'} .state.tone=${'accent'}>Project</ui-text>
-							${this.list('projectLinks', footerLinkRow)}
-						</div>
-						<div data-direction="column" data-gap="sm">
-							<ui-text .state.variant=${'overline'} .state.tone=${'accent'}>Site</ui-text>
-							${this.list('siteLinks', footerLinkRow)}
-						</div>
+					<ui-grid slot="columns" .state.columns=${0} .state.minimumColumnWidth=${'9rem'} .state.gap=${'lg'}>
+						${this.list('footerColumns', this.footerColumnRow)}
 					</ui-grid>
 					<ui-meta-list slot="bottom" .state.items=${this.state.footerMeta} .state.separator=${'·'}></ui-meta-list>
 				</ui-footer>

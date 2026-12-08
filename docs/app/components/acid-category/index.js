@@ -1,14 +1,14 @@
 /**
- * <i0-component name="acid-category" tag="acid-category" version="1.0.0">
+ * <i0-component name="acid-category" tag="acid-category" version="1.0.1">
  *
  * NAME: acid-category
  * TAG: acid-category
- * VERSION: 1.0.0
+ * VERSION: 1.0.1
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
  * acid-category — one category page of the Acid docs: breadcrumbs, the
- * title, the category's description and count, and its functions as
- * entries beside a scroll-spy outline.
+ * title, the category's description and count, and its functions as a
+ * column of entry cards beside a scroll-spy outline.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -149,7 +149,7 @@ export class UIAcidCategory extends WebComponent {
 					</div>
 				</header>
 				<ui-outline-scroller class="category-outline" .state.items=${this.state.outlineItems}>
-					${this.list('entries', UIAcidDocEntry)}
+					<div class="category-entries" data-direction="column" data-gap="lg">${this.list('entries', UIAcidDocEntry)}</div>
 				</ui-outline-scroller>
 			</div>
 		`;

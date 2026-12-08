@@ -9,8 +9,8 @@ export const manifest = {
 	tag: `acid-category`,
 	className: `UIAcidCategory`,
 	dirName: `acid-category`,
-	version: `1.0.0`,
-	description: `acid-category — one category page of the Acid docs: breadcrumbs, the title, the category's description and count, and its functions as entries beside a scroll-spy outline.`,
+	version: `1.0.1`,
+	description: `acid-category — one category page of the Acid docs: breadcrumbs, the title, the category's description and count, and its functions as a column of entry cards beside a scroll-spy outline.`,
 	examples: [
 		{
 			title: `Basic`,
@@ -30,10 +30,10 @@ export const manifest = {
 	checksums: {
 		algo: `shake256-256`,
 		files: {
-			'README.md': `c092a8111108bfe67a9b917955d669dfba5ec8312d9bc75636b2e4a22815d381`,
+			'README.md': `bf6039d6ddcd76b6218a00f9cbb31aad7721d36622717b2819a0b0d7b56f0c67`,
 			'index.css': `532bb0b83b7629037848d10658cc22e148971f7ac9cdf17e2961ec68829836b1`,
-			'index.js': `2d571df48d1d4de421362a2fe1c5cf71e807bac005aab7471070a790a5a1976d`,
-			'manifest.js': `e46b008a82b6be5efcbc2f58516e9fa8274ba14021184a2fd2925300ce3eef66`,
+			'index.js': `737bece0d49f7d019507c96ae7fdd255142fa74090bde075ae9b3011745096ef`,
+			'manifest.js': `4bc2d0735892f342472a2956edf2e8d907e2d484ceca584d64829f67f345845d`,
 		},
 	},
 };
