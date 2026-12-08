@@ -2,7 +2,10 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const DEFAULT_PACKAGE = '@universalweb/acid';
 const NAMED_TAGS = new Set([
-	'param', 'property', 'arg', 'argument',
+	'param',
+	'property',
+	'arg',
+	'argument',
 ]);
 const PRESERVE_NEWLINES_TAGS = new Set(['example']);
 const BLOCK_PATTERN = /\/\*\*\s*([\s\S]*?)\s*\*\//g;
@@ -164,7 +167,9 @@ function resolveTargetUrl(to, baseDir) {
  */
 export function remapImports(code, options = {}) {
 	const {
-		from = DEFAULT_PACKAGE, to = './source/index.js', baseDir = process.cwd(),
+		from = DEFAULT_PACKAGE,
+		to = './source/index.js',
+		baseDir = process.cwd(),
 	} = options;
 	const targetUrl = resolveTargetUrl(to, baseDir);
 	const escapedFrom = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -293,7 +298,9 @@ function pickRunnerOptions(flags) {
 }
 async function cliRun(filePath, flags) {
 	const {
-		readFile, writeFile, mkdir,
+		readFile,
+		writeFile,
+		mkdir,
 	} = await import('node:fs/promises');
 	const pathModule = await import('node:path');
 	const text = await readFile(filePath, 'utf8');
@@ -350,13 +357,15 @@ async function cliRun(filePath, flags) {
 async function cliReport(rootDir, flags) {
 	const { runReport } = await import('./report.js');
 	const {
-		writeFile, mkdir,
+		writeFile,
+		mkdir,
 	} = await import('node:fs/promises');
 	const pathModule = await import('node:path');
 	const options = pickRunnerOptions(flags);
 	const report = await runReport(rootDir, options);
 	const {
-		summary, failures,
+		summary,
+		failures,
 	} = report;
 	console.log(`${summary.passed}/${summary.examples} examples passed across ${summary.files} files (${summary.failed} failed, ${summary.durationMs}ms)`);
 	const failuresLength = failures.length;
@@ -392,7 +401,8 @@ function pickDocsView(docs, viewName) {
 async function cliBuild(rootDir, flags) {
 	const { generateDocs } = await import('./tree.js');
 	const {
-		writeDocsJSON, writeDocsModule,
+		writeDocsJSON,
+		writeDocsModule,
 	} = await import('./export.js');
 	const docs = await generateDocs(rootDir, {});
 	const outputPath = flags.out;

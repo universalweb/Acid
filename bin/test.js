@@ -12,7 +12,8 @@ const report = await runReport(path.join(ROOT, 'source'), {
 	baseDir: ROOT,
 });
 const {
-	summary, failures,
+	summary,
+	failures,
 } = report;
 const failureCount = failures.length;
 for (let failureIndex = 0; failureIndex < failureCount; failureIndex++) {

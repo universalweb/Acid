@@ -24,7 +24,9 @@ import { delay } from './delay.js';
  * assert(result, 'ok');
  */
 export async function retry(method, {
-	attempts = 3, wait = 0, factor = 1,
+	attempts = 3,
+	wait = 0,
+	factor = 1,
 } = {}) {
 	let lastError;
 	let currentWait = wait;

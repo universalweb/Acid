@@ -46,7 +46,12 @@ export function getCookie(cookieName) {
 export function setCookie(cookieName, cookieValue, options = {}) {
 	let cookieString = `${cookieName}=${encodeURIComponent(cookieValue)}`;
 	const {
-		maxAge, expires, path = '/', domain, sameSite, secure,
+		maxAge,
+		expires,
+		path = '/',
+		domain,
+		sameSite,
+		secure,
 	} = options;
 	if (maxAge !== undefined) {
 		cookieString += `; Max-Age=${maxAge}`;

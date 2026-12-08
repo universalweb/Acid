@@ -94,7 +94,8 @@ async function runExamplesForFile(filePath, content, options) {
  */
 export async function runReport(rootDir, options = {}) {
 	const {
-		extensions = ['.js'], skip = defaultSkip,
+		extensions = ['.js'],
+		skip = defaultSkip,
 	} = options;
 	const absoluteRoot = path.resolve(rootDir);
 	const startMs = Date.now();

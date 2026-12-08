@@ -3,7 +3,10 @@ import path from 'node:path';
 import { walkDir } from '../../filesystem/walk.js';
 import { parseJSDoc } from './jsdoc.js';
 const NAME_TAGS = [
-	'function', 'class', 'name', 'method',
+	'function',
+	'class',
+	'name',
+	'method',
 ];
 const CATEGORY_TAG = 'category';
 const DEFAULT_SKIP_NAMES = new Set(['node_modules', '.git']);
@@ -63,7 +66,8 @@ function pathSegmentsFor(filePath, rootDir) {
  */
 export async function readDocs(rootDir, options = {}) {
 	const {
-		extensions = ['.js'], skip = defaultSkip,
+		extensions = ['.js'],
+		skip = defaultSkip,
 	} = options;
 	const absoluteRoot = path.resolve(rootDir);
 	const allFiles = await walkDir(absoluteRoot, {
@@ -132,7 +136,8 @@ function ensureContainer(container, key) {
  */
 export function buildPathTree(docs, options = {}) {
 	const {
-		rootKey = 'source', rootDir = process.cwd(),
+		rootKey = 'source',
+		rootDir = process.cwd(),
 	} = options;
 	const absoluteRoot = path.resolve(rootDir);
 	const tree = {};

@@ -86,23 +86,6 @@ export default [
 			'simple-import-sort': simpleImportSort,
 		},
 		rules: {
-			'@stylistic/array-bracket-newline': [
-				'error',
-				{
-					multiline: true,
-					minItems: 3,
-				},
-			],
-			'@stylistic/array-bracket-spacing': ['error', 'never'],
-			'@stylistic/array-element-newline': [
-				'error',
-				{
-					ArrayExpression: 'consistent',
-					ArrayPattern: {
-						minItems: 2,
-					},
-				},
-			],
 			'@stylistic/arrow-parens': ['error', 'always'],
 			'@stylistic/block-spacing': ['error', 'always'],
 			'@stylistic/brace-style': 'error',
@@ -127,9 +110,7 @@ export default [
 			'@stylistic/computed-property-spacing': 'error',
 			'@stylistic/dot-location': ['error', 'property'],
 			'@stylistic/eol-last': 'error',
-			'@stylistic/function-call-argument-newline': ['error', 'consistent'],
 			'@stylistic/function-call-spacing': 'error',
-			'@stylistic/function-paren-newline': 'error',
 			'@stylistic/generator-star-spacing': [
 				'error',
 				{
@@ -174,6 +155,56 @@ export default [
 				},
 			],
 			'@stylistic/lines-between-class-members': ['error', 'never'],
+			'@stylistic/list-style': [
+				'error',
+				{
+					empty: 'ignore',
+					singleLine: {
+						spacing: 'never',
+						maxItems: Number.POSITIVE_INFINITY,
+					},
+					multiLine: {
+						minItems: 0,
+					},
+					overrides: {
+						'{}': {
+							singleLine: {
+								spacing: 'always',
+							},
+						},
+						ArrayExpression: {
+							singleLine: {
+								maxItems: 2,
+							},
+						},
+						ArrayPattern: {
+							singleLine: {
+								maxItems: 1,
+							},
+						},
+						ExportNamedDeclaration: {
+							singleLine: {
+								maxItems: 3,
+							},
+						},
+						ImportDeclaration: {
+							singleLine: {
+								maxItems: 3,
+							},
+						},
+						ObjectExpression: {
+							singleLine: {
+								maxItems: 0,
+							},
+						},
+						ObjectPattern: {
+							singleLine: {
+								maxItems: 1,
+							},
+						},
+					},
+				},
+			],
 			'@stylistic/max-len': [
 				'error',
 				{
@@ -218,34 +249,6 @@ export default [
 			'@stylistic/no-tabs': 'off',
 			'@stylistic/no-trailing-spaces': 'error',
 			'@stylistic/no-whitespace-before-property': 'error',
-			'@stylistic/object-curly-newline': [
-				'error',
-				{
-					ExportDeclaration: {
-						minProperties: 4,
-						multiline: true,
-					},
-					ImportDeclaration: {
-						minProperties: 4,
-						multiline: true,
-					},
-					ObjectExpression: {
-						minProperties: 1,
-						multiline: true,
-					},
-					ObjectPattern: {
-						minProperties: 2,
-						multiline: true,
-					},
-				},
-			],
-			'@stylistic/object-curly-spacing': ['error', 'always'],
-			'@stylistic/object-property-newline': [
-				'error',
-				{
-					allowAllPropertiesOnSameLine: false,
-				},
-			],
 			'@stylistic/one-var-declaration-per-line': ['error', 'always'],
 			'@stylistic/operator-linebreak': ['error', 'after'],
 			'@stylistic/padded-blocks': ['error', 'never'],
@@ -577,7 +580,8 @@ export default [
 			'no-unused-labels': 'error',
 			'no-unused-vars': 'off',
 			'no-use-before-define': [
-				'error', {
+				'error',
+				{
 					functions: false,
 					classes: true,
 					variables: true,
@@ -622,7 +626,11 @@ export default [
 				{
 					groups: [
 						[
-							'^\\u0000', '^node:', '^@?\\w', '^', '^\\.',
+							'^\\u0000',
+							'^node:',
+							'^@?\\w',
+							'^',
+							'^\\.',
 						],
 					],
 				},

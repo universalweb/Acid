@@ -1,5 +1,7 @@
 const {
-	round, floor, ceil,
+	round,
+	floor,
+	ceil,
 } = Math;
 function withPrecision(method, value, decimals) {
 	if (!decimals) {
