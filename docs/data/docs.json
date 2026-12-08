@@ -9752,13 +9752,13 @@
     "path": "objects/map.js"
   },
   {
-    "name": "mapObjectAsync",
+    "name": "mapAsyncObject",
     "category": "object",
     "description": "Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.",
     "tags": [
       {
         "tag": "function",
-        "description": "mapObjectAsync"
+        "description": "mapAsyncObject"
       },
       {
         "tag": "category",
