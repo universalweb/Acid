@@ -4560,8 +4560,8 @@
         "type": "Array",
         "name": "argumentsList",
         "optional": true,
-        "defaultValue": "[",
-        "description": "] - An array-like object specifying the arguments with which target should be called. Default value is a new empty array."
+        "defaultValue": "[]",
+        "description": "An array-like object specifying the arguments with which target should be called. Default value is a new empty array."
       },
       {
         "tag": "param",
@@ -14408,11 +14408,11 @@
       },
       {
         "tag": "example",
-        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from '@universalweb/acid';\nconst parser = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);\nconst close = '*' + '/';\nconst source = [\n\t'/**',\n\t' * @param {Number} [upTo = array.length] - Index to stop at.',\n\t' * @param {Number} [amount] - Samples.',\n\t' * @param {Number} [level=1] - Depth.',\n\t' * @param {Array} array - Source.',\n\t' ' + close,\n].join('\\n');\nconst tags = parser.parseJSDoc(source)[0].tags;\nassert(tags[0].name, 'upTo');\nassert(tags[0].optional, true);\nassert(tags[0].defaultValue, 'array.length');\nassert(tags[0].description, 'Index to stop at.');\nassert(tags[1].name, 'amount');\nassert(tags[1].optional, true);\nassert(tags[1].defaultValue, null);\nassert(tags[1].description, 'Samples.');\nassert(tags[2].name, 'level');\nassert(tags[2].defaultValue, '1');\nassert(tags[3].name, 'array');\nassert(tags[3].optional, undefined);\nassert(tags[3].description, 'Source.');"
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from '@universalweb/acid';\nconst parser = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);\nconst close = '*' + '/';\nconst source = [\n\t'/**',\n\t' * @param {Number} [upTo = array.length] - Index to stop at.',\n\t' * @param {Number} [amount] - Samples.',\n\t' * @param {Number} [level=1] - Depth.',\n\t' * @param {Array} array - Source.',\n\t' * @param {Array} [results = []] - Collected values.',\n\t\" * @param {String[]} [options.extensions = ['.js']] - File extensions.\",\n\t\" * @param {String} [closer = ']'] - Closing mark.\",\n\t' ' + close,\n].join('\\n');\nconst tags = parser.parseJSDoc(source)[0].tags;\nassert(tags[0].name, 'upTo');\nassert(tags[0].optional, true);\nassert(tags[0].defaultValue, 'array.length');\nassert(tags[0].description, 'Index to stop at.');\nassert(tags[1].name, 'amount');\nassert(tags[1].optional, true);\nassert(tags[1].defaultValue, null);\nassert(tags[1].description, 'Samples.');\nassert(tags[2].name, 'level');\nassert(tags[2].defaultValue, '1');\nassert(tags[3].name, 'array');\nassert(tags[3].optional, undefined);\nassert(tags[3].description, 'Source.');\nassert(tags[4].name, 'results');\nassert(tags[4].defaultValue, '[]');\nassert(tags[4].description, 'Collected values.');\nassert(tags[5].name, 'options.extensions');\nassert(tags[5].defaultValue, \"['.js']\");\nassert(tags[5].description, 'File extensions.');\nassert(tags[6].name, 'closer');\nassert(tags[6].defaultValue, \"']'\");\nassert(tags[6].description, 'Closing mark.');"
       }
     ],
     "examples": [
-      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from '@universalweb/acid';\nconst parser = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);\nconst close = '*' + '/';\nconst source = [\n\t'/**',\n\t' * @param {Number} [upTo = array.length] - Index to stop at.',\n\t' * @param {Number} [amount] - Samples.',\n\t' * @param {Number} [level=1] - Depth.',\n\t' * @param {Array} array - Source.',\n\t' ' + close,\n].join('\\n');\nconst tags = parser.parseJSDoc(source)[0].tags;\nassert(tags[0].name, 'upTo');\nassert(tags[0].optional, true);\nassert(tags[0].defaultValue, 'array.length');\nassert(tags[0].description, 'Index to stop at.');\nassert(tags[1].name, 'amount');\nassert(tags[1].optional, true);\nassert(tags[1].defaultValue, null);\nassert(tags[1].description, 'Samples.');\nassert(tags[2].name, 'level');\nassert(tags[2].defaultValue, '1');\nassert(tags[3].name, 'array');\nassert(tags[3].optional, undefined);\nassert(tags[3].description, 'Source.');"
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from '@universalweb/acid';\nconst parser = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);\nconst close = '*' + '/';\nconst source = [\n\t'/**',\n\t' * @param {Number} [upTo = array.length] - Index to stop at.',\n\t' * @param {Number} [amount] - Samples.',\n\t' * @param {Number} [level=1] - Depth.',\n\t' * @param {Array} array - Source.',\n\t' * @param {Array} [results = []] - Collected values.',\n\t\" * @param {String[]} [options.extensions = ['.js']] - File extensions.\",\n\t\" * @param {String} [closer = ']'] - Closing mark.\",\n\t' ' + close,\n].join('\\n');\nconst tags = parser.parseJSDoc(source)[0].tags;\nassert(tags[0].name, 'upTo');\nassert(tags[0].optional, true);\nassert(tags[0].defaultValue, 'array.length');\nassert(tags[0].description, 'Index to stop at.');\nassert(tags[1].name, 'amount');\nassert(tags[1].optional, true);\nassert(tags[1].defaultValue, null);\nassert(tags[1].description, 'Samples.');\nassert(tags[2].name, 'level');\nassert(tags[2].defaultValue, '1');\nassert(tags[3].name, 'array');\nassert(tags[3].optional, undefined);\nassert(tags[3].description, 'Source.');\nassert(tags[4].name, 'results');\nassert(tags[4].defaultValue, '[]');\nassert(tags[4].description, 'Collected values.');\nassert(tags[5].name, 'options.extensions');\nassert(tags[5].defaultValue, \"['.js']\");\nassert(tags[5].description, 'File extensions.');\nassert(tags[6].name, 'closer');\nassert(tags[6].defaultValue, \"']'\");\nassert(tags[6].description, 'Closing mark.');"
     ],
     "path": "utilities/documentation/jsdoc.js"
   },
@@ -14760,8 +14760,8 @@
         "type": "String[]",
         "name": "options.extensions",
         "optional": true,
-        "defaultValue": "['.js'",
-        "description": "] - File extensions to include."
+        "defaultValue": "['.js']",
+        "description": "File extensions to include."
       },
       {
         "tag": "param",
@@ -17549,8 +17549,8 @@
         "type": "Array",
         "name": "results",
         "optional": true,
-        "defaultValue": "[",
-        "description": "] - Array that will have iteratee return pushed to."
+        "defaultValue": "[]",
+        "description": "Array that will have iteratee return pushed to."
       },
       {
         "tag": "returns",
@@ -17663,8 +17663,8 @@
         "type": "Array",
         "name": "results",
         "optional": true,
-        "defaultValue": "[",
-        "description": "] - Array that will have iteratee return pushed to."
+        "defaultValue": "[]",
+        "description": "Array that will have iteratee return pushed to."
       },
       {
         "tag": "returns",

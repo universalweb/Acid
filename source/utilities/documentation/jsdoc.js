@@ -13,17 +13,57 @@ const TAG_PATTERN = /^@(\w+)(?:\s+\{([^}]+)\})?\s*(.*)$/;
 const NAMED_TAG_PATTERN = /^([\w.[\]-]+)\s*(?:-\s*)?(.*)$/;
 const PARAM_DASH_PATTERN = /^\s*-\s*/;
 const STAR_PREFIX_PATTERN = /^\s*\*\s?/;
+const QUOTE_CHARACTERS = new Set([
+	'\'',
+	'"',
+	'`',
+]);
+/*
+ * Index of the "]" that closes the "[" at index 0, or -1 when it never closes.
+ * Nested brackets count by depth and a quoted string is skipped whole, so a default
+ * such as `[]`, `['.js']` or `']'` stays inside the wrapper.
+ */
+function closingBracketIndex(text) {
+	const textLength = text.length;
+	let depth = 0;
+	let quote = '';
+	let escaped = false;
+	for (let charIndex = 0; charIndex < textLength; charIndex++) {
+		const character = text[charIndex];
+		if (quote) {
+			if (escaped) {
+				escaped = false;
+			} else if (character === '\\') {
+				escaped = true;
+			} else if (character === quote) {
+				quote = '';
+			}
+			continue;
+		}
+		if (QUOTE_CHARACTERS.has(character)) {
+			quote = character;
+		} else if (character === '[') {
+			depth++;
+		} else if (character === ']') {
+			depth--;
+			if (depth === 0) {
+				return charIndex;
+			}
+		}
+	}
+	return -1;
+}
 /*
  * JSDoc optional params are `[name]`, `[name=default]` or `[name = default]`.
- * The default may contain dots (`array.length`). The closing bracket ends the
- * wrapper; a leading "- " on the description is the same separator plain params use.
+ * The default may contain dots (`array.length`), brackets (`[]`) and quoted strings.
+ * A leading "- " on the description is the same separator plain params use.
  */
 function optionalParamFields(rest) {
 	if (!rest.startsWith('[')) {
 		return null;
 	}
-	const closeIndex = rest.indexOf(']');
-	if (closeIndex < 1) {
+	const closeIndex = closingBracketIndex(rest);
+	if (closeIndex === -1) {
 		return null;
 	}
 	const inside = rest.slice(1, closeIndex);
@@ -71,6 +111,9 @@ function optionalParamFields(rest) {
  * 	' * @param {Number} [amount] - Samples.',
  * 	' * @param {Number} [level=1] - Depth.',
  * 	' * @param {Array} array - Source.',
+ * 	' * @param {Array} [results = []] - Collected values.',
+ * 	" * @param {String[]} [options.extensions = ['.js']] - File extensions.",
+ * 	" * @param {String} [closer = ']'] - Closing mark.",
  * 	' ' + close,
  * ].join('\n');
  * const tags = parser.parseJSDoc(source)[0].tags;
@@ -87,6 +130,15 @@ function optionalParamFields(rest) {
  * assert(tags[3].name, 'array');
  * assert(tags[3].optional, undefined);
  * assert(tags[3].description, 'Source.');
+ * assert(tags[4].name, 'results');
+ * assert(tags[4].defaultValue, '[]');
+ * assert(tags[4].description, 'Collected values.');
+ * assert(tags[5].name, 'options.extensions');
+ * assert(tags[5].defaultValue, "['.js']");
+ * assert(tags[5].description, 'File extensions.');
+ * assert(tags[6].name, 'closer');
+ * assert(tags[6].defaultValue, "']'");
+ * assert(tags[6].description, 'Closing mark.');
  */
 export function parseJSDoc(source) {
 	const content = typeof source === 'string' ? source : source.toString();
