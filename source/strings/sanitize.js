@@ -18,9 +18,7 @@ const singleQuoteRegex = /'/g;
  * assert(rawURLDecode('Lucy%20saw%20diamonds%20in%20the%20sky.'), 'Lucy saw diamonds in the sky.');
  */
 export function rawURLDecode(string) {
-	return decodeURIComponent(string.replace(rawURLDecodeRegex, () => {
-		return '%25';
-	}));
+	return decodeURIComponent(string.replace(rawURLDecodeRegex, '%25'));
 }
 /**
  * Replaced sensitive characters with their matching html entity.

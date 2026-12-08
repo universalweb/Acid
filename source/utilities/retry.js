@@ -1,5 +1,23 @@
 import { isFunction } from '../types/isFunction.js';
 import { delay } from './delay.js';
+function rejectTimedOut(reject, message) {
+	reject(new Error(message));
+}
+function settleAndCancel(timerId, settle, outcome) {
+	clearTimeout(timerId);
+	settle(outcome);
+}
+function raceTimeout(accept, reject, targetPromise, ms, message) {
+	const timerId = setTimeout(rejectTimedOut, ms, reject, message);
+	targetPromise.then(
+		(value) => {
+			settleAndCancel(timerId, accept, value);
+		},
+		(error) => {
+			settleAndCancel(timerId, reject, error);
+		}
+	);
+}
 /**
  * Invokes an async function, retrying on rejection up to `attempts` times with optional backoff delay.
  *
@@ -62,19 +80,7 @@ export async function retry(method, {
  */
 export function withTimeout(target, ms, message = 'Timed out') {
 	const targetPromise = isFunction(target) ? target() : target;
-	return new Promise((resolve, reject) => {
-		const id = setTimeout(() => {
-			return reject(new Error(message));
-		}, ms);
-		targetPromise.then(
-			(value) => {
-				clearTimeout(id);
-				resolve(value);
-			},
-			(error) => {
-				clearTimeout(id);
-				reject(error);
-			}
-		);
+	return new Promise((accept, reject) => {
+		raceTimeout(accept, reject, targetPromise, ms, message);
 	});
 }

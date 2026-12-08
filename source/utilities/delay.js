@@ -14,10 +14,8 @@
  * await delay(100);
  */
 export function delay(ms, value) {
-	return new Promise((resolve) => {
-		setTimeout(() => {
-			return resolve(value);
-		}, ms);
+	return new Promise((accept) => {
+		setTimeout(accept, ms, value);
 	});
 }
 /**
@@ -36,11 +34,11 @@ export function delay(ms, value) {
 const raf = globalThis.requestAnimationFrame;
 export function nextFrame() {
 	if (raf) {
-		return new Promise((resolve) => {
-			return raf(resolve);
+		return new Promise((accept) => {
+			return raf(accept);
 		});
 	}
-	return new Promise((resolve) => {
-		return setTimeout(resolve, 0);
+	return new Promise((accept) => {
+		return setTimeout(accept, 0);
 	});
 }

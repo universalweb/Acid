@@ -8,17 +8,19 @@ import { isString } from '../types/isString.js';
 import { stringify } from '../utilities/json.js';
 import { VirtualStorage } from '../utilities/virtualStorage.js';
 export let hasLocal;
+function readLocalStorage() {
+	return localStorage;
+}
 function hasStorage(storeCheck) {
 	try {
 		storeCheck().removeItem('TESTING');
 		hasLocal = true;
-	} catch (e) {
+	} catch {
+		// Storage access can throw SecurityError, and localStorage may be absent altogether.
 		hasLocal = false;
 	}
 }
-hasStorage(() => {
-	return localStorage;
-});
+hasStorage(readLocalStorage);
 /**
  * Constructs a virtual storage container with localStorage support.
  * BrowserStorage will fallback to strictly virtual storage if localStorage isn't supported.
@@ -91,7 +93,7 @@ export class BrowserStorage {
 		if (hasValue(item)) {
 			return item;
 		}
-		if (!hasValue(item) && this.hasLocal) {
+		if (this.hasLocal) {
 			return this.local.getItem(key);
 		}
 	}

@@ -1,5 +1,21 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
+async function walkInto(directory, skip, collected) {
+	const entries = await readdir(directory, {
+		withFileTypes: true,
+	});
+	for (const entry of entries) {
+		const fullPath = path.join(directory, entry.name);
+		if (skip?.(entry.name, fullPath)) {
+			continue;
+		}
+		if (entry.isDirectory()) {
+			await walkInto(fullPath, skip, collected);
+		} else if (entry.isFile()) {
+			collected.push(fullPath);
+		}
+	}
+}
 /**
  * Recursively walks a directory and yields each file path. Subdirectories whose names
  * pass the optional `skip` predicate are not descended into.
@@ -18,23 +34,7 @@ import path from 'node:path';
  * const files = await walkDir('./source', { skip: (name) => name === 'node_modules' });
  */
 export async function walkDir(root, { skip } = {}) {
-	const out = [];
-	async function recurse(dir) {
-		const entries = await readdir(dir, {
-			withFileTypes: true,
-		});
-		for (const entry of entries) {
-			const fullPath = path.join(dir, entry.name);
-			if (skip?.(entry.name, fullPath)) {
-				continue;
-			}
-			if (entry.isDirectory()) {
-				await recurse(fullPath);
-			} else if (entry.isFile()) {
-				out.push(fullPath);
-			}
-		}
-	}
-	await recurse(root);
-	return out;
+	const collected = [];
+	await walkInto(root, skip, collected);
+	return collected;
 }

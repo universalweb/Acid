@@ -7,11 +7,14 @@ import { querySelector } from './selector.js';
 function createScriptElement() {
 	return document.createElement('script');
 }
+function attachLoadingEvents(accept, node) {
+	eventAdd(node, 'load', accept, true);
+	eventAdd(node, 'error', accept, true);
+	append(querySelector('head'), node);
+}
 function nodeAttachLoadingEvents(node) {
 	return promise((accept) => {
-		eventAdd(node, 'load', accept, true);
-		eventAdd(node, 'error', accept, true);
-		append(querySelector('head'), node);
+		attachLoadingEvents(accept, node);
 	});
 }
 /**

@@ -62,9 +62,7 @@ export function upperFirstOnly(string) {
  * assert(upperFirstAll('uPPer'), 'UPPer');
  */
 export function upperFirstAll(string) {
-	return string.replace(getWords, (match) => {
-		return upperFirst(match);
-	});
+	return string.replace(getWords, upperFirst);
 }
 /**
  * Capitalize all first letters and lower case the rest.
@@ -80,7 +78,5 @@ export function upperFirstAll(string) {
  * assert(upperFirstOnlyAll('this is'), 'This Is');
  */
 export function upperFirstOnlyAll(string) {
-	return string.replace(getWords, (match) => {
-		return upperFirstOnly(match);
-	});
+	return string.replace(getWords, upperFirstOnly);
 }

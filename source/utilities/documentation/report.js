@@ -16,8 +16,8 @@ function serializeError(error) {
 	};
 }
 function nextTick() {
-	return new Promise((resolve) => {
-		return setImmediate(resolve);
+	return new Promise((accept) => {
+		return setImmediate(accept);
 	});
 }
 async function runExamplesForFile(filePath, examples, options) {
