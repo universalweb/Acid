@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isUndefined } from '../../types/isUndefined.js';
 const DEFAULT_PACKAGE = '@universalweb/acid';
 const NAMED_TAGS = new Set([
 	'param',
@@ -299,18 +300,28 @@ export function remapImports(code, options = {}) {
 	return code.replace(specifierPattern, `'${targetUrl}'`);
 }
 const STRICT_ASSERT_GUARD = `
+export const __acidPendingAsserts = [];
+function __acidAssertSettled(outcome) {
+	return outcome;
+}
+function __acidAssertRejected(reason) {
+	return reason instanceof Error ? reason : new Error(String(reason));
+}
 function __acidStrictAssert(__acidOriginalAssert) {
 	return function(...assertArgs) {
 		const assertResult = __acidOriginalAssert(...assertArgs);
 		if (assertResult instanceof Error) {
 			throw assertResult;
 		}
+		if (assertResult instanceof Promise) {
+			__acidPendingAsserts.push(assertResult.then(__acidAssertSettled, __acidAssertRejected));
+		}
 		return assertResult;
 	};
 }
 `;
 function applyStrictAssert(code) {
-	const importPattern = /import\s*\{\s*([^}]+)\}\s*from\s*(['"][^'"]+['"])\s*;?/g;
+	const importPattern = /^[ \t]*import\s*\{\s*([^}]+)\}\s*from\s*(['"][^'"]+['"])\s*;?/gm;
 	return code.replace(importPattern, (full, namedSection, fromClause) => {
 		if (!(/\bassert\b/).test(namedSection)) {
 			return full;
@@ -322,13 +333,26 @@ function applyStrictAssert(code) {
 		return `import { ${rewrittenNamed.trim()} } from ${fromClause};\n${STRICT_ASSERT_GUARD}\nconst assert = __acidStrictAssert(__acidOriginalAssert);`;
 	});
 }
+async function throwPendingAssertFailure(pendingAsserts) {
+	if (isUndefined(pendingAsserts)) {
+		return;
+	}
+	const outcomes = await Promise.all(pendingAsserts);
+	const outcomeCount = outcomes.length;
+	for (let outcomeIndex = 0; outcomeIndex < outcomeCount; outcomeIndex++) {
+		const outcome = outcomes[outcomeIndex];
+		if (outcome instanceof Error) {
+			throw outcome;
+		}
+	}
+}
 /**
  * Runs a single JSDoc example. Imports are remapped first; in strict mode, calls to `assert(...)`
  * that return an Error (this library's contract) are re-thrown so failures surface.
+ * An async assert is awaited after the example body, and its failure is thrown too.
  *
  * @function runExample
  * @category utility
- * @ignoreTest
  * @async
  * @type {Function}
  * @param {String} code - Example code to execute.
@@ -337,15 +361,25 @@ function applyStrictAssert(code) {
  * @returns {Promise<Object>} - The imported module namespace.
  *
  * @example
- * import { runExample } from '@universalweb/acid';
- * await runExample("import { add, assert } from '@universalweb/acid'; assert(add(1, 2), 3);");
+ * import path from 'node:path';
+ * import { pathToFileURL } from 'node:url';
+ * import { assert, stubFalse, stubTrue } from '@universalweb/acid';
+ * const runner = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);
+ * const syncPassed = await runner.runExample("import { add, assert } from '@universalweb/acid'; assert(add(1, 2), 3);").then(stubTrue, stubFalse);
+ * assert(syncPassed, true);
+ * const asyncFailed = await runner.runExample("import { assert } from '@universalweb/acid'; assert(Promise.resolve(1), 2);").then(stubFalse, stubTrue);
+ * assert(asyncFailed, true);
+ * const asyncPassed = await runner.runExample("import { assert } from '@universalweb/acid'; assert(Promise.resolve(2), 2);").then(stubTrue, stubFalse);
+ * assert(asyncPassed, true);
  */
 export async function runExample(code, options = {}) {
 	const { strict = true } = options;
 	const remapped = remapImports(code, options);
 	const final = strict ? applyStrictAssert(remapped) : remapped;
 	const dataUrl = `data:text/javascript;base64,${Buffer.from(final).toString('base64')}`;
-	return import(dataUrl);
+	const namespace = await import(dataUrl);
+	await throwPendingAssertFailure(namespace.__acidPendingAsserts);
+	return namespace;
 }
 /**
  * Runs every JSDoc example found in a source string. Each example runs in its own isolated module.
