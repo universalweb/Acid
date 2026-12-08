@@ -22,8 +22,7 @@ export function compact(source) {
 		for (let index = 0; index < sourceKeysLength; index++) {
 			const keyName = sourceKeys[index];
 			const item = source[keyName];
-			const isisTruthy = isTruthy(item);
-			if (isisTruthy) {
+			if (isTruthy(item)) {
 				targetObject[keyName] = item;
 			}
 		}

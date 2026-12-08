@@ -1,3 +1,8 @@
+function fillPlaceholder(placeholder) {
+	const random = (Math.random() * 16) | 0;
+	const value = placeholder === 'x' ? random : (random & 0x3) | 0x8;
+	return value.toString(16);
+}
 /**
  * Generates an RFC 4122 v4 UUID string. Uses crypto.randomUUID when available, otherwise falls back
  * to Math.random (not cryptographically secure). Do not use the fallback for security-critical IDs.
@@ -17,9 +22,5 @@ export function uuid() {
 	if (hasNativeUUID) {
 		return cryptoRef.randomUUID();
 	}
-	return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
-		const random = (Math.random() * 16) | 0;
-		const value = char === 'x' ? random : (random & 0x3) | 0x8;
-		return value.toString(16);
-	});
+	return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, fillPlaceholder);
 }

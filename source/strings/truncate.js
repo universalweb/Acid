@@ -1,24 +1,16 @@
 function truncateDown(string, maxLength, stringLength) {
-	const breakAll = string.split('');
-	const breakAllLength = breakAll.length;
-	let item;
 	let index = stringLength - maxLength;
-	for (; index < breakAllLength && index >= 0; index--) {
-		item = breakAll[index];
-		if (item === ' ') {
+	for (; index < stringLength && index >= 0; index--) {
+		if (string[index] === ' ') {
 			break;
 		}
 	}
 	return string.slice(0, index).trim();
 }
 function truncateUp(string, maxLength, stringLength) {
-	const breakAll = string.split('');
-	const breakAllLength = breakAll.length;
-	let item;
 	let index = maxLength;
-	for (; index < breakAllLength && index > 0; index++) {
-		item = breakAll[index];
-		if (item === ' ') {
+	for (; index < stringLength && index > 0; index++) {
+		if (string[index] === ' ') {
 			break;
 		}
 	}
