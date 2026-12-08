@@ -23,13 +23,22 @@
  * returnsNothing();
  * returnsNothing();
  * assert(runs, 1);
+ *
+ * @example
+ * import { once, assert } from '@universalweb/acid';
+ * function readBase(offset) {
+ * 	return this.base + offset;
+ * }
+ * const onceHolder = { base: 10, read: once(readBase) };
+ * assert(onceHolder.read(5), 15);
+ * assert(onceHolder.read(7), 15);
  */
 export function once(callable) {
 	let value;
 	let calledFlag = false;
 	function onlyOnce(...args) {
 		if (!calledFlag) {
-			value = callable(...args);
+			value = callable.call(this, ...args);
 			calledFlag = true;
 		}
 		return value;
