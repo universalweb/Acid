@@ -361,8 +361,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[upTo",
-        "description": "= array.length] - Index to stop at."
+        "name": "upTo",
+        "optional": true,
+        "defaultValue": "array.length",
+        "description": "Index to stop at."
       },
       {
         "tag": "returns",
@@ -412,8 +414,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[upTo",
-        "description": "= array.length] - Index to stop at."
+        "name": "upTo",
+        "optional": true,
+        "defaultValue": "array.length",
+        "description": "Index to stop at."
       },
       {
         "tag": "returns",
@@ -983,8 +987,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[level",
-        "description": "=1] - Depth limit."
+        "name": "level",
+        "optional": true,
+        "defaultValue": "1",
+        "description": "Depth limit."
       },
       {
         "tag": "returns",
@@ -1326,8 +1332,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[indexFrom",
-        "description": "= 0] - Value which determines how many items are extracted from the array."
+        "name": "indexFrom",
+        "optional": true,
+        "defaultValue": "0",
+        "description": "Value which determines how many items are extracted from the array."
       },
       {
         "tag": "returns",
@@ -1857,7 +1865,9 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[amount]",
+        "name": "amount",
+        "optional": true,
+        "defaultValue": null,
         "description": "The amount of samples to take. Omit for a single random element."
       },
       {
@@ -2049,8 +2059,10 @@
       {
         "tag": "param",
         "type": "Array",
-        "name": "[endIndex",
-        "description": "= 1] - Zero-based index before which to end extraction."
+        "name": "endIndex",
+        "optional": true,
+        "defaultValue": "1",
+        "description": "Zero-based index before which to end extraction."
       },
       {
         "tag": "returns",
@@ -2094,8 +2106,10 @@
       {
         "tag": "param",
         "type": "Array",
-        "name": "[indexRight",
-        "description": "= 1] - Zero-based index from the right to begin extraction."
+        "name": "indexRight",
+        "optional": true,
+        "defaultValue": "1",
+        "description": "Zero-based index from the right to begin extraction."
       },
       {
         "tag": "returns",
@@ -2178,7 +2192,9 @@
       {
         "tag": "param",
         "type": "Boolean",
-        "name": "[isSorted]",
+        "name": "isSorted",
+        "optional": true,
+        "defaultValue": null,
         "description": "Hint that the input is already sorted so the no-alloc path applies."
       },
       {
@@ -3028,43 +3044,57 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Cookie attributes."
       },
       {
         "tag": "param",
         "type": "Number",
-        "name": "[options.maxAge]",
+        "name": "options.maxAge",
+        "optional": true,
+        "defaultValue": null,
         "description": "Max-age in seconds."
       },
       {
         "tag": "param",
         "type": "Date",
-        "name": "[options.expires]",
+        "name": "options.expires",
+        "optional": true,
+        "defaultValue": null,
         "description": "Expiry date."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.path",
-        "description": "='/'] - Cookie path."
+        "name": "options.path",
+        "optional": true,
+        "defaultValue": "'/'",
+        "description": "Cookie path."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.domain]",
+        "name": "options.domain",
+        "optional": true,
+        "defaultValue": null,
         "description": "Cookie domain."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.sameSite]",
+        "name": "options.sameSite",
+        "optional": true,
+        "defaultValue": null,
         "description": "SameSite policy."
       },
       {
         "tag": "param",
         "type": "Boolean",
-        "name": "[options.secure]",
+        "name": "options.secure",
+        "optional": true,
+        "defaultValue": null,
         "description": "Secure flag."
       },
       {
@@ -3113,7 +3143,9 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Path/domain must match the original cookie to delete it."
       },
       {
@@ -3205,8 +3237,10 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[mime",
-        "description": "='application/octet-stream'] - MIME type when source is a string."
+        "name": "mime",
+        "optional": true,
+        "defaultValue": "'application/octet-stream'",
+        "description": "MIME type when source is a string."
       },
       {
         "tag": "returns",
@@ -3546,14 +3580,18 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Behavior options."
       },
       {
         "tag": "param",
         "type": "Boolean",
-        "name": "[options.append",
-        "description": "=false] - When true, inject `<script type=\"importmap\">` into the document head for native static-import resolution."
+        "name": "options.append",
+        "optional": true,
+        "defaultValue": "false",
+        "description": "When true, inject `<script type=\"importmap\">` into the document head for native static-import resolution."
       },
       {
         "tag": "returns",
@@ -3799,8 +3837,10 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[source",
-        "description": "=location.search] - Query string. Defaults to current location.search when in a browser."
+        "name": "source",
+        "optional": true,
+        "defaultValue": "location.search",
+        "description": "Query string. Defaults to current location.search when in a browser."
       },
       {
         "tag": "returns",
@@ -4518,8 +4558,10 @@
       {
         "tag": "param",
         "type": "Array",
-        "name": "[argumentsList",
-        "description": "=[]] - An array-like object specifying the arguments with which target should be called. Default value is a new empty array."
+        "name": "argumentsList",
+        "optional": true,
+        "defaultValue": "[",
+        "description": "] - An array-like object specifying the arguments with which target should be called. Default value is a new empty array."
       },
       {
         "tag": "param",
@@ -4755,8 +4797,10 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[propertyName",
-        "description": "= 'id'] - The name of the property to compare."
+        "name": "propertyName",
+        "optional": true,
+        "defaultValue": "'id'",
+        "description": "The name of the property to compare."
       },
       {
         "tag": "returns",
@@ -4806,8 +4850,10 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[propertyName",
-        "description": "= 'id'] - The name of the property to compare."
+        "name": "propertyName",
+        "optional": true,
+        "defaultValue": "'id'",
+        "description": "The name of the property to compare."
       },
       {
         "tag": "returns",
@@ -4857,8 +4903,10 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[propertyName",
-        "description": "='id'] - The name of the property to compare."
+        "name": "propertyName",
+        "optional": true,
+        "defaultValue": "'id'",
+        "description": "The name of the property to compare."
       },
       {
         "tag": "returns",
@@ -4908,8 +4956,10 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[propertyName",
-        "description": "='id'] - The name of the property to compare."
+        "name": "propertyName",
+        "optional": true,
+        "defaultValue": "'id'",
+        "description": "The name of the property to compare."
       },
       {
         "tag": "returns",
@@ -5909,7 +5959,9 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[fallback]",
+        "name": "fallback",
+        "optional": true,
+        "defaultValue": null,
         "description": "Value to return when the variable is unset."
       },
       {
@@ -6099,8 +6151,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[indent",
-        "description": "=2] - JSON.stringify indentation."
+        "name": "indent",
+        "optional": true,
+        "defaultValue": "2",
+        "description": "JSON.stringify indentation."
       },
       {
         "tag": "returns",
@@ -6277,13 +6331,17 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Walk options."
       },
       {
         "tag": "param",
         "type": "Function",
-        "name": "[options.skip]",
+        "name": "options.skip",
+        "optional": true,
+        "defaultValue": null,
         "description": "Predicate `(name, fullPath) => boolean`. Return true to skip."
       },
       {
@@ -6818,8 +6876,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[index",
-        "description": "= 0] - The index of the argument to return."
+        "name": "index",
+        "optional": true,
+        "defaultValue": "0",
+        "description": "The index of the argument to return."
       },
       {
         "tag": "returns",
@@ -7849,8 +7909,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[min",
-        "description": "= 0] - Establishes lowest possible value for the random number."
+        "name": "min",
+        "optional": true,
+        "defaultValue": "0",
+        "description": "Establishes lowest possible value for the random number."
       },
       {
         "tag": "returns",
@@ -7894,8 +7956,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[min",
-        "description": "=0] - Establishes lowest possible value for the random number (included)."
+        "name": "min",
+        "optional": true,
+        "defaultValue": "0",
+        "description": "Establishes lowest possible value for the random number (included)."
       },
       {
         "tag": "returns",
@@ -7984,8 +8048,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[decimals",
-        "description": "=0] - The number of decimals to round to."
+        "name": "decimals",
+        "optional": true,
+        "defaultValue": "0",
+        "description": "The number of decimals to round to."
       },
       {
         "tag": "returns",
@@ -8029,8 +8095,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[decimals",
-        "description": "=0] - The number of decimals to floor to."
+        "name": "decimals",
+        "optional": true,
+        "defaultValue": "0",
+        "description": "The number of decimals to floor to."
       },
       {
         "tag": "returns",
@@ -8074,8 +8142,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[decimals",
-        "description": "=0] - The number of decimals to ceil to."
+        "name": "decimals",
+        "optional": true,
+        "defaultValue": "0",
+        "description": "The number of decimals to ceil to."
       },
       {
         "tag": "returns",
@@ -8870,8 +8940,10 @@
       {
         "tag": "param",
         "type": "Object|Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "returns",
@@ -8921,8 +8993,10 @@
       {
         "tag": "param",
         "type": "Object|Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "returns",
@@ -9289,8 +9363,10 @@
       {
         "tag": "param",
         "type": "Object|Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "returns",
@@ -9340,8 +9416,10 @@
       {
         "tag": "param",
         "type": "Object|Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "returns",
@@ -9509,8 +9587,10 @@
       {
         "tag": "param",
         "type": "Array",
-        "name": "[target",
-        "description": "= {}] - Empty object to be populated with inverted values from source."
+        "name": "target",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Empty object to be populated with inverted values from source."
       },
       {
         "tag": "returns",
@@ -9639,8 +9719,10 @@
       {
         "tag": "param",
         "type": "Object|Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "param",
@@ -9702,8 +9784,10 @@
       {
         "tag": "param",
         "type": "Object|Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "returns",
@@ -9888,8 +9972,10 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[target",
-        "description": "= {}] - Object to be populated with plucked values."
+        "name": "target",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object to be populated with plucked values."
       },
       {
         "tag": "returns",
@@ -10291,7 +10377,9 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[alphabet]",
+        "name": "alphabet",
+        "optional": true,
+        "defaultValue": null,
         "description": "Optional alphabet to draw characters from. Defaults to alphanumerics."
       },
       {
@@ -10387,8 +10475,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[index",
-        "description": "=1] - The starting position."
+        "name": "index",
+        "optional": true,
+        "defaultValue": "1",
+        "description": "The starting position."
       },
       {
         "tag": "returns",
@@ -10432,7 +10522,9 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[size]",
+        "name": "size",
+        "optional": true,
+        "defaultValue": null,
         "description": "The max string length per chunk."
       },
       {
@@ -10477,8 +10569,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[index",
-        "description": "=1] - Starting point from the right."
+        "name": "index",
+        "optional": true,
+        "defaultValue": "1",
+        "description": "Starting point from the right."
       },
       {
         "tag": "returns",
@@ -10522,8 +10616,10 @@
       {
         "tag": "param",
         "type": "Number",
-        "name": "[index",
-        "description": "=1] - Starting point."
+        "name": "index",
+        "optional": true,
+        "defaultValue": "1",
+        "description": "Starting point."
       },
       {
         "tag": "returns",
@@ -10735,8 +10831,10 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[separator",
-        "description": "='-'] - Replacement for non-alphanumeric runs."
+        "name": "separator",
+        "optional": true,
+        "defaultValue": "'-'",
+        "description": "Replacement for non-alphanumeric runs."
       },
       {
         "tag": "returns",
@@ -12056,8 +12154,10 @@
       {
         "tag": "param",
         "type": "*",
-        "name": "[returnIfTrue",
-        "description": "= true] - Item to be returned if item is isFalsy."
+        "name": "returnIfTrue",
+        "optional": true,
+        "defaultValue": "true",
+        "description": "Item to be returned if item is isFalsy."
       },
       {
         "tag": "returns",
@@ -12974,8 +13074,10 @@
       {
         "tag": "param",
         "type": "*",
-        "name": "[returnIfTrue",
-        "description": "= true] - Item to be returned if item is isTruthy."
+        "name": "returnIfTrue",
+        "optional": true,
+        "defaultValue": "true",
+        "description": "Item to be returned if item is isTruthy."
       },
       {
         "tag": "returns",
@@ -13500,7 +13602,9 @@
       {
         "tag": "param",
         "type": "*",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Test metadata used in error messages."
       },
       {
@@ -13551,7 +13655,9 @@
       {
         "tag": "param",
         "type": "*",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Test metadata used in error messages."
       },
       {
@@ -13809,8 +13915,10 @@
       {
         "tag": "param",
         "type": "Object | Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "returns",
@@ -14015,7 +14123,9 @@
       {
         "tag": "param",
         "type": "*",
-        "name": "[value]",
+        "name": "value",
+        "optional": true,
+        "defaultValue": null,
         "description": "Optional value to resolve with."
       },
       {
@@ -14138,14 +14248,18 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Output options."
       },
       {
         "tag": "param",
         "type": "Number",
-        "name": "[options.indent",
-        "description": "=2] - JSON indentation."
+        "name": "options.indent",
+        "optional": true,
+        "defaultValue": "2",
+        "description": "JSON indentation."
       },
       {
         "tag": "returns",
@@ -14203,38 +14317,50 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Output options."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.exportName",
-        "description": "='docs'] - Named export."
+        "name": "options.exportName",
+        "optional": true,
+        "defaultValue": "'docs'",
+        "description": "Named export."
       },
       {
         "tag": "param",
         "type": "Boolean",
-        "name": "[options.namedTopLevelExports",
-        "description": "=true] - Re-export each top-level key as its own named export, when the key is a valid identifier."
+        "name": "options.namedTopLevelExports",
+        "optional": true,
+        "defaultValue": "true",
+        "description": "Re-export each top-level key as its own named export, when the key is a valid identifier."
       },
       {
         "tag": "param",
         "type": "Boolean",
-        "name": "[options.embedRunners",
-        "description": "=false] - Embed each example as a callable runner function."
+        "name": "options.embedRunners",
+        "optional": true,
+        "defaultValue": "false",
+        "description": "Embed each example as a callable runner function."
       },
       {
         "tag": "param",
         "type": "Number",
-        "name": "[options.indent",
-        "description": "=2] - Indent width."
+        "name": "options.indent",
+        "optional": true,
+        "defaultValue": "2",
+        "description": "Indent width."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.banner",
-        "description": "=''] - Optional comment banner injected at the top of the file."
+        "name": "options.banner",
+        "optional": true,
+        "defaultValue": "''",
+        "description": "Optional comment banner injected at the top of the file."
       },
       {
         "tag": "returns",
@@ -14265,10 +14391,6 @@
         "description": "utility"
       },
       {
-        "tag": "ignoreTest",
-        "description": ""
-      },
-      {
         "tag": "type",
         "type": "Function",
         "description": ""
@@ -14282,15 +14404,15 @@
       {
         "tag": "returns",
         "type": "Array<Object>",
-        "description": "- Parsed blocks. Each block is `{description, tags, examples}`."
+        "description": "- Parsed blocks. Each block is `{description, tags, examples}`. An optional `@param` (`[name]`, `[name=default]`, `[name = default]`) is stored as `name` without brackets, `optional: true`, and `defaultValue` (string or null)."
       },
       {
         "tag": "example",
-        "description": "import { parseJSDoc } from '@universalweb/acid';\nconst blocks = parseJSDoc('/**\\n * Hello.\\n * @example\\n * 1 + 1\\n *\\/');"
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from '@universalweb/acid';\nconst parser = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);\nconst close = '*' + '/';\nconst source = [\n\t'/**',\n\t' * @param {Number} [upTo = array.length] - Index to stop at.',\n\t' * @param {Number} [amount] - Samples.',\n\t' * @param {Number} [level=1] - Depth.',\n\t' * @param {Array} array - Source.',\n\t' ' + close,\n].join('\\n');\nconst tags = parser.parseJSDoc(source)[0].tags;\nassert(tags[0].name, 'upTo');\nassert(tags[0].optional, true);\nassert(tags[0].defaultValue, 'array.length');\nassert(tags[0].description, 'Index to stop at.');\nassert(tags[1].name, 'amount');\nassert(tags[1].optional, true);\nassert(tags[1].defaultValue, null);\nassert(tags[1].description, 'Samples.');\nassert(tags[2].name, 'level');\nassert(tags[2].defaultValue, '1');\nassert(tags[3].name, 'array');\nassert(tags[3].optional, undefined);\nassert(tags[3].description, 'Source.');"
       }
     ],
     "examples": [
-      "import { parseJSDoc } from '@universalweb/acid';\nconst blocks = parseJSDoc('/**\\n * Hello.\\n * @example\\n * 1 + 1\\n *\\/');"
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from '@universalweb/acid';\nconst parser = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);\nconst close = '*' + '/';\nconst source = [\n\t'/**',\n\t' * @param {Number} [upTo = array.length] - Index to stop at.',\n\t' * @param {Number} [amount] - Samples.',\n\t' * @param {Number} [level=1] - Depth.',\n\t' * @param {Array} array - Source.',\n\t' ' + close,\n].join('\\n');\nconst tags = parser.parseJSDoc(source)[0].tags;\nassert(tags[0].name, 'upTo');\nassert(tags[0].optional, true);\nassert(tags[0].defaultValue, 'array.length');\nassert(tags[0].description, 'Index to stop at.');\nassert(tags[1].name, 'amount');\nassert(tags[1].optional, true);\nassert(tags[1].defaultValue, null);\nassert(tags[1].description, 'Samples.');\nassert(tags[2].name, 'level');\nassert(tags[2].defaultValue, '1');\nassert(tags[3].name, 'array');\nassert(tags[3].optional, undefined);\nassert(tags[3].description, 'Source.');"
     ],
     "path": "utilities/documentation/jsdoc.js"
   },
@@ -14368,26 +14490,34 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Remap options."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.from",
-        "description": "='@universalweb/acid'] - Specifier to replace."
+        "name": "options.from",
+        "optional": true,
+        "defaultValue": "'@universalweb/acid'",
+        "description": "Specifier to replace."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.to",
-        "description": "='./source/index.js'] - Replacement path or URL. Relative paths are resolved against `baseDir`."
+        "name": "options.to",
+        "optional": true,
+        "defaultValue": "'./source/index.js'",
+        "description": "Replacement path or URL. Relative paths are resolved against `baseDir`."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.baseDir",
-        "description": "=process.cwd()] - Base directory used to resolve a relative `to`."
+        "name": "options.baseDir",
+        "optional": true,
+        "defaultValue": "process.cwd()",
+        "description": "Base directory used to resolve a relative `to`."
       },
       {
         "tag": "returns",
@@ -14439,14 +14569,18 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Path remap options. See {@link remapImports}."
       },
       {
         "tag": "param",
         "type": "Boolean",
-        "name": "[options.strict",
-        "description": "=true] - Wrap `assert(...)` to throw on Error returns."
+        "name": "options.strict",
+        "optional": true,
+        "defaultValue": "true",
+        "description": "Wrap `assert(...)` to throw on Error returns."
       },
       {
         "tag": "returns",
@@ -14498,7 +14632,9 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "See {@link runExample}."
       },
       {
@@ -14551,14 +14687,18 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Forwarded to the example runner. See `remapImports` for `from`/`to`/`baseDir`."
       },
       {
         "tag": "param",
         "type": "Boolean",
-        "name": "[options.strict",
-        "description": "=true] - Wrap `assert(...)` so Error returns throw."
+        "name": "options.strict",
+        "optional": true,
+        "defaultValue": "true",
+        "description": "Wrap `assert(...)` so Error returns throw."
       },
       {
         "tag": "returns",
@@ -14610,19 +14750,25 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Crawl options."
       },
       {
         "tag": "param",
         "type": "String[]",
-        "name": "[options.extensions",
-        "description": "=['.js']] - File extensions to include."
+        "name": "options.extensions",
+        "optional": true,
+        "defaultValue": "['.js'",
+        "description": "] - File extensions to include."
       },
       {
         "tag": "param",
         "type": "Function",
-        "name": "[options.skip]",
+        "name": "options.skip",
+        "optional": true,
+        "defaultValue": null,
         "description": "Skip predicate `(name, fullPath) => boolean`. Defaults to skipping dotfiles and `node_modules`."
       },
       {
@@ -14671,20 +14817,26 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Tree options."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.rootKey",
-        "description": "='source'] - Top-level key wrapping the tree. Pass an empty string to omit."
+        "name": "options.rootKey",
+        "optional": true,
+        "defaultValue": "'source'",
+        "description": "Top-level key wrapping the tree. Pass an empty string to omit."
       },
       {
         "tag": "param",
         "type": "String",
-        "name": "[options.rootDir",
-        "description": "=process.cwd()] - Used to compute relative segments. Pass the same value used for {@link readDocs}."
+        "name": "options.rootDir",
+        "optional": true,
+        "defaultValue": "process.cwd()",
+        "description": "Used to compute relative segments. Pass the same value used for {@link readDocs}."
       },
       {
         "tag": "returns",
@@ -14779,7 +14931,9 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Forwarded to {@link readDocs} and {@link buildPathTree}."
       },
       {
@@ -14971,8 +15125,10 @@
       {
         "tag": "param",
         "type": "Object | Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "returns",
@@ -16291,8 +16447,10 @@
       {
         "tag": "param",
         "type": "Object | Function",
-        "name": "[results",
-        "description": "= {}] - Object that will be used to assign results."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "{}",
+        "description": "Object that will be used to assign results."
       },
       {
         "tag": "param",
@@ -16758,26 +16916,34 @@
       {
         "tag": "param",
         "type": "Object",
-        "name": "[options]",
+        "name": "options",
+        "optional": true,
+        "defaultValue": null,
         "description": "Retry options."
       },
       {
         "tag": "param",
         "type": "Number",
-        "name": "[options.attempts",
-        "description": "=3] - Total attempts including the first."
+        "name": "options.attempts",
+        "optional": true,
+        "defaultValue": "3",
+        "description": "Total attempts including the first."
       },
       {
         "tag": "param",
         "type": "Number",
-        "name": "[options.wait",
-        "description": "=0] - Initial wait between attempts (ms)."
+        "name": "options.wait",
+        "optional": true,
+        "defaultValue": "0",
+        "description": "Initial wait between attempts (ms)."
       },
       {
         "tag": "param",
         "type": "Number",
-        "name": "[options.factor",
-        "description": "=1] - Multiplier applied to wait between attempts (e.g. 2 for exponential)."
+        "name": "options.factor",
+        "optional": true,
+        "defaultValue": "1",
+        "description": "Multiplier applied to wait between attempts (e.g. 2 for exponential)."
       },
       {
         "tag": "returns",
@@ -16831,8 +16997,10 @@
       {
         "tag": "param",
         "type": "String",
-        "name": "[message",
-        "description": "='Timed out'] - Error message used when the timeout fires."
+        "name": "message",
+        "optional": true,
+        "defaultValue": "'Timed out'",
+        "description": "Error message used when the timeout fires."
       },
       {
         "tag": "returns",
@@ -17012,7 +17180,9 @@
       {
         "tag": "param",
         "type": "String|Number",
-        "name": "[key]",
+        "name": "key",
+        "optional": true,
+        "defaultValue": null,
         "description": "Optional key for plain-object assignment."
       },
       {
@@ -17324,7 +17494,9 @@
       {
         "tag": "param",
         "type": "*",
-        "name": "[contextThis]",
+        "name": "contextThis",
+        "optional": true,
+        "defaultValue": null,
         "description": "Optional `this` binding for the iteratee."
       },
       {
@@ -17375,8 +17547,10 @@
       {
         "tag": "param",
         "type": "Array",
-        "name": "[results",
-        "description": "= []] - Array that will have iteratee return pushed to."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "[",
+        "description": "] - Array that will have iteratee return pushed to."
       },
       {
         "tag": "returns",
@@ -17430,7 +17604,9 @@
       {
         "tag": "param",
         "type": "*",
-        "name": "[contextThis]",
+        "name": "contextThis",
+        "optional": true,
+        "defaultValue": null,
         "description": "Optional `this` binding for the iteratee."
       },
       {
@@ -17485,8 +17661,10 @@
       {
         "tag": "param",
         "type": "Array",
-        "name": "[results",
-        "description": "= []] - Array that will have iteratee return pushed to."
+        "name": "results",
+        "optional": true,
+        "defaultValue": "[",
+        "description": "] - Array that will have iteratee return pushed to."
       },
       {
         "tag": "returns",

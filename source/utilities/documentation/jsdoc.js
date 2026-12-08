@@ -11,20 +11,82 @@ const PRESERVE_NEWLINES_TAGS = new Set(['example']);
 const BLOCK_PATTERN = /\/\*\*\s*([\s\S]*?)\s*\*\//g;
 const TAG_PATTERN = /^@(\w+)(?:\s+\{([^}]+)\})?\s*(.*)$/;
 const NAMED_TAG_PATTERN = /^([\w.[\]-]+)\s*(?:-\s*)?(.*)$/;
+const PARAM_DASH_PATTERN = /^\s*-\s*/;
 const STAR_PREFIX_PATTERN = /^\s*\*\s?/;
+/*
+ * JSDoc optional params are `[name]`, `[name=default]` or `[name = default]`.
+ * The default may contain dots (`array.length`). The closing bracket ends the
+ * wrapper; a leading "- " on the description is the same separator plain params use.
+ */
+function optionalParamFields(rest) {
+	if (!rest.startsWith('[')) {
+		return null;
+	}
+	const closeIndex = rest.indexOf(']');
+	if (closeIndex < 1) {
+		return null;
+	}
+	const inside = rest.slice(1, closeIndex);
+	const equalsIndex = inside.indexOf('=');
+	let paramName = inside;
+	let defaultValue = null;
+	if (equalsIndex !== -1) {
+		paramName = inside.slice(0, equalsIndex);
+		const defaultText = inside.slice(equalsIndex + 1).trim();
+		if (defaultText) {
+			defaultValue = defaultText;
+		}
+	}
+	paramName = paramName.trim();
+	if (!paramName) {
+		return null;
+	}
+	return {
+		name: paramName,
+		optional: true,
+		defaultValue,
+		description: rest.slice(closeIndex + 1).replace(PARAM_DASH_PATTERN, '').trim(),
+	};
+}
 /**
  * Parses every JSDoc block in a source string into structured objects.
  *
  * @function parseJSDoc
  * @category utility
- * @ignoreTest
  * @type {Function}
  * @param {String|Buffer} source - The source code to scan.
  * @returns {Array<Object>} - Parsed blocks. Each block is `{description, tags, examples}`.
+ * An optional `@param` (`[name]`, `[name=default]`, `[name = default]`) is stored
+ * as `name` without brackets, `optional: true`, and `defaultValue` (string or null).
  *
  * @example
- * import { parseJSDoc } from '@universalweb/acid';
- * const blocks = parseJSDoc('/**\n * Hello.\n * @example\n * 1 + 1\n *\/');
+ * import path from 'node:path';
+ * import { pathToFileURL } from 'node:url';
+ * import { assert } from '@universalweb/acid';
+ * const parser = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);
+ * const close = '*' + '/';
+ * const source = [
+ * 	'/**',
+ * 	' * @param {Number} [upTo = array.length] - Index to stop at.',
+ * 	' * @param {Number} [amount] - Samples.',
+ * 	' * @param {Number} [level=1] - Depth.',
+ * 	' * @param {Array} array - Source.',
+ * 	' ' + close,
+ * ].join('\n');
+ * const tags = parser.parseJSDoc(source)[0].tags;
+ * assert(tags[0].name, 'upTo');
+ * assert(tags[0].optional, true);
+ * assert(tags[0].defaultValue, 'array.length');
+ * assert(tags[0].description, 'Index to stop at.');
+ * assert(tags[1].name, 'amount');
+ * assert(tags[1].optional, true);
+ * assert(tags[1].defaultValue, null);
+ * assert(tags[1].description, 'Samples.');
+ * assert(tags[2].name, 'level');
+ * assert(tags[2].defaultValue, '1');
+ * assert(tags[3].name, 'array');
+ * assert(tags[3].optional, undefined);
+ * assert(tags[3].description, 'Source.');
  */
 export function parseJSDoc(source) {
 	const content = typeof source === 'string' ? source : source.toString();
@@ -94,12 +156,20 @@ function parseTagOpener(line) {
 	}
 	const rest = match[3] || '';
 	if (NAMED_TAGS.has(tagName)) {
-		const nameMatch = NAMED_TAG_PATTERN.exec(rest);
-		if (nameMatch) {
-			tagRecord.name = nameMatch[1];
-			tagRecord.description = nameMatch[2] || '';
+		const optionalFields = optionalParamFields(rest);
+		if (optionalFields) {
+			tagRecord.name = optionalFields.name;
+			tagRecord.optional = optionalFields.optional;
+			tagRecord.defaultValue = optionalFields.defaultValue;
+			tagRecord.description = optionalFields.description;
 		} else {
-			tagRecord.description = rest;
+			const nameMatch = NAMED_TAG_PATTERN.exec(rest);
+			if (nameMatch) {
+				tagRecord.name = nameMatch[1];
+				tagRecord.description = nameMatch[2] || '';
+			} else {
+				tagRecord.description = rest;
+			}
 		}
 	} else {
 		tagRecord.description = rest;
