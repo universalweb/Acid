@@ -1,44 +1,74 @@
 :host {
 	display: block;
-	container-type: inline-size;
-	box-sizing: border-box;
-	max-inline-size: 88rem;
-	margin-inline: auto;
-	padding-block: var(--space-8);
-	padding-inline: var(--space-6);
+	block-size: 100svh;
+	overflow: hidden;
+	background: var(--background-body);
+	color: var(--text-main);
+
+	--docs-content-max: 72rem;
 }
 
-.docs-title {
-	margin: 0;
-	font-size: var(--text-4xl);
-	font-weight: 800;
-	letter-spacing: -0.02em;
+.docs-layout > .docs-footer {
+	margin-block: auto calc(-1 * var(--app-layout-inset-block-end));
+	margin-inline: calc(-1 * var(--app-layout-inset-inline-start)) calc(-1 * var(--app-layout-inset-inline-end));
+	transition: margin-inline-start var(--duration-slow) var(--ease-out);
+
+	--section-gutter-start: var(--app-layout-inset-inline-start);
+	--section-gutter-end: var(--app-layout-inset-inline-end);
+	--section-measure: var(--docs-content-max);
 }
 
-.docs-heading {
-	margin: 0;
-	font-size: var(--text-2xl);
-}
-
-.docs-muted {
-	margin: 0;
-	color: color-mix(in oklch, currentcolor 75%, transparent);
-}
-
-.docs-links a {
-	color: inherit;
+.docs-layout > .docs-footer::part(band) {
+	transition: padding-inline-start var(--duration-slow) var(--ease-out);
 }
 
 .docs-nav {
-	position: sticky;
-	inset-block-start: var(--space-4);
-	max-block-size: calc(100svh - var(--space-8));
-	overflow-y: auto;
+	--sidebar-width: min(100dvw, var(--sidebar-rail-width));
 }
 
-@container (inline-size < 56rem) {
-	.docs-nav {
-		position: static;
-		max-block-size: none;
-	}
+.docs-brand {
+	min-block-size: var(--control-size-md);
+	padding-inline: var(--space-1) var(--space-3);
+	border-radius: var(--radius-md);
+	color: inherit;
+	text-decoration: none;
+}
+
+.docs-nav > .docs-brand {
+	padding-inline-start: 0;
+}
+
+.docs-brand-mark {
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	flex: none;
+	overflow: hidden;
+}
+
+.docs-footer-mark {
+	inline-size: 4.5rem;
+	block-size: 4.5rem;
+	flex: none;
+	overflow: hidden;
+}
+
+.page-column {
+	inline-size: 100%;
+	max-inline-size: var(--docs-content-max);
+	margin-inline: auto;
+	min-inline-size: 0;
+}
+
+.page-head {
+	padding-block-end: var(--surface-padding-block);
+	border-block-end: 1px solid var(--strip-rule);
+}
+
+.page-title,
+.page-summary {
+	margin: 0;
+}
+
+.page-title {
+	font: inherit;
 }
