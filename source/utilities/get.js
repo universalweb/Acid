@@ -2,6 +2,10 @@ import { everyArray } from '../arrays/every.js';
 import { hasValue } from '../types/hasValue.js';
 import { isArray } from '../types/isArray.js';
 import { toPath } from './toPath.js';
+function followLink(cursor, item) {
+	cursor.link = cursor.link[item];
+	return hasValue(cursor.link);
+}
 /**
  * Returns property on an object.
  *
@@ -25,12 +29,13 @@ export function get(propertyString, target) {
 	if (!target) {
 		return false;
 	}
-	let link = target;
+	const cursor = {
+		link: target,
+	};
 	const pathArray = isArray(propertyString) ? propertyString : toPath(propertyString);
 	everyArray(pathArray, (item) => {
-		link = link[item];
-		return hasValue(link);
+		return followLink(cursor, item);
 	});
-	return link;
+	return cursor.link;
 }
 

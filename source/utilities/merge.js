@@ -3,6 +3,23 @@ import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 import { each } from './each.js';
+function mergeEntry(target, sourceItem, sourceKey) {
+	if (isUnsafeKey(sourceKey)) {
+		return;
+	}
+	const targetValue = target[sourceKey];
+	if (targetValue && (Object.hasOwn(target, sourceKey) || !isFunction(targetValue))) {
+		if (isPlainObject(sourceItem) || isArray(sourceItem)) {
+			return merge(targetValue, sourceItem);
+		}
+	}
+	target[sourceKey] = sourceItem;
+}
+function mergeSource(target, currentSource) {
+	each(currentSource, (sourceItem, sourceKey) => {
+		return mergeEntry(target, sourceItem, sourceKey);
+	});
+}
 /**
  * Recursively deep assign a target object with a source object. The source objects values are assigned onto the target object's matching properties.
  * The keys `__proto__`, `constructor` and `prototype` are skipped. An inherited function such as `toString` is never walked into; the source value becomes an own property instead.
@@ -47,18 +64,7 @@ import { each } from './each.js';
  */
 export function merge(target, ...sources) {
 	each(sources, (currentSource) => {
-		each(currentSource, (sourceItem, sourceKey) => {
-			if (isUnsafeKey(sourceKey)) {
-				return;
-			}
-			const targetValue = target[sourceKey];
-			if (targetValue && (Object.hasOwn(target, sourceKey) || !isFunction(targetValue))) {
-				if (isPlainObject(sourceItem) || isArray(sourceItem)) {
-					return merge(targetValue, sourceItem);
-				}
-			}
-			target[sourceKey] = sourceItem;
-		});
+		return mergeSource(target, currentSource);
 	});
 	return target;
 }

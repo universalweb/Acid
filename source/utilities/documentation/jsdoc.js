@@ -307,18 +307,19 @@ function __acidStrictAssert(__acidOriginalAssert) {
 	};
 }
 `;
+function rewriteAssertImport(full, namedSection, fromClause) {
+	if (!(/\bassert\b/).test(namedSection)) {
+		return full;
+	}
+	const rewrittenNamed = namedSection.replace(
+		/(^|[\s,])assert(\s*(?:,|$))/,
+		'$1assert as __acidOriginalAssert$2'
+	);
+	return `import { ${rewrittenNamed.trim()} } from ${fromClause};\n${STRICT_ASSERT_GUARD}\nconst assert = __acidStrictAssert(__acidOriginalAssert);`;
+}
 function applyStrictAssert(code) {
 	const importPattern = /^[ \t]*import\s*\{\s*([^}]+)\}\s*from\s*(['"][^'"]+['"])\s*;?/gm;
-	return code.replace(importPattern, (full, namedSection, fromClause) => {
-		if (!(/\bassert\b/).test(namedSection)) {
-			return full;
-		}
-		const rewrittenNamed = namedSection.replace(
-			/(^|[\s,])assert(\s*(?:,|$))/,
-			'$1assert as __acidOriginalAssert$2'
-		);
-		return `import { ${rewrittenNamed.trim()} } from ${fromClause};\n${STRICT_ASSERT_GUARD}\nconst assert = __acidStrictAssert(__acidOriginalAssert);`;
-	});
+	return code.replace(importPattern, rewriteAssertImport);
 }
 async function throwPendingAssertFailure(pendingAsserts) {
 	if (isUndefined(pendingAsserts)) {

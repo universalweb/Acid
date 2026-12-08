@@ -1,4 +1,9 @@
 import { eachArray } from '../arrays/each.js';
+function tallyItem(counts, iteratee, item) {
+	const result = iteratee(item);
+	counts[result] ||= 0;
+	counts[result]++;
+}
 /**
  * Creates an object composed of keys generated from the results of running each element of collection through iteratee.
  *
@@ -15,11 +20,8 @@ import { eachArray } from '../arrays/each.js';
  */
 export function countBy(collection, iteratee) {
 	const object = {};
-	let result;
 	eachArray(collection, (item) => {
-		result = iteratee(item);
-		object[result] ||= 0;
-		object[result]++;
+		return tallyItem(object, iteratee, item);
 	});
 	return object;
 }
