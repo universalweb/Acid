@@ -116,7 +116,7 @@ export class UIAcidHome extends WebComponent {
 								.state.trailicon=${'arrow-right'}
 								.state.href=${this.state.browseHref}
 								.state.variant=${'solid'}
-								.state.tone=${'accent'}></ui-button>
+								.state.tone=${'primary'}></ui-button>
 							<ui-button
 								.state.text=${'GitHub'}
 								.state.leadicon=${'github'}
@@ -135,7 +135,7 @@ export class UIAcidHome extends WebComponent {
 				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="usage">
 					<h2 class="home-heading" id="usage"><ui-text .state.variant=${'h2'}>Usage</ui-text></h2>
 					<ui-code-block .state.sources=${this.state.usageSources} .state.highlight=${true}></ui-code-block>
-					<p class="home-note">Every function is a named export. Each category page lists its signatures, parameters, return values and an example.</p>
+					<p class="home-note">Import functions by name. The package entry carries the core and Node.js filesystem functions; the browser build adds the Browser helpers. Each category page lists signatures, parameters, return values and an example.</p>
 				</section>
 				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="categories">
 					<h2 class="home-heading" id="categories"><ui-text .state.variant=${'h2'}>Categories</ui-text></h2>

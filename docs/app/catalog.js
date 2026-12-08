@@ -75,7 +75,7 @@ const CATEGORY_META = new Map([
 	}],
 	['utility', {
 		icon: 'wrench',
-		description: 'Shared helpers such as assert, clone, delay, retry, flow, JSON parsing, timers and the documentation readers.',
+		description: 'Shared helpers such as assert, clone, delay, retry, flow, JSON parsing and timers.',
 	}],
 ]);
 const FALLBACK_META = Object.freeze({
