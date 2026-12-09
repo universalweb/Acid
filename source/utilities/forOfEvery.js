@@ -9,7 +9,7 @@ import { returnValue } from './returnValue.js';
  * @category utility
  * @type {Function}
  * @param {Object|Function|Class|Map|Set|Array|TypedArray} source - Object that will be looped through.
- * @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+ * @param {Function} iteratee - Test function; iteration stops when it returns false. Called with (value, source) for an array, Set or typed array, and (value, key, source) for entries.
  * @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false; undefined when source is null or undefined.
  *
  * @example

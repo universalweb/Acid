@@ -15,7 +15,7 @@ import { returnValue } from './returnValue.js';
  * @category utility
  * @type {Function}
  * @param {Object|Function|Map|Set|Array|TypedArray} source - Object that will be looped through.
- * @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+ * @param {Function} iteratee - Awaited transformation function; null and undefined results are dropped. Called with (value, results, source) for an array, Set, typed array or generator item, and (value, key, results, source) for entries. A generator item gets the plain results array.
  * @param {Object|Function|Class|Map|Set|Array} resultsObject - Object that will be used to assign results else source is type cloned.
  * @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties that are not null or undefined.
  *

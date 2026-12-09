@@ -13,7 +13,7 @@ import { returnValue } from './returnValue.js';
  * @category utility
  * @type {Function}
  * @param {Map|Set|Array|TypedArray} source - Iterable that will be looped through.
- * @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, and calling object.
+ * @param {Function} iteratee - Transformation function; its return value is stored. Called with (value, results, source) for an array, Set or typed array, and (value, key, results, source) for entries.
  * @param {Map|Set|Array} resultsObject - Object that will be used to assign results else source is type cloned.
  * @returns {Map|Set|Array|TypedArray} - An object with mapped values.
  *

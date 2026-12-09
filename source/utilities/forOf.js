@@ -8,7 +8,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * @category utility
  * @type {Function}
  * @param {Set|Map|Array|TypedArray} source - Iterable that will be looped through.
- * @param {Function} iteratee - Called with value and source for a Set or typed array; with value, key and source for entries.
+ * @param {Function} iteratee - Called with (value, source) for a Set or typed array, and (value, key, source) for entries.
  * @returns {Set|Map|Array|TypedArray} - The source.
  *
  * @example

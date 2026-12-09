@@ -10,7 +10,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * @type {Function}
  * @async
  * @param {Set|Map|Array|TypedArray|Function} source - Iterable or generator function that will be looped through.
- * @param {Function} iteratee - Called with item and source; Map entries pass value, key and source.
+ * @param {Function} iteratee - Awaited; called with (value, source) for a Set, typed array or generator item, and (value, key, source) for entries.
  * @param {Array} [generatorArgs] - Arguments for a generator function source.
  * @returns {Set|Map|Array|TypedArray|Function} - The source.
  *
