@@ -54,23 +54,38 @@ import { timer, timers } from '../utilities/timer.js';
  * });
  * assert(calls, [1, 2]);
  * await new Promise((accept) => {
- * 	setTimeout(accept, 30);
+ * 	setTimeout(accept, 70);
  * });
  * assert(calls, [1, 2, 3]);
+ * assert(throttler.id, false);
+ *
+ * @example
+ * import { Throttler, assert } from '@universalweb/acid';
+ * const calls = [];
+ * function record(value) {
+ * 	calls.push(value);
+ * 	if (value === 1) {
+ * 		this.run(value + 1);
+ * 	}
+ * }
+ * const throttler = Throttler.create(record, 10);
+ * throttler.run(1);
+ * assert(calls, [1]);
+ * await new Promise((accept) => {
+ * 	setTimeout(accept, 60);
+ * });
+ * assert(calls, [1, 2]);
  * assert(throttler.id, false);
  */
 export class Throttler extends RateLimiter {
 	static instances = new Set();
 	static fire(instance) {
+		instance.id = false;
 		if (instance.shouldThrottle) {
 			instance.shouldThrottle = false;
-			instance.callable(...instance.pendingArgs);
-		}
-		// A run() made by the trailing call needs a window of its own, or it never fires.
-		if (instance.shouldThrottle) {
+			// The trailing call opens its own window before it runs, so a run() inside it queues behind it.
 			instance.id = timer(Throttler.fire, instance.time, instance);
-		} else {
-			instance.id = false;
+			instance.callable(...instance.pendingArgs);
 		}
 	}
 	shouldThrottle = false;
@@ -80,9 +95,10 @@ export class Throttler extends RateLimiter {
 			this.pendingArgs = args;
 			return;
 		}
-		this.callable(...args);
+		// The window opens before the callable runs, so a run() inside the leading call is queued, not executed at once.
 		this.pendingArgs = args;
 		this.id = timer(Throttler.fire, this.time, this);
+		this.callable(...args);
 	}
 	clear() {
 		if (this.id) {
