@@ -11,6 +11,9 @@ import { every } from './every.js';
 function hasSearchItem(item, index, search, searchLength, source) {
 	return has(source, item);
 }
+function propertyMatches(item, key, searchObject, propertyCount, objectKeys, additionalArg) {
+	return additionalArg[key] === item;
+}
 /**
  * Checks if an object contains something. For basic searches.
  *
@@ -29,6 +32,8 @@ function hasSearchItem(item, index, search, searchLength, source) {
  * @example
  * import { has, assert } from '@universalweb/acid';
  * assert(has('abc', []), true);
+ * assert(has({ a: 1, b: 2 }, { a: 1 }), true);
+ * assert(has({ a: 1 }, { a: 2 }), false);
  */
 export function has(source, search, position) {
 	if (noValue(source) || noValue(search)) {
@@ -89,9 +94,7 @@ export function has(source, search, position) {
 			return false;
 		}
 		if (isPlainObject(search)) {
-			return everyObject(search, (item, key) => {
-				return source[key] === item;
-			});
+			return everyObject(search, propertyMatches, source);
 		}
 		for (let index = 0; index < sourceKeyCount; index++) {
 			if (source[sourceKeys[index]] === search) {

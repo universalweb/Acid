@@ -21,25 +21,33 @@ function nextTick() {
 		return setImmediate(accept);
 	});
 }
+class RejectionCapture {
+	constructor() {
+		this.reason = null;
+		this.handleRejection = (reason) => {
+			this.record(reason);
+		};
+	}
+	record(reason) {
+		this.reason = reason;
+	}
+}
 async function runExamplesForFile(filePath, examples, options) {
 	const examplesLength = examples.length;
 	const results = [];
 	let passed = 0;
-	let capturedRejection = null;
-	function rejectionHandler(reason) {
-		capturedRejection = reason;
-	}
-	process.on('unhandledRejection', rejectionHandler);
+	const capture = new RejectionCapture();
+	process.on('unhandledRejection', capture.handleRejection);
 	try {
 		for (let exampleIndex = 0; exampleIndex < examplesLength; exampleIndex++) {
 			const code = examples[exampleIndex];
 			const startMs = Date.now();
-			capturedRejection = null;
+			capture.reason = null;
 			try {
 				await runExample(code, options);
 				await nextTick();
-				if (capturedRejection) {
-					throw capturedRejection;
+				if (capture.reason) {
+					throw capture.reason;
 				}
 				passed++;
 				results.push({
@@ -60,7 +68,7 @@ async function runExamplesForFile(filePath, examples, options) {
 			}
 		}
 	} finally {
-		process.off('unhandledRejection', rejectionHandler);
+		process.off('unhandledRejection', capture.handleRejection);
 	}
 	return {
 		filePath,

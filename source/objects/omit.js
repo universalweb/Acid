@@ -5,6 +5,18 @@ import { isNumber } from '../types/isNumber.js';
 import { isRegex } from '../types/isRegex.js';
 import { isString } from '../types/isString.js';
 import { filterObject } from './filter.js';
+function omitListedKey(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	return !additionalArg.has(key);
+}
+function omitPatternKey(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	return !additionalArg.test(key);
+}
+function omitExactKey(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	return key !== additionalArg;
+}
+function omitRejectedKey(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	return !additionalArg(item, key);
+}
 /**
  * Returns a clone of the given object without the given properties.
  *
@@ -30,30 +42,19 @@ export function omit(source, blacklist) {
 	}
 	if (isArray(blacklist)) {
 		const blacklistKeys = new Set(mapArray(blacklist, String));
-		return filterObject(source, (item, key) => {
-			return !blacklistKeys.has(key);
-		});
+		return filterObject(source, omitListedKey, {}, blacklistKeys);
 	}
 	if (isRegex(blacklist)) {
-		return filterObject(source, (item, key) => {
-			return !blacklist.test(key);
-		});
+		return filterObject(source, omitPatternKey, {}, blacklist);
 	}
 	if (isString(blacklist)) {
-		return filterObject(source, (item, key) => {
-			return key !== blacklist;
-		});
+		return filterObject(source, omitExactKey, {}, blacklist);
 	}
 	if (isNumber(blacklist)) {
-		const numberToString = blacklist.toString();
-		return filterObject(source, (item, key) => {
-			return key !== numberToString;
-		});
+		return filterObject(source, omitExactKey, {}, blacklist.toString());
 	}
 	if (isFunction(blacklist)) {
-		return filterObject(source, (item, key) => {
-			return !blacklist(item, key);
-		});
+		return filterObject(source, omitRejectedKey, {}, blacklist);
 	}
 	return {
 		...source,

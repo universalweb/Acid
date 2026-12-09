@@ -1,5 +1,25 @@
+import { everyArray } from '../arrays/every.js';
 import { isAsync } from '../types/isAsync.js';
 import { every } from './every.js';
+function methodAcceptsItem(item, index, source, sourceLength, additionalArg) {
+	return additionalArg(item);
+}
+function everyMethodAccepts(method, index, source, sourceLength, additionalArg) {
+	return everyArray(additionalArg, methodAcceptsItem, method);
+}
+function runEveryArg(methods, args) {
+	return everyArray(methods, everyMethodAccepts, args);
+}
+// every() selects the async loop from the iteratee, so these forwarders stay async.
+async function methodAcceptsItemAsync(item, index, source, sourceLength, additionalArg) {
+	return additionalArg(item);
+}
+async function everyMethodAcceptsAsync(method, index, source, sourceLength, additionalArg) {
+	return every(additionalArg, methodAcceptsItemAsync, method);
+}
+function runEveryArgAsync(methods, args) {
+	return every(methods, everyMethodAcceptsAsync, args);
+}
 /**
  * Returns a function that, given a set of arguments, returns true only when every supplied method evaluates truthy against every argument. The returned function is async when any of the methods is async.
  *
@@ -14,22 +34,23 @@ import { every } from './every.js';
  * const allNumbers = everyArg(isNumber);
  * assert(allNumbers(1, 2, 3), true);
  * assert(allNumbers(1, 'a'), false);
+ *
+ * @example
+ * import { everyArg, assert } from '@universalweb/acid';
+ * async function isPositive(value) {
+ * 	return value > 0;
+ * }
+ * const allPositive = everyArg(isPositive);
+ * assert(await allPositive(1, 2), true);
+ * assert(await allPositive(1, -1), false);
  */
 export function everyArg(...methods) {
 	if (isAsync(methods[0])) {
-		return async function(...args) {
-			return every(methods, async (method) => {
-				return every(args, async (item) => {
-					return method(item);
-				});
-			});
+		return async (...args) => {
+			return runEveryArgAsync(methods, args);
 		};
 	}
-	return function(...args) {
-		return every(methods, (method) => {
-			return every(args, (item) => {
-				return method(item);
-			});
-		});
+	return (...args) => {
+		return runEveryArg(methods, args);
 	};
 }

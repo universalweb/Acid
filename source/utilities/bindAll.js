@@ -1,6 +1,30 @@
+import { mapArray } from '../arrays/map.js';
 import { assign } from '../objects/assign.js';
+import { mapObject } from '../objects/map.js';
+import { hasValue } from '../types/hasValue.js';
+import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
-import { map } from './map.js';
+function bindOrKeep(item, bindThis) {
+	if (isFunction(item)) {
+		return item.bind(bindThis);
+	}
+	return item;
+}
+function bindItemArray(item, index, results, source, arrayLength, additionalArg) {
+	return bindOrKeep(item, additionalArg);
+}
+function bindItemObject(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	return bindOrKeep(item, additionalArg);
+}
+function bindCollection(collection, bindThis) {
+	if (!hasValue(collection)) {
+		return;
+	}
+	if (isArray(collection)) {
+		return mapArray(collection, bindItemArray, [], undefined, bindThis);
+	}
+	return mapObject(collection, bindItemObject, {}, undefined, bindThis);
+}
 /**
  * Loops through an object or an array and binds the given object to all functions encountered. Optionally accepts an object which to assign the newly bound functions to.
  *
@@ -18,9 +42,7 @@ import { map } from './map.js';
  * assert(bounded[0](), 'Bounded');
  */
 export function bindAll(collection, bindThis, targetAssign) {
-	const results = map(collection, (item) => {
-		return isFunction(item) ? item.bind(bindThis) : item;
-	});
+	const results = bindCollection(collection, bindThis);
 	return (targetAssign) ? assign(targetAssign, results) : results;
 }
 

@@ -2,6 +2,12 @@ import { mapArray } from '../arrays/map.js';
 import { eachObject } from '../objects/each.js';
 import { zipObject } from '../objects/zip.js';
 import { isArray } from '../types/isArray.js';
+function readAttribute(item) {
+	return this.getAttribute(item);
+}
+function writeAttribute(item, key) {
+	this.setAttribute(key, item);
+}
 /**
  * Assign attributes to a DOM node.
  *
@@ -19,13 +25,9 @@ import { isArray } from '../types/isArray.js';
  */
 export function nodeAttribute(node, object) {
 	if (isArray(object)) {
-		return zipObject(object, mapArray(object, (item) => {
-			return node.getAttribute(item);
-		}));
+		return zipObject(object, mapArray(object, readAttribute, [], node));
 	}
-	eachObject(object, (item, key) => {
-		node.setAttribute(key, item);
-	});
+	eachObject(object, writeAttribute, node);
 	return node;
 }
 

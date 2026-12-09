@@ -1,3 +1,13 @@
+import { mapArray } from '../arrays/map.js';
+function argumentAtIndex(item, index, results, source, arrayLength, additionalArg) {
+	return additionalArg[item];
+}
+function runReArg(callable, indexes, args) {
+	if (indexes.length === 0) {
+		return callable();
+	}
+	return callable(...mapArray(indexes, argumentAtIndex, [], undefined, args));
+}
 /**
  * Creates a function that invokes method with arguments arranged according to the specified indexes where the argument value at the first index is provided as the first argument, the argument value at the second index is provided as the second argument, and so on.
  *
@@ -14,9 +24,7 @@
  */
 export function reArg(callable, indexes) {
 	return (...args) => {
-		return callable(...indexes.map((item) => {
-			return args[item];
-		}));
+		return runReArg(callable, indexes, args);
 	};
 }
 
