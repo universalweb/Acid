@@ -5,12 +5,12 @@
 
 ### INSTALL Acidjs
 
-THEN RUN `pnpm i github:@universalweb/utilitylib` (Case sensitive)
+Run `pnpm i github:@universalweb/utilitylib` (case sensitive).
 
 ### ES Module Import Syntax
 
-`import { isArray } from 'universalweb/utilitylib';`  
-`import * as utility from 'universalweb/utilitylib';`
+`import { isArray } from '@universalweb/utilitylib';`  
+`import * as utility from '@universalweb/utilitylib';`
 
 ### Require Syntax
 
