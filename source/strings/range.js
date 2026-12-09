@@ -14,7 +14,7 @@
  * assert(insertInRange('A from Lucy.', 1, ' tab'), 'A tab from Lucy.');
  */
 export function insertInRange(string, index, text) {
-	return string.slice(0, index) + text + string.slice(index, string.length);
+	return string.slice(0, index) + text + string.slice(index);
 }
 /**
  * Plucks a letter using the index starting from the right.
@@ -32,7 +32,7 @@ export function insertInRange(string, index, text) {
  * assert(rightString('rightString', 2), 'n');
  */
 export function rightString(string, index = 1) {
-	return string[string.length - index];
+	return string.at(-index);
 }
 /**
  * Splits up a string into chunks.

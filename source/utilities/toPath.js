@@ -1,6 +1,4 @@
 const regexToPath = /\.|\[/;
-const regexCloseBracket = /]/g;
-const emptyString = '';
 /**
  * Breaks up string into object chain list.
  *
@@ -15,6 +13,6 @@ const emptyString = '';
  * assert(toPath('post.like[2]'), ['post', 'like', '2']);
  */
 export function toPath(source) {
-	return source.replace(regexCloseBracket, emptyString).split(regexToPath);
+	return source.replaceAll(']', '').split(regexToPath);
 }
 

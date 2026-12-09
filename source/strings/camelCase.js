@@ -19,7 +19,7 @@ const normalizeCase = /[ _-]+/g;
  * assert(camelCase('-lead'), 'lead');
  */
 export function camelCase(source) {
-	const words = source.replace(normalizeCase, ' ').trim()
+	const words = source.replaceAll(normalizeCase, ' ').trim()
 		.split(' ');
 	const wordCount = words.length;
 	let result = words[0].toLowerCase();

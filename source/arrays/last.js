@@ -14,6 +14,6 @@
  */
 export function last(array, indexFrom) {
 	const arrayLength = array.length;
-	return (indexFrom) ? array.slice(arrayLength - indexFrom, arrayLength) : array[arrayLength - 1];
+	return (indexFrom) ? array.slice(arrayLength - indexFrom, arrayLength) : array.at(-1);
 }
 

@@ -41,7 +41,7 @@ export function jsonParseTry(source, reviver) {
 	if (source) {
 		try {
 			return jsonParse(source, reviver);
-		} catch (error) {
+		} catch {
 			return;
 		}
 	}

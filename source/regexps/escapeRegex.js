@@ -13,5 +13,5 @@ export const escapeRegexRegex = /[()[\]{}*+?^$|#.,/\\\s-]/g;
  * assert(escapeRegex('.+'), '\\.\\+');
  */
 export function escapeRegex(source) {
-	return source.replace(escapeRegexRegex, '\\$&');
+	return source.replaceAll(escapeRegexRegex, '\\$&');
 }

@@ -19,5 +19,5 @@ const spacePattern = /[ ]+/g;
  * assert(kebabCase('XMLHttp request'), 'xmlhttp-request');
  */
 export function kebabCase(source) {
-	return lowerCase(source).replace(spacePattern, '-');
+	return lowerCase(source).replaceAll(spacePattern, '-');
 }

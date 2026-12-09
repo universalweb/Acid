@@ -33,7 +33,7 @@ if (userAgent) {
 } else if (globalThis.navigator?.userAgent) {
 	let userAgentNormalized = globalThis.navigator.userAgent.toLowerCase();
 	userAgentNormalized = userAgentNormalized.replaceAll('_', '.');
-	userAgentNormalized = userAgentNormalized.replace(/[#_,;()]/g, '');
+	userAgentNormalized = userAgentNormalized.replaceAll(/[#_,;()]/g, '');
 	const userAgentSplit = userAgentNormalized.split(/ |\//);
 	eachArray(userAgentSplit, (item) => {
 		isAgent[item] = true;

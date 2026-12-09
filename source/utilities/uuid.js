@@ -23,5 +23,5 @@ export function uuid() {
 	if (hasNativeUUID) {
 		return cryptoRef.randomUUID();
 	}
-	return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, fillPlaceholder);
+	return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replaceAll(/[xy]/g, fillPlaceholder);
 }

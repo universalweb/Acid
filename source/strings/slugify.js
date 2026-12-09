@@ -24,11 +24,11 @@ const trimDashRegex = /^-+|-+$/g;
  * assert(slugify('a b', '+'), 'a+b');
  */
 export function slugify(source, separator = '-') {
-	const normalized = source.normalize('NFKD').replace(diacriticsRegex, '').toLowerCase();
-	const replaced = normalized.replace(nonAlnumRegex, separator);
+	const normalized = source.normalize('NFKD').replaceAll(diacriticsRegex, '').toLowerCase();
+	const replaced = normalized.replaceAll(nonAlnumRegex, separator);
 	if (separator === '-') {
-		return replaced.replace(trimDashRegex, '');
+		return replaced.replaceAll(trimDashRegex, '');
 	}
 	const escaped = escapeRegex(separator);
-	return replaced.replace(new RegExp(`^${escaped}+|${escaped}+$`, 'g'), '');
+	return replaced.replaceAll(new RegExp(`^${escaped}+|${escaped}+$`, 'g'), '');
 }

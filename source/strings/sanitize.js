@@ -18,7 +18,7 @@ const singleQuoteRegex = /'/g;
  * assert(rawURLDecode('Lucy%20saw%20diamonds%20in%20the%20sky.'), 'Lucy saw diamonds in the sky.');
  */
 export function rawURLDecode(string) {
-	return decodeURIComponent(string.replace(rawURLDecodeRegex, '%25'));
+	return decodeURIComponent(string.replaceAll(rawURLDecodeRegex, '%25'));
 }
 /**
  * Replaced sensitive characters with their matching html entity.
@@ -38,11 +38,11 @@ export function rawURLDecode(string) {
  * assert(htmlEntities("' onmouseover='x"), '&#39; onmouseover=&#39;x');
  */
 export function htmlEntities(string) {
-	return string.replace(andRegex, '&amp;')
-		.replace(lessThanRegex, '&lt;')
-		.replace(moreThanRegex, '&gt;')
-		.replace(doubleQuoteRegex, '&quot;')
-		.replace(singleQuoteRegex, '&#39;');
+	return string.replaceAll(andRegex, '&amp;')
+		.replaceAll(lessThanRegex, '&lt;')
+		.replaceAll(moreThanRegex, '&gt;')
+		.replaceAll(doubleQuoteRegex, '&quot;')
+		.replaceAll(singleQuoteRegex, '&#39;');
 }
 /**
  * Executes rawURLDecode followd by htmlEntities methods on a string.

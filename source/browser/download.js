@@ -25,6 +25,6 @@ export function download(source, filename, mime = 'application/octet-stream') {
 	link.download = filename;
 	document.body.appendChild(link);
 	link.click();
-	document.body.removeChild(link);
+	link.remove();
 	URL.revokeObjectURL(url);
 }
