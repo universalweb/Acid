@@ -3,11 +3,20 @@
 	Author: Thomas Marchi
 	Date: 2026-12-07
 	Acid build. Bundles source/ with Rolldown into build/, copies the bundles and writes
-	the docs data into docs/, and stages the publish folders: package/ and utilitylib/
-	receive the artifacts, github/ and npm/ mirror package/ whole.
+	the docs data into docs/, bundles the docs site when the UWC compiler is present,
+	and stages the publish folders: package/ and utilitylib/ receive the artifacts,
+	github/ and npm/ mirror package/ whole.
 */
-import { copyFile, cp, mkdir } from 'node:fs/promises';
+import {
+	access,
+	copyFile,
+	cp,
+	mkdir,
+	readFile,
+	rm,
+} from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { readDocs, writeDocsJSON } from '#source/utilities/documentation/index.js';
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -93,6 +102,7 @@ const BUNDLE_TARGETS = Object.freeze([
 const DOCS_COPIES = Object.freeze([
 	['build/browser.bundle.js', 'docs/browser.bundle.js'],
 	['build/module/browser/bundle.js', 'docs/browser.bundle.es.js'],
+	['build/module/browser/index.js', 'docs/browser.es.js'],
 	['build/browser.js', 'docs/browser.js'],
 	['build/index.bundle.js', 'docs/index.bundle.js'],
 	['build/module/bundle.js', 'docs/index.bundle.es.js'],
@@ -216,8 +226,77 @@ export async function stagePublishFolders() {
 		});
 	}
 }
+async function uwcRoot() {
+	if (process.env.UWC_ROOT) {
+		return path.resolve(ROOT, process.env.UWC_ROOT);
+	}
+	const packageText = await readFile(rootPath('package.json'), 'utf8');
+	const packageRecord = JSON.parse(packageText);
+	const configured = packageRecord.config?.uwcRoot ?? '../installation0/uwc';
+	return path.resolve(ROOT, configured);
+}
+async function compilerReady(compilerFile) {
+	try {
+		await access(compilerFile);
+		return true;
+	} catch {
+		/* access throws when the compiler is not installed. The site bundle is optional. */
+		return false;
+	}
+}
+async function compileSite(compilerFile, frameworkRoot) {
+	const assetsDir = rootPath('docs/assets');
+	await rm(assetsDir, {
+		recursive: true,
+		force: true,
+	});
+	const compiler = await import(pathToFileURL(compilerFile).href);
+	const built = await compiler.compileApp({
+		entry: rootPath('site/app/index.js'),
+		outDir: assetsDir,
+		name: 'app',
+		variants: ['min'],
+		sourcemap: false,
+		externals: {
+			Acid: rootPath('docs/browser.es.js'),
+		},
+		documentSheets: [
+			path.join(frameworkRoot, 'docs', 'styles', 'index.css'),
+			rootPath('site/app/index.css'),
+		],
+	});
+	if (!built.ok) {
+		console.error(`[site] ${built.errKind}: ${built.message}`);
+		process.exitCode = 1;
+		return;
+	}
+	await copyFile(rootPath('site/index.html'), rootPath('docs/index.html'));
+	const minified = built.variants.min;
+	console.log(`Site app.min.js ${minified.bytes} bytes, gzip ${minified.gzipBytes}; ${built.modules} modules, ${built.sheets} sheets, ${built.copied.length} copied`);
+}
 /**
- * Runs the whole build: bundles, docs, publish folders.
+ * Bundles site/app into docs/assets and copies site/index.html onto docs/index.html.
+ * Skips when the UWC compiler is not on disk, so build and test never require it.
+ *
+ * @function buildSite
+ * @returns {Promise<void>}
+ */
+export async function buildSite() {
+	const frameworkRoot = await uwcRoot();
+	const compilerFile = path.join(frameworkRoot, 'compiler', 'index.js');
+	if (await compilerReady(compilerFile) === false) {
+		console.log(`UWC compiler missing at ${compilerFile}; site bundle skipped.`);
+		return;
+	}
+	try {
+		await compileSite(compilerFile, frameworkRoot);
+	} catch (error) {
+		console.error(`[site] compile: ${error.message}`);
+		process.exitCode = 1;
+	}
+}
+/**
+ * Runs the whole build: bundles, docs, the site when UWC is present, publish folders.
  *
  * @function build
  * @returns {Promise<void>}
@@ -226,6 +305,7 @@ export async function build() {
 	const startedAt = performance.now();
 	await buildBundles();
 	await buildDocs();
+	await buildSite();
 	await stagePublishFolders();
 	console.log(`Build complete in ${Math.round(performance.now() - startedAt)} ms`);
 }

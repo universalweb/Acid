@@ -47,7 +47,7 @@
     "scripts": {
         "preinstall": "node bin/requirePnpm.js",
         "build": "node bin/build.js",
-        "dev": "node --watch-path=source bin/dev.js",
+        "dev": "node --watch-path=source --watch-path=site bin/dev.js",
         "serve": "node server/index.js",
         "test": "node bin/test.js",
         "changelog": "pnpm exec auto-changelog -p --sort-commits date-desc && git add CHANGELOG.md",
@@ -79,5 +79,8 @@
     "imports": {
         "#source/*": "./source/*"
     },
-    "packageManager": "pnpm@12.26.0"
+    "packageManager": "pnpm@12.26.0",
+    "config": {
+        "uwcRoot": "../installation0/uwc"
+    }
 }

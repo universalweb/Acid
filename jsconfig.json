@@ -5,17 +5,20 @@
 		"target": "ESNext",
 		"jsx": "react",
 		"strictNullChecks": true,
-		"experimentalDecorators": true
+		"experimentalDecorators": true,
+		"baseUrl": ".",
+		"paths": {
+			"Acid": ["./source/browser.js"]
+		}
 	},
 	"exclude": [
-		"**/build/*",
-		"**/docs/*",
-		"**/examples/*",
-		"**/node_modules/*",
-		"**/npm/*",
-		"**/package/*",
-		"**/index.js",
-		"**/basic.js",
-		"**/browser.js"
+		"build/**",
+		"docs/**",
+		"examples/**",
+		"github/**",
+		"node_modules/**",
+		"npm/**",
+		"package/**",
+		"utilitylib/**"
 	]
 }
