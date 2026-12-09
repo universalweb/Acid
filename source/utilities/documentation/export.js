@@ -2,10 +2,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { isArray } from '../../types/isArray.js';
 import { noValue } from '../../types/noValue.js';
+import { EXAMPLE_IMPORT_PATTERN } from './exampleImports.js';
 const RAW_MARKER = Symbol.for('acid.docs.rawCode');
 const VALID_IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
-// Shared by matchAll and replace only, so its lastIndex never carries over.
-const EXAMPLE_IMPORT_PATTERN = /import\s*\{\s*([^}]+)\}\s*from\s*['"][^'"]+['"]\s*;?/g;
 const RESERVED_WORDS = new Set([
 	'break',
 	'case',

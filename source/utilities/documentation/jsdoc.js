@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { escapeRegex } from '../../regexps/escapeRegex.js';
 import { isUndefined } from '../../types/isUndefined.js';
+import { EXAMPLE_IMPORT_PATTERN } from './exampleImports.js';
 import { writeDocsJSON, writeDocsModule } from './export.js';
 import { examplesFromBlocks } from './tags.js';
 const DEFAULT_PACKAGE = '@universalweb/acid';
@@ -318,8 +319,7 @@ function rewriteAssertImport(full, namedSection, fromClause) {
 	return `import { ${rewrittenNamed.trim()} } from ${fromClause};\n${STRICT_ASSERT_GUARD}\nconst assert = __acidStrictAssert(__acidOriginalAssert);`;
 }
 function applyStrictAssert(code) {
-	const importPattern = /^[ \t]*import\s*\{\s*([^}]+)\}\s*from\s*(['"][^'"]+['"])\s*;?/gm;
-	return code.replace(importPattern, rewriteAssertImport);
+	return code.replace(EXAMPLE_IMPORT_PATTERN, rewriteAssertImport);
 }
 async function throwPendingAssertFailure(pendingAsserts) {
 	if (isUndefined(pendingAsserts)) {
