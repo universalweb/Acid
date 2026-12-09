@@ -92,6 +92,7 @@ export function selector(select, context = document) {
 			if (tagTest.test(select)) {
 				return getByTag(select, context);
 			}
+			break;
 		}
 	}
 	return querySelectorAll(select, context);

@@ -14,9 +14,6 @@ import { isPlainObject } from '../types/isPlainObject.js';
  */
 export class Store {
 	static proxyHandler = {
-		get(proxySource, property) {
-			return proxySource[property];
-		},
 		set(proxySource, property, value) {
 			proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
 			return true;

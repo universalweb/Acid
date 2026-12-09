@@ -8,11 +8,10 @@
  *
  * @example
  * import { isPromise, assert } from '@universalweb/acid';
- * assert(isPromise(new Promise(() => {})), true)
+ * assert(isPromise(new Promise(() => {})), true);
+ * assert(isPromise(null), false);
+ * assert(isPromise(undefined), false);
  */
 export function isPromise(source) {
-	if (source) {
-		return source instanceof Promise;
-	}
-	return false;
+	return source instanceof Promise;
 }

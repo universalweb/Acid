@@ -23,6 +23,9 @@
  * assert(calls, 0);
  */
 class OnceHandler {
+	static is(value) {
+		return value instanceof OnceHandler;
+	}
 	constructor(emitter, eventName, handler) {
 		this.emitter = emitter;
 		this.eventName = eventName;
@@ -37,7 +40,10 @@ class OnceHandler {
 	}
 }
 function isRegistrationOf(registered, handler) {
-	return registered === handler || (registered instanceof OnceHandler && registered.matches(handler));
+	return registered === handler || (OnceHandler.is(registered) && registered.matches(handler));
+}
+function isNotRegistrationOf(registered) {
+	return !isRegistrationOf(registered, this);
 }
 export class Emitter {
 	static create() {
@@ -68,9 +74,7 @@ export class Emitter {
 			this.listeners.delete(eventName);
 			return this;
 		}
-		const remaining = handlers.filter((registered) => {
-			return !isRegistrationOf(registered, handler);
-		});
+		const remaining = handlers.filter(isNotRegistrationOf, handler);
 		if (remaining.length) {
 			this.listeners.set(eventName, remaining);
 		} else {
@@ -87,7 +91,7 @@ export class Emitter {
 		const snapshotLength = snapshot.length;
 		for (let handlerIndex = 0; handlerIndex < snapshotLength; handlerIndex++) {
 			const registered = snapshot[handlerIndex];
-			if (registered instanceof OnceHandler) {
+			if (OnceHandler.is(registered)) {
 				registered.invoke(...handlerArgs);
 			} else {
 				registered(...handlerArgs);
