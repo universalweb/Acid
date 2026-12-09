@@ -1,8 +1,0 @@
-/*
-	Host only. Packing (column-count/width, item break-inside, column-span:all)
-	lives in core util-layout.css so grid and masonry share one packing sheet.
-*/
-:host {
-	display: block;
-	inline-size: 100%;
-}

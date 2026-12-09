@@ -1,7 +1,0 @@
-:host {
-	display: block;
-}
-.dialog-actions-hint {
-	color: var(--text-muted);
-	font-size: var(--text-xs);
-}

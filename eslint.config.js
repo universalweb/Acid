@@ -36,7 +36,7 @@ Object.assign(globalsObject, customGlobals);
 export default [
 	/* Global ignores: a block carrying only `ignores` stops ESLint from walking these folders at all,
 	   where `ignores` beside `files` only withholds that block's rules. Each entry is generated output,
-	   a published copy of it, the vendored UWC drop, or tooling state. docs/*.js are the bundle copies. */
+	   a published copy of it, or tooling state. docs/*.js and docs/assets are the bundle copies. */
 	{
 		ignores: [
 			'node_modules/*',
@@ -44,8 +44,8 @@ export default [
 			'.installation0/**',
 			'build/**',
 			'docs/*.js',
+			'docs/assets/**',
 			'docs/data/**',
-			'docs/vendor/**',
 			'github/**',
 			'npm/**',
 			'package/**',

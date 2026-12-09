@@ -1,8 +1,0 @@
-:host {
-	display: block;
-	min-inline-size: 0;
-}
-/* The column of rows. The scroll area around it is the box that scrolls. */
-.message-scroller {
-	padding: 0.35rem 0.15rem;
-}
