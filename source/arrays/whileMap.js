@@ -1,5 +1,5 @@
 /**
- * Iterates through the calling array and creates an object with the results of the iteratee on every element in the calling array.
+ * Writes each iteratee result into `results` and returns the original array.
  * Re-checks the length each loop.
  *
  * @function whileMapArray

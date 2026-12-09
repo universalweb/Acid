@@ -17,7 +17,7 @@ export function isDocumentReady(callable) {
 		return false;
 	}
 	const state = document.readyState;
-	const checkStatus = state === 'interactive' || state === 'completed' || state === 'complete';
+	const checkStatus = state === 'interactive' || state === 'complete';
 	if (checkStatus) {
 		return (callable) ? callable() : true;
 	}

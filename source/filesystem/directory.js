@@ -14,9 +14,6 @@ import { fileURLToPath } from 'node:url';
  * const filePath = currentFile(import.meta);
  */
 export function currentFile(importMeta) {
-	if (globalThis.__filename) {
-		return globalThis.__filename;
-	}
 	return fileURLToPath(importMeta.url);
 }
 /**
@@ -37,6 +34,6 @@ export function currentFile(importMeta) {
  * assert(currentPath(importMeta, 'assets', 'icons').endsWith(path.join('assets', 'icons')), true);
  */
 export function currentPath(importMeta, ...joinPaths) {
-	const currentPathString = globalThis.__dirname || path.dirname(fileURLToPath(importMeta.url));
+	const currentPathString = path.dirname(fileURLToPath(importMeta.url));
 	return joinPaths.length > 0 ? path.join(currentPathString, ...joinPaths) : currentPathString;
 }
