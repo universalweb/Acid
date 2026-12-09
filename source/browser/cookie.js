@@ -1,4 +1,9 @@
 import { isUndefined } from '../types/isUndefined.js';
+// ';' '=' and controls would start another cookie attribute.
+const unsafeCookieAttribute = /[;=\u0000-\u001F\u007F]/;
+function isSafeCookieAttribute(value) {
+	return !unsafeCookieAttribute.test(String(value));
+}
 /**
  * Returns the value of a document cookie by name, or undefined.
  *
@@ -14,7 +19,7 @@ import { isUndefined } from '../types/isUndefined.js';
  * getCookie('session');
  */
 export function getCookie(cookieName) {
-	const prefix = `${cookieName}=`;
+	const prefix = `${encodeURIComponent(cookieName)}=`;
 	const cookieEntries = document.cookie.split('; ');
 	const cookieCount = cookieEntries.length;
 	for (let index = 0; index < cookieCount; index++) {
@@ -25,14 +30,14 @@ export function getCookie(cookieName) {
 	}
 }
 /**
- * Sets a document cookie. Defaults to path '/'. Pass options to control expires/maxAge/sameSite/secure.
+ * Sets a document cookie. Defaults to path '/'. The name and value are URI-encoded.
+ * A path, domain, or sameSite containing ';', '=', or a control character is refused and nothing is written.
  *
  * @function setCookie
  * @category browser
- * @ignoreTest
  * @type {Function}
- * @param {String} cookieName - Cookie name.
- * @param {String} cookieValue - Cookie value (will be URI-encoded).
+ * @param {String} cookieName - Cookie name. URI-encoded before it is written.
+ * @param {String} cookieValue - Cookie value. URI-encoded before it is written.
  * @param {Object} [options] - Cookie attributes.
  * @param {Number} [options.maxAge] - Max-age in seconds.
  * @param {Date} [options.expires] - Expiry date.
@@ -43,11 +48,32 @@ export function getCookie(cookieName) {
  * @returns {undefined}
  *
  * @example
- * import { setCookie } from '@universalweb/acid';
- * setCookie('lang', 'en', { maxAge: 3600 });
+ * import path from 'node:path';
+ * import { pathToFileURL } from 'node:url';
+ * import { assert } from '@universalweb/acid';
+ * const { setCookie } = await import(pathToFileURL(path.resolve('source/browser/cookie.js')).href);
+ * globalThis.document = { cookie: '' };
+ * setCookie('na;me', 'va;lue', { maxAge: 3600, sameSite: 'Lax', secure: true });
+ * const written = globalThis.document.cookie;
+ * delete globalThis.document;
+ * assert(written, 'na%3Bme=va%3Blue; Max-Age=3600; Path=/; SameSite=Lax; Secure');
+ *
+ * @example
+ * import path from 'node:path';
+ * import { pathToFileURL } from 'node:url';
+ * import { assert } from '@universalweb/acid';
+ * const { setCookie } = await import(pathToFileURL(path.resolve('source/browser/cookie.js')).href);
+ * globalThis.document = { cookie: '' };
+ * setCookie('lang', 'en', { path: '/; Domain=evil.com' });
+ * setCookie('lang', 'en', { domain: 'evil.com; Secure' });
+ * setCookie('lang', 'en', { sameSite: 'Lax=1' });
+ * setCookie('lang', 'en', { path: '/ok\nDomain=evil.com' });
+ * setCookie('lang', 'en', { maxAge: '1; Domain=evil.com' });
+ * const written = globalThis.document.cookie;
+ * delete globalThis.document;
+ * assert(written, '');
  */
 export function setCookie(cookieName, cookieValue, options = {}) {
-	let cookieString = `${cookieName}=${encodeURIComponent(cookieValue)}`;
 	const {
 		maxAge,
 		expires,
@@ -56,11 +82,31 @@ export function setCookie(cookieName, cookieValue, options = {}) {
 		sameSite,
 		secure,
 	} = options;
+	if (!isSafeCookieAttribute(path)) {
+		return;
+	}
+	if (domain && !isSafeCookieAttribute(domain)) {
+		return;
+	}
+	if (sameSite && !isSafeCookieAttribute(sameSite)) {
+		return;
+	}
+	let expiresText;
+	if (expires) {
+		expiresText = expires.toUTCString();
+		if (!isSafeCookieAttribute(expiresText)) {
+			return;
+		}
+	}
+	if (!isUndefined(maxAge) && !isSafeCookieAttribute(maxAge)) {
+		return;
+	}
+	let cookieString = `${encodeURIComponent(cookieName)}=${encodeURIComponent(cookieValue)}`;
 	if (!isUndefined(maxAge)) {
 		cookieString += `; Max-Age=${maxAge}`;
 	}
-	if (expires) {
-		cookieString += `; Expires=${expires.toUTCString()}`;
+	if (expiresText) {
+		cookieString += `; Expires=${expiresText}`;
 	}
 	if (path) {
 		cookieString += `; Path=${path}`;
