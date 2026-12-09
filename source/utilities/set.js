@@ -3,6 +3,7 @@ import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
 import { noValue } from '../types/noValue.js';
 import { toPath } from './toPath.js';
+const numericKeyPattern = /^\d+$/;
 /**
  * Travels down an object based on a path string and sets a value on the last segment.
  * Auto-creates missing intermediate objects (or arrays when the next segment is a numeric index).
@@ -71,7 +72,7 @@ export function set(target, propertyString, value) {
 		const nextLink = link[key];
 		if (noValue(nextLink) || (!Object.hasOwn(link, key) && isFunction(nextLink))) {
 			const nextKey = pathArray[index + 1];
-			const container = (/^\d+$/).test(nextKey) ? [] : {};
+			const container = numericKeyPattern.test(nextKey) ? [] : {};
 			link[key] = container;
 			link = container;
 		} else {

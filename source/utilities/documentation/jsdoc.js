@@ -16,6 +16,9 @@ const NAMED_TAGS = new Set([
 ]);
 const PRESERVE_NEWLINES_TAGS = new Set(['example']);
 const BLOCK_PATTERN = /\/\*\*\s*([\s\S]*?)\s*\*\//g;
+const SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:/i;
+const ASSERT_NAME_PATTERN = /\bassert\b/;
+const ASSERT_BINDING_PATTERN = /(^|[\s,])assert(\s*(?:,|$))/;
 const TAG_PATTERN = /^@(\w+)(?:\s+\{([^}]+)\})?\s*(.*)$/;
 const NAMED_TAG_PATTERN = /^([\w.[\]-]+)\s*(?:-\s*)?(.*)$/;
 const PARAM_DASH_PATTERN = /^\s*-\s*/;
@@ -254,7 +257,7 @@ export function extractExamples(source, options = {}) {
 	return examplesFromBlocks(parseJSDoc(source), skipIgnored);
 }
 function resolveTargetUrl(to, baseDir) {
-	if ((/^[a-z][a-z0-9+.-]*:/i).test(to)) {
+	if (SCHEME_PATTERN.test(to)) {
 		return to;
 	}
 	return pathToFileURL(path.resolve(baseDir, to)).href;
@@ -311,11 +314,11 @@ function __acidStrictAssert(__acidOriginalAssert) {
 }
 `;
 function rewriteAssertImport(full, namedSection, fromClause) {
-	if (!(/\bassert\b/).test(namedSection)) {
+	if (!ASSERT_NAME_PATTERN.test(namedSection)) {
 		return full;
 	}
 	const rewrittenNamed = namedSection.replace(
-		/(^|[\s,])assert(\s*(?:,|$))/,
+		ASSERT_BINDING_PATTERN,
 		'$1assert as __acidOriginalAssert$2'
 	);
 	return `import { ${rewrittenNamed.trim()} } from ${fromClause};\n${STRICT_ASSERT_GUARD}\nconst assert = __acidStrictAssert(__acidOriginalAssert);`;

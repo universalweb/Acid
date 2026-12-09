@@ -13,17 +13,29 @@
  * @example
  * import { remove, assert } from '@universalweb/acid';
  * assert(remove([3, 3, 4, 5], [3, 4]), [5]);
+ *
+ * @example
+ * import { remove, assert } from '@universalweb/acid';
+ * const kept = [1, 2, 3];
+ * assert(remove(kept, [9]) === kept, true);
+ * assert(remove([1, 2, 3], [1]), [2, 3]);
+ * assert(remove([1, 2, 3], [3]), [1, 2]);
+ * assert(remove([1, 1], [1]), []);
+ * assert(remove([1, 2], [9]), [1, 2]);
+ * assert(remove([1, 1, 2, 1], [1]), [2]);
  */
 export function remove(array, removeThese) {
-	let arrayLength = array.length;
+	const arrayLength = array.length;
+	let writeIndex = 0;
 	for (let index = 0; index < arrayLength; index++) {
 		const item = array[index];
 		if (removeThese.includes(item)) {
-			array.splice(index, 1);
-			index--;
-			arrayLength--;
+			continue;
 		}
+		array[writeIndex] = item;
+		writeIndex++;
 	}
+	array.length = writeIndex;
 	return array;
 }
 /**
@@ -38,17 +50,34 @@ export function remove(array, removeThese) {
  * @example
  * import { removeBy, assert } from '@universalweb/acid';
  * assert(removeBy([1, 2, 3, 3, 4, 3, 5], (item) => { return Boolean(item % 2); }), [2, 4]);
+ *
+ * @example
+ * import { removeBy, assert } from '@universalweb/acid';
+ * const isOne = (item) => { return item === 1; };
+ * const isThree = (item) => { return item === 3; };
+ * const dropAll = () => { return true; };
+ * const dropNone = () => { return false; };
+ * const kept = [1, 2, 3];
+ * assert(removeBy(kept, dropNone) === kept, true);
+ * assert(removeBy([1, 2, 3], isOne), [2, 3]);
+ * assert(removeBy([1, 2, 3], isThree), [1, 2]);
+ * assert(removeBy([1, 1], dropAll), []);
+ * assert(removeBy([1, 2], dropNone), [1, 2]);
+ * assert(removeBy([1, 1, 2, 1], isOne), [2]);
  */
 export function removeBy(source, iteratee) {
-	let arrayLength = source.length;
-	for (let index = 0; index < arrayLength; index++) {
+	const sourceLength = source.length;
+	let writeIndex = 0;
+	for (let index = 0; index < sourceLength; index++) {
 		const item = source[index];
-		if (iteratee(item, index)) {
-			source.splice(index, 1);
-			index--;
-			arrayLength--;
+		// writeIndex is the index after earlier removals, the same index the splice loop passed.
+		if (iteratee(item, writeIndex)) {
+			continue;
 		}
+		source[writeIndex] = item;
+		writeIndex++;
 	}
+	source.length = writeIndex;
 	return source;
 }
 
