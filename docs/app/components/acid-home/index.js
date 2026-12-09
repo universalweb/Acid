@@ -75,6 +75,12 @@ export class UIAcidHome extends WebComponent {
 				language: 'sh',
 				code: 'pnpm i github:@universalweb/utilitylib',
 			},
+			{
+				id: 'og',
+				label: 'Acid',
+				language: 'sh',
+				code: `# CASE SENSITIVE \n pnpm add Acid`,
+			},
 		],
 		usageSources: [
 			{
@@ -82,6 +88,12 @@ export class UIAcidHome extends WebComponent {
 				label: '@universalweb/acid',
 				language: 'js',
 				code: `import { chunk, isArray } from '@universalweb/acid';\n\n${USAGE_BODY}`,
+			},
+			{
+				id: 'og',
+				label: 'Acid',
+				language: 'js',
+				code: `import { chunk, isArray } from 'Acid';\n\n${USAGE_BODY}`,
 			},
 			{
 				id: 'utilitylib',
