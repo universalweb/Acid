@@ -16631,7 +16631,15 @@
         "tag": "param",
         "type": "Function",
         "name": "iteratee",
-        "description": "Test function; iteration stops when it returns false. Called with (value, source) for an array, Set or typed array, and (value, key, source) for entries."
+        "description": "Test function; iteration stops when it returns false. Called with (value, source, additionalArg) for an array, Set or typed array, and (value, key, source, additionalArg) for entries."
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "additionalArg",
+        "optional": true,
+        "defaultValue": null,
+        "description": "Forwarded as the iteratee's last argument. `every` passes its channel here."
       },
       {
         "tag": "returns",
@@ -16644,12 +16652,12 @@
       },
       {
         "tag": "example",
-        "description": "import { forOfEvery, assert } from 'Acid';\nfunction isPositive(item) {\n\treturn item > 0;\n}\nassert(forOfEvery(new Uint8Array([1, 2]), isPositive), true);\nassert(forOfEvery(new Uint8Array([1, 0]), isPositive), false);\nclass TagSet extends Set {}\nassert(forOfEvery(new TagSet([1, 2]), isPositive), true);\nassert(forOfEvery(new TagSet([1, 0]), isPositive), false);"
+        "description": "import { forOfEvery, assert } from 'Acid';\nfunction isPositive(item) {\n\treturn item > 0;\n}\nassert(forOfEvery(new Uint8Array([1, 2]), isPositive), true);\nassert(forOfEvery(new Uint8Array([1, 0]), isPositive), false);\nclass TagSet extends Set {}\nassert(forOfEvery(new TagSet([1, 2]), isPositive), true);\nassert(forOfEvery(new TagSet([1, 0]), isPositive), false);\nfunction valueIsHolder(item, collection, holder) {\n\treturn item === holder;\n}\nassert(forOfEvery(new Set([1]), valueIsHolder, 1), true);\nassert(forOfEvery(new Set([1]), valueIsHolder, 2), false);"
       }
     ],
     "examples": [
       "import { forOfEvery, assert } from 'Acid';\nassert(forOfEvery([true, true, true], (item) => item), true);\nassert(forOfEvery([true, false, true], (item) => item), false);\nassert(forOfEvery(null), undefined);",
-      "import { forOfEvery, assert } from 'Acid';\nfunction isPositive(item) {\n\treturn item > 0;\n}\nassert(forOfEvery(new Uint8Array([1, 2]), isPositive), true);\nassert(forOfEvery(new Uint8Array([1, 0]), isPositive), false);\nclass TagSet extends Set {}\nassert(forOfEvery(new TagSet([1, 2]), isPositive), true);\nassert(forOfEvery(new TagSet([1, 0]), isPositive), false);"
+      "import { forOfEvery, assert } from 'Acid';\nfunction isPositive(item) {\n\treturn item > 0;\n}\nassert(forOfEvery(new Uint8Array([1, 2]), isPositive), true);\nassert(forOfEvery(new Uint8Array([1, 0]), isPositive), false);\nclass TagSet extends Set {}\nassert(forOfEvery(new TagSet([1, 2]), isPositive), true);\nassert(forOfEvery(new TagSet([1, 0]), isPositive), false);\nfunction valueIsHolder(item, collection, holder) {\n\treturn item === holder;\n}\nassert(forOfEvery(new Set([1]), valueIsHolder, 1), true);\nassert(forOfEvery(new Set([1]), valueIsHolder, 2), false);"
     ],
     "path": "utilities/forOfEvery.js"
   },
@@ -17118,12 +17126,12 @@
       },
       {
         "tag": "example",
-        "description": "import { has, assert } from 'Acid';\nassert(has('abc', []), true);\nassert(has({ a: 1, b: 2 }, { a: 1 }), true);\nassert(has({ a: 1 }, { a: 2 }), false);"
+        "description": "import { has, assert } from 'Acid';\nassert(has('abc', []), true);\nassert(has('Hello World', { greeting: 'Hello', place: 'World' }), true);\nassert(has('Hello', { missing: 'World' }), false);\nassert(has('ab', new Set(['a', 'b'])), true);\nassert(has('ab', new Set(['a', 'z'])), false);\nassert(has('ab', new Map([[1, 'a'], [2, 'b']])), true);\nassert(has('ab', new Map([[1, 'z']])), false);\nassert(has(['Hello', 'World'], /Hello/), true);\nassert(has(['Hello', 'World'], /nope/), false);\nassert(has({ a: 1, b: 2 }, { a: 1 }), true);\nassert(has({ a: 1 }, { a: 2 }), false);"
       }
     ],
     "examples": [
       "import { has, assert } from 'Acid';\nassert(has('Hello World', 'Hello'), true);\nassert(has(['Hello', 'World'], 'Hello'), true);",
-      "import { has, assert } from 'Acid';\nassert(has('abc', []), true);\nassert(has({ a: 1, b: 2 }, { a: 1 }), true);\nassert(has({ a: 1 }, { a: 2 }), false);"
+      "import { has, assert } from 'Acid';\nassert(has('abc', []), true);\nassert(has('Hello World', { greeting: 'Hello', place: 'World' }), true);\nassert(has('Hello', { missing: 'World' }), false);\nassert(has('ab', new Set(['a', 'b'])), true);\nassert(has('ab', new Set(['a', 'z'])), false);\nassert(has('ab', new Map([[1, 'a'], [2, 'b']])), true);\nassert(has('ab', new Map([[1, 'z']])), false);\nassert(has(['Hello', 'World'], /Hello/), true);\nassert(has(['Hello', 'World'], /nope/), false);\nassert(has({ a: 1, b: 2 }, { a: 1 }), true);\nassert(has({ a: 1 }, { a: 2 }), false);"
     ],
     "path": "utilities/has.js"
   },

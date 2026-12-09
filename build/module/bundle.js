@@ -8426,7 +8426,8 @@ function each(source, iteratee, thisCall, additionalArg) {
 * @category utility
 * @type {Function}
 * @param {Object|Function|Class|Map|Set|Array|TypedArray} source - Object that will be looped through.
-* @param {Function} iteratee - Test function; iteration stops when it returns false. Called with (value, source) for an array, Set or typed array, and (value, key, source) for entries.
+* @param {Function} iteratee - Test function; iteration stops when it returns false. Called with (value, source, additionalArg) for an array, Set or typed array, and (value, key, source, additionalArg) for entries.
+* @param {*} [additionalArg] - Forwarded as the iteratee's last argument. `every` passes its channel here.
 * @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false; undefined when source is null or undefined.
 *
 * @example
@@ -8445,12 +8446,17 @@ function each(source, iteratee, thisCall, additionalArg) {
 * class TagSet extends Set {}
 * assert(forOfEvery(new TagSet([1, 2]), isPositive), true);
 * assert(forOfEvery(new TagSet([1, 0]), isPositive), false);
+* function valueIsHolder(item, collection, holder) {
+* 	return item === holder;
+* }
+* assert(forOfEvery(new Set([1]), valueIsHolder, 1), true);
+* assert(forOfEvery(new Set([1]), valueIsHolder, 2), false);
 */
-function forOfEvery(source, iteratee = returnValue) {
+function forOfEvery(source, iteratee = returnValue, additionalArg) {
 	if (noValue(source)) return;
 	if (isValueCollection(source)) {
-		for (const value of source) if (iteratee(value, source) === false) return false;
-	} else for (const [key, value] of source) if (iteratee(value, key, source) === false) return false;
+		for (const value of source) if (iteratee(value, source, additionalArg) === false) return false;
+	} else for (const [key, value] of source) if (iteratee(value, key, source, additionalArg) === false) return false;
 	return true;
 }
 
@@ -9368,8 +9374,11 @@ function generateLoop(arrayLoop, arrayLoopAsync, objectLoop, objectLoopAsync, fo
 }
 
 // source/utilities/has.js
-function hasSearchItem(item, index, search, searchLength, source) {
-	return has(source, item);
+function containedInHolder(item, second, third, fourth, fifth, sixth) {
+	return has(sixth ?? fifth ?? fourth ?? third ?? second, item);
+}
+function itemMatchesRegex(item) {
+	return this.test(item);
 }
 function propertyMatches(item, key, searchObject, propertyCount, objectKeys, additionalArg) {
 	return additionalArg[key] === item;
@@ -9392,6 +9401,14 @@ function propertyMatches(item, key, searchObject, propertyCount, objectKeys, add
 * @example
 * import { has, assert } from 'Acid';
 * assert(has('abc', []), true);
+* assert(has('Hello World', { greeting: 'Hello', place: 'World' }), true);
+* assert(has('Hello', { missing: 'World' }), false);
+* assert(has('ab', new Set(['a', 'b'])), true);
+* assert(has('ab', new Set(['a', 'z'])), false);
+* assert(has('ab', new Map([[1, 'a'], [2, 'b']])), true);
+* assert(has('ab', new Map([[1, 'z']])), false);
+* assert(has(['Hello', 'World'], /Hello/), true);
+* assert(has(['Hello', 'World'], /nope/), false);
 * assert(has({ a: 1, b: 2 }, { a: 1 }), true);
 * assert(has({ a: 1 }, { a: 2 }), false);
 */
@@ -9402,17 +9419,13 @@ function has(source, search, position) {
 		if (isString(search)) return source.includes(search, position);
 		if (isRegex(search)) return search.test(source);
 		if (isFunction(search)) return search(source);
-		if (isArray(search)) return everyArray(search, hasSearchItem, source);
-		return every(search, (item) => {
-			return has(source, item);
-		});
+		if (isArray(search)) return everyArray(search, containedInHolder, source);
+		return every(search, containedInHolder, source);
 	}
 	if (isArray(source)) {
-		if (isRegex(search)) return source.some((item) => {
-			return search.test(item);
-		});
+		if (isRegex(search)) return source.some(itemMatchesRegex, search);
 		if (isFunction(search)) return source.some(search);
-		if (isArray(search)) return everyArray(search, hasSearchItem, source);
+		if (isArray(search)) return everyArray(search, containedInHolder, source);
 		return source.includes(search, position);
 	}
 	if (isPlainObject(source)) {
