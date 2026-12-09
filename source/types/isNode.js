@@ -1,1 +1,2 @@
-export const isNodejs = typeof globalThis.process !== 'undefined' && process.versions && process.versions.node;
+import { isUndefined } from './isUndefined.js';
+export const isNodejs = !isUndefined(globalThis.process?.versions?.node);

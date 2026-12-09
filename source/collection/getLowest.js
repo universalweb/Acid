@@ -16,6 +16,7 @@ import { pickByProperty } from '../internal/pickByProperty.js';
  * assert(collection, [{id: 2}, {id: 1}, {id: 3}]);
  * assert(getLowest([{id: 1}, {id: 0}], 'id'), {id: 0});
  * assert(getLowest([{id: 2}, {}, {id: 0}]), {id: 0});
+ * assert(getLowest([{id: NaN}, {id: 2}, {id: 1}]), {id: 1});
  * assert(getLowest([]), undefined);
  */
 export function getLowest(collection, propertyName = 'id') {

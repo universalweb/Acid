@@ -16,6 +16,7 @@ import { pickByProperty } from '../internal/pickByProperty.js';
  * assert(collection, [{id: 1}, {id: 3}, {id: 2}]);
  * assert(getHighest([{id: 1}, {id: 0}], 'id'), {id: 1});
  * assert(getHighest([{}, {id: 0}]), {id: 0});
+ * assert(getHighest([{id: NaN}, {id: 2}, {id: 1}]), {id: 2});
  * assert(getHighest([{id: 2, tag: 'a'}, {id: 2, tag: 'b'}]), {id: 2, tag: 'a'});
  */
 export function getHighest(collection, propertyName = 'id') {
