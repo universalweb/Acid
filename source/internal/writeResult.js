@@ -1,10 +1,14 @@
 import { hasValue } from '../types/hasValue.js';
+import { isFunction } from '../types/isFunction.js';
 /*
-	The callers read the Set or Map flag once, before their loop: a results object
-	can gain its own "set" key while it is being filled.
+	The callers read the add-or-push flag (isAddCollection) and the Map flag once, before their loop:
+	a results object can gain its own "set" key while it is being filled.
 */
-export function appendValue(results, value, isSetResults) {
-	if (isSetResults) {
+export function isAddCollection(results) {
+	return isFunction(results.add) && !isFunction(results.push);
+}
+export function appendValue(results, value, isAddResults) {
+	if (isAddResults) {
 		results.add(value);
 	} else {
 		results.push(value);
@@ -17,9 +21,9 @@ export function assignEntry(results, key, value, hasSetMethod) {
 		results[key] = value;
 	}
 }
-export function appendDefinedValue(results, value, isSetResults) {
+export function appendDefinedValue(results, value, isAddResults) {
 	if (hasValue(value)) {
-		appendValue(results, value, isSetResults);
+		appendValue(results, value, isAddResults);
 	}
 }
 export function assignDefinedEntry(results, key, value, hasSetMethod) {

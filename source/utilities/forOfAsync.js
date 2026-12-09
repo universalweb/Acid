@@ -1,16 +1,18 @@
 import { isAnyGenerator } from '../internal/isAnyGenerator.js';
 import { isSet } from '../types/isSet.js';
+import { isTypedArray } from '../types/isTypedArray.js';
 /**
- * Asynchronously iterates (for of) through a Set, an iterable of [key, value] entries, or a generator function, awaiting the iteratee for each item.
+ * Asynchronously iterates (for of) through a Set, a typed array, an iterable of [key, value] entries, or a generator function, awaiting the iteratee for each item.
+ * A typed array or Buffer gives the iteratee (value, source) with no index.
  *
  * @function forOfAsync
  * @category utility
  * @type {Function}
  * @async
- * @param {Set|Map|Function} source - Iterable or generator function that will be looped through.
+ * @param {Set|Map|Array|TypedArray|Function} source - Iterable or generator function that will be looped through.
  * @param {Function} iteratee - Called with item and source; Map entries pass value, key and source.
  * @param {Array} [generatorArgs] - Arguments for a generator function source.
- * @returns {Set|Map|Function} - The source.
+ * @returns {Set|Map|Array|TypedArray|Function} - The source.
  *
  * @example
  * import { forOfAsync, assert } from '@universalweb/acid';
@@ -36,9 +38,23 @@ import { isSet } from '../types/isSet.js';
  * }
  * await forOfAsync(numbers, collect);
  * assert(seen, [1, 2]);
+ *
+ * @example
+ * import { forOfAsync, assert } from '@universalweb/acid';
+ * const seen = [];
+ * async function collect(value) {
+ * 	seen.push(value);
+ * }
+ * await forOfAsync(new Uint8Array([1, 2]), collect);
+ * assert(seen, [1, 2]);
+ * await forOfAsync(Buffer.from([3]), collect);
+ * assert(seen, [1, 2, 3]);
+ * class TagSet extends Set {}
+ * await forOfAsync(new TagSet([4]), collect);
+ * assert(seen, [1, 2, 3, 4]);
  */
 export async function forOfAsync(source, iteratee, generatorArgs = []) {
-	if (isSet(source)) {
+	if (isSet(source) || isTypedArray(source)) {
 		for (const value of source) {
 			await iteratee(value, source);
 		}

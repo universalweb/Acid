@@ -20,7 +20,7 @@ const emptyByConstructor = new Map([
  * @function cloneType
  * @category type
  * @param {*} source - Object to be checked.
- * @param {Array} [args] - Constructor arguments, unused for a function or Buffer source.
+ * @param {Array} [args] - Constructor arguments: unused for a function source; a Buffer source takes its length.
  * @returns {*} - The empty value of the same type.
  *
  * @example
@@ -35,6 +35,7 @@ const emptyByConstructor = new Map([
  * assert(cloneType(async function* () {}).name, 'emptyAsyncGeneratorFunction');
  * assert(cloneType(Function.prototype).name, 'emptyFunction');
  * assert(cloneType(Buffer.from('ab')).length, 0);
+ * assert(cloneType(Buffer.from('ab'), [3]).length, 3);
  */
 export function cloneType(source, args = []) {
 	const sourceType = getType(source);
@@ -42,9 +43,9 @@ export function cloneType(source, args = []) {
 	if (emptyCallable || isFunction(source)) {
 		return emptyCallable ?? emptyFunction;
 	}
-	// The Buffer constructor is deprecated (DEP0005) and throws without arguments; alloc builds the empty Buffer.
+	// The Buffer constructor is deprecated (DEP0005) and throws without arguments; alloc builds the zero-filled Buffer.
 	if (isBuffer(source)) {
-		return sourceType.alloc(0);
+		return sourceType.alloc(args[0] ?? 0);
 	}
 	return construct(sourceType, args);
 }

@@ -1,16 +1,17 @@
 import { isAnyGenerator } from '../internal/isAnyGenerator.js';
-import { isArray } from '../types/isArray.js';
-import { isSet } from '../types/isSet.js';
+import { isValueCollection } from '../internal/isValueCollection.js';
+import { noValue } from '../types/noValue.js';
 import { returnValue } from './returnValue.js';
 /**
  * Asynchronously iterates (for of) through the given object while the iteratee returns true using a for of loop.
+ * A typed array or Buffer is iterated by value (the iteratee gets value, with no index).
  *
  * @function forOfEveryAsync
  * @category utility
  * @type {Function}
- * @param {Object|Function|Class|Map|Set|Array} source - Object that will be looped through.
+ * @param {Object|Function|Class|Map|Set|Array|TypedArray} source - Object that will be looped through.
  * @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
- * @returns {Boolean} - Returns true if all values returned are true or false if one value returns false.
+ * @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false; undefined when source is null or undefined.
  *
  * @example
  * import { forOfEveryAsync, assert } from '@universalweb/acid';
@@ -35,8 +36,22 @@ import { returnValue } from './returnValue.js';
  * 	return item > 0;
  * }
  * assert(await forOfEveryAsync(numbers, isPositiveItem), true);
+ *
+ * @example
+ * import { forOfEveryAsync, assert } from '@universalweb/acid';
+ * async function isPositive(item) {
+ * 	return item > 0;
+ * }
+ * assert(await forOfEveryAsync(null), undefined);
+ * assert(await forOfEveryAsync(new Uint8Array([1, 2]), isPositive), true);
+ * assert(await forOfEveryAsync(new Uint8Array([1, 0]), isPositive), false);
+ * class TagSet extends Set {}
+ * assert(await forOfEveryAsync(new TagSet([1, 2]), isPositive), true);
  */
 export async function forOfEveryAsync(source, iteratee = returnValue, generatorArgs = []) {
+	if (noValue(source)) {
+		return;
+	}
 	if (isAnyGenerator(source)) {
 		for await (const item of source(...generatorArgs)) {
 			const result = await iteratee(item, source);
@@ -44,7 +59,7 @@ export async function forOfEveryAsync(source, iteratee = returnValue, generatorA
 				return false;
 			}
 		}
-	} else if (isArray(source) || isSet(source)) {
+	} else if (isValueCollection(source)) {
 		for (const value of source) {
 			const result = await iteratee(value, source);
 			if (result === false) {
