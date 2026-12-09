@@ -37,8 +37,8 @@ import 'uwc/card/index.js';
 import 'uwc/code-block/index.js';
 import 'uwc/icon/index.js';
 import 'uwc/icon-button/index.js';
+import { isArray } from 'Acid';
 import { componentHTML, WebComponent } from 'uwc';
-import { isArray } from 'uwc/core/utilities.js';
 import { functionHref, SOURCE_BASE_URL } from '../../catalog.js';
 const PARAM_TAGS = new Set([
 	'param',

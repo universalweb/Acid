@@ -1,9 +1,9 @@
 /**
- * <i0-component name="acid-docs" tag="acid-docs" version="1.1.0">
+ * <i0-component name="acid-docs" tag="acid-docs" version="1.1.1">
  *
  * NAME: acid-docs
  * TAG: acid-docs
- * VERSION: 1.1.0
+ * VERSION: 1.1.1
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
  * acid-docs — the Acid documentation site. An AppShell frame: the bar
@@ -33,6 +33,7 @@
  * ─────────────────────────────────────────────────────────────────────
  * </i0-component>
  */
+import '../../default-theme.js';
 import 'uwc/app-bar/index.js';
 import 'uwc/app-layout/index.js';
 import 'uwc/command-palette/index.js';
@@ -46,9 +47,10 @@ import 'uwc/text/index.js';
 import 'uwc/theme-select/index.js';
 import '../acid-category/index.js';
 import '../acid-home/index.js';
+import { isArray } from 'Acid';
 import { componentHTML, routerStore } from 'uwc';
 import { AppShell } from 'uwc/app-shell/index.js';
-import { isArray, isString } from 'uwc/core/utilities.js';
+import { isString } from 'uwc/core/utilities.js';
 import {
 	buildCategories,
 	buildFooterColumns,

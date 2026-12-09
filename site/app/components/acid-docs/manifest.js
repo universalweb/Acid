@@ -9,7 +9,7 @@ export const manifest = {
 	tag: `acid-docs`,
 	className: `UIAcidDocs`,
 	dirName: `acid-docs`,
-	version: `1.1.0`,
+	version: `1.1.1`,
 	description: `acid-docs — the Acid documentation site. An AppShell frame: the bar beside a full-height category sidebar, the overview or one category page, the footer with its links in columns (the category groups, then the project) and a command palette over every function. The place is the query (?category=&fn=); no category is the overview.`,
 	examples: [
 		{

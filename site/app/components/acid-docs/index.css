@@ -10,6 +10,9 @@
 
 .docs-layout > .docs-footer {
 	margin-block: auto calc(-1 * var(--app-layout-inset-block-end));
+
+	/* auto is 0 once the column overflows, so the padding is the gap that stays. */
+	padding-block-start: var(--space-8);
 	margin-inline: calc(-1 * var(--app-layout-inset-inline-start)) calc(-1 * var(--app-layout-inset-inline-end));
 	transition: margin-inline-start var(--duration-slow) var(--ease-out);
 
