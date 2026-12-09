@@ -8,8 +8,13 @@ import { isRegex } from '../types/isRegex.js';
 import { isString } from '../types/isString.js';
 import { noValue } from '../types/noValue.js';
 import { every } from './every.js';
-function hasSearchItem(item, index, search, searchLength, source) {
-	return has(source, item);
+// The channel is the last argument. Object loops pass it sixth, array loops fifth, and for-of after the entry.
+function containedInHolder(item, second, third, fourth, fifth, sixth) {
+	const holder = sixth ?? fifth ?? fourth ?? third ?? second;
+	return has(holder, item);
+}
+function itemMatchesRegex(item) {
+	return this.test(item);
 }
 function propertyMatches(item, key, searchObject, propertyCount, objectKeys, additionalArg) {
 	return additionalArg[key] === item;
@@ -32,6 +37,14 @@ function propertyMatches(item, key, searchObject, propertyCount, objectKeys, add
  * @example
  * import { has, assert } from 'Acid';
  * assert(has('abc', []), true);
+ * assert(has('Hello World', { greeting: 'Hello', place: 'World' }), true);
+ * assert(has('Hello', { missing: 'World' }), false);
+ * assert(has('ab', new Set(['a', 'b'])), true);
+ * assert(has('ab', new Set(['a', 'z'])), false);
+ * assert(has('ab', new Map([[1, 'a'], [2, 'b']])), true);
+ * assert(has('ab', new Map([[1, 'z']])), false);
+ * assert(has(['Hello', 'World'], /Hello/), true);
+ * assert(has(['Hello', 'World'], /nope/), false);
  * assert(has({ a: 1, b: 2 }, { a: 1 }), true);
  * assert(has({ a: 1 }, { a: 2 }), false);
  */
@@ -53,23 +66,19 @@ export function has(source, search, position) {
 			return search(source);
 		}
 		if (isArray(search)) {
-			return everyArray(search, hasSearchItem, source);
+			return everyArray(search, containedInHolder, source);
 		}
-		return every(search, (item) => {
-			return has(source, item);
-		});
+		return every(search, containedInHolder, source);
 	}
 	if (isArray(source)) {
 		if (isRegex(search)) {
-			return source.some((item) => {
-				return search.test(item);
-			});
+			return source.some(itemMatchesRegex, search);
 		}
 		if (isFunction(search)) {
 			return source.some(search);
 		}
 		if (isArray(search)) {
-			return everyArray(search, hasSearchItem, source);
+			return everyArray(search, containedInHolder, source);
 		}
 		return source.includes(search, position);
 	}

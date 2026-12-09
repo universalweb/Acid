@@ -161,13 +161,14 @@ function importsFromExample(code) {
 	}
 	return [...used];
 }
+function indentRunnerLine(line) {
+	return `\t\t${line}`;
+}
 function exampleToRunner(code) {
 	const stripped = code.replace(EXAMPLE_IMPORT_PATTERN, '').replace(/^\s*\n+/, '');
 	const names = importsFromExample(code);
 	const destructure = names.length ? `\t\tconst { ${names.join(', ')} } = imports;\n` : '';
-	const indented = stripped.split('\n').map((line) => {
-		return `\t\t${line}`;
-	}).join('\n');
+	const indented = stripped.split('\n').map(indentRunnerLine).join('\n');
 	return rawCode(`async (imports) => {\n${destructure}${indented}\n\t}`);
 }
 function decorateRunners(tree, level = 0) {

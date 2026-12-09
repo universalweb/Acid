@@ -16,7 +16,9 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { build, gitRepository } from './build.js';
+const execFileAsync = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PKG = path.join(ROOT, 'pkg');
 const UTILITYLIB_REMOTE = 'https://github.com/universalweb/utilitylib.git';
@@ -30,27 +32,11 @@ const PUBLISH_COPIES = Object.freeze([
 		repository: 'git+https://github.com/universalweb/Acid.git',
 	}),
 ]);
-function settleCommand(failure, stdout, stderr, accept, reject) {
-	if (failure) {
-		failure.stdout = stdout;
-		failure.stderr = stderr;
-		reject(failure);
-		return;
-	}
-	accept({
-		stdout,
-		stderr,
-	});
-}
 function runCommand(file, args, cwd) {
-	return new Promise((accept, reject) => {
-		execFile(file, args, {
-			cwd,
-			encoding: 'utf8',
-			maxBuffer: 32 * 1024 * 1024,
-		}, (failure, stdout, stderr) => {
-			return settleCommand(failure, stdout, stderr, accept, reject);
-		});
+	return execFileAsync(file, args, {
+		cwd,
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
 	});
 }
 function printCommand(result) {
