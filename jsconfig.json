@@ -15,10 +15,7 @@
 		"build/**",
 		"docs/**",
 		"examples/**",
-		"github/**",
 		"node_modules/**",
-		"npm/**",
-		"package/**",
-		"utilitylib/**"
+		"pkg/**"
 	]
 }

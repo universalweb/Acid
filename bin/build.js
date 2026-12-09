@@ -4,16 +4,16 @@
 	Date: 2026-12-07
 	Acid build. Bundles source/ with Rolldown into build/, copies the bundles and writes
 	the docs data into docs/, bundles the docs site when the UWC compiler is present,
-	and stages the publish folders: package/ and utilitylib/ receive the artifacts,
-	github/ and npm/ mirror package/ whole.
+	and stages pkg/ from an empty folder: the artifacts, the license and docs,
+	and a package.json generated from the root manifest.
 */
 import {
 	access,
 	copyFile,
-	cp,
 	mkdir,
 	readFile,
 	rm,
+	writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -120,10 +120,22 @@ const PUBLISH_ARTIFACTS = Object.freeze([
 	['build/module/browser/index.js', 'module/browser/index.js'],
 	['LICENSE', 'LICENSE'],
 	['README.md', 'README.md'],
+	['CHANGELOG.md', 'CHANGELOG.md'],
 ]);
-/* package/ and utilitylib/ keep their own package.json, so they take the artifacts only. */
-const ARTIFACT_FOLDERS = Object.freeze(['package', 'utilitylib']);
-const MIRROR_FOLDERS = Object.freeze(['github', 'npm']);
+/* Nested so module/*.js stays ESM while the package root stays the UMD require entry. */
+const MODULE_PACKAGE = '{\n\t"type": "module"\n}\n';
+const PUBLISH_DIR = 'pkg';
+const PUBLISH_NAME = '@universalweb/utilitylib';
+const PUBLISH_REPOSITORY = 'git+https://github.com/universalweb/utilitylib.git';
+const PUBLISH_FILES = Object.freeze([
+	'index.js',
+	'basic.js',
+	'browser.js',
+	'module/index.js',
+	'module/basic.js',
+	'module/browser/index.js',
+	'module/package.json',
+]);
 const DOCS_DATA_FILE = 'docs/data/docs.json';
 function rootPath(relativePath) {
 	return path.join(ROOT, relativePath);
@@ -207,24 +219,58 @@ export async function buildDocs() {
 	const docs = await readDocs(rootPath('source'));
 	await writeDocsJSON(docs.map(publicDocRecord), rootPath(DOCS_DATA_FILE));
 }
+export function gitRepository(url) {
+	const repository = {
+		url,
+	};
+	repository.type = 'git';
+	return repository;
+}
+function publishManifest(rootRecord) {
+	return {
+		name: PUBLISH_NAME,
+		version: rootRecord.version,
+		description: rootRecord.description,
+		keywords: rootRecord.keywords,
+		homepage: rootRecord.homepage,
+		bugs: rootRecord.bugs,
+		repository: gitRepository(PUBLISH_REPOSITORY),
+		license: rootRecord.license,
+		exports: {
+			'.': {
+				node: {
+					require: './index.js',
+					import: './module/index.js',
+				},
+				default: './browser.js',
+			},
+		},
+		main: './index.js',
+		module: './module/index.js',
+		browser: './browser.js',
+		files: PUBLISH_FILES,
+		publishConfig: {
+			access: 'public',
+		},
+	};
+}
 /**
- * Copies the publish artifacts into package/ and utilitylib/, then mirrors package/ into github/ and npm/.
+ * Writes pkg/ from an empty folder. The manifest is generated from the root package.json.
  *
- * @function stagePublishFolders
+ * @function stagePublishFolder
  * @returns {Promise<void>}
  */
-export async function stagePublishFolders() {
-	const artifactFolderCount = ARTIFACT_FOLDERS.length;
-	for (let folderIndex = 0; folderIndex < artifactFolderCount; folderIndex++) {
-		await copyPairs(PUBLISH_ARTIFACTS, rootPath(ARTIFACT_FOLDERS[folderIndex]));
-	}
-	const mirrorFolderCount = MIRROR_FOLDERS.length;
-	for (let folderIndex = 0; folderIndex < mirrorFolderCount; folderIndex++) {
-		await cp(rootPath('package'), rootPath(MIRROR_FOLDERS[folderIndex]), {
-			recursive: true,
-			force: true,
-		});
-	}
+export async function stagePublishFolder() {
+	const destination = rootPath(PUBLISH_DIR);
+	await rm(destination, {
+		recursive: true,
+		force: true,
+	});
+	await mkdir(destination);
+	await copyPairs(PUBLISH_ARTIFACTS, destination);
+	await writeFile(path.join(destination, 'module', 'package.json'), MODULE_PACKAGE);
+	const rootRecord = JSON.parse(await readFile(rootPath('package.json'), 'utf8'));
+	await writeFile(path.join(destination, 'package.json'), `${JSON.stringify(publishManifest(rootRecord), null, '\t')}\n`);
 }
 async function uwcRoot() {
 	if (process.env.UWC_ROOT) {
@@ -296,7 +342,7 @@ export async function buildSite() {
 	}
 }
 /**
- * Runs the whole build: bundles, docs, the site when UWC is present, publish folders.
+ * Runs the whole build: bundles, docs, the site when UWC is present, then pkg/.
  *
  * @function build
  * @returns {Promise<void>}
@@ -306,7 +352,7 @@ export async function build() {
 	await buildBundles();
 	await buildDocs();
 	await buildSite();
-	await stagePublishFolders();
+	await stagePublishFolder();
 	console.log(`Build complete in ${Math.round(performance.now() - startedAt)} ms`);
 }
 if (import.meta.main) {

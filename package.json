@@ -1,5 +1,6 @@
 {
     "name": "@universalweb/acid",
+    "private": true,
     "version": "4.0.0",
     "description": "Acidjs is a robust, modern, modular, & async focused Javascript utility library. Acidjs includes utilities for all environments: Web Browser, Nodejs, Deno, Web Workers, & Electron.",
     "keywords": [
@@ -16,7 +17,7 @@
     "repository": {
         "type": "git",
         "url": "git+https://github.com/universalweb/Acid.git",
-        "directory": "github"
+        "directory": "pkg"
     },
     "company": "Universal Web",
     "readme": "README.md",
@@ -41,7 +42,7 @@
         "doc": "docs",
         "test": "tests",
         "build": "build",
-        "npm": "npm",
+        "pkg": "pkg",
         "source": "source"
     },
     "scripts": {
@@ -50,12 +51,12 @@
         "dev": "node --watch-path=source --watch-path=site bin/dev.js",
         "serve": "node server/index.js",
         "test": "node bin/test.js",
+        "lint": "eslint .",
         "changelog": "pnpm exec auto-changelog -p --sort-commits date-desc && git add CHANGELOG.md",
-        "bumpVersion": "pnpm version patch --force && cd ./package/ && pnpm version patch --force",
-        "publishAll": "pnpm publish ./npm/ && cd ./github/ && pnpm publish && cd ../",
-        "publish": "sfw pnpm update && pnpm run bumpVersion && pnpm run build && pnpm run changelog && pnpm run publishAll",
-        "publishGitHub": "cd ./github/ && pnpm publish --access public && cd ../",
-        "publishUtilitylib": "git subtree push --prefix=utilitylib https://github.com/universalweb/utilitylib.git main"
+        "bumpVersion": "pnpm version patch --force",
+        "release": "node bin/publish.js",
+        "release:dry": "node bin/publish.js --dry-run",
+        "publish:github": "node bin/publish.js --github"
     },
     "dependencies": {
         "@eslint/json": "^2.1.2",

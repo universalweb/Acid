@@ -46,10 +46,7 @@ export default [
 			'docs/*.js',
 			'docs/assets/**',
 			'docs/data/**',
-			'github/**',
-			'npm/**',
-			'package/**',
-			'utilitylib/**',
+			'pkg/**',
 		],
 	},
 	{
