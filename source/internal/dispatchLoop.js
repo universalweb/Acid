@@ -17,11 +17,11 @@ function selectLoop(loops, source, asyncFlag) {
 	}
 	return asyncFlag ? loops.objectAsync : loops.object;
 }
+// Not exported from internal/index.js, so the docs walk skips this block. The example stays for the suite.
 /**
  * Selects the loop for `source` and `iteratee`, then forwards the three trailing arguments in order.
  * The third is the iteratee's last argument for map, compactMap, filter, each, and every.
  *
- * @function dispatchLoop
  * @param {Object} loops - Loop functions keyed by array, arrayAsync, object, objectAsync, forOf, and forOfAsync.
  * @param {*} source - The collection to walk.
  * @param {Function} iteratee - The function passed to the selected loop. An async function selects the async loop.

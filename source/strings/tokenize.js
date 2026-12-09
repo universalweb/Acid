@@ -21,6 +21,7 @@ export function tokenize(string) {
  *
  * @function words
  * @type {Function}
+ * @category string
  * @param {String} string - String to be broken up.
  * @returns {Array} - Array of words with word characters only.
  *

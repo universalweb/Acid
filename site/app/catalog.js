@@ -9,7 +9,8 @@ import { upperFirst } from 'uwc/core/utilities.js';
 export const MARK_SRC = '/images/brand/acid-mark.svg';
 export const GITHUB_HREF = 'https://github.com/universalweb/Acid';
 export const NPM_HREF = 'https://www.npmjs.com/package/Acid';
-export const PACKAGES_HREF = 'https://github.com/universalweb/Acid/pkgs/npm/acid';
+export const SCOPED_NPM_HREF = 'https://www.npmjs.com/package/@universalweb/acid';
+export const UTILITYLIB_HREF = 'https://github.com/universalweb/utilitylib';
 export const SOURCE_BASE_URL = 'https://github.com/universalweb/Acid/blob/master/source/';
 /* One icon and one sentence per category, each drawn from the function names that category holds. */
 const CATEGORY_META = new Map([
@@ -83,11 +84,6 @@ const CATEGORY_META = new Map([
 		icon: 'shapes',
 		description: 'Type checks such as isArray, isString and isPlainObject, plus type names and cloneType.',
 	}],
-	['uncategorized', {
-		group: 'logic',
-		icon: 'circle-dashed',
-		description: 'curryRight and words, which sit outside the other categories.',
-	}],
 	['utility', {
 		group: 'logic',
 		icon: 'wrench',
@@ -134,9 +130,15 @@ const PROJECT_LINKS = [
 		external: true,
 	},
 	{
-		id: 'packages',
-		label: 'GitHub Packages: @universalweb/acid',
-		href: PACKAGES_HREF,
+		id: 'npm-scoped',
+		label: 'npm: @universalweb/acid',
+		href: SCOPED_NPM_HREF,
+		external: true,
+	},
+	{
+		id: 'utilitylib',
+		label: 'GitHub: @universalweb/utilitylib',
+		href: UTILITYLIB_HREF,
 		external: true,
 	},
 ];

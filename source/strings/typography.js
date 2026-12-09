@@ -12,9 +12,10 @@ const getWords = /\w+/g;
  * @example
  * import { upperFirstLetter, assert } from 'Acid';
  * assert(upperFirstLetter('upper'), 'U');
+ * assert(upperFirstLetter(''), '');
  */
 export function upperFirstLetter(string) {
-	return string[0].toUpperCase();
+	return string[0]?.toUpperCase() ?? '';
 }
 /**
  * Capitalizes the first letter.
@@ -28,6 +29,7 @@ export function upperFirstLetter(string) {
  * @example
  * import { upperFirst, assert } from 'Acid';
  * assert(upperFirst('upper'), 'Upper');
+ * assert(upperFirst(''), '');
  */
 export function upperFirst(string) {
 	return upperFirstLetter(string) + restString(string);
@@ -44,6 +46,7 @@ export function upperFirst(string) {
  * @example
  * import { upperFirstOnly, assert } from 'Acid';
  * assert(upperFirstOnly('upper'), 'Upper');
+ * assert(upperFirstOnly(''), '');
  */
 export function upperFirstOnly(string) {
 	return upperFirstLetter(string) + restString(string).toLowerCase();
@@ -60,6 +63,7 @@ export function upperFirstOnly(string) {
  * @example
  * import { upperFirstAll, assert } from 'Acid';
  * assert(upperFirstAll('uPPer'), 'UPPer');
+ * assert(upperFirstAll(''), '');
  */
 export function upperFirstAll(string) {
 	return string.replaceAll(getWords, upperFirst);
@@ -76,6 +80,7 @@ export function upperFirstAll(string) {
  * @example
  * import { upperFirstOnlyAll, assert } from 'Acid';
  * assert(upperFirstOnlyAll('this is'), 'This Is');
+ * assert(upperFirstOnlyAll(''), '');
  */
 export function upperFirstOnlyAll(string) {
 	return string.replaceAll(getWords, upperFirstOnly);

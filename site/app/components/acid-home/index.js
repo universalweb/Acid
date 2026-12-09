@@ -7,8 +7,9 @@
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
  * acid-home — the Acid overview: the hero, the install routes (pnpm
- * @universalweb/acid from npm and the GitHub @universalweb/utilitylib
- * build), usage, and a card for each function category.
+ * installs @universalweb/acid from npm, Acid is the original
+ * case-sensitive npm package, and GitHub installs @universalweb/utilitylib
+ * straight from its repository), usage, and a card for each function category.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -73,7 +74,7 @@ export class UIAcidHome extends WebComponent {
 				id: 'github',
 				label: 'GitHub',
 				language: 'sh',
-				code: 'pnpm i github:@universalweb/utilitylib',
+				code: 'pnpm add github:universalweb/utilitylib',
 			},
 			{
 				id: 'og',
@@ -142,7 +143,7 @@ export class UIAcidHome extends WebComponent {
 				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="install">
 					<h2 class="home-heading" id="install"><ui-text .state.variant=${'h2'}>Install</ui-text></h2>
 					<ui-code-block .state.sources=${this.state.installSources}></ui-code-block>
-					<p class="home-note">The pnpm tab installs <code>@universalweb/acid</code> from npm. The GitHub tab installs the <code>@universalweb/utilitylib</code> build straight from its repository.</p>
+					<p class="home-note">The pnpm tab installs <code>@universalweb/acid</code> from npm. The Acid tab is the original case-sensitive npm package. The GitHub tab installs <code>@universalweb/utilitylib</code> straight from its repository.</p>
 				</section>
 				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="usage">
 					<h2 class="home-heading" id="usage"><ui-text .state.variant=${'h2'}>Usage</ui-text></h2>

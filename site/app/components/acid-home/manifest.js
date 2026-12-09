@@ -10,7 +10,7 @@ export const manifest = {
 	className: `UIAcidHome`,
 	dirName: `acid-home`,
 	version: `1.0.0`,
-	description: `acid-home — the Acid overview: the hero, the install routes (npm Acid and GitHub Packages @universalweb/acid), usage, and a card for each function category.`,
+	description: `acid-home — the Acid overview: the hero, the install routes (pnpm installs @universalweb/acid from npm, Acid is the original case-sensitive npm package, and GitHub installs @universalweb/utilitylib straight from its repository), usage, and a card for each function category.`,
 	examples: [
 		{
 			title: `Basic`,
