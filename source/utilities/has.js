@@ -7,6 +7,9 @@ import { isRegex } from '../types/isRegex.js';
 import { isString } from '../types/isString.js';
 import { noValue } from '../types/noValue.js';
 import { every } from './every.js';
+function hasSearchItem(item, index, search, searchLength, source) {
+	return has(source, item);
+}
 /**
  * Checks if an object contains something. For basic searches.
  *
@@ -21,6 +24,10 @@ import { every } from './every.js';
  * import { has, assert } from '@universalweb/acid';
  * assert(has('Hello World', 'Hello'), true);
  * assert(has(['Hello', 'World'], 'Hello'), true);
+ *
+ * @example
+ * import { has, assert } from '@universalweb/acid';
+ * assert(has('abc', []), true);
  */
 export function has(source, search, position) {
 	if (noValue(source) || noValue(search)) {
@@ -40,9 +47,7 @@ export function has(source, search, position) {
 			return search(source);
 		}
 		if (isArray(search)) {
-			return everyArray(search, (item) => {
-				return has(source, item);
-			});
+			return everyArray(search, hasSearchItem, source);
 		}
 		return every(search, (item) => {
 			return has(source, item);
@@ -58,9 +63,7 @@ export function has(source, search, position) {
 			return source.some(search);
 		}
 		if (isArray(search)) {
-			return everyArray(search, (item) => {
-				return has(source, item);
-			});
+			return everyArray(search, hasSearchItem, source);
 		}
 		return source.includes(search, position);
 	}

@@ -1,4 +1,8 @@
 import { isEqual } from '../utilities/isEqual.js';
+import { everyArray } from './every.js';
+function matchesCompareItem(item, index, source, sourceLength, compareArray) {
+	return isEqual(compareArray[index], item);
+}
 /**
  * Performs a shallow strict comparison between two objects.
  *
@@ -22,11 +26,6 @@ export function isMatchArray(source, compareArray) {
 	if (sourceLength !== compareArray.length) {
 		return false;
 	}
-	for (let index = 0; index < sourceLength; index++) {
-		if (!isEqual(compareArray[index], source[index])) {
-			return false;
-		}
-	}
-	return true;
+	return everyArray(source, matchesCompareItem, compareArray);
 }
 

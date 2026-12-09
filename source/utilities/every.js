@@ -36,7 +36,8 @@ const everyLoops = Object.freeze({
  * 	return item > 0;
  * }
  * assert(every([1, -1], isPositiveItem), false);
- * assert(every({}, isPositiveItem), undefined);
+ * assert(every({}, isPositiveItem), true);
+ * assert(every([], isPositiveItem), true);
  * assert(every(null, isPositiveItem), undefined);
  */
 export function every(source, iteratee, additionalArgument) {

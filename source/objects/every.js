@@ -22,7 +22,7 @@ import { keys } from './keys.js';
  * 	return item > 0;
  * }
  * assert(everyObject({ a: 1, b: -1 }, isPositiveItem), false);
- * assert(everyObject({}, isPositiveItem), undefined);
+ * assert(everyObject({}, isPositiveItem), true);
  * assert(everyObject(null, isPositiveItem), undefined);
  */
 export function everyObject(source, iteratee) {
@@ -31,9 +31,6 @@ export function everyObject(source, iteratee) {
 	}
 	const objectKeys = keys(source);
 	const propertyCount = objectKeys.length;
-	if (!propertyCount) {
-		return;
-	}
 	for (let index = 0; index < propertyCount; index++) {
 		const key = objectKeys[index];
 		if (iteratee(source[key], key, source, propertyCount, objectKeys) === false) {

@@ -7,7 +7,7 @@
  * @param {Array} source - Array that will be looped through.
  * @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
  * @param {*} additionalArgument - An object to be given each time to the iteratee.
- * @returns {Array|undefined} - Returns true if all returns are true or false if one value returns false.
+ * @returns {Boolean|undefined} - Returns true when every call returns non-false (true for an empty array), false at the first false, undefined when source is missing.
  *
  * @example
  * import { everyAsyncArray, assert } from '@universalweb/acid';

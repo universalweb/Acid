@@ -1,4 +1,7 @@
+import { everyArray } from '../arrays/every.js';
 import { keys } from '../objects/keys.js';
+import { getType } from '../types/getType.js';
+import { hasValue } from '../types/hasValue.js';
 import { isArray } from '../types/isArray.js';
 import { isBuffer } from '../types/isBuffer.js';
 import { isDate } from '../types/isDate.js';
@@ -7,9 +10,41 @@ import { isRegex } from '../types/isRegex.js';
 import { isTypedArray } from '../types/isTypedArray.js';
 import { noValue } from '../types/noValue.js';
 import { propertyMatch } from './propertyMatch.js';
+function isEqualToTargetItem(item, index, source, sourceLength, target) {
+	return isEqual(item, target[index]);
+}
+// The kinds are the exact constructors; SharedArrayBuffer is looked up lazily because a bare reference throws where it is not exposed.
+function isBinaryContainer(source) {
+	const kind = getType(source);
+	if (kind === ArrayBuffer) {
+		return true;
+	}
+	if (hasValue(globalThis.SharedArrayBuffer) && kind === globalThis.SharedArrayBuffer) {
+		return true;
+	}
+	return ArrayBuffer.isView(source) && !isTypedArray(source);
+}
+function getByteWindow(container) {
+	if (ArrayBuffer.isView(container)) {
+		return new Uint8Array(container.buffer, container.byteOffset, container.byteLength);
+	}
+	return new Uint8Array(container);
+}
+// Lengths are compared first, so two empty (or detached) containers are equal before any window is built.
+function isEqualBinary(source, target) {
+	const byteLength = source.byteLength;
+	if (byteLength !== target.byteLength) {
+		return false;
+	}
+	if (!byteLength) {
+		return true;
+	}
+	return everyArray(getByteWindow(source), isEqualToTargetItem, getByteWindow(target));
+}
 /**
  * Performs a deep comparison between two values.
- * Supports plain objects, arrays, typed arrays, buffers, dates, and regexes.
+ * Supports plain objects, arrays, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
+ * Binary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.
  *
  * @function isEqual
  * @type {Function}
@@ -28,6 +63,20 @@ import { propertyMatch } from './propertyMatch.js';
  * assert(isEqual([], []), true);
  * assert(isEqual({}, {}), true);
  * assert(isEqual({ a: [] }, { a: [] }), true);
+ *
+ * @example
+ * import { isEqual, assert } from '@universalweb/acid';
+ * assert(isEqual(new ArrayBuffer(2), new ArrayBuffer(2)), true);
+ * assert(isEqual(new Uint8Array([1, 2]).buffer, new Uint8Array([1, 3]).buffer), false);
+ * assert(isEqual(new ArrayBuffer(2), new ArrayBuffer(3)), false);
+ * assert(isEqual(new DataView(new Uint8Array([9, 1, 2]).buffer, 1), new DataView(new Uint8Array([1, 2]).buffer)), true);
+ * assert(isEqual(new ArrayBuffer(1), new DataView(new ArrayBuffer(1))), false);
+ *
+ * @example
+ * import { isEqual, assert } from '@universalweb/acid';
+ * assert(isEqual(Buffer.from('a'), new Uint8Array([97])), false);
+ * assert(isEqual(new Uint8Array([97]), Buffer.from('a')), false);
+ * assert(isEqual(Buffer.from('a'), Buffer.from('a')), true);
  */
 export function isEqual(source, target) {
 	if (source === target) {
@@ -39,8 +88,8 @@ export function isEqual(source, target) {
 	if (typeof source !== typeof target) {
 		return false;
 	}
-	if (isBuffer(source)) {
-		return isBuffer(target) && source.equals(target);
+	if (isBuffer(source) || isBuffer(target)) {
+		return isBuffer(source) && isBuffer(target) && source.equals(target);
 	}
 	if (isDate(source)) {
 		return isDate(target) && source.getTime() === target.getTime();
@@ -48,17 +97,14 @@ export function isEqual(source, target) {
 	if (isRegex(source)) {
 		return isRegex(target) && source.source === target.source && source.flags === target.flags;
 	}
+	if (isBinaryContainer(source)) {
+		return getType(source) === getType(target) && isEqualBinary(source, target);
+	}
 	if (isArray(source) || isTypedArray(source)) {
-		const sourceLength = source.length;
-		if (sourceLength !== target?.length) {
+		if (source.length !== target?.length) {
 			return false;
 		}
-		for (let index = 0; index < sourceLength; index++) {
-			if (!isEqual(source[index], target[index])) {
-				return false;
-			}
-		}
-		return true;
+		return everyArray(source, isEqualToTargetItem, target);
 	}
 	if (isPlainObject(source)) {
 		if (!isPlainObject(target)) {
