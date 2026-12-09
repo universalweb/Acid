@@ -16,19 +16,21 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - A chunked version of the source array.
 	*
 	* @example
-	* import { chunk, assert } from '@universalweb/acid';
+	* import { chunk, assert } from 'Acid';
 	* assert(chunk([1,2,3], 1), [[1],[2],[3]]);
 	*/
 	function chunk(array, size = 1) {
 		const chunked = [];
-		let index = 0;
-		array.forEach((item, key) => {
-			if (!(key % size)) {
+		let chunkIndex = 0;
+		const arrayLength = array.length;
+		for (let index = 0; index < arrayLength; index++) {
+			if (!(index in array)) continue;
+			if (!(index % size)) {
 				chunked.push([]);
-				if (key) index++;
+				if (index) chunkIndex++;
 			}
-			chunked[index].push(item);
-		});
+			chunked[chunkIndex].push(array[index]);
+		}
 		return chunked;
 	}
 
@@ -43,7 +45,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The originally given array.
 	*
 	* @example
-	* import { clearArray, assert } from '@universalweb/acid';
+	* import { clearArray, assert } from 'Acid';
 	* assert(clearArray([1,'B', 'Cat']), []);
 	*/
 	function clearArray(source) {
@@ -62,44 +64,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The newly cloned array with assigned items.
 	*
 	* @example
-	* import { cloneArray, assert } from '@universalweb/acid';
+	* import { cloneArray, assert } from 'Acid';
 	* assert(cloneArray([1,'B', 'Cat']), [1, 'B', 'Cat']);
 	*/
 	function cloneArray(source) {
 		return source.slice();
-	}
-
-// source/types/isUndefined.js
-/** Checks if the value is undefined.
-	*
-	* @function isUndefined
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isUndefined, assert } from '@universalweb/acid';
-	* assert(isUndefined(undefined), true);
-	*/
-	function isUndefined(source) {
-		return source === void 0;
-	}
-
-// source/utilities/hasLength.js
-/**
-	* Checks if the value has length greater than 0.
-	*
-	* @function hasLength
-	* @category utility
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { hasLength, assert } from '@universalweb/acid';
-	* assert(hasLength([1]), true);
-	*/
-	function hasLength(source) {
-		return Boolean(source.length);
 	}
 
 // source/types/isNull.js
@@ -112,11 +81,27 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNull, assert } from '@universalweb/acid';
+	* import { isNull, assert } from 'Acid';
 	* assert(isNull(null), true);
 	*/
 	function isNull(source) {
 		return source === null;
+	}
+
+// source/types/isUndefined.js
+/** Checks if the value is undefined.
+	*
+	* @function isUndefined
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isUndefined, assert } from 'Acid';
+	* assert(isUndefined(undefined), true);
+	*/
+	function isUndefined(source) {
+		return source === void 0;
 	}
 
 // source/types/hasValue.js
@@ -129,7 +114,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { hasValue, assert } from '@universalweb/acid';
+	* import { hasValue, assert } from 'Acid';
 	* assert(hasValue(1), true);
 	*/
 	function hasValue(source) {
@@ -149,35 +134,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return source;
 	}
 
-// source/arrays/each.js
-/**
-	* Iterates through the given array.
-	*
-	* @function eachArray
-	* @category array
-	* @type {Function}
-	* @param {Array} source - Array that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, index, calling array, array length, and additionalArg.
-	* @param {*} thisBind - Iteratee called with thisBind as this.
-	* @param {*} additionalArg - An object to be given each time to the iteratee.
-	* @returns {Array|undefined} - The originally given array.
-	*
-	* @example
-	* import { eachArray, assert } from '@universalweb/acid';
-	* const list = [];
-	* eachArray([1, 2, 3], (item, index) => {
-	*   list[index] = item;
-	* });
-	* assert(list, [1, 2, 3]);
-	*/
-	function eachArray(source, iteratee, thisBind, additionalArg) {
-		if (!source) return;
-		const arrayLength = source.length;
-		if (hasValue(thisBind)) for (let index = 0; index < arrayLength; index++) iteratee.call(thisBind, source[index], index, source, arrayLength, additionalArg);
-		else for (let index = 0; index < arrayLength; index++) iteratee(source[index], index, source, arrayLength, additionalArg);
-		return source;
-	}
-
 // source/arrays/compactMap.js
 /**
 	* Iterates through the calling array and creates an array with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling array.
@@ -193,21 +149,246 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array with mapped properties that are not null or undefined.
 	*
 	* @example
-	* import { compactMapArray, assert } from '@universalweb/acid';
+	* import { compactMapArray, assert } from 'Acid';
 	* assert(compactMapArray([null, 2, 3], (item) => {
 	*   return item;
 	* }), [2, 3]);
+	*
+	* @example
+	* import { compactMapArray, assert } from 'Acid';
+	* assert(compactMapArray([1], (item, index, results, arrayOriginal, arrayLength, additionalArg) => {
+	* 	return additionalArg;
+	* }, [], undefined, 'extra'), ['extra']);
+	*
+	* @example
+	* import { compactMapArray, assert } from 'Acid';
+	* function addBase(item) {
+	* 	return item + this.base;
+	* }
+	* assert(compactMapArray([1, 2], addBase, [], { base: 10 }), [11, 12]);
+	* assert(compactMapArray(null, addBase), []);
 	*/
 	function compactMapArray(source, iteratee = returnValue, results = [], thisCall, additionalArg) {
-		if (hasValue(thisCall)) eachArray(source, (item, index, arrayOriginal, arrayLength) => {
-			const returned = iteratee.call(thisCall, item, index, results, arrayOriginal, arrayLength, additionalArg);
+		if (!source) return results;
+		const arrayLength = source.length;
+		if (hasValue(thisCall)) for (let index = 0; index < arrayLength; index++) {
+			const returned = iteratee.call(thisCall, source[index], index, results, source, arrayLength, additionalArg);
 			if (hasValue(returned)) results.push(returned);
-		});
-		else eachArray(source, (item, index, arrayOriginal, arrayLength) => {
-			const returned = iteratee(item, index, results, arrayOriginal, arrayLength, thisCall, additionalArg);
+		}
+		else for (let index = 0; index < arrayLength; index++) {
+			const returned = iteratee(source[index], index, results, source, arrayLength, additionalArg);
 			if (hasValue(returned)) results.push(returned);
-		});
+		}
 		return results;
+	}
+
+// source/arrays/compactMapAsync.js
+/**
+	* Asynchronously iterates through the calling array and creates an array with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling array.
+	*
+	* @function compactMapAsyncArray
+	* @type {Function}
+	* @category array
+	* @async
+	* @param {Array} source - Array to be compacted.
+	* @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
+	* @param {Array = []} results - Array that will be used to assign results. Default value is a new empty array.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Array} - Array values after being put through an iterator.
+	*
+	* @example
+	* import { compactMapAsyncArray, assert } from 'Acid';
+	* assert(await compactMapAsyncArray([1, 2, 3, null], async (item) => item), [1, 2, 3]);
+	*
+	* @example
+	* import { compactMapAsyncArray, assert } from 'Acid';
+	* assert(await compactMapAsyncArray([1, 2], async (item, index, results, arrayOriginal, arrayLength) => {
+	* 	return arrayOriginal[index] + arrayLength;
+	* }), [3, 4]);
+	*
+	* @example
+	* import { compactMapAsyncArray, assert } from 'Acid';
+	* async function returnExtra(item, index, results, source, arrayLength, additionalArg) {
+	* 	return additionalArg + this.tag;
+	* }
+	* const target = [];
+	* const mapped = await compactMapAsyncArray([1], returnExtra, target, { tag: '!' }, 'extra');
+	* assert(mapped === target, true);
+	* assert(mapped, ['extra!']);
+	*/
+	async function compactMapAsyncArray(source, iteratee = returnValue, results = [], thisCall, additionalArg) {
+		if (!source) return results;
+		const arrayLength = source.length;
+		if (hasValue(thisCall)) for (let index = 0; index < arrayLength; index++) {
+			const returned = await iteratee.call(thisCall, source[index], index, results, source, arrayLength, additionalArg);
+			if (hasValue(returned)) results.push(returned);
+		}
+		else for (let index = 0; index < arrayLength; index++) {
+			const returned = await iteratee(source[index], index, results, source, arrayLength, additionalArg);
+			if (hasValue(returned)) results.push(returned);
+		}
+		return results;
+	}
+
+// source/arrays/concurrentEach.js
+/**
+	* Iterates through an array, invokes the async iteratee, and adds the promises to a queue. Then uses & returns the Promise.all on the queue returning the values from each promise. Does not await on the async iteratee.
+	*
+	* @function concurrentEachArray
+	* @category array
+	* @type {Function}
+	* @async
+	* @param {Array} source - Array that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
+	* @param {*} thisBind - Object to use as the "this" within the function.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Promise|Array|undefined} - An array of the same calling array's type.
+	*
+	* @example
+	* import { concurrentEachArray, has, assert } from 'Acid';
+	* const results = await concurrentEachArray([1, 2, 3], async (item) => {
+	*   return item * 2;
+	* });
+	* assert(has(results, [2, 4, 6]), true);
+	*
+	* @example
+	* import { concurrentEachArray, assert } from 'Acid';
+	* async function returnExtra(item, index, pending, arrayLength, additionalArg) {
+	* 	return additionalArg;
+	* }
+	* assert(await concurrentEachArray([1], returnExtra, undefined, 'extra'), ['extra']);
+	*/
+	async function concurrentEachArray(source, iteratee, thisBind, additionalArg) {
+		if (!source) return;
+		const results = [];
+		const arrayLength = source.length;
+		if (thisBind) for (let index = 0; index < arrayLength; index++) results[index] = iteratee.call(thisBind, source[index], index, results, arrayLength, additionalArg);
+		else for (let index = 0; index < arrayLength; index++) results[index] = iteratee(source[index], index, results, arrayLength, additionalArg);
+		return Promise.all(results);
+	}
+
+// source/arrays/difference.js
+/**
+	* Checks for primitive differences between a source array to other arrays, then returns a new array containing those differences.
+	*
+	* @function difference
+	* @category array
+	* @type {Function}
+	* @param {...Array} sources - List of arrays to be compared.
+	* @returns {Array} - An array which contains the differences between the source and compare array.
+	*
+	* @example
+	* import { difference, assert } from 'Acid';
+	* assert(difference([1, 2, 3], [1, 2]), [3]);
+	*
+	* @example
+	* import { difference, assert } from 'Acid';
+	* assert(difference([3, 1, 3, 2, 1], [2, 2]), [3, 1]);
+	* assert(difference(), []);
+	*/
+	function difference(...sources) {
+		const excluded = /* @__PURE__ */ new Set();
+		const sourceCount = sources.length;
+		for (let sourceIndex = 1; sourceIndex < sourceCount; sourceIndex++) {
+			const comparator = sources[sourceIndex];
+			const comparatorLength = comparator?.length;
+			for (let index = 0; index < comparatorLength; index++) excluded.add(comparator[index]);
+		}
+		const differences = [];
+		const firstSource = sources[0];
+		const firstLength = firstSource?.length;
+		for (let index = 0; index < firstLength; index++) {
+			const item = firstSource[index];
+			if (!excluded.has(item)) {
+				differences.push(item);
+				excluded.add(item);
+			}
+		}
+		return differences;
+	}
+
+// source/arrays/drop.js
+/**
+	* Removes all items from an array after a specified index. Mutates the given array: the returned items are removed from it.
+	*
+	* @function drop
+	* @category array
+	* @type {Function}
+	* @param {Array} array - Source array.
+	* @param {Number} amount - Amount of items to drop from the array.
+	* @param {Number} [upTo = array.length] - Index to stop at.
+	* @returns {Array} - An array with all values removed after a user defined index.
+	*
+	* @example
+	* import { drop, assert } from 'Acid';
+	* assert(drop([1, 2, 3]), [2, 3]);
+	* assert(drop([1, 2, 3], 2), [3]);
+	*
+	* @example
+	* import { drop, assert } from 'Acid';
+	* const source = [1, 2, 3];
+	* assert(drop(source), [2, 3]);
+	* assert(source, [1]);
+	*/
+	function drop(array, amount = 1, upTo = array.length) {
+		return array.splice(amount, upTo);
+	}
+
+// source/arrays/dropRight.js
+/**
+	* Removes all items from an array before a specified index. Mutates the given array: the returned items are removed from it.
+	*
+	* @function dropRight
+	* @type {Function}
+	* @category array
+	* @param {Array} array - Source array.
+	* @param {Number} amount - Amount of items to drop from the array.
+	* @param {Number} [upTo = array.length] - Index to stop at.
+	* @returns {Array} - An array with all values removed before a user defined index.
+	*
+	* @example
+	* import { dropRight, assert } from 'Acid';
+	* assert(dropRight([1, 2, 3]), [1, 2]);
+	* assert(dropRight([1, 2, 3], 2), [1]);
+	*
+	* @example
+	* import { dropRight, assert } from 'Acid';
+	* const source = [1, 2, 3];
+	* assert(dropRight(source), [1, 2]);
+	* assert(source, [3]);
+	*/
+	function dropRight(array, amount = 1, upTo = array.length) {
+		return drop(array, 0, upTo - amount);
+	}
+
+// source/arrays/each.js
+/**
+	* Iterates through the given array.
+	*
+	* @function eachArray
+	* @category array
+	* @type {Function}
+	* @param {Array} source - Array that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, index, calling array, array length, and additionalArg.
+	* @param {*} thisBind - Iteratee called with thisBind as this.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Array|undefined} - The originally given array.
+	*
+	* @example
+	* import { eachArray, assert } from 'Acid';
+	* const list = [];
+	* eachArray([1, 2, 3], (item, index) => {
+	*   list[index] = item;
+	* });
+	* assert(list, [1, 2, 3]);
+	*/
+	function eachArray(source, iteratee, thisBind, additionalArg) {
+		if (!source) return;
+		const arrayLength = source.length;
+		if (hasValue(thisBind)) for (let index = 0; index < arrayLength; index++) iteratee.call(thisBind, source[index], index, source, arrayLength, additionalArg);
+		else for (let index = 0; index < arrayLength; index++) iteratee(source[index], index, source, arrayLength, additionalArg);
+		return source;
 	}
 
 // source/arrays/eachAsync.js
@@ -225,7 +406,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|undefined} - Returns source the originally given array.
 	*
 	* @example
-	* import { eachAsyncArray, assert } from '@universalweb/acid';
+	* import { eachAsyncArray, assert } from 'Acid';
 	* const tempList = [];
 	* await eachAsyncArray([1, 2, 3], async (item) => {
 	*   tempList.push(item);
@@ -238,145 +419,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		if (hasValue(thisCall)) for (let index = 0; index < arrayLength; index++) await iteratee.call(thisCall, source[index], index, source, arrayLength, additionalArg);
 		else for (let index = 0; index < arrayLength; index++) await iteratee(source[index], index, source, arrayLength, additionalArg);
 		return source;
-	}
-
-// source/arrays/compactMapAsync.js
-/**
-	* Asynchronously iterates through the calling array and creates an array with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling array.
-	*
-	* @function compactMapAsyncArray
-	* @type {Function}
-	* @category array
-	* @async
-	* @param {Array} source - Array to be compacted.
-	* @param {Function} iteratee - Iteratee to be performed on array.
-	* @returns {Array} - Array values after being put through an iterator.
-	*
-	* @example
-	* import { compactMapAsyncArray, assert } from '@universalweb/acid';
-	* assert(await compactMapAsyncArray([1, 2, 3, null], async (item) => item), [1, 2, 3]);
-	*/
-	async function compactMapAsyncArray(source, iteratee = returnValue) {
-		const results = [];
-		await eachAsyncArray(source, async (item, index, arrayLength) => {
-			const result = await iteratee(item, index, results, arrayLength);
-			if (hasValue(result)) results.push(result);
-		});
-		return results;
-	}
-
-// source/arrays/concurrentEach.js
-/**
-	* Iterates through an array, invokes the async iteratee, and adds the promises to a queue. Then uses & returns the Promise.all on the queue returning the values from each promise. Does not await on the async iteratee.
-	*
-	* @function concurrentEachArray
-	* @category array
-	* @type {Function}
-	* @async
-	* @param {Array} source - Array that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
-	* @param {*} thisBind - Object to use as the "this" within the function.
-	* @returns {Promise|Array|undefined} - An array of the same calling array's type.
-	*
-	* @example
-	* import { concurrentEachArray, has, assert } from '@universalweb/acid';
-	* const results = await concurrentEachArray([1, 2, 3], async (item) => {
-	*   return item * 2;
-	* });
-	* assert(has(results, [2, 4, 6]), true);
-	*/
-	async function concurrentEachArray(source, iteratee, thisBind) {
-		if (!source) return;
-		const results = [];
-		const arrayLength = source.length;
-		if (thisBind) for (let index = 0; index < arrayLength; index++) results[index] = iteratee.call(thisBind, source[index], index, results, arrayLength);
-		else for (let index = 0; index < arrayLength; index++) results[index] = iteratee(source[index], index, results, arrayLength);
-		return Promise.all(results);
-	}
-
-// source/utilities/forEach.js
-	function forEach(source, callback) {
-		source.forEach(callback);
-		return source;
-	}
-
-// source/arrays/difference.js
-/**
-	* Checks for primitive differences between a source array to other arrays, then returns a new array containing those differences.
-	*
-	* @function difference
-	* @category array
-	* @type {Function}
-	* @param {...Array} sources - List of arrays to be compared.
-	* @returns {Array|undefined} - An array which contains the differences between the source and compare array.
-	*
-	* @example
-	* import { difference, assert } from '@universalweb/acid';
-	* assert(difference([1, 2, 3], [1, 2]), [3]);
-	*/
-	function difference(...sources) {
-		const differencesMap = /* @__PURE__ */ new Map();
-		const differences = [];
-		eachArray(sources, (currentArray, parentIndex) => {
-			eachArray(currentArray, (child) => {
-				let childRoot = differencesMap.get(child);
-				if (!childRoot) {
-					childRoot = {
-						count: 1,
-						parentIndex,
-						child
-					};
-					differencesMap.set(child, childRoot);
-				} else if (childRoot.parentIndex === parentIndex) return;
-				else childRoot.count++;
-			});
-		});
-		forEach(differencesMap, (item) => {
-			if (item.count === 1 && item.parentIndex === 0) differences.push(item.child);
-		});
-		return differences;
-	}
-
-// source/arrays/drop.js
-/**
-	* Removes all items from an array after a specified index.
-	*
-	* @function drop
-	* @category array
-	* @type {Function}
-	* @param {Array} array - Source array.
-	* @param {Number} amount - Amount of items to drop from the array.
-	* @param {Number} [upTo = array.length] - Index to stop at.
-	* @returns {Array} - An array with all values removed after a user defined index.
-	*
-	* @example
-	* import { drop, assert } from '@universalweb/acid';
-	* assert(drop([1, 2, 3]), [2, 3]);
-	* assert(drop([1, 2, 3], 2), [3]);
-	*/
-	function drop(array, amount = 1, upTo = array.length) {
-		return array.splice(amount, upTo);
-	}
-
-// source/arrays/dropRight.js
-/**
-	* Removes all items from an array before a specified index.
-	*
-	* @function dropRight
-	* @type {Function}
-	* @category array
-	* @param {Array} array - Source array.
-	* @param {Number} amount - Amount of items to drop from the array.
-	* @param {Number} [upTo = array.length] - Index to stop at.
-	* @returns {Array} - An array with all values removed before a user defined index.
-	*
-	* @example
-	* import { dropRight, assert } from '@universalweb/acid';
-	* assert(dropRight([1, 2, 3]), [1, 2]);
-	* assert(dropRight([1, 2, 3], 2), [1]);
-	*/
-	function dropRight(array, amount = 1, upTo = array.length) {
-		return drop(array, 0, upTo - amount);
 	}
 
 // source/arrays/eachRight.js
@@ -392,7 +434,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|undefined} - The originally given array.
 	*
 	* @example
-	* import { eachRight, assert } from '@universalweb/acid';
+	* import { eachRight, assert } from 'Acid';
 	* const tempList = [];
 	* eachRight([1, 2, 3], (item) => {
 	*   tempList.push(item);
@@ -416,20 +458,30 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @async
 	* @param {Array} source - Array that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, index, calling array, and array length.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Object|undefined} - The originally given array.
 	*
 	* @example
-	* import { eachRightAsync, assert } from '@universalweb/acid';
+	* import { eachRightAsync, assert } from 'Acid';
 	* const tempList = [];
 	* await eachRightAsync([1, 2, 3], async (item) => {
 	*   tempList.push(item);
 	* });
 	* assert(tempList, [3, 2, 1]);
+	*
+	* @example
+	* import { eachRightAsync, assert } from 'Acid';
+	* const seen = [];
+	* async function recordExtra(item, index, source, arrayLength, additionalArg) {
+	* 	seen.push(additionalArg);
+	* }
+	* await eachRightAsync([1], recordExtra, 'extra');
+	* assert(seen, ['extra']);
 	*/
-	async function eachRightAsync(source, iteratee) {
+	async function eachRightAsync(source, iteratee, additionalArg) {
 		if (!source) return;
 		const arrayLength = source.length;
-		for (let index = arrayLength - 1; index >= 0; index--) await iteratee(source[index], index, source, arrayLength);
+		for (let index = arrayLength - 1; index >= 0; index--) await iteratee(source[index], index, source, arrayLength, additionalArg);
 		return source;
 	}
 
@@ -443,7 +495,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isArray, assert } from '@universalweb/acid';
+	* import { isArray, assert } from 'Acid';
 	* assert(isArray([]), true);
 	* assert([[], null].filter(isArray).length, 1);
 	* assert(isArray(2), false);
@@ -460,7 +512,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNotArray, assert } from '@universalweb/acid';
+	* import { isNotArray, assert } from 'Acid';
 	* assert(isNotArray([]), false);
 	* assert(isNotArray(2), true);
 	* assert([[], 2].filter(isNotArray).length, 1);
@@ -480,7 +532,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Returns an array.
 	*
 	* @example
-	* import { ensureArray, assert } from '@universalweb/acid';
+	* import { ensureArray, assert } from 'Acid';
 	* assert(ensureArray('test'), ['test']);
 	*/
 	function ensureArray(source) {
@@ -500,21 +552,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Array} source - Array that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
 	* @param {*} additionalArgument - An object to be given each time to the iteratee.
-	* @returns {Array|undefined} - Returns true if all returns are true or false if one value returns false.
+	* @returns {Boolean|undefined} - Returns true when every call returns non-false (true for an empty array), false at the first false, undefined when source is missing.
 	*
 	* @example
-	* import { everyArray, assert } from '@universalweb/acid';
+	* import { everyArray, assert } from 'Acid';
 	* assert(everyArray([true, true, false], (item, index, source, sourceLength, additionalArgument) => {
 	*   return item;
 	* }), false);
 	* assert(everyArray([true, true, true], (item, index, source, sourceLength, additionalArgument) => {
 	*   return item;
 	* }), true);
+	*
+	* @example
+	* import { everyArray, assert } from 'Acid';
+	* assert(everyArray([]), true);
+	* assert(everyArray(null), undefined);
 	*/
 	function everyArray(source, iteratee = returnBoolean, additionalArgument) {
 		if (!source) return;
 		const sourceLength = source.length;
-		if (!sourceLength) return;
 		for (let index = 0; index < sourceLength; index++) if (iteratee(source[index], index, source, sourceLength, additionalArgument) === false) return false;
 		return true;
 	}
@@ -529,10 +585,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Array} source - Array that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
 	* @param {*} additionalArgument - An object to be given each time to the iteratee.
-	* @returns {Array|undefined} - Returns true if all returns are true or false if one value returns false.
+	* @returns {Boolean|undefined} - Returns true when every call returns non-false (true for an empty array), false at the first false, undefined when source is missing.
 	*
 	* @example
-	* import { everyAsyncArray, assert } from '@universalweb/acid';
+	* import { everyAsyncArray, assert } from 'Acid';
 	* assert(everyAsyncArray([true, true, false], (item, index, source, sourceLength, additionalArgument) => {
 	*   return item;
 	* }), false);
@@ -562,15 +618,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array with properties that passed the test.
 	*
 	* @example
-	* import { filterArray, assert } from '@universalweb/acid';
+	* import { filterArray, assert } from 'Acid';
 	* assert(filterArray([false, true, true], (item) => {
 	*   return item;
 	* }), [true, true]);
+	*
+	* @example
+	* import { filterArray, assert } from 'Acid';
+	* function matchesExtra(item, index, results, source, arrayLength, additionalArgument) {
+	* 	return source[index] === item && arrayLength === 2 && item === additionalArgument;
+	* }
+	* assert(filterArray([1, 2], matchesExtra, [], 2), [2]);
+	* assert(filterArray(null, matchesExtra), []);
 	*/
 	function filterArray(source, iteratee, results = [], additionalArgument) {
-		eachArray(source, (item, index, arrayOriginal, arrayLength) => {
-			if (iteratee(item, index, results, arrayOriginal, arrayLength, additionalArgument) === true) results.push(item);
-		});
+		if (!source) return results;
+		const arrayLength = source.length;
+		for (let index = 0; index < arrayLength; index++) {
+			const item = source[index];
+			if (iteratee(item, index, results, source, arrayLength, additionalArgument) === true) results.push(item);
+		}
 		return results;
 	}
 
@@ -589,15 +656,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array with properties that passed the test.
 	*
 	* @example
-	* import { filterAsyncArray, assert } from '@universalweb/acid';
-	* assert(filterAsyncArray([false, true, true], (item) => {
+	* import { filterAsyncArray, assert } from 'Acid';
+	* assert(await filterAsyncArray([false, true, true], (item) => {
 	*   return item;
 	* }), [true, true]);
+	*
+	* @example
+	* import { filterAsyncArray, assert } from 'Acid';
+	* async function matchesExtra(item, index, results, source, arrayLength, additionalArgument) {
+	* 	return source[index] === item && arrayLength === 2 && item === additionalArgument;
+	* }
+	* assert(await filterAsyncArray([1, 2], matchesExtra, [], 2), [2]);
+	* assert(await filterAsyncArray(null, matchesExtra), []);
 	*/
 	async function filterAsyncArray(source, iteratee, results = [], additionalArgument) {
-		await eachAsyncArray(source, async (item, index, arrayOriginal, arrayLength) => {
-			if (await iteratee(item, index, results, arrayOriginal, arrayLength, additionalArgument) === true) results.push(item);
-		});
+		if (!source) return results;
+		const arrayLength = source.length;
+		for (let index = 0; index < arrayLength; index++) {
+			const item = source[index];
+			if (await iteratee(item, index, results, source, arrayLength, additionalArgument) === true) results.push(item);
+		}
 		return results;
 	}
 
@@ -613,7 +691,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Returns an array.
 	*
 	* @example
-	* import { first, assert } from '@universalweb/acid';
+	* import { first, assert } from 'Acid';
 	* assert(first([1, 2, 3]), 1);
 	*/
 	function first(array, upTo) {
@@ -632,7 +710,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|undefined} - Flattened array, or undefined when `source` is falsy.
 	*
 	* @example
-	* import { flatten, assert } from '@universalweb/acid';
+	* import { flatten, assert } from 'Acid';
 	* assert(flatten([1, [2, [3, [4]], 5]]), [1, 2, [3, [4]], 5]);
 	*/
 	function flatten(source, level = 1) {
@@ -651,7 +729,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Returns a completely flattened array.
 	*
 	* @example
-	* import { flattenDeep, assert } from '@universalweb/acid';
+	* import { flattenDeep, assert } from 'Acid';
 	* assert(flattenDeep([1, [2, [3, [4]], 5]]), [1, 2, 3, 4, 5]);
 	*/
 	function flattenDeep(source) {
@@ -670,18 +748,21 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - The index at which to insert.
 	*
 	* @example
-	* import { getNumberInsertIndex, assert } from '@universalweb/acid';
+	* import { getNumberInsertIndex, assert } from 'Acid';
 	* assert(getNumberInsertIndex([30, 39, 50], 40), 2);
+	*
+	* @example
+	* import { getNumberInsertIndex, assert } from 'Acid';
+	* assert(getNumberInsertIndex([], 4), 0);
+	* assert(getNumberInsertIndex([5, 6], 1), 0);
+	* assert(getNumberInsertIndex([5, 6], 9), 2);
 	*/
 	function getNumberInsertIndex(source, target) {
 		let insertIndex = 0;
-		everyArray(source, (item, index) => {
-			insertIndex = index;
-			if (target >= item) {
-				insertIndex = index + 1;
-				return true;
-			} else return false;
-		});
+		if (!source) return insertIndex;
+		const sourceLength = source.length;
+		for (let index = 0; index < sourceLength; index++) if (target >= source[index]) insertIndex = index + 1;
+		else break;
 		return insertIndex;
 	}
 
@@ -696,7 +777,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Returns a completely flattened array.
 	*
 	* @example
-	* import { initial, assert } from '@universalweb/acid';
+	* import { initial, assert } from 'Acid';
 	* assert(initial([1, 2, 3, 4, 5]), [1, 2, 3, 4]);
 	*/
 	function initial(array) {
@@ -714,7 +795,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The new array of unique values shared by all of the arrays.
 	*
 	* @example
-	* import { intersection, assert } from '@universalweb/acid';
+	* import { intersection, assert } from 'Acid';
 	* assert(intersection([1, 2, 3], [2, 3, 4]), [2, 3]);
 	*/
 	function intersection(array, ...arrays) {
@@ -749,7 +830,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|undefined} - The originally given array.
 	*
 	* @example
-	* import { invokeArray, assert } from '@universalweb/acid';
+	* import { invokeArray, assert } from 'Acid';
 	* const collected = [];
 	* function test(arg) { collected.push([this, arg]); }
 	* invokeArray([test], 1, 'thisValue');
@@ -773,12 +854,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Array of keys.
 	*
 	* @example
-	* import { keys, assert } from '@universalweb/acid';
+	* import { keys, assert } from 'Acid';
 	* assert(keys({a: 1, b: 2}), ['a', 'b']);
 	*/
 	const objectKeys = Object.keys;
 	function keys(source) {
 		if (source) return objectKeys(source);
+	}
+
+// source/types/getType.js
+/**
+	* Returns the constructor of an object.
+	*
+	* @function getType
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Function|undefined} - Returns the constructor or undefined for null/undefined.
+	*
+	* @example
+	* import { getType, assert } from 'Acid';
+	* assert(getType(1), Number);
+	*/
+	function getType(source) {
+		return source?.constructor;
 	}
 
 // source/types/isBuffer.js
@@ -791,7 +889,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isBuffer, assert } from '@universalweb/acid';
+	* import { isBuffer, assert } from 'Acid';
 	* assert(isBuffer(Buffer.from('test')), true);
 	* assert([Buffer.from('test'), null].filter(isBuffer).length, 1);
 	*/
@@ -811,12 +909,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isDate, assert } from '@universalweb/acid';
+	* import { isDate, assert } from 'Acid';
 	* assert(isDate(new Date()), true);
 	* assert([new Date(), null].filter(isDate).length, 1);
+	*
+	* @example
+	* import { isDate, assert } from 'Acid';
+	* class LocalDate extends Date {}
+	* assert(isDate(new LocalDate()), true);
+	* assert(isDate({ constructor: Date }), false);
 	*/
 	function isDate(source) {
-		return source?.constructor === Date;
+		return source instanceof Date;
 	}
 
 // source/types/isPlainObject.js
@@ -829,7 +933,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isPlainObject, assert } from '@universalweb/acid';
+	* import { isPlainObject, assert } from 'Acid';
 	* assert(isPlainObject({}), true);
 	* assert(isPlainObject(Object.create(null)), true);
 	* assert(isPlainObject([]), false);
@@ -850,50 +954,23 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isRegex, assert } from '@universalweb/acid';
+	* import { isRegex, assert } from 'Acid';
 	* assert(isRegex(/test/), true);
 	* assert([/test/, null].filter(isRegex).length, 1);
+	*
+	* @example
+	* import { isRegex, assert } from 'Acid';
+	* class LocalRegExp extends RegExp {}
+	* assert(isRegex(new LocalRegExp()), true);
+	* assert(isRegex({ constructor: RegExp }), false);
 	*/
 	function isRegex(source) {
-		return source?.constructor === RegExp;
-	}
-
-// source/types/getType.js
-/**
-	* Returns the constructor of an object.
-	*
-	* @function getType
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Function|undefined} - Returns the constructor or undefined for null/undefined.
-	*
-	* @example
-	* import { getType, assert } from '@universalweb/acid';
-	* assert(getType(1), Number);
-	*/
-	function getType(source) {
-		return source?.constructor;
-	}
-
-// source/types/getTypeName.js
-/**
-	* Returns the constructor name of an object.
-	*
-	* @function getTypeName
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {String|undefined} - Returns the constructor name or undefined for null/undefined.
-	*
-	* @example
-	* import { getTypeName, assert } from '@universalweb/acid';
-	* assert(getTypeName(1), 'Number');
-	*/
-	function getTypeName(source) {
-		return getType(source)?.name;
+		return source instanceof RegExp;
 	}
 
 // source/types/isTypedArray.js
-/**
+	const typedArrayTagGetter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Int8Array.prototype), Symbol.toStringTag).get;
+	/**
 	* Checks if an object is a TypedArray. A TypedArray object is an array-like view of an underlying binary data buffer.
 	*
 	* @function isTypedArray
@@ -902,24 +979,100 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isTypedArray, assert } from '@universalweb/acid';
+	* import { isTypedArray, assert } from 'Acid';
 	* assert(isTypedArray([]), false);
 	* assert(isTypedArray(new Int8Array()), true);
+	* assert(isTypedArray(new DataView(new ArrayBuffer(1))), false);
+	* assert(isTypedArray(new ArrayBuffer(1)), false);
+	* assert(isTypedArray(null), false);
+	* class FooArray extends Array {}
+	* assert(isTypedArray(new FooArray()), false);
 	*/
-	const typedArrayRegex = /Array/;
-	const arrayConstructorName = "Array";
 	function isTypedArray(source) {
-		if (source) {
-			const constructorName = getTypeName(source);
-			if (typedArrayRegex.test(constructorName) && constructorName !== arrayConstructorName) return true;
+		return !isUndefined(typedArrayTagGetter.call(source));
+	}
+
+// source/types/noValue.js
+/**
+	* Checks if an object is null or undefined.
+	*
+	* @function noValue
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { noValue, assert } from 'Acid';
+	* assert(noValue(null), true);
+	* assert(noValue(undefined), true);
+	* assert(noValue(1), false);
+	* assert(noValue(0), false);
+	*/
+	function noValue(source) {
+		return !hasValue(source);
+	}
+
+// source/utilities/propertyMatch.js
+/**
+	* Using a deep comparison it checks if properties of two objects using an array are equal.
+	*
+	* @function propertyMatch
+	* @type {Function}
+	* @category utility
+	* @param {Object} source - The source object to compare.
+	* @param {Object} compared - Object to be compared to source.
+	* @param {Array} properties - List of properties to compare defaults to keys(source).
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { propertyMatch, assert } from 'Acid';
+	* assert(propertyMatch({
+	*   a: 1,
+	*   b: 2
+	* }, {
+	*   a: 1,
+	*   b: 2
+	* }, ['a', 'b']), true);
+	*
+	* @example
+	* import { propertyMatch, assert } from 'Acid';
+	* assert(propertyMatch({}, {}), true);
+	*/
+	function propertyMatch(source, compared, properties = keys(source)) {
+		if (!properties) return false;
+		const propertyCount = properties.length;
+		for (let propertyIndex = 0; propertyIndex < propertyCount; propertyIndex++) {
+			const property = properties[propertyIndex];
+			if (!isEqual(source[property], compared[property])) return false;
 		}
-		return false;
+		return true;
 	}
 
 // source/utilities/isEqual.js
-/**
+	function isEqualToTargetItem(item, index, source, sourceLength, target) {
+		return isEqual(item, target[index]);
+	}
+	function isBinaryContainer(source) {
+		const kind = getType(source);
+		if (kind === ArrayBuffer) return true;
+		if (hasValue(globalThis.SharedArrayBuffer) && kind === globalThis.SharedArrayBuffer) return true;
+		return ArrayBuffer.isView(source) && !isTypedArray(source);
+	}
+	function getByteWindow(container) {
+		if (ArrayBuffer.isView(container)) return new Uint8Array(container.buffer, container.byteOffset, container.byteLength);
+		return new Uint8Array(container);
+	}
+	function isEqualBinary(source, target) {
+		const byteLength = source.byteLength;
+		if (byteLength !== target.byteLength) return false;
+		if (!byteLength) return true;
+		return everyArray(getByteWindow(source), isEqualToTargetItem, getByteWindow(target));
+	}
+	/**
 	* Performs a deep comparison between two values.
-	* Supports plain objects, arrays, typed arrays, buffers, dates, and regexes.
+	* Arrays equal only arrays, and a typed array equals only a typed array of the same type.
+	* Supports plain objects, arrays, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
+	* Binary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.
 	*
 	* @function isEqual
 	* @type {Function}
@@ -929,36 +1082,68 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isEqual, assert } from '@universalweb/acid';
+	* import { isEqual, assert } from 'Acid';
 	* assert(isEqual({a: [1, 2, 3]}, {a: [1, 2, 3]}), true);
 	* assert(isEqual([1, 2], [1, 2, 3]), false);
+	*
+	* @example
+	* import { isEqual, assert } from 'Acid';
+	* assert(isEqual([], []), true);
+	* assert(isEqual({}, {}), true);
+	* assert(isEqual({ a: [] }, { a: [] }), true);
+	*
+	* @example
+	* import { isEqual, assert } from 'Acid';
+	* assert(isEqual(new ArrayBuffer(2), new ArrayBuffer(2)), true);
+	* assert(isEqual(new Uint8Array([1, 2]).buffer, new Uint8Array([1, 3]).buffer), false);
+	* assert(isEqual(new ArrayBuffer(2), new ArrayBuffer(3)), false);
+	* assert(isEqual(new DataView(new Uint8Array([9, 1, 2]).buffer, 1), new DataView(new Uint8Array([1, 2]).buffer)), true);
+	* assert(isEqual(new ArrayBuffer(1), new DataView(new ArrayBuffer(1))), false);
+	*
+	* @example
+	* import { isEqual, assert } from 'Acid';
+	* assert(isEqual(Buffer.from('a'), new Uint8Array([97])), false);
+	* assert(isEqual(new Uint8Array([97]), Buffer.from('a')), false);
+	* assert(isEqual(Buffer.from('a'), Buffer.from('a')), true);
+	*
+	* @example
+	* import { isEqual, assert } from 'Acid';
+	* assert(isEqual(new Uint8Array([1]), new Int8Array([1])), false);
+	* assert(isEqual(new Uint8Array([1]), [1]), false);
+	* assert(isEqual([1], { 0: 1, length: 1 }), false);
+	* assert(isEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2])), true);
+	*
+	* @example
+	* import { isEqual, assert } from 'Acid';
+	* assert(isEqual(NaN, NaN), true);
+	* assert(isEqual([NaN], [NaN]), true);
+	* assert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);
+	* assert(isEqual(NaN, 0), false);
 	*/
 	function isEqual(source, target) {
-		if (source === target) return true;
-		if (source === null || target === null || source === void 0 || target === void 0) return false;
+		if (source === target || Number.isNaN(source) && Number.isNaN(target)) return true;
+		if (noValue(source) || noValue(target)) return false;
 		if (typeof source !== typeof target) return false;
-		if (isBuffer(source)) return isBuffer(target) && source.equals(target);
+		if (isBuffer(source) || isBuffer(target)) return isBuffer(source) && isBuffer(target) && source.equals(target);
 		if (isDate(source)) return isDate(target) && source.getTime() === target.getTime();
 		if (isRegex(source)) return isRegex(target) && source.source === target.source && source.flags === target.flags;
-		if (isArray(source) || isTypedArray(source)) {
-			if (source.length !== target?.length) return false;
-			return everyArray(source, (item, index) => {
-				return isEqual(item, target[index]);
-			});
-		}
+		if (isBinaryContainer(source)) return getType(source) === getType(target) && isEqualBinary(source, target);
+		if (isTypedArray(source)) return getType(source) === getType(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
+		if (isArray(source)) return isArray(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
 		if (isPlainObject(source)) {
 			if (!isPlainObject(target)) return false;
 			const sourceKeys = keys(source);
 			if (sourceKeys.length !== keys(target).length) return false;
-			return everyArray(sourceKeys, (key) => {
-				return isEqual(source[key], target[key]);
-			});
+			return propertyMatch(source, target, sourceKeys);
 		}
 		return false;
 	}
 
 // source/arrays/isMatch.js
-/**
+	function matchesCompareItem(item, index, source, sourceLength, compareArray) {
+		return isEqual(compareArray[index], item);
+	}
+	/**
 	* Performs a shallow strict comparison between two objects.
 	*
 	* @function isMatchArray
@@ -969,14 +1154,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isMatchArray, assert } from '@universalweb/acid';
+	* import { isMatchArray, assert } from 'Acid';
 	* assert(isMatchArray([1, 2, 3], [1, 2, 3]), true);
+	*
+	* @example
+	* import { isMatchArray, assert } from 'Acid';
+	* assert(isMatchArray([], []), true);
 	*/
 	function isMatchArray(source, compareArray) {
-		if (source.length === compareArray.length) return everyArray(source, (item, index) => {
-			return isEqual(compareArray[index], item);
-		});
-		return false;
+		if (source.length !== compareArray.length) return false;
+		return everyArray(source, matchesCompareItem, compareArray);
 	}
 
 // source/arrays/largest.js
@@ -991,11 +1178,31 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - The largest number.
 	*
 	* @example
-	* import { largest, assert } from '@universalweb/acid';
+	* import { largest, assert } from 'Acid';
 	* assert(largest([1,2,3]), 3);
+	*
+	* @example
+	* import { largest, assert } from 'Acid';
+	* function buildValues(count) {
+	* 	const values = [];
+	* 	for (let index = 0; index < count; index++) {
+	* 		values.push(index);
+	* 	}
+	* 	return values;
+	* }
+	* assert(largest(buildValues(300000)), 299999);
+	*
+	* @example
+	* import { largest, assert } from 'Acid';
+	* assert(Number.isNaN(largest([1, NaN, 3])), true);
+	* assert(largest([]), -Infinity);
+	* assert(Object.is(largest([-0, 0]), 0), true);
 	*/
 	function largest(array) {
-		return mathNativeMax(...array);
+		let result = -1e400;
+		const itemCount = array.length;
+		for (let index = 0; index < itemCount; index++) result = mathNativeMax(result, array[index]);
+		return result;
 	}
 
 // source/arrays/last.js
@@ -1010,12 +1217,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Items from the array.
 	*
 	* @example
-	* import { last, assert } from '@universalweb/acid';
+	* import { last, assert } from 'Acid';
 	* assert(last([1, 2, 3, 4, 5] , 2), [4, 5]);
 	*/
 	function last(array, indexFrom) {
 		const arrayLength = array.length;
-		return indexFrom ? array.slice(arrayLength - indexFrom, arrayLength) : array[arrayLength - 1];
+		return indexFrom ? array.slice(arrayLength - indexFrom, arrayLength) : array.at(-1);
 	}
 
 // source/arrays/map.js
@@ -1033,18 +1240,24 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array of the same calling array's type.
 	*
 	* @example
-	* import { mapArray, assert } from '@universalweb/acid';
+	* import { mapArray, assert } from 'Acid';
 	* assert(mapArray([1, 2, 3], (item) => {
 	*   return item * 2;
 	* }), [2, 4, 6]);
+	*
+	* @example
+	* import { mapArray, assert } from 'Acid';
+	* function describeCall(item, index, results, source, arrayLength, additionalArg) {
+	* 	return [item, index, source.length, arrayLength, additionalArg, this.tag].join();
+	* }
+	* assert(mapArray([5], describeCall, [], { tag: 'bound' }, 'extra'), ['5,0,1,1,extra,bound']);
+	* assert(mapArray(null, describeCall), []);
 	*/
 	function mapArray(source, iteratee, results = [], thisCall, additionalArg) {
-		if (hasValue(thisCall)) eachArray(source, (item, index, arrayOriginal, arrayLength) => {
-			results[index] = iteratee.call(thisCall, item, index, results, arrayOriginal, arrayLength, additionalArg);
-		});
-		else eachArray(source, (item, index, arrayOriginal, arrayLength) => {
-			results[index] = iteratee(item, index, results, arrayOriginal, arrayLength, additionalArg);
-		});
+		if (!source) return results;
+		const arrayLength = source.length;
+		if (hasValue(thisCall)) for (let index = 0; index < arrayLength; index++) results[index] = iteratee.call(thisCall, source[index], index, results, source, arrayLength, additionalArg);
+		else for (let index = 0; index < arrayLength; index++) results[index] = iteratee(source[index], index, results, source, arrayLength, additionalArg);
 		return results;
 	}
 
@@ -1058,19 +1271,38 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @async
 	* @param {Array} source - Array that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
+	* @param {Array} results - Array that will be used to assign results.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Array} - An array of the same calling array's type.
 	*
 	* @example
-	* import { mapAsyncArray, assert } from '@universalweb/acid';
+	* import { mapAsyncArray, assert } from 'Acid';
 	* assert(await mapAsyncArray([1, 2, 3], async (item) => {
 	*   return item * 2;
 	* }), [2, 4, 6]);
+	*
+	* @example
+	* import { mapAsyncArray, assert } from 'Acid';
+	* assert(await mapAsyncArray([1, 2], async (item, index, results, arrayOriginal, arrayLength) => {
+	* 	return arrayOriginal[index] + arrayLength;
+	* }), [3, 4]);
+	*
+	* @example
+	* import { mapAsyncArray, assert } from 'Acid';
+	* async function describeCall(item, index, results, source, arrayLength, additionalArg) {
+	* 	return [item, index, source.length, arrayLength, additionalArg, this.tag].join();
+	* }
+	* const target = [];
+	* assert(await mapAsyncArray([5], describeCall, target, { tag: 'bound' }, 'extra') === target, true);
+	* assert(target, ['5,0,1,1,extra,bound']);
+	* assert(await mapAsyncArray(null, describeCall), []);
 	*/
-	async function mapAsyncArray(source, iteratee) {
-		const results = [];
-		await eachAsyncArray(source, async (item, index, arrayLength) => {
-			results[index] = await iteratee(item, index, results, arrayLength);
-		});
+	async function mapAsyncArray(source, iteratee, results = [], thisCall, additionalArg) {
+		if (!source) return results;
+		const arrayLength = source.length;
+		if (hasValue(thisCall)) for (let index = 0; index < arrayLength; index++) results[index] = await iteratee.call(thisCall, source[index], index, results, source, arrayLength, additionalArg);
+		else for (let index = 0; index < arrayLength; index++) results[index] = await iteratee(source[index], index, results, source, arrayLength, additionalArg);
 		return results;
 	}
 
@@ -1088,7 +1320,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array of the same calling array's type.
 	*
 	* @example
-	* import { mapRightArray, assert } from '@universalweb/acid';
+	* import { mapRightArray, assert } from 'Acid';
 	* assert(mapRightArray([1, 2, 3], (item) => {
 	*   return item * 2;
 	* }), [6, 4, 2]);
@@ -1117,7 +1349,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array with properties that passed the test.
 	*
 	* @example
-	* import { mapWhile, assert } from '@universalweb/acid';
+	* import { mapWhile, assert } from 'Acid';
 	* assert(mapWhile([1, 2, 0], (item) => {
 	*   return Boolean(item);
 	* }), [1, 2]);
@@ -1144,7 +1376,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - One array split into two arrays.
 	*
 	* @example
-	* import { partition, assert } from '@universalweb/acid';
+	* import { partition, assert } from 'Acid';
 	* const result = partition([
 	*  {user: 'barney', age: 36, active: false},
 	*  {user: 'fred', age: 40, active: true},
@@ -1154,36 +1386,50 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*   [{user: 'fred', age: 40, active: true}],
 	*   [{user: 'barney', age: 36, active: false}, {user: 'pebbles', age: 1, active: false}]
 	* ]);
-	*/
-	function partition(array, predicate) {
-		const rejected = [];
-		return [compactMapArray(array, (item, index) => {
-			if (predicate(item, index)) return item;
-			rejected.push(item);
-		}), rejected];
-	}
-
-// source/numbers/isNegative.js
-/**
-	* Checks if a number is negative & returns true or false.
-	*
-	* @function isNegative
-	* @category number
-	* @type {Function}
-	* @param {Number} source - Number to be checked.
-	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNegative, assert } from '@universalweb/acid';
-	* assert(isNegative(-1), true);
+	* import { partition, assert } from 'Acid';
+	* function isFirstIndex(item, index) {
+	* 	return index === 0;
+	* }
+	* assert(partition(['a', 'b'], isFirstIndex), [['a'], ['b']]);
+	* assert(partition(null, isFirstIndex), [[], []]);
 	*/
-	const { sign: sign$1 } = Math;
-	function isNegative(source) {
-		return sign$1(source) === -1;
+	function partition(array, predicate) {
+		const accepted = [];
+		const rejected = [];
+		if (array) {
+			const arrayLength = array.length;
+			for (let index = 0; index < arrayLength; index++) {
+				const item = array[index];
+				if (predicate(item, index)) {
+					if (hasValue(item)) accepted.push(item);
+				} else rejected.push(item);
+			}
+		}
+		return [accepted, rejected];
 	}
 
 // source/arrays/range.js
+/**
+	* Appends numbers counting up from start until end (excluded).
+	*
+	* @function rangeUp
+	* @category array
+	* @type {Function}
+	* @param {Number} start - First value.
+	* @param {Number} end - Upper bound.
+	* @param {Number} step - Distance between values. Anything not above 0 adds nothing.
+	* @param {Array} sourceArray - Array that receives the values.
+	* @returns {Array} - The sourceArray.
+	*
+	* @example
+	* import { rangeUp, rangeDown, assert } from 'Acid';
+	* assert(rangeUp(0, 3, 0, []), []);
+	* assert(rangeDown(3, 0, 0, []), []);
+	*/
 	function rangeUp(start, end, step, sourceArray) {
+		if (!(step > 0)) return sourceArray;
 		let position = start;
 		while (position < end) {
 			sourceArray.push(position);
@@ -1192,6 +1438,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return sourceArray;
 	}
 	function rangeDown(start, end, step, sourceArray) {
+		if (!(step > 0)) return sourceArray;
 		let position = start;
 		while (position > end) {
 			sourceArray.push(position);
@@ -1207,15 +1454,20 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @type {Function}
 	* @param {Number} start - Value which determines the start of the range.
 	* @param {Number} end - Value which determines the end of the range.
-	* @param {Number} step - Value used to step between integers.
+	* @param {Number} step - Value used to step between integers. Anything not above 0 adds nothing.
 	* @returns {Array} - An array of integers.
 	*
 	* @example
-	* import { range, assert } from '@universalweb/acid';
+	* import { range, assert } from 'Acid';
 	* assert(range(0, 30, 5), [0, 5, 10, 15, 20, 25]);
+	*
+	* @example
+	* import { range, assert } from 'Acid';
+	* assert(range(0, 5, 0), []);
+	* assert(range(0, 5, Number.NaN), []);
 	*/
 	function range(start, end, step = 1, sourceArray = []) {
-		if (isNegative(step)) return sourceArray;
+		if (!(step > 0)) return sourceArray;
 		if (start < end) return rangeUp(start, end, step, sourceArray);
 		else return rangeDown(start, end, step, sourceArray);
 	}
@@ -1231,22 +1483,32 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The array this method was called on.
 	*
 	* @example
-	* import { remove, assert } from '@universalweb/acid';
+	* import { remove, assert } from 'Acid';
 	* assert(remove([1, 2, 3, 3, 4, 3, 5], [1]), [2, 3, 3, 4, 3, 5]);
 	* @example
-	* import { remove, assert } from '@universalweb/acid';
+	* import { remove, assert } from 'Acid';
 	* assert(remove([3, 3, 4, 5], [3, 4]), [5]);
+	*
+	* @example
+	* import { remove, assert } from 'Acid';
+	* const kept = [1, 2, 3];
+	* assert(remove(kept, [9]) === kept, true);
+	* assert(remove([1, 2, 3], [1]), [2, 3]);
+	* assert(remove([1, 2, 3], [3]), [1, 2]);
+	* assert(remove([1, 1], [1]), []);
+	* assert(remove([1, 2], [9]), [1, 2]);
+	* assert(remove([1, 1, 2, 1], [1]), [2]);
 	*/
 	function remove(array, removeThese) {
-		let arrayLength = array.length;
+		const arrayLength = array.length;
+		let writeIndex = 0;
 		for (let index = 0; index < arrayLength; index++) {
 			const item = array[index];
-			if (removeThese.includes(item)) {
-				array.splice(index, 1);
-				index--;
-				arrayLength--;
-			}
+			if (removeThese.includes(item)) continue;
+			array[writeIndex] = item;
+			writeIndex++;
 		}
+		array.length = writeIndex;
 		return array;
 	}
 	/**
@@ -1259,16 +1521,33 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The array this method was called on.
 	*
 	* @example
-	* import { removeBy, assert } from '@universalweb/acid';
+	* import { removeBy, assert } from 'Acid';
 	* assert(removeBy([1, 2, 3, 3, 4, 3, 5], (item) => { return Boolean(item % 2); }), [2, 4]);
+	*
+	* @example
+	* import { removeBy, assert } from 'Acid';
+	* const isOne = (item) => { return item === 1; };
+	* const isThree = (item) => { return item === 3; };
+	* const dropAll = () => { return true; };
+	* const dropNone = () => { return false; };
+	* const kept = [1, 2, 3];
+	* assert(removeBy(kept, dropNone) === kept, true);
+	* assert(removeBy([1, 2, 3], isOne), [2, 3]);
+	* assert(removeBy([1, 2, 3], isThree), [1, 2]);
+	* assert(removeBy([1, 1], dropAll), []);
+	* assert(removeBy([1, 2], dropNone), [1, 2]);
+	* assert(removeBy([1, 1, 2, 1], isOne), [2]);
 	*/
 	function removeBy(source, iteratee) {
-		let arrayLength = source.length;
-		for (let index = 0; index < arrayLength; index++) if (iteratee(source[index], index)) {
-			source.splice(index, 1);
-			index--;
-			arrayLength--;
+		const sourceLength = source.length;
+		let writeIndex = 0;
+		for (let index = 0; index < sourceLength; index++) {
+			const item = source[index];
+			if (iteratee(item, writeIndex)) continue;
+			source[writeIndex] = item;
+			writeIndex++;
 		}
+		source.length = writeIndex;
 		return source;
 	}
 
@@ -1283,7 +1562,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Returns the aggregated array.
 	*
 	* @example
-	* import { rest, assert } from '@universalweb/acid';
+	* import { rest, assert } from 'Acid';
 	* assert(rest([1, 2, 3, 4, 5]), [2, 3, 4, 5]);
 	*/
 	function rest(array) {
@@ -1302,7 +1581,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*} - Returns the object at the evaluated position.
 	*
 	* @example
-	* import { right, assert } from '@universalweb/acid';
+	* import { right, assert } from 'Acid';
 	* assert(right([1, 2, 3, 4, 5], 1), 4);
 	*/
 	function right(source, amount) {
@@ -1322,7 +1601,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns random integer between the max and min range.
 	*
 	* @example
-	* import { randomInt, assert } from '@universalweb/acid';
+	* import { randomInt, assert } from 'Acid';
 	* assert(randomInt(10, 0), (value) => { return value >= 0 && value < 10; });
 	*/
 	function randomInt(max, min = 0) {
@@ -1342,7 +1621,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|undefined} - New array.
 	*
 	* @example
-	* import { toArray, assert } from '@universalweb/acid';
+	* import { toArray, assert } from 'Acid';
 	* assert(toArray(new Map([[1, 2]])), [[1, 2]]);
 	*/
 	function toArray(arrayLike, mapFn, thisArg) {
@@ -1351,30 +1630,38 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // source/arrays/shuffle.js
 /**
-	* Shuffle an array and return a new array.
+	* Shuffle an array and return a new array (unbiased Fisher–Yates).
 	*
 	* @function shuffle
 	* @category array
 	* @param {Array} target - Target Array to be shuffled.
-	* @param {Number} amount - The amount of times to shuffle the array.
+	* @param {Number} [amount] - The number of leading positions to draw at random. Defaults to the whole array.
 	* @returns {Array} - An array with the shuffled results.
 	*
 	* @example
-	* import { shuffle, assert } from '@universalweb/acid';
+	* import { shuffle, assert } from 'Acid';
 	* assert(shuffle([1, 2, 3, 4]), (result) => result.length === 4 && result.every((n) => [1, 2, 3, 4].includes(n)));
+	*
+	* @example
+	* import { shuffle, assert } from 'Acid';
+	* function countPermutations(draws) {
+	* 	const seen = new Set();
+	* 	for (let draw = 0; draw < draws; draw++) {
+	* 		seen.add(shuffle([1, 2, 3]).join(''));
+	* 	}
+	* 	return seen.size;
+	* }
+	* assert(countPermutations(3000), 6);
 	*/
 	function shuffle(target, amount = target.length) {
-		if (target.length <= 1) return toArray(target);
 		const shuffleArray = toArray(target);
-		let count = 0;
-		let index;
-		let value;
-		while (count < amount) {
-			index = randomInt(shuffleArray.length - 1, 0);
-			value = shuffleArray[count];
-			shuffleArray[count] = shuffleArray[index];
-			shuffleArray[index] = value;
-			count++;
+		const arrayLength = shuffleArray.length;
+		const positionCount = Math.min(amount, arrayLength);
+		for (let index = 0; index < positionCount; index++) {
+			const swapIndex = randomInt(arrayLength, index);
+			const value = shuffleArray[index];
+			shuffleArray[index] = shuffleArray[swapIndex];
+			shuffleArray[swapIndex] = value;
 		}
 		return shuffleArray;
 	}
@@ -1390,30 +1677,36 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*|Array|undefined} - The single element or an array of samples.
 	*
 	* @example
-	* import { sample, assert } from '@universalweb/acid';
+	* import { sample, assert } from 'Acid';
 	* const one = sample([1, 2, 3, 4]);
 	* assert([1, 2, 3, 4].includes(one), true);
 	* const two = sample([1, 2, 3, 4], 2);
 	* assert(two.length, 2);
+	*
+	* @example
+	* import { sample, assert } from 'Acid';
+	* function countDrawn(source, amount, draws) {
+	* 	const seen = new Set();
+	* 	for (let draw = 0; draw < draws; draw++) {
+	* 		for (const item of [sample(source, amount)].flat()) {
+	* 			seen.add(item);
+	* 		}
+	* 	}
+	* 	return seen.size;
+	* }
+	* assert(countDrawn(['a', 'b'], undefined, 400), 2);
+	* assert(countDrawn(['a', 'b'], 1, 400), 2);
+	* assert(countDrawn([1, 2, 3], 2, 400), 3);
+	* assert(sample([1, 2, 3], -2).length, 0);
 	*/
 	function sample(source, amount) {
 		if (!source) return;
 		const arrayLength = source.length;
-		if (amount === void 0) return source[randomInt(arrayLength - 1, 0)];
+		if (isUndefined(amount)) return source[randomInt(arrayLength, 0)];
 		if (amount >= arrayLength) return shuffle(source);
-		if (amount === 1) return [source[randomInt(arrayLength - 1, 0)]];
-		const sampleArray = [];
-		const used = /* @__PURE__ */ new Set();
-		let count = 0;
-		while (count < amount) {
-			const index = randomInt(arrayLength - 1, 0);
-			if (!used.has(index)) {
-				sampleArray.push(source[index]);
-				used.add(index);
-				count++;
-			}
-		}
-		return sampleArray;
+		if (amount === 1) return [source[randomInt(arrayLength, 0)]];
+		if (amount > 1) return shuffle(source, amount).slice(0, amount);
+		return [];
 	}
 
 // source/arrays/smallest.js
@@ -1428,11 +1721,31 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - The smallest number.
 	*
 	* @example
-	* import { smallest, assert } from '@universalweb/acid';
+	* import { smallest, assert } from 'Acid';
 	* assert(smallest([1, 2, 3]), 1);
+	*
+	* @example
+	* import { smallest, assert } from 'Acid';
+	* function buildValues(count) {
+	* 	const values = [];
+	* 	for (let index = 0; index < count; index++) {
+	* 		values.push(index);
+	* 	}
+	* 	return values;
+	* }
+	* assert(smallest(buildValues(300000)), 0);
+	*
+	* @example
+	* import { smallest, assert } from 'Acid';
+	* assert(Number.isNaN(smallest([1, NaN, 3])), true);
+	* assert(smallest([]), Infinity);
+	* assert(Object.is(smallest([0, -0]), -0), true);
 	*/
 	function smallest(array) {
-		return mathNativeMin(...array);
+		let result = 1e400;
+		const itemCount = array.length;
+		for (let index = 0; index < itemCount; index++) result = mathNativeMin(result, array[index]);
+		return result;
 	}
 
 // source/math/subtract.js
@@ -1447,7 +1760,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the difference.
 	*
 	* @example
-	* import { subtract, assert } from '@universalweb/acid';
+	* import { subtract, assert } from 'Acid';
 	* assert(subtract(3, 1), 2);
 	*/
 	function subtract(minuend, subtrahend) {
@@ -1464,7 +1777,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The array this method was called on.
 	*
 	* @example
-	* import { sortNumberAscending, assert } from '@universalweb/acid';
+	* import { sortNumberAscending, assert } from 'Acid';
 	* assert(sortNumberAscending([10, 0, 2, 1]),  [0, 1, 2, 10]);
 	*/
 	function sortNumberAscending(numberList) {
@@ -1483,7 +1796,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the difference.
 	*
 	* @example
-	* import { subtractReverse, assert } from '@universalweb/acid';
+	* import { subtractReverse, assert } from 'Acid';
 	* assert(subtractReverse(1, 3), 2);
 	*/
 	function subtractReverse(subtrahend, minuend) {
@@ -1500,7 +1813,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The array this method was called on.
 	*
 	* @example
-	* import { sortNumberDescending, assert } from '@universalweb/acid';
+	* import { sortNumberDescending, assert } from 'Acid';
 	* assert(sortNumberDescending([10, 0, 2, 1]), [10, 2, 1, 0]);
 	*/
 	function sortNumberDescending(numberList) {
@@ -1519,7 +1832,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The aggregated array.
 	*
 	* @example
-	* import { take, assert } from '@universalweb/acid';
+	* import { take, assert } from 'Acid';
 	* assert(take([1,2,3], 2), [1, 2]);
 	*/
 	function take(source, endIndex = 1) {
@@ -1538,7 +1851,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The aggregated array.
 	*
 	* @example
-	* import { takeRight, assert } from '@universalweb/acid';
+	* import { takeRight, assert } from 'Acid';
 	* assert(takeRight([1,2,3], 2), [2, 3]);
 	*/
 	function takeRight(source, indexRight = 1) {
@@ -1557,7 +1870,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The aggregated array.
 	*
 	* @example
-	* import { union, assert } from '@universalweb/acid';
+	* import { union, assert } from 'Acid';
 	* assert(union([1, 2, 4], [1, 2, 3]), [1, 2, 4, 3]);
 	*/
 	function union(...arrays) {
@@ -1582,7 +1895,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The filtered array.
 	*
 	* @example
-	* import { unique, assert } from '@universalweb/acid';
+	* import { unique, assert } from 'Acid';
 	* assert(unique([1, 2, 2, 4]), [1, 2, 4]);
 	*/
 	function unique(source, isSorted) {
@@ -1600,20 +1913,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @type {Function}
 	* @param {Array} source - The array to iterate over.
 	* @param {Function} iteratee - Transformation function which is passed item & key and expects a boolean to be returned.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Array} - Returns true if all returns are true or false if one value returns false.
 	*
 	* @example
-	* import { untilFalseArray, assert } from '@universalweb/acid';
+	* import { untilFalseArray, assert } from 'Acid';
 	* assert(untilFalseArray([true, true, false], (item) => {
 	*   return item;
 	* }), false);
 	* assert(untilFalseArray([true, true, true], (item) => {
 	*   return item;
 	* }), true);
+	*
+	* @example
+	* import { untilFalseArray, assert } from 'Acid';
+	* function keepUntilExtra(item, index, additionalArg) {
+	* 	return item !== additionalArg;
+	* }
+	* assert(untilFalseArray([1, 2, 3], keepUntilExtra, 2), false);
+	* assert(untilFalseArray([1, 3], keepUntilExtra, 2), true);
 	*/
-	function untilFalseArray(source, iteratee) {
+	function untilFalseArray(source, iteratee, additionalArg) {
 		const sourceLength = source.length;
-		for (let index = 0; index < sourceLength; index++) if (iteratee(source[index], index) === false) return false;
+		for (let index = 0; index < sourceLength; index++) if (iteratee(source[index], index, additionalArg) === false) return false;
 		return true;
 	}
 
@@ -1627,16 +1949,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @type {Function}
 	* @param {Array} source - The array to iterate over.
 	* @param {Function} iteratee - Transformation function which is passed item & key and expects a boolean to be returned.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Array} - Returns true if all returns are false or false if one value returns true.
 	*
 	* @example
-	* import { untilTrueArray, assert } from '@universalweb/acid';
+	* import { untilTrueArray, assert } from 'Acid';
 	* assert(untilTrueArray([true], (item) => item), false);
 	* assert(untilTrueArray([false, false, false], (item) => item), true);
+	*
+	* @example
+	* import { untilTrueArray, assert } from 'Acid';
+	* function hitsExtra(item, index, additionalArg) {
+	* 	return item === additionalArg;
+	* }
+	* assert(untilTrueArray([1, 2], hitsExtra, 2), false);
+	* assert(untilTrueArray([1, 3], hitsExtra, 2), true);
 	*/
-	function untilTrueArray(source, iteratee) {
+	function untilTrueArray(source, iteratee, additionalArg) {
 		const sourceLength = source.length;
-		for (let index = 0; index < sourceLength; index++) if (iteratee(source[index], index) === true) return false;
+		for (let index = 0; index < sourceLength; index++) if (iteratee(source[index], index, additionalArg) === true) return false;
 		return true;
 	}
 
@@ -1656,7 +1987,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The originally given array.
 	*
 	* @example
-	* import { whileCompactMap, assert } from '@universalweb/acid';
+	* import { whileCompactMap, assert } from 'Acid';
 	* assert(whileCompactMap([1, 2, 3, false, undefined, null], (item) => {
 	*   return item;
 	* }), [1, 2, 3, false]);
@@ -1684,7 +2015,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The originally given array.
 	*
 	* @example
-	* import { whileEachArray, assert } from '@universalweb/acid';
+	* import { whileEachArray, assert } from 'Acid';
 	* const list = [];
 	* whileEachArray([1, 2, 3], (item, index) => {
 	*   list[index] = item;
@@ -1702,7 +2033,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // source/arrays/whileMap.js
 /**
-	* Iterates through the calling array and creates an object with the results of the iteratee on every element in the calling array.
+	* Writes each iteratee result into `results` and returns the original array.
 	* Re-checks the length each loop.
 	*
 	* @function whileMapArray
@@ -1715,7 +2046,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The originally given array.
 	*
 	* @example
-	* import { whileMapArray, assert } from '@universalweb/acid';
+	* import { whileMapArray, assert } from 'Acid';
 	* assert(whileMapArray([1, 2, 3], (item, index, source) => {
 	*   if (index === 0) {
 	*     source.push(4);
@@ -1732,6 +2063,180 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return source;
 	}
 
+// source/arrays/without.js
+	function isNotInSet(item) {
+		return !this.has(item);
+	}
+	/**
+	* Returns a copy of the array with all instances of the values removed.
+	*
+	* @function without
+	* @type {Function}
+	* @category array
+	* @param {Array} target - The target array to be filtered.
+	* @param {Array} sources - Items to be removed.
+	* @returns {Array} - The target array filtered.
+	*
+	* @example
+	* import { without, assert } from 'Acid';
+	* assert(without([1, 2, 2, 4], [4]), [1, 2, 2]);
+	*/
+	function without(target, sources) {
+		if (!sources) return target;
+		return target.filter(isNotInSet, new Set(sources));
+	}
+
+// source/arrays/xor.js
+	const SHARED_OWNER = -1;
+	/**
+	* Creates an array that is the symmetric difference of the provided arrays.
+	*
+	* @function xor
+	* @category array
+	* @type {Function}
+	* @param {...Array} sources - The array(s) to be filtered.
+	* @returns {Array} - The filtered array.
+	*
+	* @example
+	* import { xor, assert } from 'Acid';
+	* assert(xor([2, 1], [2, 3, 5], [6]), [1, 3, 5, 6]);
+	*
+	* @example
+	* import { xor, assert } from 'Acid';
+	* assert(xor([1, 2], [2, 3]), [1, 3]);
+	*
+	* @example
+	* import { xor, assert } from 'Acid';
+	* assert(xor([1, 1, 2], [2, 3, 3]), [1, 3]);
+	* assert(xor(), []);
+	*/
+	function xor(...sources) {
+		const ownerByItem = /* @__PURE__ */ new Map();
+		const sourceCount = sources.length;
+		for (let sourceIndex = 0; sourceIndex < sourceCount; sourceIndex++) {
+			const currentSource = sources[sourceIndex];
+			const itemCount = currentSource?.length;
+			for (let index = 0; index < itemCount; index++) {
+				const item = currentSource[index];
+				const owner = ownerByItem.get(item);
+				if (isUndefined(owner)) ownerByItem.set(item, sourceIndex);
+				else if (owner !== sourceIndex) ownerByItem.set(item, SHARED_OWNER);
+			}
+		}
+		const xored = [];
+		for (const [item, owner] of ownerByItem) if (owner !== SHARED_OWNER) xored.push(item);
+		return xored;
+	}
+
+// source/arrays/zip.js
+	function transpose(arrays) {
+		const rowCount = arrays[0].length;
+		const columnCount = arrays.length;
+		const rows = [];
+		for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+			const row = [];
+			for (let columnIndex = 0; columnIndex < columnCount; columnIndex++) row.push(arrays[columnIndex][rowIndex]);
+			rows.push(row);
+		}
+		return rows;
+	}
+	/**
+	* Merges together the values of each of the arrays with the values at the corresponding position.
+	*
+	* @function zip
+	* @type {Function}
+	* @category array
+	* @param {Array} arrays - The arrays to process.
+	* @returns {Array} - Returns the new array of regrouped elements.
+	*
+	* @example
+	* import { zip, assert } from 'Acid';
+	* assert(zip(['a', 'b'], [1, 2], [true, false]), [['a', 1, true], ['b', 2, false]]);
+	*/
+	function zip(...arrays) {
+		return transpose(arrays);
+	}
+	/**
+	* Takes an array of grouped elements and creates an array regrouping the elements to their pre-zip array configuration.
+	*
+	* @function unZip
+	* @type {Function}
+	* @category array
+	* @param {Array} source - The array of grouped elements to process.
+	* @returns {Array} - Returns the new array of regrouped elements.
+	*
+	* @example
+	* import { unZip, assert } from 'Acid';
+	* assert(unZip([['a', 1, true], ['b', 2, false]]), [['a', 'b'], [1, 2], [true, false]]);
+	*
+	* @example
+	* import { zip, unZip, assert } from 'Acid';
+	* const letters = ['a', 'b'];
+	* const counts = [1, 2];
+	* assert(unZip(zip(letters, counts)), [letters, counts]);
+	*/
+	function unZip(source) {
+		return transpose(source);
+	}
+
+// source/types/isFunction.js
+/**
+	* Checks if the value is a function.
+	*
+	* @function isFunction
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isFunction, assert } from 'Acid';
+	* assert(isFunction(() => {}), true);
+	* assert(isFunction(class {}), true);
+	* assert(isFunction(Object.create(Function.prototype)), false);
+	* assert(isFunction(null), false);
+	*/
+	function isFunction(source) {
+		return typeof source === "function";
+	}
+
+// source/buffers/clear.js
+/**
+	* Zero-fills a Buffer in place and returns it.
+	*
+	* @function clearBuffer
+	* @category buffer
+	* @type {Function}
+	* @param {Buffer} source - Buffer to be zero-filled.
+	* @returns {Buffer} - The originally given buffer, now filled with zeros.
+	*
+	* @example
+	* import { clearBuffer, assert } from 'Acid';
+	* assert(clearBuffer(Buffer.from([1, 2, 3])), Buffer.from([0, 0, 0]));
+	*/
+	function clearBuffer(source) {
+		if (isBuffer(source) || isFunction(source?.fill)) source.fill(0);
+		return source;
+	}
+
+// source/buffers/ensure.js
+/**
+	* Ensures the source is a Buffer if not the source is used to create a buffer using Buffer.from else if there's no source an empty Buffer is returned with Buffer.alloc(0). Keep in mind not all objects can be used to create a Buffer.
+	*
+	* @function ensureBuffer
+	* @category buffer
+	* @type {Function}
+	* @param {*} source - Object to be checked.
+	* @returns {Array} - Returns an array.
+	*
+	* @example
+	* import { isBuffer, ensureBuffer, assert } from 'Acid';
+	* assert(isBuffer(ensureBuffer('test')), true);
+	*/
+	function ensureBuffer(source) {
+		if (!globalThis.Buffer) return Error("Buffer is not available in this environment");
+		return isBuffer(source) && source || hasValue(source) && Buffer.from(source) || Buffer.alloc(0);
+	}
+
 // source/classes/construct.js
 /**
 	* A function which acts like the "new" operator and can pass arguments. This is a safe version of the original which will error if given undefined
@@ -1745,7 +2250,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*} - A new instance of target (or newTarget, if present), initialized by target as a constructor with the given argumentsList.
 	*
 	* @example
-	* import { construct, assert } from '@universalweb/acid';
+	* import { construct, assert } from 'Acid';
 	* class Greeter {
 	*   constructor(name) {
 	*     this.name = name;
@@ -1761,147 +2266,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return reflectConstruct(target, args);
 	}
 
-// source/arrays/without.js
-/**
-	* Returns a copy of the array with all instances of the values removed.
-	*
-	* @function without
-	* @type {Function}
-	* @category array
-	* @param {Array} target - The target array to be filtered.
-	* @param {Array} sources - Items to be removed.
-	* @returns {Array} - The target array filtered.
-	*
-	* @example
-	* import { without, assert } from '@universalweb/acid';
-	* assert(without([1, 2, 2, 4], [4]), [1, 2, 2]);
-	*/
-	function without(target, sources) {
-		if (!sources) return target;
-		const sourcesSet = construct(Set, [sources]);
-		return target.filter((item) => {
-			return !sourcesSet.has(item);
-		});
-	}
-
-// source/arrays/xor.js
-/**
-	* Creates an array that is the symmetric difference of the provided arrays.
-	*
-	* @function xor
-	* @category array
-	* @type {Function}
-	* @param {...Array} sources - The array(s) to be filtered.
-	* @returns {Array|undefined} - The filtered array.
-	*
-	* @example
-	* import { xor, assert } from '@universalweb/acid';
-	* assert(xor([2, 1], [2, 3, 5], [6]), [1, 3, 5, 6]);
-	*/
-	function xor(...sources) {
-		const xorMap = /* @__PURE__ */ new Map();
-		const xored = [];
-		if (sources.length === 2) return difference(sources[0], sources[1]);
-		eachArray(sources, (currentArray, parentIndex) => {
-			eachArray(currentArray, (child) => {
-				let childRoot = xorMap.get(child);
-				if (!childRoot) {
-					childRoot = {
-						count: 1,
-						parentIndex,
-						child
-					};
-					xorMap.set(child, childRoot);
-				} else if (childRoot.parentIndex === parentIndex) return;
-				else childRoot.count++;
-			});
-		});
-		forEach(xorMap, (item) => {
-			if (item.count === 1) xored.push(item.child);
-		});
-		return xored;
-	}
-
-// source/arrays/zip.js
-/**
-	* Merges together the values of each of the arrays with the values at the corresponding position.
-	*
-	* @function zip
-	* @type {Function}
-	* @category array
-	* @param {Array} arrays - The arrays to process.
-	* @returns {Array} - Returns the new array of regrouped elements.
-	*
-	* @example
-	* import { zip, assert } from '@universalweb/acid';
-	* assert(zip(['a', 'b'], [1, 2], [true, false]), [['a', 1, true], ['b', 2, false]]);
-	*/
-	function zip(...arrays) {
-		return arrays[0].map((item, index) => {
-			return arrays.map((array) => {
-				return array[index];
-			});
-		});
-	}
-	/**
-	* Takes an array of grouped elements and creates an array regrouping the elements to their pre-zip array configuration.
-	*
-	* @function unZip
-	* @type {Function}
-	* @category array
-	* @param {Array} source - The array of grouped elements to process.
-	* @returns {Array} - Returns the new array of regrouped elements.
-	*
-	* @example
-	* import { unZip, assert } from '@universalweb/acid';
-	* assert(unZip([['a', 1, true], ['b', 2, false]]), [['a', 'b'], [1, 2], [true, false]]);
-	*/
-	function unZip(source) {
-		return source[0].map((item, index) => {
-			return source.map((arraySet) => {
-				return arraySet[index];
-			});
-		});
-	}
-
-// source/buffers/clear.js
-/**
-	* Zero-fills a Buffer in place and returns it.
-	*
-	* @function clearBuffer
-	* @category buffer
-	* @type {Function}
-	* @param {Buffer} source - Buffer to be zero-filled.
-	* @returns {Buffer} - The originally given buffer, now filled with zeros.
-	*
-	* @example
-	* import { clearBuffer, assert } from '@universalweb/acid';
-	* assert(clearBuffer(Buffer.from([1, 2, 3])), Buffer.from([0, 0, 0]));
-	*/
-	function clearBuffer(source) {
-		if (isBuffer(source) || source?.fill) source.fill(0);
-		return source;
-	}
-
-// source/buffers/ensure.js
-/**
-	* Ensures the source is a Buffer if not the source is used to create a buffer using Buffer.from else if there's no source an empty Buffer is returned with Buffer.alloc(0). Keep in mind not all objects can be used to create a Buffer.
-	*
-	* @function ensureBuffer
-	* @category buffer
-	* @type {Function}
-	* @param {*} source - Object to be checked.
-	* @returns {Array} - Returns an array.
-	*
-	* @example
-	* import { isBuffer, ensureBuffer, assert } from '@universalweb/acid';
-	* assert(isBuffer(ensureBuffer('test')), true);
-	*/
-	function ensureBuffer(source) {
-		if (!globalThis.Buffer) return Error("Buffer is not available in this environment");
-		return isBuffer(source) && source || hasValue(source) && Buffer.from(source) || Buffer.alloc(0);
-	}
-
 // source/classes/Emitter.js
 /**
 	* Tiny event emitter. Supports on/once/off/emit and chainable returns.
@@ -1910,22 +2274,46 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category class
 	*
 	* @example
-	* import { Emitter } from '@universalweb/acid';
+	* import { Emitter } from 'Acid';
 	* const bus = Emitter.create();
 	* bus.on('greet', (recipient) => console.log(`hello ${recipient}`));
 	* bus.emit('greet', 'world');
+	*
+	* @example
+	* import { Emitter, assert } from 'Acid';
+	* const emitter = Emitter.create();
+	* let calls = 0;
+	* function countCall() {
+	* 	calls++;
+	* }
+	* emitter.once('ping', countCall);
+	* emitter.off('ping', countCall);
+	* emitter.emit('ping');
+	* assert(calls, 0);
 	*/
-	var OnceHandler = class {
+	var OnceHandler = class OnceHandler {
+		static is(value) {
+			return value instanceof OnceHandler;
+		}
 		constructor(emitter, eventName, handler) {
 			this.emitter = emitter;
 			this.eventName = eventName;
 			this.handler = handler;
+		}
+		matches(handler) {
+			return this.handler === handler;
 		}
 		invoke(...handlerArgs) {
 			this.emitter.off(this.eventName, this);
 			this.handler(...handlerArgs);
 		}
 	};
+	function isRegistrationOf(registered, handler) {
+		return registered === handler || OnceHandler.is(registered) && registered.matches(handler);
+	}
+	function isNotRegistrationOf(registered) {
+		return !isRegistrationOf(registered, this);
+	}
 	var Emitter = class Emitter {
 		static create() {
 			return new Emitter();
@@ -1950,9 +2338,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				this.listeners.delete(eventName);
 				return this;
 			}
-			const remaining = handlers.filter((registered) => {
-				return registered !== handler;
-			});
+			const remaining = handlers.filter(isNotRegistrationOf, handler);
 			if (remaining.length) this.listeners.set(eventName, remaining);
 			else this.listeners.delete(eventName);
 			return this;
@@ -1964,7 +2350,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			const snapshotLength = snapshot.length;
 			for (let handlerIndex = 0; handlerIndex < snapshotLength; handlerIndex++) {
 				const registered = snapshot[handlerIndex];
-				if (registered instanceof OnceHandler) registered.invoke(...handlerArgs);
+				if (OnceHandler.is(registered)) registered.invoke(...handlerArgs);
 				else registered(...handlerArgs);
 			}
 			return true;
@@ -1973,23 +2359,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			this.listeners.clear();
 		}
 	};
-
-// source/types/isFunction.js
-/**
-	* Checks if the value is a function.
-	*
-	* @function isFunction
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isFunction, assert } from '@universalweb/acid';
-	* assert(isFunction(() => {}), true)
-	*/
-	function isFunction(source) {
-		return source instanceof Function;
-	}
 
 // source/types/isNumber.js
 /**
@@ -2001,7 +2370,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNumber, assert } from '@universalweb/acid';
+	* import { isNumber, assert } from 'Acid';
 	* assert(isNumber(1), true);
 	* assert([1, null].filter(isNumber).length, 1);
 	*/
@@ -2017,7 +2386,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNotNumber, assert } from '@universalweb/acid';
+	* import { isNotNumber, assert } from 'Acid';
 	* assert(isNotNumber(1), false);
 	*/
 	function isNotNumber(source) {
@@ -2034,7 +2403,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isString, assert } from '@universalweb/acid';
+	* import { isString, assert } from 'Acid';
 	* assert(isString('hello'), true);
 	* assert(['hello', 1].filter(isString).length, 1);
 	* assert(isString(1), false);
@@ -2051,7 +2420,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNotString, assert } from '@universalweb/acid';
+	* import { isNotString, assert } from 'Acid';
 	* assert(isNotString(1), true);
 	* assert(isNotString('hello'), false);
 	*/
@@ -2080,7 +2449,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the target object.
 	*
 	* @example
-	* import { assign, assert } from '@universalweb/acid';
+	* import { assign, assert } from 'Acid';
 	* function c() { return 3; }
 	* assert(assign({a: 1}, {b: 2}, c, 'd', 5), {a: 1, b: 2, c, d: 'd', 5: 5});
 	*/
@@ -2088,6 +2457,23 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const sourceLength = sources.length;
 		for (let index = 0; index < sourceLength; index++) assignToObject(target, sources[index]);
 		return target;
+	}
+
+// source/types/getTypeName.js
+/**
+	* Returns the constructor name of an object.
+	*
+	* @function getTypeName
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {String|undefined} - Returns the constructor name or undefined for null/undefined.
+	*
+	* @example
+	* import { getTypeName, assert } from 'Acid';
+	* assert(getTypeName(1), 'Number');
+	*/
+	function getTypeName(source) {
+		return getType(source)?.name;
 	}
 
 // source/types/isType.js
@@ -2101,7 +2487,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the target object.
 	*
 	* @example
-	* import { isType, assert } from '@universalweb/acid';
+	* import { isType, assert } from 'Acid';
 	* assert(isType(2, Number), true);
 	*/
 	function isType(target, source) {
@@ -2138,7 +2524,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Class} - The provided target class.
 	*
 	* @example
-	* import { extendClass, assert } from '@universalweb/acid';
+	* import { extendClass, assert } from 'Acid';
 	* class Test {}
 	* function a(){return 1;}
 	* extendClass(Test, a);
@@ -2160,7 +2546,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category class
 	*
 	* @example
-	* import { LRUCache, assert } from '@universalweb/acid';
+	* import { LRUCache, assert } from 'Acid';
 	* const cache = LRUCache.create(2);
 	* cache.set('a', 1);
 	* cache.set('b', 2);
@@ -2206,7 +2592,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	};
 
 // source/collection/countBy.js
-/**
+	function tallyItem(counts, iteratee, item) {
+		const result = iteratee(item);
+		counts[result] ||= 0;
+		counts[result]++;
+	}
+	/**
 	* Creates an object composed of keys generated from the results of running each element of collection through iteratee.
 	*
 	* @function countBy
@@ -2217,18 +2608,44 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the composed aggregate object.
 	*
 	* @example
-	* import { countBy, assert } from '@universalweb/acid';
+	* import { countBy, assert } from 'Acid';
 	* assert(countBy([{a:1}, {a:3}], (item) => { return 'a';}), {a: 2});
 	*/
 	function countBy(collection, iteratee) {
 		const object = {};
-		let result;
 		eachArray(collection, (item) => {
-			result = iteratee(item);
-			object[result] ||= 0;
-			object[result]++;
+			return tallyItem(object, iteratee, item);
 		});
 		return object;
+	}
+
+// source/types/isTruthy.js
+/**
+	* Check if a value is isTruthy which is anything but false, null, 0, "", undefined, and NaN.
+	*
+	* @function isTruthy
+	* @category type
+	* @type {Function}
+	* @param {*} source - Item to be isTruthy checked.
+	* @param {*} [returnIfTrue = true] - Item to be returned if item is isTruthy.
+	* @returns {Boolean|*} - Returns true if the item is isTruthy or returnIfTrue if provided otherwise returns false.
+	*
+	* @example
+	* import { isTruthy, assert } from 'Acid';
+	* assert(isTruthy(1), true);
+	* assert(isTruthy(0), false);
+	*/
+	function isTruthy(source, returnIfTrue = true) {
+		return Boolean(source) && returnIfTrue;
+	}
+
+// source/collection/countByPresence.js
+	function countByPresence(collection, propertyName, present) {
+		if (!collection) return 0;
+		const itemCount = collection.length;
+		let count = 0;
+		for (let index = 0; index < itemCount; index++) if (isTruthy(collection[index][propertyName]) === present) count++;
+		return count;
 	}
 
 // source/collection/countKey.js
@@ -2243,15 +2660,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - The count.
 	*
 	* @example
-	* import { countKey, assert } from '@universalweb/acid';
+	* import { countKey, assert } from 'Acid';
 	* assert(countKey([{a:1}, {a:3}], 'a'), 2);
 	*/
 	function countKey(collection, propertyName) {
-		let count = 0;
-		eachArray(collection, (item) => {
-			if (item[propertyName]) count++;
-		});
-		return count;
+		return countByPresence(collection, propertyName, true);
 	}
 
 // source/collection/countWithoutKey.js
@@ -2266,15 +2679,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - The count.
 	*
 	* @example
-	* import { countWithoutKey, assert } from '@universalweb/acid';
+	* import { countWithoutKey, assert } from 'Acid';
 	* assert(countWithoutKey([{a:1}, {a:3}], 'b'), 2);
 	*/
 	function countWithoutKey(collection, propertyName) {
-		let count = 0;
-		eachArray(collection, (item) => {
-			if (!item[propertyName]) count++;
-		});
-		return count;
+		return countByPresence(collection, propertyName, false);
 	}
 
 // source/collection/findIndexCache.js
@@ -2295,7 +2704,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - The index of the object.
 	*
 	* @example
-	* import { findIndex, assert } from '@universalweb/acid';
+	* import { findIndex, assert } from 'Acid';
 	* assert(findIndex([{id: 1}, {id: 2}], 1), 0);
 	*/
 	function findIndex(collection, id, propertyName = "id") {
@@ -2315,17 +2724,21 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Array} collection - Collection to be checked for an item.
 	* @param {Number|string} id - The value to look for.
 	* @param {String} [propertyName = 'id'] - The name of the property to compare.
-	* @returns {Object} - The found object.
+	* @returns {Object|Boolean} - The found object, or false when none matches.
 	*
 	* @example
-	* import { findItem, assert } from '@universalweb/acid';
+	* import { findItem, assert } from 'Acid';
 	* assert(findItem([{id: 1}, {id: 2}], 1), {id: 1});
+	*
+	* @example
+	* import { findItem, assert } from 'Acid';
+	* assert(findItem([{id: 1}, {id: 2}], 9), false);
 	*/
 	function findItem(collection, id, propertyName = "id") {
 		const result = collection.find((element, index) => {
 			return findIndexCache(element, index, collection, id, propertyName);
 		});
-		return result === -1 ? false : result;
+		return isUndefined(result) ? false : result;
 	}
 
 // source/collection/findLastIndex.js
@@ -2341,7 +2754,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number|false} - The index, or false when none match.
 	*
 	* @example
-	* import { findLastIndex, assert } from '@universalweb/acid';
+	* import { findLastIndex, assert } from 'Acid';
 	* assert(findLastIndex([{id: 1}, {id: 2}, {id: 1}], 1), 2);
 	*/
 	function findLastIndex(collection, id, propertyName = "id") {
@@ -2364,14 +2777,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|false} - The found object, or false when none match.
 	*
 	* @example
-	* import { findLastItem, assert } from '@universalweb/acid';
+	* import { findLastItem, assert } from 'Acid';
 	* assert(findLastItem([{id: 1, tag: 'a'}, {id: 1, tag: 'b'}], 1), {id: 1, tag: 'b'});
 	*/
 	function findLastItem(collection, id, propertyName = "id") {
 		const result = collection.findLast((element, index) => {
 			return findIndexCache(element, index, collection, id, propertyName);
 		});
-		return result === void 0 ? false : result;
+		return isUndefined(result) ? false : result;
 	}
 
 // source/collection/getCollectionInsertIndex.js
@@ -2383,130 +2796,91 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @type {Function}
 	* @param {Array} source - Array to be checked.
 	* @param {Number} target - Object to check where to be inserted.
+	* @param {String} propertyName - Property whose value is compared.
 	* @returns {Number} - The index at which to insert.
 	*
 	* @example
-	* import { getCollectionInsertIndex, assert } from '@universalweb/acid';
+	* import { getCollectionInsertIndex, assert } from 'Acid';
 	* assert(getCollectionInsertIndex([{a:1},{a:3},{a:4}], {a:2}, 'a'), 1);
+	*
+	* @example
+	* import { getCollectionInsertIndex, assert } from 'Acid';
+	* assert(getCollectionInsertIndex([], { a: 2 }, 'a'), 0);
+	* assert(getCollectionInsertIndex([{ a: 1 }], { a: 9 }, 'a'), 1);
 	*/
 	function getCollectionInsertIndex(source, target, propertyName) {
 		let insertIndex = 0;
-		everyArray(source, (item, index) => {
-			insertIndex = index;
-			if (target[propertyName] >= item[propertyName]) {
-				insertIndex = index + 1;
-				return true;
-			} else return false;
-		});
+		if (!source) return insertIndex;
+		const sourceLength = source.length;
+		for (let index = 0; index < sourceLength; index++) if (target[propertyName] >= source[index][propertyName]) insertIndex = index + 1;
+		else break;
 		return insertIndex;
 	}
 
-// source/collection/sortCollectionAscending.js
-	function sortCollectionAscendingFilter(previous, next, propertyName, ifMatch) {
-		const previousKey = previous[propertyName];
-		const nextKey = next[propertyName];
-		if (previousKey === nextKey && ifMatch) return ifMatch(previous, next, propertyName);
-		if (!nextKey) return 1;
-		else if (!previousKey) return -1;
-		else if (previousKey < nextKey) return -1;
-		else if (previousKey > nextKey) return 1;
-		return 0;
-	}
-	/**
-	* Sorts an array in place using a key in ascending order.
-	*
-	* @function sortCollectionAscending
-	* @category collection
-	* @type {Function}
-	* @param {Array} collection - Collection to be sorted.
-	* @param {String} propertyName - The property name to sort by based on it's value.
-	* @param {Function} ifMatch - A function which returns a number for the sort function if two object properties match.
-	* @returns {Array} - The sorted array and or a clone of the array sorted.
-	*
-	* @example
-	* import { sortCollectionAscending, assert } from '@universalweb/acid';
-	* const result = [{id: 0}, {id: 1}];
-	* const collect = [{id: 1}, {id: 0}];
-	* const prop = 'id';
-	* assert(sortCollectionAscending(collect, prop), result);
-	*/
-	function sortCollectionAscending(collection, propertyName = "id", ifMatch) {
-		return collection.sort((previous, next) => {
-			return sortCollectionAscendingFilter(previous, next, propertyName, ifMatch);
-		});
+// source/internal/pickByProperty.js
+	function pickByProperty(collection, propertyName, pickHighest) {
+		const collectionLength = collection.length;
+		let pickedItem;
+		let pickedValue;
+		for (let index = 0; index < collectionLength; index++) {
+			const item = collection[index];
+			const value = item?.[propertyName];
+			if (hasValue(value) && !Number.isNaN(value) && (noValue(pickedValue) || (pickHighest ? value > pickedValue : value < pickedValue))) {
+				pickedItem = item;
+				pickedValue = value;
+			}
+		}
+		return pickedItem;
 	}
 
 // source/collection/getHighest.js
 /**
-	* Sorts an array in place using a key from oldest to newest and returns the oldest. Does not mutate the array.
+	* Returns the item whose value at propertyName is the highest. Items without a value there are skipped and the first of equal values wins. Does not mutate the collection.
 	*
 	* @function getHighest
 	* @category collection
 	* @type {Function}
-	* @param {Array} collection - Collection to be sorted.
-	* @param {String} propertyName - The property name to sort by based on it's value.
-	* @returns {Object} - The newest object in the collection.
+	* @param {Array} collection - Collection to search.
+	* @param {String} [propertyName = 'id'] - Property whose value is compared.
+	* @returns {Object|undefined} - The item with the highest value, or undefined when no item has one.
 	*
 	* @example
-	* import { getHighest, assert } from '@universalweb/acid';
-	* assert(getHighest([{id: 1}, {id: 0}], 'id'), {id: 0});
+	* import { getHighest, assert } from 'Acid';
+	* const collection = [{id: 1}, {id: 3}, {id: 2}];
+	* assert(getHighest(collection), {id: 3});
+	* assert(collection, [{id: 1}, {id: 3}, {id: 2}]);
+	* assert(getHighest([{id: 1}, {id: 0}], 'id'), {id: 1});
+	* assert(getHighest([{}, {id: 0}]), {id: 0});
+	* assert(getHighest([{id: NaN}, {id: 2}, {id: 1}]), {id: 2});
+	* assert(getHighest([{id: 2, tag: 'a'}, {id: 2, tag: 'b'}]), {id: 2, tag: 'a'});
 	*/
 	function getHighest(collection, propertyName = "id") {
-		return sortCollectionAscending(collection, propertyName)[0];
-	}
-
-// source/collection/sortCollectionDescending.js
-	function sortCollectionDescendingFilter(previous, next, propertyName, ifMatch) {
-		const previousKey = previous[propertyName];
-		const nextKey = next[propertyName];
-		if (previousKey === nextKey && ifMatch) return ifMatch(previous, next, propertyName);
-		if (!nextKey) return -1;
-		else if (!previousKey) return 1;
-		else if (previousKey < nextKey) return 1;
-		else if (previousKey > nextKey) return -1;
-		return 0;
-	}
-	/**
-	* Sorts an array in place using a key in descending order.
-	*
-	* @function sortCollectionDescending
-	* @category collection
-	* @type {Function}
-	* @param {Array} collection - Collection to be sorted.
-	* @param {String} propertyName - The property name to sort by based on it's value.
-	* @param {Function} ifMatch - A function which returns a number for the sort function if two object properties match.
-	* @returns {Array} - The sorted array and or a clone of the array sorted.
-	*
-	* @example
-	* import { sortCollectionDescending, assert } from '@universalweb/acid';
-	* const result = [{id: 1}, {id: 0}];
-	* const collect = [{id: 0}, {id: 1}];
-	* const prop = 'id';
-	* assert(sortCollectionDescending(collect, prop), result);
-	*/
-	function sortCollectionDescending(collection, propertyName = "id", ifMatch) {
-		return collection.sort((previous, next) => {
-			return sortCollectionDescendingFilter(previous, next, propertyName, ifMatch);
-		});
+		return pickByProperty(collection, propertyName, true);
 	}
 
 // source/collection/getLowest.js
 /**
-	* Sorts an array in place using a key from newest to oldest and returns the latest. Does not mutate the array.
+	* Returns the item whose value at propertyName is the lowest. Items without a value there are skipped and the first of equal values wins. Does not mutate the collection.
 	*
 	* @function getLowest
 	* @category collection
 	* @type {Function}
-	* @param {Array} collection - Collection to be sorted.
-	* @param {String} propertyName - The property name to sort by based on it's value.
-	* @returns {Object} - The newest object in the collection.
+	* @param {Array} collection - Collection to search.
+	* @param {String} [propertyName = 'id'] - Property whose value is compared.
+	* @returns {Object|undefined} - The item with the lowest value, or undefined when no item has one.
 	*
 	* @example
-	* import { getLowest, assert } from '@universalweb/acid';
-	* assert(getLowest([{id: 1}, {id: 0}], 'id'), {id: 1});
+	* import { getLowest, assert } from 'Acid';
+	* const collection = [{id: 2}, {id: 1}, {id: 3}];
+	* assert(getLowest(collection), {id: 1});
+	* assert(collection, [{id: 2}, {id: 1}, {id: 3}]);
+	* assert(getLowest([{id: 1}, {id: 0}], 'id'), {id: 0});
+	* assert(getLowest([{id: 2}, {}, {id: 0}]), {id: 0});
+	* assert(getLowest([{id: NaN}, {id: 2}, {id: 1}]), {id: 1});
+	* assert(getLowest([]), undefined);
 	*/
-	function getLowest(collection, propertyName) {
-		return sortCollectionDescending(collection, propertyName, false)[0];
+	function getLowest(collection, propertyName = "id") {
+		return pickByProperty(collection, propertyName, false);
 	}
 
 // source/collection/groupBy.js
@@ -2521,93 +2895,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - The grouped buckets, keyed by iteratee output.
 	*
 	* @example
-	* import { groupBy, assert } from '@universalweb/acid';
+	* import { groupBy, assert } from 'Acid';
 	* assert(groupBy([6.1, 4.2, 6.3], Math.floor), { '4': [4.2], '6': [6.1, 6.3] });
 	*/
 	function groupBy(collection, iteratee) {
 		return Object.groupBy(collection, iteratee);
-	}
-
-// source/collection/indexBy.js
-/**
-	* Given a list, and an iteratee function that returns a key for each element in the list (or a property name), returns an object with an index of each item. Just like groupBy, but for when you know the keys are unique.
-	*
-	* @function indexBy
-	* @category collection
-	* @type {Function}
-	* @param {Array} collection - Array of objects.
-	* @param {String} propertyName - The property name to index by.
-	* @returns {Object} - Returns the composed aggregate object.
-	*
-	* @example
-	* import { indexBy, assert } from '@universalweb/acid';
-	* const result = { "0": {name: 'test', id: 0}, "1": {name: 'test2', id: 1}};
-	* const indexed = indexBy([{name: 'test', id: 0}, {name: 'test2', id: 1}], 'id');
-	* assert(indexed, result);
-	*/
-	function indexBy(collection, propertyName = "id") {
-		const sortedObject = {};
-		eachArray(collection, (item) => {
-			sortedObject[item[propertyName]] = item;
-		});
-		return sortedObject;
-	}
-
-// source/collection/invoke.js
-/**
-	* Invokes a function on the provided property name in each object in the collection.
-	*
-	* @function invokeCollection
-	* @category collection
-	* @type {Function}
-	* @param {Array} collection - Collection from which method will be taken.
-	* @param {String} property - Value used to pluck method from object.
-	* @param {*} value - Value to be passed to callable property.
-	* @returns {Array} - Returns the results of the invoked method.
-	*
-	* @example
-	* import { invokeCollection, assert } from '@universalweb/acid';
-	* const results = invokeCollection([{
-	*   test(arg) { return [arg]; }
-	* }], 'test', 'EXAMPLE');
-	* assert(results, [['EXAMPLE']]);
-	*/
-	function invokeCollection(collection, property, value, thisBind) {
-		if (thisBind) return mapArray(collection, (item, index) => {
-			return item[property].call(thisBind, value);
-		});
-		return mapArray(collection, (item, index) => {
-			return item[property](value);
-		});
-	}
-
-// source/collection/invokeAsync.js
-/**
-	* Asynchronously awaits & invokes a function on the provided property name in each object in the collection.
-	*
-	* @function invokeCollectionAsync
-	* @category collection
-	* @type {Function}
-	* @async
-	* @param {Array} collection - Collection from which method will be taken.
-	* @param {String} property - Value used to pluck method from object.
-	* @param {*} value - Value to be passed to callable property.
-	* @returns {Array} - Returns the results of the invoked method.
-	*
-	* @example
-	* import { invokeCollectionAsync, assert } from '@universalweb/acid';
-	* const results = await invokeCollectionAsync([{
-	*   async test(arg) { return [arg]; }
-	* }], 'test', 'EXAMPLE');
-	* assert(results, [['EXAMPLE']]);
-	*/
-	function invokeCollectionAsync(collection, property, value, thisBind) {
-		if (thisBind) return mapAsyncArray(collection, (item) => {
-			return item[property].call(thisBind, value);
-		});
-		return mapAsyncArray(collection, async (item) => {
-			return item[property](value);
-		});
 	}
 
 // source/collection/keyBy.js
@@ -2623,23 +2915,108 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Object indexed by the resolved key.
 	*
 	* @example
-	* import { keyBy, assert } from '@universalweb/acid';
+	* import { keyBy, assert } from 'Acid';
 	* const result = keyBy([{id: 'a'}, {id: 'b'}], 'id');
 	* assert(result, {a: {id: 'a'}, b: {id: 'b'}});
 	*/
 	function keyBy(collection, iteratee) {
 		const accumulator = {};
-		const isFn = typeof iteratee === "function";
-		for (let index = 0; index < collection.length; index++) {
+		const iterateeIsFunction = isFunction(iteratee);
+		const itemCount = collection.length;
+		for (let index = 0; index < itemCount; index++) {
 			const item = collection[index];
-			const key = isFn ? iteratee(item, index, collection) : item[iteratee];
+			const key = iterateeIsFunction ? iteratee(item, index, collection) : item[iteratee];
 			accumulator[key] = item;
 		}
 		return accumulator;
 	}
 
-// source/objects/pluckObject.js
+// source/collection/indexBy.js
 /**
+	* Given a list, and an iteratee function that returns a key for each element in the list (or a property name), returns an object with an index of each item. Just like groupBy, but for when you know the keys are unique.
+	*
+	* @function indexBy
+	* @category collection
+	* @type {Function}
+	* @param {Array} collection - Array of objects.
+	* @param {String} propertyName - The property name to index by.
+	* @returns {Object} - Returns the composed aggregate object.
+	*
+	* @example
+	* import { indexBy, assert } from 'Acid';
+	* const result = { "0": {name: 'test', id: 0}, "1": {name: 'test2', id: 1}};
+	* const indexed = indexBy([{name: 'test', id: 0}, {name: 'test2', id: 1}], 'id');
+	* assert(indexed, result);
+	*/
+	function indexBy(collection, propertyName = "id") {
+		if (!collection) return {};
+		return keyBy(collection, propertyName);
+	}
+
+// source/collection/invoke.js
+/**
+	* Invokes a function on the provided property name in each object in the collection.
+	*
+	* @function invokeCollection
+	* @category collection
+	* @type {Function}
+	* @param {Array} collection - Collection from which method will be taken.
+	* @param {String} property - Value used to pluck method from object.
+	* @param {*} value - Value to be passed to callable property.
+	* @param {*} [thisBind] - `this` value for the invoked method.
+	* @returns {Array} - Returns the results of the invoked method.
+	*
+	* @example
+	* import { invokeCollection, assert } from 'Acid';
+	* const results = invokeCollection([{
+	*   test(arg) { return [arg]; }
+	* }], 'test', 'EXAMPLE');
+	* assert(results, [['EXAMPLE']]);
+	*/
+	function invokeCollection(collection, property, value, thisBind) {
+		if (thisBind) return mapArray(collection, (item) => {
+			return item[property].call(thisBind, value);
+		});
+		return mapArray(collection, (item) => {
+			return item[property](value);
+		});
+	}
+
+// source/collection/invokeAsync.js
+/**
+	* Asynchronously awaits & invokes a function on the provided property name in each object in the collection.
+	*
+	* @function invokeCollectionAsync
+	* @category collection
+	* @type {Function}
+	* @async
+	* @param {Array} collection - Collection from which method will be taken.
+	* @param {String} property - Value used to pluck method from object.
+	* @param {*} value - Value to be passed to callable property.
+	* @param {*} [thisBind] - `this` value for the invoked method.
+	* @returns {Array} - Returns the results of the invoked method.
+	*
+	* @example
+	* import { invokeCollectionAsync, assert } from 'Acid';
+	* const results = await invokeCollectionAsync([{
+	*   async test(arg) { return [arg]; }
+	* }], 'test', 'EXAMPLE');
+	* assert(results, [['EXAMPLE']]);
+	*/
+	function invokeCollectionAsync(collection, property, value, thisBind) {
+		if (thisBind) return mapAsyncArray(collection, (item) => {
+			return item[property].call(thisBind, value);
+		});
+		return mapAsyncArray(collection, async (item) => {
+			return item[property](value);
+		});
+	}
+
+// source/objects/pluckObject.js
+	function pluckProperty(item, index, results, source, arrayLength, additionalArg) {
+		return additionalArg[item];
+	}
+	/**
 	* Returns an array of the plucked sources from the object. Sources are plucked in the order given by the array.
 	*
 	* @function pluckObject
@@ -2650,15 +3027,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|undefined} - An array of plucked sources.
 	*
 	* @example
-	* import { pluckObject, assert } from '@universalweb/acid';
+	* import { pluckObject, assert } from 'Acid';
 	* assert(pluckObject({a: 1, b:3}, ['a','b']), [1, 3]);
 	*/
 	function pluckObject(source, targets) {
 		if (!source) return;
 		else if (isString(targets)) return source[targets];
-		return mapArray(targets, (item) => {
-			return source[item];
-		});
+		if (targets.length === 0) return [];
+		return mapArray(targets, pluckProperty, [], void 0, source);
 	}
 
 // source/collection/pluck.js
@@ -2673,7 +3049,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array of plucked values.
 	*
 	* @example
-	* import { pluck, assert } from '@universalweb/acid';
+	* import { pluck, assert } from 'Acid';
 	* assert(pluck([{a: 1}, {a: 2}], 'a'), [1, 2]);
 	* assert(pluck([{a: 1, b:3}, {a: 1, b:3}], ['a','b']), [[1, 3], [1, 3]]);
 	*/
@@ -2684,10 +3060,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/collection/sortBy.js
-	function compare(a, b) {
-		if (a < b) return -1;
-		if (a > b) return 1;
+	function compare(left, right) {
+		if (left < right) return -1;
+		if (left > right) return 1;
 		return 0;
+	}
+	function compareRecords(left, right) {
+		return compare(left.key, right.key);
 	}
 	/**
 	* Returns a new array sorted by the value returned from an iteratee or property name.
@@ -2701,14 +3080,53 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - New sorted array.
 	*
 	* @example
-	* import { sortBy, assert } from '@universalweb/acid';
+	* import { sortBy, assert } from 'Acid';
 	* assert(sortBy([{n: 3}, {n: 1}, {n: 2}], 'n'), [{n: 1}, {n: 2}, {n: 3}]);
+	*
+	* @example
+	* import { sortBy, assert } from 'Acid';
+	* const values = [];
+	* for (let index = 0; index < 1000; index++) {
+	* 	values.push((index * 7919) % 1000);
+	* }
+	* let callCount = 0;
+	* function readValue(value) {
+	* 	callCount++;
+	* 	return value;
+	* }
+	* function isInPlace(value, index) {
+	* 	return value === index;
+	* }
+	* const sorted = sortBy(values, readValue);
+	* assert(callCount, 1000);
+	* assert(sorted.every(isInPlace), true);
+	* assert(sortBy([3, undefined, 1], readValue), [1, 3, undefined]);
+	* assert(sortBy([null, undefined], 'n'), [null, undefined]);
 	*/
 	function sortBy(collection, iteratee) {
-		const isFn = typeof iteratee === "function";
-		return [...collection].sort((a, b) => {
-			return compare(isFn ? iteratee(a) : a[iteratee], isFn ? iteratee(b) : b[iteratee]);
-		});
+		const items = [...collection];
+		const itemCount = items.length;
+		const sorted = [];
+		for (let index = 0; index < itemCount; index++) {
+			const item = items[index];
+			if (!isUndefined(item)) sorted.push(item);
+		}
+		const definedCount = sorted.length;
+		if (definedCount > 1) {
+			const iterateeIsFunction = isFunction(iteratee);
+			const records = [];
+			for (let index = 0; index < definedCount; index++) {
+				const item = sorted[index];
+				records.push({
+					key: iterateeIsFunction ? iteratee(item) : item[iteratee],
+					item
+				});
+			}
+			records.sort(compareRecords);
+			for (let index = 0; index < definedCount; index++) sorted[index] = records[index].item;
+		}
+		for (let index = definedCount; index < itemCount; index++) sorted.push(void 0);
+		return sorted;
 	}
 
 // source/collection/sortCollectionAlphabetically.js
@@ -2730,7 +3148,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The sorted array.
 	*
 	* @example
-	* import { sortCollectionAlphabetically, assert } from '@universalweb/acid';
+	* import { sortCollectionAlphabetically, assert } from 'Acid';
 	* const result = [{"letter":"a"},{"letter":"c", g: 0},{"letter":"c", g: 2}, {letter:'f'}];
 	* const collect = [{letter:'a'}, {letter:'f'}, {"letter":"c", g: 2}, {letter:'c', g: 0}];
 	* const prop = 'letter';
@@ -2769,7 +3187,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The sorted array.
 	*
 	* @example
-	* import { sortCollectionAlphabeticallyReverse, assert } from '@universalweb/acid';
+	* import { sortCollectionAlphabeticallyReverse, assert } from 'Acid';
 	* const result = [{letter:'f'},{"letter":"c"}, {"letter":"a"}];
 	* const collect = [{letter:'a'}, {letter:'f'}, {"letter":"c"}];
 	* const prop = 'letter';
@@ -2778,6 +3196,76 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function sortCollectionAlphabeticallyReverse(collection, propertyName = "id", ifMatch) {
 		return collection.sort((previous, next) => {
 			return sortObjectsAlphabeticallyReverse(previous, next, propertyName, ifMatch);
+		});
+	}
+
+// source/collection/sortCollectionAscending.js
+	function sortCollectionAscendingFilter(previous, next, propertyName, ifMatch) {
+		const previousKey = previous[propertyName];
+		const nextKey = next[propertyName];
+		if (previousKey === nextKey && ifMatch) return ifMatch(previous, next, propertyName);
+		if (!nextKey) return 1;
+		else if (!previousKey) return -1;
+		else if (previousKey < nextKey) return -1;
+		else if (previousKey > nextKey) return 1;
+		return 0;
+	}
+	/**
+	* Sorts an array in place using a key in ascending order.
+	*
+	* @function sortCollectionAscending
+	* @category collection
+	* @type {Function}
+	* @param {Array} collection - Collection to be sorted.
+	* @param {String} propertyName - The property name to sort by based on it's value.
+	* @param {Function} ifMatch - A function which returns a number for the sort function if two object properties match.
+	* @returns {Array} - The sorted array and or a clone of the array sorted.
+	*
+	* @example
+	* import { sortCollectionAscending, assert } from 'Acid';
+	* const result = [{id: 0}, {id: 1}];
+	* const collect = [{id: 1}, {id: 0}];
+	* const prop = 'id';
+	* assert(sortCollectionAscending(collect, prop), result);
+	*/
+	function sortCollectionAscending(collection, propertyName = "id", ifMatch) {
+		return collection.sort((previous, next) => {
+			return sortCollectionAscendingFilter(previous, next, propertyName, ifMatch);
+		});
+	}
+
+// source/collection/sortCollectionDescending.js
+	function sortCollectionDescendingFilter(previous, next, propertyName, ifMatch) {
+		const previousKey = previous[propertyName];
+		const nextKey = next[propertyName];
+		if (previousKey === nextKey && ifMatch) return ifMatch(previous, next, propertyName);
+		if (!nextKey) return -1;
+		else if (!previousKey) return 1;
+		else if (previousKey < nextKey) return 1;
+		else if (previousKey > nextKey) return -1;
+		return 0;
+	}
+	/**
+	* Sorts an array in place using a key in descending order.
+	*
+	* @function sortCollectionDescending
+	* @category collection
+	* @type {Function}
+	* @param {Array} collection - Collection to be sorted.
+	* @param {String} propertyName - The property name to sort by based on it's value.
+	* @param {Function} ifMatch - A function which returns a number for the sort function if two object properties match.
+	* @returns {Array} - The sorted array and or a clone of the array sorted.
+	*
+	* @example
+	* import { sortCollectionDescending, assert } from 'Acid';
+	* const result = [{id: 1}, {id: 0}];
+	* const collect = [{id: 0}, {id: 1}];
+	* const prop = 'id';
+	* assert(sortCollectionDescending(collect, prop), result);
+	*/
+	function sortCollectionDescending(collection, propertyName = "id", ifMatch) {
+		return collection.sort((previous, next) => {
+			return sortCollectionDescendingFilter(previous, next, propertyName, ifMatch);
 		});
 	}
 
@@ -2791,7 +3279,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String|undefined} - Returns the extension.
 	*
 	* @example
-	* import { getFileExtension, assert } from '@universalweb/acid';
+	* import { getFileExtension, assert } from 'Acid';
 	* assert(getFileExtension('test.js'),'js');
 	*/
 	function getFileExtension(source) {
@@ -2808,11 +3296,34 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String|undefined} - Returns the extension.
 	*
 	* @example
-	* import { getFilename, assert } from '@universalweb/acid';
+	* import { getFilename, assert } from 'Acid';
 	* assert(getFilename('./universalweb/test.js'),'test.js');
 	*/
 	function getFilename(source) {
 		if (source) return source.substring(source.lastIndexOf("/") + 1);
+	}
+
+// source/regexps/testPattern.js
+/**
+	* Tests a value against a regex, answering false for null and undefined instead of testing their string forms.
+	*
+	* @function testPattern
+	* @category regex
+	* @type {Function}
+	* @param {RegExp} pattern - Regex to test with.
+	* @param {*} source - Value to be tested.
+	* @returns {Boolean} - Returns true when source has a value that matches.
+	*
+	* @example
+	* import { testPattern, assert } from 'Acid';
+	* const pattern = /null|undefined|test/;
+	* assert(testPattern(pattern, null), false);
+	* assert(testPattern(pattern, undefined), false);
+	* assert(testPattern(pattern, 'test'), true);
+	* assert(testPattern(pattern, 'miss'), false);
+	*/
+	function testPattern(pattern, source) {
+		return hasValue(source) && pattern.test(source);
 	}
 
 // source/files/isFileCSS.js
@@ -2826,11 +3337,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isFileCSS, assert } from '@universalweb/acid';
+	* import { isFileCSS, assert } from 'Acid';
 	* assert(isFileCSS('test.css'), true);
 	*/
 	function isFileCSS(source) {
-		return source !== void 0 && source !== null && cssRegex.test(source);
+		return testPattern(cssRegex, source);
 	}
 
 // source/files/isFileHTML.js
@@ -2844,11 +3355,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isFileHTML, assert } from '@universalweb/acid';
+	* import { isFileHTML, assert } from 'Acid';
 	* assert(isFileHTML('test.html'), true);
 	*/
 	function isFileHTML(source) {
-		return source !== void 0 && source !== null && htmlRegex.test(source);
+		return testPattern(htmlRegex, source);
 	}
 
 // source/files/isFileJS.js
@@ -2862,11 +3373,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isFileJS, assert } from '@universalweb/acid';
+	* import { isFileJS, assert } from 'Acid';
 	* assert(isFileJS('test.js'), true);
 	*/
 	function isFileJS(source) {
-		return source !== void 0 && source !== null && jsRegex.test(source);
+		return testPattern(jsRegex, source);
 	}
 
 // source/files/isFileJSON.js
@@ -2880,11 +3391,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isFileJSON, assert } from '@universalweb/acid';
+	* import { isFileJSON, assert } from 'Acid';
 	* assert(isFileJSON('test.json'), true);
 	*/
 	function isFileJSON(source) {
-		return source !== void 0 && source !== null && jsonRegex.test(source);
+		return testPattern(jsonRegex, source);
 	}
 
 // source/functions/after.js
@@ -2899,7 +3410,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new pass-thru function.
 	*
 	* @example
-	* import { after, assert } from '@universalweb/acid';
+	* import { after, assert } from 'Acid';
 	* const onlyAfter = after(2, (item) => item);
 	* assert(onlyAfter(1), undefined);
 	* assert(onlyAfter(2), 2);
@@ -2908,7 +3419,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		let point = amount;
 		let value;
 		function onlyAfter(...args) {
-			if (point !== null) point--;
+			if (!isNull(point)) point--;
 			if (point <= 0) {
 				value = callable(...args);
 				point = null;
@@ -2930,7 +3441,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the new capped function.
 	*
 	* @example
-	* import { ary, assert } from '@universalweb/acid';
+	* import { ary, assert } from 'Acid';
 	* assert(ary((...args) => { return args;}, 2)(1, 2, 3), [1, 2]);
 	*/
 	function ary(callable, amount) {
@@ -2951,7 +3462,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new pass-thru function.
 	*
 	* @example
-	* import { before, assert } from '@universalweb/acid';
+	* import { before, assert } from 'Acid';
 	* const onlyBefore = before(3, () => { return 1;});
 	* assert(onlyBefore(1), 1);
 	*/
@@ -2959,7 +3470,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		let point = amount;
 		let value;
 		function onlyBefore(...args) {
-			if (point !== null) point--;
+			if (!isNull(point)) point--;
 			if (point >= 1) value = callable(...args);
 			else point = null;
 			return value;
@@ -2967,240 +3478,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return onlyBefore;
 	}
 
-// source/objects/each.js
-/**
-	* Iterates through the given object.
-	*
-	* @function eachObject
-	* @category object
-	* @type {Function}
-	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, calling object, key count, and array of keys.
-	* @param {*} thisCall - An object to be given each time to the iteratee.
-	* @param {*} additionalArg - An object to be given each time to the iteratee.
-	* @returns {Object|Function|undefined} - Returns the calling object.
-	*
-	* @example
-	* import { eachObject, assert } from '@universalweb/acid';
-	* assert(eachObject({a: 1, b: 2, c: 3}, (item) => {
-	*   console.log(item);
-	* }), {a: 1, b: 2, c: 3});
-	*/
-	function eachObject(source, iteratee, thisCall, additionalArg) {
-		if (!source) return;
-		const objectKeys = keys(source);
-		if (hasValue(thisCall)) eachArray(objectKeys, (key, index, objectKeysArray, propertyCount) => {
-			iteratee.call(thisCall, source[key], key, source, propertyCount, objectKeysArray, additionalArg);
-		});
-		else eachArray(objectKeys, (key, index, objectKeysArray, propertyCount) => {
-			iteratee(source[key], key, source, propertyCount, objectKeysArray, additionalArg);
-		});
-		return source;
-	}
-
-// source/objects/eachAsync.js
-/**
-	* Asynchronously iterates through the given object.
-	*
-	* @function eachAsyncObject
-	* @category object
-	* @type {Function}
-	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, calling object, key count, array of keys, and additionalArg.
-	* @param {*} thisCall - Iteratee called with thisCall as this.
-	* @param {*} additionalArg - An object to be given each time to the iteratee.
-	* @returns {Object|Function|undefined} - Returns source.
-	*
-	* @example
-	* import { eachAsyncObject, assert } from '@universalweb/acid';
-	* const collected = {};
-	* await eachAsyncObject({a: 1, b: 2, c: 3}, async (item, key) => {
-	*   collected[key] = item;
-	* });
-	* assert(collected, {a: 1, b: 2, c: 3});
-	*/
-	async function eachAsyncObject(source, iteratee, thisCall, additionalArg) {
-		if (!source) return;
-		const objectKeys = keys(source);
-		if (hasValue(thisCall)) await eachAsyncArray(objectKeys, (key, index, array, propertyCount) => {
-			return iteratee.call(thisCall, source[key], key, source, propertyCount, objectKeys, additionalArg);
-		});
-		else await eachAsyncArray(objectKeys, (key, index, array, propertyCount) => {
-			return iteratee(source[key], key, source, propertyCount, objectKeys, additionalArg);
-		});
-		return source;
-	}
-
-// source/utilities/forEachAsync.js
-/**
-	* Iterates the source with `forEach` to collect (value, key) pairs, then awaits the callback sequentially for each pair and stores the awaited return value. For Array/Set/Map sources returns an Array indexed in iteration order. For plain objects returns an object mapped by the original keys.
-	*
-	* @function forEachAsync
-	* @category utility
-	* @async
-	* @type {Function}
-	* @param {Array|Set|Map|Object} source - Source iterable supporting `.forEach` or a plain object.
-	* @param {Function} callback - Async callback invoked with `(value, key, source)`. Its resolved value is captured.
-	* @returns {Promise<Array|Object>} - Awaited results positioned by original index or keyed by original key.
-	*
-	* @example
-	* import { forEachAsync, assert } from '@universalweb/acid';
-	* const doubled = await forEachAsync([1, 2, 3], async (item) => item * 2);
-	* assert(doubled, [2, 4, 6]);
-	* const keyed = await forEachAsync({a: 1, b: 2}, async (item) => item + 10);
-	* assert(keyed, {a: 11, b: 12});
-	*/
-	async function forEachAsync(source, callback) {
-		const sourceIsPlainObject = isPlainObject(source);
-		const values = [];
-		const keys = [];
-		let collectedCount = 0;
-		if (sourceIsPlainObject) {
-			const sourceKeys = Object.keys(source);
-			const sourceKeysLength = sourceKeys.length;
-			for (let index = 0; index < sourceKeysLength; index++) {
-				const key = sourceKeys[index];
-				values[collectedCount] = source[key];
-				keys[collectedCount] = key;
-				collectedCount++;
-			}
-		} else source.forEach((item, key) => {
-			values[collectedCount] = item;
-			keys[collectedCount] = key;
-			collectedCount++;
-		});
-		if (sourceIsPlainObject) {
-			const keyedResults = {};
-			for (let index = 0; index < collectedCount; index++) keyedResults[keys[index]] = await callback(values[index], keys[index], source);
-			return keyedResults;
-		}
-		const results = new Array(collectedCount);
-		for (let index = 0; index < collectedCount; index++) results[index] = await callback(values[index], keys[index], source);
-		return results;
-	}
-
-// source/types/isSet.js
-/**
-	* Checks if the value is a Set.
-	*
-	* @function isSet
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isSet, assert } from '@universalweb/acid';
-	* assert(isSet(new Set()), true);
-	* assert([new Set(), null].filter(isSet).length, 1);
-	*/
-	function isSet(source) {
-		return source?.constructor === Set;
-	}
-
-// source/utilities/forOf.js
-	function forOf(source, iteratee) {
-		if (isSet(source)) {
-			for (const value of source) iteratee(value, source);
-			return source;
-		}
-		for (const [key, value] of source) iteratee(value, key, source);
-		return source;
-	}
-
-// source/types/isGenerator.js
-/**
-	* Checks if a value is a GeneratorFunction.
-	*
-	* @function isGenerator
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isGenerator, assert } from '@universalweb/acid';
-	* assert(isGenerator(function* (){}), true);
-	* assert([function* (){}, null].filter(isGenerator).length, 1);
-	*/
-	function isGenerator(source) {
-		return getTypeName(source) === "GeneratorFunction";
-	}
-
-// source/utilities/forOfAsync.js
-	async function forOfAsync(source, iteratee, generatorArgs) {
-		if (isSet(source)) {
-			for (const value of source) await iteratee(value, source);
-			return source;
-		}
-		if (isGenerator(source)) for await (const item of source(...generatorArgs)) await iteratee(item, source);
-		for (const [key, value] of source) await iteratee(value, key, source);
-		return source;
-	}
-
-// source/types/isAsync.js
-/**
-	* Checks if an object is an async function.
-	*
-	* @function isAsync
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - True or false.
-	*
-	* @example
-	* import { isAsync, assert } from '@universalweb/acid';
-	* assert(isAsync(async() => {}), true);
-	* assert([async() => {}, null].filter(isAsync).length, 1);
-	*/
-	function isAsync(source) {
-		return getTypeName(source) === "AsyncFunction";
-	}
-
-// source/utilities/generateLoop.js
-	function generateLoop(arrayLoop, arrayLoopAsync, objectLoop, objectLoopAsync, forOfLoop, forOfLoopAsync) {
-		return (source, iteratee, argument1, argument2, argument3) => {
-			let returned;
-			const isIterateeAsync = isAsync(iteratee);
-			if (!hasValue(source) || !iteratee) return;
-			else if (isArray(source)) returned = isIterateeAsync ? arrayLoopAsync : arrayLoop;
-			else if (isPlainObject(source) || isFunction(source)) returned = isIterateeAsync ? objectLoopAsync : objectLoop;
-			else if (forOfLoop) returned = isIterateeAsync ? forOfLoopAsync : forOfLoop;
-			else if (isGenerator(source)) returned = forOfLoopAsync;
-			else returned = isIterateeAsync ? objectLoopAsync : objectLoop;
-			return returned(source, iteratee, argument1, argument2, argument3);
+// source/functions/chain.js
+	const chainSteps = /* @__PURE__ */ new WeakMap();
+	function createChainStep(method) {
+		return function chainStep(...args) {
+			this.value = method(this.value, ...args);
+			return this;
 		};
 	}
-
-// source/utilities/each.js
-/**
-	* Iterates through the given object.
-	*
-	* @function each
-	* @category utility
-	* @type {Function}
-	* @param {Array | object | Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created map object and arguments unique to mapArray or mapObject depending on the object type.
-	* @param {*} thisCall - An object to be given each time to the iteratee.
-	* @param {*} additionalArg - An object to be given each time to the iteratee.
-	* @returns {Array | object | Function} - The originally given object.
-	*
-	* @example
-	* import { each, assert } from '@universalweb/acid';
-	* const list = {};
-	* each({a: 1, b: 2, c: 3}, (item, key) => {
-	*   list[key] = item;
-	* });
-	* assert(list, {a: 1, b: 2, c: 3});
-	*/
-	const each = generateLoop(eachArray, eachAsyncArray, eachObject, eachAsyncObject, forOf, forOfAsync);
-
-// source/functions/chain.js
-/**
+	function chainStepFor(method) {
+		const cachedStep = chainSteps.get(method);
+		if (cachedStep) return cachedStep;
+		const step = createChainStep(method);
+		if (isFunction(method)) chainSteps.set(method, step);
+		return step;
+	}
+	/**
 	* Creates a chainable set of functions over a shared `value`. Each registered method is invoked with the current `value` as the first argument, followed by user args. Returns the chain so calls compose, ending with `done()`.
 	*
 	* @class Chain
 	* @category function
 	*
 	* @example
-	* import { Chain, assert } from '@universalweb/acid';
+	* import { Chain, assert } from 'Acid';
 	* const chained = Chain.create({
 	* 	a(value, c) {
 	* 		return value + c;
@@ -3216,13 +3516,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			this.addChainMethod(methods);
 		}
 		addChainMethod(methods) {
-			const thisChain = this;
-			each(methods, (method, methodName) => {
-				thisChain[methodName] = function chainStep(...args) {
-					thisChain.value = method(thisChain.value, ...args);
-					return thisChain;
-				};
-			});
+			const methodNames = keys(methods) ?? [];
+			const methodCount = methodNames.length;
+			for (let index = 0; index < methodCount; index++) {
+				const methodName = methodNames[index];
+				this[methodName] = chainStepFor(methods[methodName]);
+			}
 		}
 		setValue(value) {
 			this.value = value;
@@ -3236,24 +3535,48 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		value = null;
 	};
 
-// source/utilities/timer.js
-	var Timers = class Timers {
+// source/internal/rateLimiter.js
+	function forgetInstance(heldValue) {
+		heldValue.instances.delete(heldValue.reference);
+	}
+	const instanceFinalizer = new FinalizationRegistry(forgetInstance);
+	var RateLimiter = class {
+		static create(callable, time) {
+			const instance = new this(callable, time);
+			const reference = new WeakRef(instance);
+			this.instances.add(reference);
+			instanceFinalizer.register(instance, {
+				instances: this.instances,
+				reference
+			});
+			return instance;
+		}
+		static clearAll() {
+			let clearedCount = 0;
+			for (const reference of this.instances) {
+				const instance = reference.deref();
+				if (instance) {
+					instance.clear();
+					clearedCount++;
+				} else this.instances.delete(reference);
+			}
+			return clearedCount;
+		}
+		id = false;
+		constructor(callable, time) {
+			this.callable = callable;
+			this.time = time;
+		}
+	};
+
+// source/internal/timerRegistry.js
+	var TimerRegistry = class {
 		static create() {
-			return new Timers();
+			return new this();
 		}
 		list = /* @__PURE__ */ new Map();
-		/**
-		* Remove a timer that was created using the timer function.
-		*
-		* @param {Number} id - The id of the timer to remove.
-		* @returns {undefined} - Returns nothing.
-		*
-		* @example
-		* import { timer, hasValue, assert } from '@universalweb/acid';
-		* assert(hasValue(timer(() => {}, 100)), true);
-		*/
 		remove(id) {
-			clearTimeout(id);
+			this.cancel(id);
 			this.list.delete(id);
 		}
 		has(id) {
@@ -3262,38 +3585,56 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		get(id) {
 			return this.list.get(id);
 		}
+		clear() {
+			for (const id of this.list.keys()) this.remove(id);
+		}
+	};
+
+// source/utilities/timer.js
+/**
+	* Registry of setTimeout ids with has, get, remove and clear. An id leaves the registry once its callback has run.
+	*
+	* @example
+	* import { timer, hasValue, assert } from 'Acid';
+	* assert(hasValue(timer(() => {}, 100)), true);
+	*
+	* @example
+	* import { timers, assert } from 'Acid';
+	* timers.clear();
+	* assert(timers.list.size, 0);
+	*/
+	var Timers = class Timers extends TimerRegistry {
+		static fire(entry) {
+			const { callable } = entry;
+			callable(...entry.args);
+			entry.registry.remove(entry.id);
+		}
+		cancel(id) {
+			clearTimeout(id);
+		}
 		/**
 		* Create a timer and add it to the list of timers.
 		*
 		* @type {Function}
 		* @param {Function} callable - The function to be invoked.
 		* @param {Number} time - The time in milliseconds.
+		* @param {...*} args - Extra arguments passed to callable, the way setTimeout passes them.
 		* @returns {Object} - Returns setTimeoutId ID.
 		*
 		* @example
-		* import { timers, hasValue, assert } from '@universalweb/acid';
+		* import { timers, hasValue, assert } from 'Acid';
 		* assert(hasValue(timers.set(() => {}, 100)), true);
 		*/
-		set(callable, time) {
-			const id = setTimeout(() => {
-				callable();
-				this.remove(id);
-			}, time);
-			this.list.set(id, true);
-			return id;
-		}
-		/**
-		* Clear all active timers.
-		*
-		* @returns {undefined} - Returns undefined.
-		*
-		* @example
-		* import { timers, assert } from '@universalweb/acid';
-		* timers.clear();
-		* assert(timers.list.size, 0);
-		*/
-		clear() {
-			for (const id of this.list.keys()) this.remove(id);
+		set(callable, time, ...args) {
+			const entry = {
+				registry: this,
+				callable,
+				args,
+				id: void 0
+			};
+			entry.id = setTimeout(Timers.fire, time, entry);
+			this.list.set(entry.id, true);
+			return entry.id;
 		}
 	};
 	const timers = Timers.create();
@@ -3305,14 +3646,28 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @type {Function}
 	* @param {Function} callable - The function to be invoked.
 	* @param {Number} time - The time in milliseconds.
+	* @param {...*} args - Extra arguments passed to callable, the way setTimeout passes them.
 	* @returns {Object} - Returns setTimeoutId ID.
 	*
 	* @example
-	* import { timer, hasValue, assert } from '@universalweb/acid';
+	* import { timer, hasValue, assert } from 'Acid';
 	* assert(hasValue(timer(() => {}, 100)), true);
+	*
+	* @example
+	* import { timer, timers, assert } from 'Acid';
+	* const received = [];
+	* function collect(first, second) {
+	* 	received.push(first, second);
+	* }
+	* const id = timer(collect, 1, 'a', 'b');
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 20);
+	* });
+	* assert(received, ['a', 'b']);
+	* assert(timers.has(id), false);
 	*/
-	function timer(callable, time) {
-		return timers.set(callable, time);
+	function timer(callable, time, ...args) {
+		return timers.set(callable, time, ...args);
 	}
 	/**
 	* Clears all timers tracked by the Timers registry.
@@ -3322,7 +3677,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {undefined} - Returns undefined.
 	*
 	* @example
-	* import { clearTimers } from '@universalweb/acid';
+	* import { clearTimers } from 'Acid';
 	* clearTimers();
 	*/
 	function clearTimers() {
@@ -3332,65 +3687,86 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // source/functions/debounce.js
 /**
 	* Debounces a callable so it only fires after `time` ms have elapsed since the last `run()` invocation. Pending invocations can be canceled via `clear()`. Each instance is weakly tracked by `Debouncer.instances`, allowing `Debouncer.clearAll()` to cancel every live debouncer without affecting other timers.
+	* `Debouncer.clearAll()` returns the count of live debouncers it cleared. Dead entries are pruned as they are collected and on `clearAll()`.
 	*
 	* @class Debouncer
 	* @category function
 	*
 	* @example
-	* import { Debouncer, assert } from '@universalweb/acid';
+	* import { Debouncer, assert } from 'Acid';
 	* const result = await new Promise((resolve) => {
 	*   const debouncer = Debouncer.create(() => resolve('debounced'), 0);
 	*   debouncer.run();
 	* });
 	* assert(result, 'debounced');
+	*
+	* @example
+	* import { Debouncer, assert } from 'Acid';
+	* const debouncer = Debouncer.create(() => {}, 1000);
+	* debouncer.run();
+	* const cleared = Debouncer.clearAll();
+	* assert(cleared >= 1, true);
+	*
+	* @example
+	* import { Debouncer, assert } from 'Acid';
+	* const calls = [];
+	* function record(value) {
+	* 	calls.push(value);
+	* }
+	* const debouncer = Debouncer.create(record, 5);
+	* debouncer.run(1);
+	* debouncer.run(2);
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 30);
+	* });
+	* assert(calls, [2]);
+	* assert(debouncer.id, false);
+	*
+	* @example
+	* import { Debouncer, assert } from 'Acid';
+	* const owners = [];
+	* function readOwner() {
+	* 	owners.push(this);
+	* }
+	* const debouncer = Debouncer.create(readOwner, 5);
+	* debouncer.run();
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 30);
+	* });
+	* assert(owners[0] === debouncer, true);
+	*
+	* @example
+	* import { Debouncer, assert } from 'Acid';
+	* let callCount = 0;
+	* function runAgainOnce() {
+	* 	callCount++;
+	* 	if (callCount === 1) {
+	* 		this.run();
+	* 	}
+	* }
+	* const debouncer = Debouncer.create(runAgainOnce, 20);
+	* debouncer.run();
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 30);
+	* });
+	* assert(callCount, 1);
+	* assert(debouncer.id !== false, true);
+	* debouncer.clear();
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 30);
+	* });
+	* assert(callCount, 1);
 	*/
-	var Debouncer = class Debouncer {
+	var Debouncer = class Debouncer extends RateLimiter {
 		static instances = /* @__PURE__ */ new Set();
-		static create(callable, time) {
-			const instance = new Debouncer(callable, time);
-			Debouncer.instances.add(new WeakRef(instance));
-			return instance;
-		}
-		/**
-		* Clears the pending invocation on every live `Debouncer` instance. Prunes any registry entries whose targets were garbage-collected. Other (non-debounce) timers are not touched.
-		*
-		* @function clearAll
-		* @category function
-		* @returns {Number} - Count of debouncers that were live and cleared.
-		*
-		* @example
-		* import { Debouncer, assert } from '@universalweb/acid';
-		* const debouncer = Debouncer.create(() => {}, 1000);
-		* debouncer.run();
-		* const cleared = Debouncer.clearAll();
-		* assert(cleared >= 1, true);
-		*/
-		static clearAll() {
-			const stillAlive = /* @__PURE__ */ new Set();
-			let clearedCount = 0;
-			for (const reference of Debouncer.instances) {
-				const instance = reference.deref();
-				if (instance) {
-					instance.clear();
-					stillAlive.add(reference);
-					clearedCount++;
-				}
-			}
-			Debouncer.instances = stillAlive;
-			return clearedCount;
-		}
-		id = false;
-		constructor(callable, time) {
-			this.callable = callable;
-			this.time = time;
+		static fire(instance) {
+			instance.id = false;
+			instance.callable(...instance.pendingArgs);
 		}
 		run(...args) {
 			if (this.id !== false) timers.remove(this.id);
 			this.pendingArgs = args;
-			this.id = timer(() => {
-				this.callable(...this.pendingArgs);
-				this.id = false;
-			}, this.time);
+			this.id = timer(Debouncer.fire, this.time, this);
 		}
 		clear() {
 			if (this.id !== false) {
@@ -3403,73 +3779,101 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // source/functions/throttle.js
 /**
 	* Throttles a callable so it fires at most once per `time` ms window. A trailing call is queued when `run()` is invoked during the cooldown. Each instance is weakly tracked by `Throttler.instances`, allowing `Throttler.clearAll()` to cancel every live throttler without affecting other timers.
+	* `Throttler.clearAll()` returns the count of live throttlers it cleared. Dead entries are pruned as they are collected and on `clearAll()`.
 	*
 	* @class Throttler
 	* @category function
 	*
 	* @example
-	* import { Throttler, assert } from '@universalweb/acid';
+	* import { Throttler, assert } from 'Acid';
 	* let calls = 0;
 	* const throttler = Throttler.create(() => { calls++; }, 50);
 	* throttler.run(); throttler.run(); throttler.run();
 	* assert(calls, 1);
+	*
+	* @example
+	* import { Throttler, assert } from 'Acid';
+	* const throttler = Throttler.create(() => {}, 1000);
+	* throttler.run();
+	* const cleared = Throttler.clearAll();
+	* assert(cleared >= 1, true);
+	*
+	* @example
+	* import { Throttler, assert } from 'Acid';
+	* const calls = [];
+	* function record(value) {
+	* 	calls.push(value);
+	* }
+	* const throttler = Throttler.create(record, 5);
+	* throttler.run(1);
+	* throttler.run(2);
+	* assert(calls, [1]);
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 30);
+	* });
+	* assert(calls, [1, 2]);
+	* assert(throttler.id, false);
+	*
+	* @example
+	* import { Throttler, assert } from 'Acid';
+	* const calls = [];
+	* function record(value) {
+	* 	calls.push(value);
+	* 	if (value === 2) {
+	* 		this.run(3);
+	* 	}
+	* }
+	* const throttler = Throttler.create(record, 20);
+	* throttler.run(1);
+	* throttler.run(2);
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 30);
+	* });
+	* assert(calls, [1, 2]);
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 70);
+	* });
+	* assert(calls, [1, 2, 3]);
+	* assert(throttler.id, false);
+	*
+	* @example
+	* import { Throttler, assert } from 'Acid';
+	* const calls = [];
+	* function record(value) {
+	* 	calls.push(value);
+	* 	if (value === 1) {
+	* 		this.run(value + 1);
+	* 	}
+	* }
+	* const throttler = Throttler.create(record, 10);
+	* throttler.run(1);
+	* assert(calls, [1]);
+	* await new Promise((accept) => {
+	* 	setTimeout(accept, 60);
+	* });
+	* assert(calls, [1, 2]);
+	* assert(throttler.id, false);
 	*/
-	var Throttler = class Throttler {
+	var Throttler = class Throttler extends RateLimiter {
 		static instances = /* @__PURE__ */ new Set();
-		static create(callable, time) {
-			const instance = new Throttler(callable, time);
-			Throttler.instances.add(new WeakRef(instance));
-			return instance;
-		}
-		/**
-		* Clears the pending trailing call on every live `Throttler` instance. Prunes registry entries whose targets were garbage-collected. Other (non-throttle) timers are not touched.
-		*
-		* @function clearAll
-		* @category function
-		* @returns {Number} - Count of throttlers that were live and cleared.
-		*
-		* @example
-		* import { Throttler, assert } from '@universalweb/acid';
-		* const throttler = Throttler.create(() => {}, 1000);
-		* throttler.run();
-		* const cleared = Throttler.clearAll();
-		* assert(cleared >= 1, true);
-		*/
-		static clearAll() {
-			const stillAlive = /* @__PURE__ */ new Set();
-			let clearedCount = 0;
-			for (const reference of Throttler.instances) {
-				const instance = reference.deref();
-				if (instance) {
-					instance.clear();
-					stillAlive.add(reference);
-					clearedCount++;
-				}
+		static fire(instance) {
+			instance.id = false;
+			if (instance.shouldThrottle) {
+				instance.shouldThrottle = false;
+				instance.id = timer(Throttler.fire, instance.time, instance);
+				instance.callable(...instance.pendingArgs);
 			}
-			Throttler.instances = stillAlive;
-			return clearedCount;
 		}
-		id = false;
 		shouldThrottle = false;
-		constructor(callable, time) {
-			this.callable = callable;
-			this.time = time;
-		}
 		run(...args) {
 			if (this.id) {
 				this.shouldThrottle = true;
 				this.pendingArgs = args;
 				return;
 			}
-			this.callable(...args);
 			this.pendingArgs = args;
-			this.id = timer(() => {
-				if (this.shouldThrottle) {
-					this.callable(...this.pendingArgs);
-					this.shouldThrottle = false;
-				}
-				this.id = false;
-			}, this.time);
+			this.id = timer(Throttler.fire, this.time, this);
+			this.callable(...args);
 		}
 		clear() {
 			if (this.id) {
@@ -3490,7 +3894,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - `{debouncers, throttlers}` with the count cleared in each registry.
 	*
 	* @example
-	* import { Debouncer, Throttler, clearAllRateLimiters, assert } from '@universalweb/acid';
+	* import { Debouncer, Throttler, clearAllRateLimiters, assert } from 'Acid';
 	* Debouncer.create(() => {}, 1000).run();
 	* Throttler.create(() => {}, 1000).run();
 	* const cleared = clearAllRateLimiters();
@@ -3516,7 +3920,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - The new wrapped function.
 	*
 	* @example
-	* import { cond, assert } from '@universalweb/acid';
+	* import { cond, assert } from 'Acid';
 	* const fn = cond([
 	*   [(n) => n < 0, () => 'neg'],
 	*   [(n) => n === 0, () => 'zero'],
@@ -3527,7 +3931,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(fn(2), 'pos');
 	*/
 	function cond(pairs) {
-		return function(...args) {
+		return function condStep(...args) {
 			for (const [predicate, handler] of pairs) if (predicate.apply(this, args)) return handler.apply(this, args);
 		};
 	}
@@ -3543,7 +3947,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Function that returns the value.
 	*
 	* @example
-	* import { constant, assert } from '@universalweb/acid';
+	* import { constant, assert } from 'Acid';
 	* const always7 = constant(7);
 	* assert(always7(), 7);
 	*/
@@ -3551,6 +3955,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return () => {
 			return value;
 		};
+	}
+
+// source/internal/curryStep.js
+	function curryStep(callable, arity, collected, prependFlag, batch) {
+		const args = prependFlag ? [...batch, ...collected] : [...collected, ...batch];
+		if (args.length >= arity) return callable(...args);
+		return createPartial(callable, arity, args, prependFlag);
+	}
+	function createPartial(callable, arity, collected, prependFlag) {
+		function partial(...batch) {
+			return curryStep(callable, arity, collected, prependFlag, batch);
+		}
+		return partial;
 	}
 
 // source/functions/curry.js
@@ -3565,24 +3982,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*} - Returns the new curried function.
 	*
 	* @example
-	* import { curry, assert } from '@universalweb/acid';
+	* import { curry, assert } from 'Acid';
 	* const result = curry((a, b, c) => {
 	*   return [a, b, c];
 	* })(1)(2)(3);
 	* assert(result, [1, 2, 3]);
+	*
+	* @example
+	* import { curry, assert } from 'Acid';
+	* const first = curry((a, b, c) => {
+	* 	return [a, b, c];
+	* })(1);
+	* assert(first(2)(3), [1, 2, 3]);
+	* assert(first(5)(6), [1, 5, 6]);
+	* const overArity = curry((...items) => {
+	* 	return items;
+	* }, 2);
+	* assert(overArity(1, 2, 3), [1, 2, 3]);
 	*/
 	function curry(callable, arity = callable.length) {
-		const curries = [];
-		function curried(...curryArgs) {
-			curries.push(...curryArgs);
-			if (curries.length === arity) {
-				const result = callable(...curries);
-				clearArray(curries);
-				return result;
-			}
-			return curried;
-		}
-		return curried;
+		return createPartial(callable, arity, [], false);
 	}
 
 // source/functions/curryRight.js
@@ -3590,30 +4009,33 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* Creates a function that accepts arguments of method and either invokes method returning its result, if at least arity number of arguments have been provided, or returns a function that accepts the remaining method arguments, and so on. The arity of method may be specified if method.length is not sufficient. The arguments are given in reverse order.
 	*
 	* @function curryRight
+	* @category function
 	* @type {Function}
 	* @param {Function} callable - The function to curry.
 	* @param {Number} arity - The arity of method.
 	* @returns {*} - Returns the new curried function.
 	*
 	* @example
-	* import { curryRight, assert } from '@universalweb/acid';
+	* import { curryRight, assert } from 'Acid';
 	* const result = curryRight((a, b, c) => {
 	*   return [a, b, c];
 	* })(1)(2)(3);
 	* assert(result, [3, 2, 1]);
+	*
+	* @example
+	* import { curryRight, assert } from 'Acid';
+	* const last = curryRight((a, b, c) => {
+	* 	return [a, b, c];
+	* })(1);
+	* assert(last(2)(3), [3, 2, 1]);
+	* assert(last(5)(6), [6, 5, 1]);
+	* const overArity = curryRight((...items) => {
+	* 	return items;
+	* }, 2);
+	* assert(overArity(1, 2, 3), [1, 2, 3]);
 	*/
 	function curryRight(callable, arity = callable.length) {
-		const curries = [];
-		function curried(...curryArgs) {
-			curries.unshift(...curryArgs);
-			if (curries.length === arity) {
-				const result = callable(...curries);
-				clearArray(curries);
-				return result;
-			}
-			return curried;
-		}
-		return curried;
+		return createPartial(callable, arity, [], true);
 	}
 
 // source/functions/ifInvoke.js
@@ -3629,7 +4051,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*} - Returns the method invoked or undefined.
 	*
 	* @example
-	* import { ifInvoke, assert } from '@universalweb/acid';
+	* import { ifInvoke, assert } from 'Acid';
 	* assert(ifInvoke((...args) => args, null, 1, 2), [1, 2]);
 	*/
 	function ifInvoke(callable, thisBind, ...args) {
@@ -3650,7 +4072,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*} - Returns the given methods result.
 	*
 	* @example
-	* import { negate, assert } from '@universalweb/acid';
+	* import { negate, assert } from 'Acid';
 	* assert(negate(() => false)(), true);
 	*/
 	function negate(callable) {
@@ -3670,7 +4092,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new pass-thru function.
 	*
 	* @example
-	* import { nthArg, assert } from '@universalweb/acid';
+	* import { nthArg, assert } from 'Acid';
 	* assert(nthArg(1)('a', 'b'), 'b');
 	*/
 	function nthArg(index = 0) {
@@ -3690,44 +4112,47 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new pass-thru function.
 	*
 	* @example
-	* import { once, assert } from '@universalweb/acid';
+	* import { once, assert } from 'Acid';
 	* const onceOnly = once((item) => item);
 	* onceOnly(5);
 	* assert(onceOnly(3), 5);
+	*
+	* @example
+	* import { once, assert } from 'Acid';
+	* let runs = 0;
+	* const returnsNothing = once(() => {
+	* 	runs++;
+	* });
+	* returnsNothing();
+	* returnsNothing();
+	* returnsNothing();
+	* assert(runs, 1);
+	*
+	* @example
+	* import { once, assert } from 'Acid';
+	* function readBase(offset) {
+	* 	return this.base + offset;
+	* }
+	* const onceHolder = { base: 10, read: once(readBase) };
+	* assert(onceHolder.read(5), 15);
+	* assert(onceHolder.read(7), 15);
 	*/
 	function once(callable) {
 		let value;
+		let calledFlag = false;
 		function onlyOnce(...args) {
-			if (!hasValue(value)) value = callable(...args);
+			if (!calledFlag) {
+				value = callable.call(this, ...args);
+				calledFlag = true;
+			}
 			return value;
 		}
 		return onlyOnce;
 	}
 
-// source/objects/mapAsync.js
-/**
-	* Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
-	*
-	* @function mapObjectAsync
-	* @category object
-	* @type {Function}
-	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
-	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
-	* @returns {Object|Function|undefined} - An object of the same calling object's type.
-	*
-	* @example
-	* import { mapAsyncObject, assert } from '@universalweb/acid';
-	* assert(await mapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
-	*   return item;
-	* }), {a: 1, b: undefined, c: 3});
-	*/
-	async function mapAsyncObject(source, iteratee, results = {}) {
-		if (!source) return;
-		await eachAsyncObject(source, async (item, key, thisObject, propertyCount, objectKeys) => {
-			results[key] = await iteratee(item, key, results, thisObject, propertyCount, objectKeys);
-		});
-		return results;
+// source/internal/invokeOver.js
+	function invokeOverArray(item, index, results, source, arrayLength, additionalArg) {
+		return item(...additionalArg);
 	}
 
 // source/objects/map.js
@@ -3745,144 +4170,44 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|Function|undefined} - An object of the same calling object's type.
 	*
 	* @example
-	* import { mapObject, assert } from '@universalweb/acid';
+	* import { mapObject, assert } from 'Acid';
 	* assert(mapObject({a: 1, b: undefined, c: 3}, (item) => {
 	*   return item;
 	* }), {a: 1, b: undefined, c: 3});
+	*
+	* @example
+	* import { mapObject, assert } from 'Acid';
+	* function describeCall(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	* 	return [item, key, source[key], propertyCount, objectKeys.join(), additionalArg, this.tag].join();
+	* }
+	* assert(mapObject({ a: 1 }, describeCall, {}, { tag: 'bound' }, 'extra'), { a: '1,a,1,1,a,extra,bound' });
+	* assert(mapObject(null, describeCall), undefined);
 	*/
 	function mapObject(source, iteratee, results = {}, thisCall, additionalArg) {
 		if (!source) return;
-		if (hasValue(thisCall)) eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-			results[key] = iteratee.call(thisCall, item, key, results, original, propertyCount, objectKeys, additionalArg);
-		});
-		else eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-			results[key] = iteratee(item, key, results, original, propertyCount, objectKeys, additionalArg);
-		});
-		return results;
-	}
-
-// source/types/cloneType.js
-/**
-	* Returns a new empty object of the same type.
-	*
-	* @function cloneType
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { cloneType, assert } from '@universalweb/acid';
-	* assert(cloneType([1]), []);
-	*/
-	function cloneType(source, args = []) {
-		const sourceType = getType(source);
-		if (sourceType === Function) {
-			if (sourceType.name === "function") return function() {};
+		const objectKeys = keys(source);
+		const propertyCount = objectKeys.length;
+		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			results[key] = iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
 		}
-		return construct(sourceType, args);
-	}
-
-// source/utilities/forOfMap.js
-/**
-	* Iterates through (using for of) the calling object and creates an object with the results of the iteratee on every element in the calling object.
-	*
-	* @function forOfMap
-	* @category utility
-	* @type {Function}
-	* @param {Map|Set|Array} source - Iterable that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, and calling object.
-	* @param {Map|Set|Array} resultsObject - Object that will be used to assign results else source is type cloned.
-	* @returns {Map|Set|Array} - An object with mapped values.
-	*
-	* @example
-	* import { forOfMap, assert } from '@universalweb/acid';
-	* assert(forOfMap([1, 2, 3], (item) => item * 2), [2, 4, 6]);
-	*/
-	function forOfMap(source, iteratee = returnValue, resultsObject) {
-		const results = resultsObject || cloneType(source);
-		if (isArray(source) || isSet(source)) {
-			const isSetResults = isSet(results);
-			for (const value of source) {
-				const result = iteratee(value, results, source);
-				if (isSetResults) results.add(result);
-				else results.push(result);
-			}
-			return results;
-		}
-		const hasSetMethod = isFunction(results.set);
-		for (const [key, value] of source) {
-			const result = iteratee(value, key, results, source);
-			if (hasSetMethod) results.set(key, result);
-			else results[key] = result;
+		else for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			results[key] = iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
 		}
 		return results;
 	}
-
-// source/utilities/forOfMapAsync.js
-/**
-	* Asynchronously iterates (for of) through the calling object and creates an object with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling object.
-	*
-	* @function forOfMapAsync
-	* @category utility
-	* @type {Function}
-	* @param {Map|Set|Array} source - Iterable that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, and calling object.
-	* @param {Map|Set|Array} resultsObject - Object that will be used to assign results.
-	* @returns {Map|Set|Array} - An object with the mapped values.
-	*
-	* @example
-	* import { forOfMapAsync, assert } from '@universalweb/acid';
-	* assert(await forOfMapAsync([1, 2, 3], async (item) => item * 2), [2, 4, 6]);
-	*/
-	async function forOfMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs) {
-		if (isGenerator(source)) {
-			const resultsGenerator = [];
-			for await (const item of source(...generatorArgs)) resultsGenerator.push(await iteratee(item, resultsGenerator, source));
-			return resultsGenerator;
-		}
-		const results = resultsObject || cloneType(source);
-		if (isArray(source) || isSet(source)) {
-			const isSetResults = isSet(results);
-			for (const value of source) {
-				const result = await iteratee(value, results, source);
-				if (isSetResults) results.add(result);
-				else results.push(result);
-			}
-			return results;
-		}
-		const hasSetMethod = isFunction(results.set);
-		for await (const [key, value] of source) {
-			const result = await iteratee(value, key, results, source);
-			if (hasSetMethod) results.set(key, result);
-			else results[key] = result;
-		}
-		return results;
-	}
-
-// source/utilities/map.js
-/**
-	* Iterates through the calling object and creates a new object based on the calling object's type with the results of the iteratee on every element in the calling object.
-	*
-	* @function map
-	* @category utility
-	* @type {Function}
-	* @param {Array | object | Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created map object and arguments unique to mapArray or mapObject depending on the object type.
-	* @param {Object | Function} [results = {}] - Object that will be used to assign results.
-	* @param {*} thisCall - An object to be given each time to the iteratee.
-	* @param {*} additionalArg - An object to be given each time to the iteratee.
-	* @returns {Array | object | Function} - A new object of the same calling object's type.
-	*
-	* @example
-	* import { map, assert } from '@universalweb/acid';
-	* assert(map({a: 1, b: 2, c: 3}, (item) => {
-	*   return item * 2;
-	* }), {a: 2, b: 4, c: 6});
-	*/
-	const map = generateLoop(mapArray, mapAsyncArray, mapObject, mapAsyncObject, forOfMap, forOfMapAsync);
 
 // source/functions/over.js
-/**
+	function invokeOverObject(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+		return item(...additionalArg);
+	}
+	function runOver(iteratees, args) {
+		if (!hasValue(iteratees)) return;
+		if (isArray(iteratees)) return mapArray(iteratees, invokeOverArray, [], void 0, args);
+		return mapObject(iteratees, invokeOverObject, {}, void 0, args);
+	}
+	/**
 	* Creates a function that invokes iteratee with the arguments it receives and returns their results.
 	*
 	* @function over
@@ -3892,19 +4217,84 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new over wrapped function.
 	*
 	* @example
-	* import { over, assert } from '@universalweb/acid';
+	* import { over, assert } from 'Acid';
 	* assert(over([Math.max, Math.min])(1, 2, 3, 4), [4, 1]);
+	*
+	* @example
+	* import { over, assert } from 'Acid';
+	* function highest(...items) {
+	* 	return Math.max(...items);
+	* }
+	* function lowest(...items) {
+	* 	return Math.min(...items);
+	* }
+	* assert(over({ high: highest, low: lowest })(1, 2, 3, 4), { high: 4, low: 1 });
+	* assert(over(null)(), undefined);
 	*/
 	function over(iteratees) {
 		return (...args) => {
-			return map(iteratees, (item) => {
-				return item(...args);
-			});
+			return runOver(iteratees, args);
 		};
 	}
 
-// source/functions/overAsync.js
+// source/objects/eachAsync.js
 /**
+	* Asynchronously iterates through the given object.
+	*
+	* @function eachAsyncObject
+	* @category object
+	* @type {Function}
+	* @param {Object|Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, calling object, key count, array of keys, and additionalArg.
+	* @param {*} thisCall - Iteratee called with thisCall as this.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Object|Function|undefined} - Returns source.
+	*
+	* @example
+	* import { eachAsyncObject, assert } from 'Acid';
+	* const collected = {};
+	* await eachAsyncObject({a: 1, b: 2, c: 3}, async (item, key) => {
+	*   collected[key] = item;
+	* });
+	* assert(collected, {a: 1, b: 2, c: 3});
+	*
+	* @example
+	* import { eachAsyncObject, assert } from 'Acid';
+	* const calls = [];
+	* async function recordCall(item, key, source, propertyCount, objectKeys, additionalArg) {
+	* 	calls.push([item, key, source[key], propertyCount, objectKeys.join(), additionalArg].join());
+	* }
+	* await eachAsyncObject({ a: 1 }, recordCall, undefined, 'extra');
+	* assert(calls, ['1,a,1,1,a,extra']);
+	* assert(await eachAsyncObject(null, recordCall), undefined);
+	*/
+	async function eachAsyncObject(source, iteratee, thisCall, additionalArg) {
+		if (!source) return;
+		const objectKeys = keys(source);
+		const propertyCount = objectKeys.length;
+		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			await iteratee.call(thisCall, source[key], key, source, propertyCount, objectKeys, additionalArg);
+		}
+		else for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			await iteratee(source[key], key, source, propertyCount, objectKeys, additionalArg);
+		}
+		return source;
+	}
+
+// source/functions/overAsync.js
+	async function invokeOverAsyncObject(item, key, source, propertyCount, objectKeys, additionalArg) {
+		this[key] = await item(...additionalArg);
+	}
+	async function runOverAsync(iteratees, args) {
+		if (!hasValue(iteratees)) return;
+		if (isArray(iteratees)) return mapAsyncArray(iteratees, invokeOverArray, [], void 0, args);
+		const results = {};
+		await eachAsyncObject(iteratees, invokeOverAsyncObject, results, args);
+		return results;
+	}
+	/**
 	* Creates a function that asynchronously invokes iteratee with the arguments it receives and returns their results.
 	*
 	* @function overAsync
@@ -3914,14 +4304,23 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new over wrapped function.
 	*
 	* @example
-	* import { overAsync, assert } from '@universalweb/acid';
+	* import { overAsync, assert } from 'Acid';
 	* assert(await overAsync([async (...items) => Math.max(...items)])(1, 2, 3, 4), [4]);
+	*
+	* @example
+	* import { overAsync, assert } from 'Acid';
+	* async function highest(...items) {
+	* 	return Math.max(...items);
+	* }
+	* async function lowest(...items) {
+	* 	return Math.min(...items);
+	* }
+	* assert(await overAsync({ high: highest, low: lowest })(1, 2, 3, 4), { high: 4, low: 1 });
+	* assert(await overAsync(null)(), undefined);
 	*/
 	function overAsync(iteratees) {
 		return async (...args) => {
-			return map(iteratees, async (item) => {
-				return item(...args);
-			});
+			return runOverAsync(iteratees, args);
 		};
 	}
 
@@ -3934,118 +4333,57 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @type {Function}
 	* @param {Object} source - Object that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
-	* @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Boolean|undefined} - true when no call returns false (true for an empty object), false at the first false, undefined when source is missing.
 	*
 	* @example
-	* import { everyObject, assert } from '@universalweb/acid';
+	* import { everyObject, assert } from 'Acid';
 	* const result =  everyObject({a: true, b: true, c: true}, (item) => {
 	*   return item;
 	* });
 	* assert(result, true);
+	*
+	* @example
+	* import { everyObject, assert } from 'Acid';
+	* function isPositiveItem(item) {
+	* 	return item > 0;
+	* }
+	* assert(everyObject({ a: 1, b: -1 }, isPositiveItem), false);
+	* assert(everyObject({}, isPositiveItem), true);
+	* assert(everyObject(null, isPositiveItem), undefined);
+	*
+	* @example
+	* import { everyObject, assert } from 'Acid';
+	* function itemMatchesExtra(item, key, source, propertyCount, objectKeys, additionalArg) {
+	* 	return item === additionalArg;
+	* }
+	* assert(everyObject({ a: 1, b: 1 }, itemMatchesExtra, 1), true);
+	* assert(everyObject({ a: 1 }, itemMatchesExtra, 2), false);
 	*/
-	function everyObject(source, iteratee) {
+	function everyObject(source, iteratee, additionalArg) {
 		if (!source) return;
 		const objectKeys = keys(source);
-		return everyArray(objectKeys, (key, index, original, propertyCount) => {
-			return iteratee(source[key], key, source, propertyCount, original);
-		});
-	}
-
-// source/objects/everyAsync.js
-/**
-	* Iterates through the given object while the iteratee returns true.
-	*
-	* @function everyAsyncObject
-	* @category object
-	* @type {Function}
-	* @param {Object} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
-	* @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
-	*
-	* @example
-	* import { everyAsyncObject, assert } from '@universalweb/acid';
-	* const result =  await everyAsyncObject({a: true, b: true, c: true}, (item) => {
-	*   return item;
-	* });
-	* assert(result, true);
-	*/
-	async function everyAsyncObject(source, iteratee) {
-		if (!source) return;
-		const objectKeys = keys(source);
-		return everyAsyncArray(objectKeys, (key, index, original, propertyCount) => {
-			return iteratee(source[key], key, source, propertyCount, original);
-		});
-	}
-
-// source/utilities/forOfEvery.js
-/**
-	* Iterates (for of) through the given object while the iteratee returns true using a for of loop.
-	*
-	* @function forOfEvery
-	* @category utility
-	* @type {Function}
-	* @param {Object|Function|Class|Map|Set|Array} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
-	* @returns {Boolean} - Returns true if all values returned are true or false if one value returns false.
-	*
-	* @example
-	* import { forOfEvery, assert } from '@universalweb/acid';
-	* assert(forOfEvery([true, true, true], (item) => item), true);
-	* assert(forOfEvery([true, false, true], (item) => item), false);
-	*/
-	function forOfEvery(source, iteratee = returnValue) {
-		if (isArray(source) || isSet(source)) {
-			for (const value of source) if (iteratee(value, source) === false) return false;
-		} else for (const [key, value] of source) if (iteratee(value, key, source) === false) return false;
+		const propertyCount = objectKeys.length;
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			if (iteratee(source[key], key, source, propertyCount, objectKeys, additionalArg) === false) return false;
+		}
 		return true;
 	}
-
-// source/utilities/forOfEveryAsync.js
-/**
-	* Asynchronously iterates (for of) through the given object while the iteratee returns true using a for of loop.
-	*
-	* @function forOfEveryAsync
-	* @category utility
-	* @type {Function}
-	* @param {Object|Function|Class|Map|Set|Array} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
-	* @returns {Boolean} - Returns true if all values returned are true or false if one value returns false.
-	*
-	* @example
-	* import { forOfEveryAsync, assert } from '@universalweb/acid';
-	* assert(await forOfEveryAsync([true, true, true], async (item) => item), true);
-	* assert(await forOfEveryAsync([true, false, true], async (item) => item), false);
-	*/
-	async function forOfEveryAsync(source, iteratee = returnValue, generatorArgs) {
-		if (isGenerator(source)) {
-			for await (const item of source(...generatorArgs)) if (await iteratee(item, source) === false) return false;
-		} else if (isArray(source) || isSet(source)) {
-			for (const value of source) if (await iteratee(value, source) === false) return false;
-		} else for (const [key, value] of source) if (await iteratee(value, key, source) === false) return false;
-		return true;
-	}
-
-// source/utilities/every.js
-/**
-	* Iterates through the given object while the iteratee returns true.
-	*
-	* @function every
-	* @category utility
-	* @type {Function}
-	* @param {Object | Array | Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
-	* @returns {Boolean} - Returns true if all values returned are true or false if one value returns false.
-	*
-	* @example
-	* import { every, assert } from '@universalweb/acid';
-	* assert(every({a: false, b: true, c: true}, (item) => {
-	*  return item;
-	* }), false);
-	*/
-	const every = generateLoop(everyArray, everyAsyncArray, everyObject, everyAsyncObject, forOfEvery, forOfEveryAsync);
 
 // source/functions/overEvery.js
-/**
+	function invokeOverEveryArray(item, index, source, sourceLength, additionalArgument) {
+		return item(...additionalArgument);
+	}
+	function invokeOverEveryObject(item, key, source, propertyCount, objectKeys, additionalArg) {
+		return item(...additionalArg);
+	}
+	function runOverEvery(predicates, args) {
+		if (!hasValue(predicates)) return;
+		if (isArray(predicates)) return everyArray(predicates, invokeOverEveryArray, args);
+		return everyObject(predicates, invokeOverEveryObject, args);
+	}
+	/**
 	* Creates a function that checks if all of the predicates return truthy when invoked with the arguments it receives.
 	*
 	* @function overEvery
@@ -4055,21 +4393,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new overEvery wrapped function.
 	*
 	* @example
-	* import { overEvery, assert } from '@universalweb/acid';
+	* import { overEvery, assert } from 'Acid';
 	* assert(overEvery([Boolean, isFinite])('1'), true);
+	*
+	* @example
+	* import { overEvery, assert } from 'Acid';
+	* function isPositive(value) {
+	* 	return value > 0;
+	* }
+	* function isWhole(value) {
+	* 	return value === Math.trunc(value);
+	* }
+	* assert(overEvery({ positive: isPositive, whole: isWhole })(2), true);
+	* assert(overEvery({ positive: isPositive })(-1), false);
+	* assert(overEvery(null)(), undefined);
 	*/
 	function overEvery(predicates) {
-		return (arg) => {
-			return every(predicates, (predicate) => {
-				return predicate(arg);
-			});
+		return (...args) => {
+			return runOverEvery(predicates, args);
 		};
 	}
 
 // source/utilities/toPath.js
 	const regexToPath = /\.|\[/;
-	const regexCloseBracket = /]/g;
-	const emptyString = "";
 	/**
 	* Breaks up string into object chain list.
 	*
@@ -4080,15 +4426,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Array used to go through object chain.
 	*
 	* @example
-	* import { toPath, assert } from '@universalweb/acid';
+	* import { toPath, assert } from 'Acid';
 	* assert(toPath('post.like[2]'), ['post', 'like', '2']);
 	*/
 	function toPath(source) {
-		return source.replace(regexCloseBracket, emptyString).split(regexToPath);
+		return source.replaceAll("]", "").split(regexToPath);
 	}
 
 // source/utilities/get.js
-/**
+	function followLink(item, index, pathArray, pathLength, cursor) {
+		cursor.link = cursor.link[item];
+		return hasValue(cursor.link);
+	}
+	/**
 	* Returns property on an object.
 	*
 	* @function get
@@ -4099,7 +4449,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns property from the given object.
 	*
 	* @example
-	* import { get, assert } from '@universalweb/acid';
+	* import { get, assert } from 'Acid';
 	* const objectTarget = {
 	*   post: {
 	*     like: ['a','b','c']
@@ -4109,13 +4459,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function get(propertyString, target) {
 		if (!target) return false;
-		let link = target;
+		const cursor = { link: target };
 		const pathArray = isArray(propertyString) ? propertyString : toPath(propertyString);
-		everyArray(pathArray, (item) => {
-			link = link[item];
-			return hasValue(link);
-		});
-		return link;
+		everyArray(pathArray, followLink, cursor);
+		return cursor.link;
 	}
 
 // source/functions/property.js
@@ -4129,7 +4476,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Function that takes an object and returns the value at path.
 	*
 	* @example
-	* import { property, assert } from '@universalweb/acid';
+	* import { property, assert } from 'Acid';
 	* assert(property('a.b')({a: {b: 5}}), 5);
 	*/
 	function property(path) {
@@ -4147,7 +4494,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Function that takes a path and returns the value at that path.
 	*
 	* @example
-	* import { propertyOf, assert } from '@universalweb/acid';
+	* import { propertyOf, assert } from 'Acid';
 	* assert(propertyOf({a: {b: 5}})('a.b'), 5);
 	*/
 	function propertyOf(object) {
@@ -4157,7 +4504,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/functions/rearged.js
-/**
+	function argumentAtIndex(item, index, results, source, arrayLength, additionalArg) {
+		return additionalArg[item];
+	}
+	function runReArg(callable, indexes, args) {
+		if (indexes.length === 0) return callable();
+		return callable(...mapArray(indexes, argumentAtIndex, [], void 0, args));
+	}
+	/**
 	* Creates a function that invokes method with arguments arranged according to the specified indexes where the argument value at the first index is provided as the first argument, the argument value at the second index is provided as the second argument, and so on.
 	*
 	* @function reArg
@@ -4168,14 +4522,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new function.
 	*
 	* @example
-	* import { reArg, assert } from '@universalweb/acid';
+	* import { reArg, assert } from 'Acid';
 	* assert(reArg((a, b, c) => [a, b, c], [1, 2, 0])(1, 2, 3), [2, 3, 1]);
 	*/
 	function reArg(callable, indexes) {
 		return (...args) => {
-			return callable(...indexes.map((item) => {
-				return args[item];
-			}));
+			return runReArg(callable, indexes, args);
 		};
 	}
 
@@ -4191,7 +4543,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - The new function.
 	*
 	* @example
-	* import { wrap, assert } from '@universalweb/acid';
+	* import { wrap, assert } from 'Acid';
 	* const greet = wrap('Lucy', (firstName, lastName) => `My name is ${firstName} ${lastName}.`);
 	* assert(greet('Diamonds'), 'My name is Lucy Diamonds.');
 	*/
@@ -4214,7 +4566,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*} - The result of calling the given target function with the specified this value and arguments.
 	*
 	* @example
-	* import { apply, assert } from '@universalweb/acid';
+	* import { apply, assert } from 'Acid';
 	* assert(apply(function (a) {return a;}, undefined, [2]), 2);
 	*/
 	function apply(target, thisArgument, argumentsList) {
@@ -4232,7 +4584,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - A Boolean indicating whether or not the two arguments are the same value.
 	*
 	* @example
-	* import { isSame, assert } from '@universalweb/acid';
+	* import { isSame, assert } from 'Acid';
 	* assert(isSame('foo', 'foo'), true);
 	*/
 	const isSame = Object.is;
@@ -4241,21 +4593,21 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 /**
 	* Returns an array of all properties (enumerable or not) found directly upon a given object.
 	*
-	* @function getPropNames
+	* @function getPropertyNames
 	* @category object
 	* @ignoreTest
 	* @param {Object} source - The object whose enumerable and non-enumerable own properties are to be returned.
 	* @returns {Object} - An array of strings that correspond to the properties found directly upon the given object.
 	*
 	* @example
-	* import { getPropNames, assert } from '@universalweb/acid';
-	* assert(getPropNames({ 0: 'a', 1: 'b', 2: 'c' }), ['0', '1', '2']);
+	* import { getPropertyNames, assert } from 'Acid';
+	* assert(getPropertyNames({ 0: 'a', 1: 'b', 2: 'c' }), ['0', '1', '2']);
 	*/
-	const getPropNames = Object.getOwnPropertyNames;
+	const getPropertyNames = Object.getOwnPropertyNames;
 	/**
 	* Returns a property descriptor for an own property (that is, one directly present on an object and not in the object's prototype chain) of a given object.
 	*
-	* @function getPropDesc
+	* @function getPropertyDescriptor
 	* @category object
 	* @ignoreTest
 	* @param {Object} target - The target object.
@@ -4263,14 +4615,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - A property descriptor of the given property if it exists on the object, undefined otherwise.
 	*
 	* @example
-	* getPropDesc({ bar: 42 }, 'bar');
+	* getPropertyDescriptor({ bar: 42 }, 'bar');
 	* // => { configurable: true, enumerable: true, value: 42, writable: true }
 	*/
-	const getPropDesc = Object.getOwnPropertyDescriptor;
+	const getPropertyDescriptor = Object.getOwnPropertyDescriptor;
 	/**
 	* Defines a new property directly on an object, or modifies an existing property on an object, and returns the object.
 	*
-	* @function defProp
+	* @function defineProperty
 	* @category object
 	* @ignoreTest
 	* @param {Object} target - The object on which to define the property.
@@ -4279,7 +4631,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - The object that was passed to the function.
 	*
 	* @example
-	* defProp({}, 'key', {
+	* defineProperty({}, 'key', {
 	*  enumerable: false,
 	*  configurable: false,
 	*  writable: false,
@@ -4287,7 +4639,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* }).key;
 	* // => 'static'
 	*/
-	const defProp = Object.defineProperty;
+	const defineProperty = Object.defineProperty;
 	/**
 	* Returns true when `source` has its own (non-inherited) property `property`. Backed by `Object.hasOwn` — safe on null-prototype objects and on objects whose own `hasOwnProperty` has been shadowed.
 	*
@@ -4305,8 +4657,35 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // source/internal/regexTestFactory.js
 	function regexTestFactory(regexType) {
 		return (item) => {
-			return hasValue(item) ? regexType.test(item) : false;
+			return testPattern(regexType, item);
 		};
+	}
+
+// source/internal/unsafeKey.js
+	const unsafeKeys = /* @__PURE__ */ new Set([
+		"__proto__",
+		"constructor",
+		"prototype"
+	]);
+	/**
+	* Checks if a property key can reach a prototype when written through, which allows prototype pollution.
+	*
+	* @function isUnsafeKey
+	* @category utility
+	* @type {Function}
+	* @param {*} key - Property key to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isUnsafeKey, assert } from 'Acid';
+	* assert(isUnsafeKey('__proto__'), true);
+	* assert(isUnsafeKey('constructor'), true);
+	* assert(isUnsafeKey('prototype'), true);
+	* assert(isUnsafeKey(['__proto__']), true);
+	* assert(isUnsafeKey('name'), false);
+	*/
+	function isUnsafeKey(key) {
+		return unsafeKeys.has(String(key));
 	}
 
 // source/math/add.js
@@ -4321,7 +4700,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the sum of the arguments.
 	*
 	* @example
-	* import { add, assert } from '@universalweb/acid';
+	* import { add, assert } from 'Acid';
 	* assert(add(1, 1), 2);
 	*/
 	function add(augend, addend) {
@@ -4341,7 +4720,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the clamped value.
 	*
 	* @example
-	* import { clamp, assert } from '@universalweb/acid';
+	* import { clamp, assert } from 'Acid';
 	* assert(clamp(15, 0, 10), 10);
 	* assert(clamp(-5, 0, 10), 0);
 	* assert(clamp(5, 0, 10), 5);
@@ -4363,7 +4742,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns a decremented version of the number.
 	*
 	* @example
-	* import { deduct, assert } from '@universalweb/acid';
+	* import { deduct, assert } from 'Acid';
 	* assert(deduct(10), 9);
 	*/
 	function deduct(source) {
@@ -4382,7 +4761,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the quotient of the arguments.
 	*
 	* @example
-	* import { divide, assert } from '@universalweb/acid';
+	* import { divide, assert } from 'Acid';
 	* assert(divide(10, 5), 2);
 	*/
 	function divide(source, value) {
@@ -4400,7 +4779,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns an incremented version of the number.
 	*
 	* @example
-	* import { increment, assert } from '@universalweb/acid';
+	* import { increment, assert } from 'Acid';
 	* assert(increment(10), 11);
 	*/
 	function increment(source) {
@@ -4419,7 +4798,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the product of the arguments.
 	*
 	* @example
-	* import { multiply, assert } from '@universalweb/acid';
+	* import { multiply, assert } from 'Acid';
 	* assert(multiply(10, 5), 50);
 	*/
 	function multiply(source, value) {
@@ -4438,7 +4817,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - The progress as a percentage.
 	*
 	* @example
-	* import { calcProgress, assert } from '@universalweb/acid';
+	* import { calcProgress, assert } from 'Acid';
 	* assert(calcProgress(100, 1), 1);
 	*/
 	function calcProgress(total, currentAmount) {
@@ -4460,7 +4839,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns random integer between the max and min range.
 	*
 	* @example
-	* import { randomFloat, assert } from '@universalweb/acid';
+	* import { randomFloat, assert } from 'Acid';
 	* const value = randomFloat(10, 0);
 	* assert(value >= 0 && value < 10, true);
 	*/
@@ -4480,7 +4859,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the remainder of the arguments.
 	*
 	* @example
-	* import { remainder, assert } from '@universalweb/acid';
+	* import { remainder, assert } from 'Acid';
 	* assert(remainder(10, 6), 4);
 	*/
 	function remainder(source, value) {
@@ -4505,7 +4884,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the rounded number.
 	*
 	* @example
-	* import { roundTo, assert } from '@universalweb/acid';
+	* import { roundTo, assert } from 'Acid';
 	* assert(roundTo(1.2345, 2), 1.23);
 	*/
 	function roundTo(value, decimals = 0) {
@@ -4522,7 +4901,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the floored number.
 	*
 	* @example
-	* import { floorTo, assert } from '@universalweb/acid';
+	* import { floorTo, assert } from 'Acid';
 	* assert(floorTo(1.99, 1), 1.9);
 	*/
 	function floorTo(value, decimals = 0) {
@@ -4539,7 +4918,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the ceiled number.
 	*
 	* @example
-	* import { ceilTo, assert } from '@universalweb/acid';
+	* import { ceilTo, assert } from 'Acid';
 	* assert(ceilTo(1.21, 1), 1.3);
 	*/
 	function ceilTo(value, decimals = 0) {
@@ -4557,12 +4936,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number|undefined} - Smallest number or undefined when empty.
 	*
 	* @example
-	* import { min, assert } from '@universalweb/acid';
+	* import { min, assert } from 'Acid';
 	* assert(min([3, 1, 2]), 1);
 	*/
 	function min(numbers) {
 		if (!numbers?.length) return;
-		return Math.min(...numbers);
+		return smallest(numbers);
 	}
 	/**
 	* Returns the largest value in a numeric array.
@@ -4574,12 +4953,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number|undefined} - Largest number or undefined when empty.
 	*
 	* @example
-	* import { max, assert } from '@universalweb/acid';
+	* import { max, assert } from 'Acid';
 	* assert(max([3, 1, 2]), 3);
 	*/
 	function max(numbers) {
 		if (!numbers?.length) return;
-		return Math.max(...numbers);
+		return largest(numbers);
 	}
 	/**
 	* Returns the arithmetic mean of a numeric array.
@@ -4591,14 +4970,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number|undefined} - Mean or undefined when empty.
 	*
 	* @example
-	* import { mean, assert } from '@universalweb/acid';
+	* import { mean, assert } from 'Acid';
 	* assert(mean([1, 2, 3, 4]), 2.5);
 	*/
 	function mean(numbers) {
 		if (!numbers?.length) return;
+		const numberCount = numbers.length;
 		let total = 0;
-		for (let index = 0; index < numbers.length; index++) total += numbers[index];
-		return total / numbers.length;
+		for (let index = 0; index < numberCount; index++) total += numbers[index];
+		return total / numberCount;
 	}
 	/**
 	* Returns the median value of a numeric array. Does not mutate the input.
@@ -4610,17 +4990,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number|undefined} - Median or undefined when empty.
 	*
 	* @example
-	* import { median, assert } from '@universalweb/acid';
+	* import { median, assert } from 'Acid';
 	* assert(median([3, 1, 2]), 2);
 	*/
 	function median(numbers) {
 		if (!numbers?.length) return;
-		const sorted = [...numbers].sort((a, b) => {
-			return a - b;
-		});
-		const mid = sorted.length >> 1;
-		if (sorted.length % 2) return sorted[mid];
-		return (sorted[mid - 1] + sorted[mid]) / 2;
+		const sorted = [...numbers].sort(subtract);
+		const middleIndex = sorted.length >> 1;
+		if (sorted.length % 2) return sorted[middleIndex];
+		return (sorted[middleIndex - 1] + sorted[middleIndex]) / 2;
 	}
 
 // source/math/subtractAll.js
@@ -4634,13 +5012,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns the final difference.
 	*
 	* @example
-	* import { subtractAll, assert } from '@universalweb/acid';
+	* import { subtractAll, assert } from 'Acid';
 	* assert(subtractAll([10, 1, 2, 3]), 4);
 	*/
 	function subtractAll(source) {
-		return source.reduce((a, b) => {
-			return a - b;
-		});
+		return source.reduce(subtract);
 	}
 
 // source/math/sumAll.js
@@ -4654,13 +5030,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number} - Returns a single number.
 	*
 	* @example
-	* import { sumAll, assert } from '@universalweb/acid';
+	* import { sumAll, assert } from 'Acid';
 	* assert(sumAll([10, 1, 2, 3]), 16);
 	*/
 	function sumAll(source) {
-		return source.reduce((a, b) => {
-			return a + b;
-		}, 0);
+		return source.reduce(add, 0);
 	}
 
 // source/numbers/isEven.js
@@ -4674,13 +5048,32 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isEven, assert } from '@universalweb/acid';
+	* import { isEven, assert } from 'Acid';
 	* assert(isEven(2), true);
 	* assert(isEven(1), false);
 	* assert(isEven(1.5), false);
 	*/
 	function isEven(source) {
 		return Number.isInteger(source) && (source & 1) === 0;
+	}
+
+// source/numbers/isNegative.js
+/**
+	* Checks if a number is negative & returns true or false.
+	*
+	* @function isNegative
+	* @category number
+	* @type {Function}
+	* @param {Number} source - Number to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isNegative, assert } from 'Acid';
+	* assert(isNegative(-1), true);
+	*/
+	const { sign: sign$1 } = Math;
+	function isNegative(source) {
+		return sign$1(source) === -1;
 	}
 
 // source/numbers/isNumberEqual.js
@@ -4695,7 +5088,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNumberEqual, assert } from '@universalweb/acid';
+	* import { isNumberEqual, assert } from 'Acid';
 	* assert(isNumberEqual(0, 0), true);
 	*/
 	function isNumberEqual(source, target) {
@@ -4715,7 +5108,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNumberInRange, assert } from '@universalweb/acid';
+	* import { isNumberInRange, assert } from 'Acid';
 	* assert(isNumberInRange(1, 0, 2), true);
 	* assert(isNumberInRange(1, 2, 5), false);
 	*/
@@ -4736,7 +5129,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNumberNotInRange, assert } from '@universalweb/acid';
+	* import { isNumberNotInRange, assert } from 'Acid';
 	* assert(isNumberNotInRange(1, 0, 2), false);
 	* assert(isNumberNotInRange(1, 2, 5), true);
 	*/
@@ -4755,7 +5148,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isOdd, assert } from '@universalweb/acid';
+	* import { isOdd, assert } from 'Acid';
 	* assert(isOdd(1), true);
 	* assert(isOdd(2), false);
 	* assert(isOdd(1.5), false);
@@ -4775,7 +5168,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isPositive, assert } from '@universalweb/acid';
+	* import { isPositive, assert } from 'Acid';
 	* assert(isPositive(1), true);
 	*/
 	const { sign } = Math;
@@ -4794,7 +5187,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isZero, assert } from '@universalweb/acid';
+	* import { isZero, assert } from 'Acid';
 	* assert(isZero(0), true);
 	*/
 	function isZero(source) {
@@ -4812,41 +5205,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Returns an array of key values.
 	*
 	* @example
-	* import { compactKeys, assert } from '@universalweb/acid';
+	* import { compactKeys, assert } from 'Acid';
 	* assert(compactKeys({a: 1, b: 0, c: undefined, d: false, e: null}), ['a', 'b', 'd']);
 	*/
 	function compactKeys(object) {
 		const compactedKeys = [];
-		eachObject(object, (item, key) => {
-			if (hasValue(item)) compactedKeys.push(key);
-		});
+		if (!object) return compactedKeys;
+		const sourceKeys = keys(object);
+		const keyCount = sourceKeys.length;
+		for (let index = 0; index < keyCount; index++) {
+			const key = sourceKeys[index];
+			if (hasValue(object[key])) compactedKeys.push(key);
+		}
 		return compactedKeys;
-	}
-
-// source/objects/compactMapAsync.js
-/**
-	* Asynchronously iterates through the calling object and creates an object with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling object.
-	*
-	* @function compactMapAsyncObject
-	* @category object
-	* @type {Function}
-	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
-	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
-	* @returns {Object|Function} - An object with mapped properties that are not null or undefined.
-	*
-	* @example
-	* import { compactMapAsyncObject, assert } from '@universalweb/acid';
-	* assert(await compactMapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
-	*   return item;
-	* }), {a: 1, c: 3});
-	*/
-	async function compactMapAsyncObject(source, iteratee = returnValue, results = {}) {
-		await eachAsyncObject(source, async (item, key, original, propertyCount, objectKeys) => {
-			const result = await iteratee(item, key, results, original, propertyCount, objectKeys);
-			if (hasValue(result)) results[key] = result;
-		});
-		return results;
 	}
 
 // source/objects/compactMap.js
@@ -4859,25 +5230,108 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Object|Function} source - Object that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
 	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Object|Function} - An object with mapped properties that are not null or undefined.
 	*
 	* @example
-	* import { compactMapObject, assert } from '@universalweb/acid';
+	* import { compactMapObject, assert } from 'Acid';
 	* assert(compactMapObject({a: 1, b: undefined, c: 3}, (item) => {
 	*   return item;
 	* }), {a: 1, c: 3});
+	*
+	* @example
+	* import { compactMapObject, assert } from 'Acid';
+	* function describeCall(item, key, results, source, propertyCount, objectKeys) {
+	* 	return [item, key, source[key], propertyCount, objectKeys.join()].join();
+	* }
+	* assert(compactMapObject({ a: 1 }, describeCall), { a: '1,a,1,1,a' });
+	* assert(compactMapObject(null, describeCall), {});
+	*
+	* @example
+	* import { compactMapObject, assert } from 'Acid';
+	* function returnExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	* 	return additionalArg + this.tag;
+	* }
+	* const target = {};
+	* const mapped = compactMapObject({ a: 1 }, returnExtra, target, { tag: '!' }, 'extra');
+	* assert(mapped === target, true);
+	* assert(mapped, { a: 'extra!' });
 	*/
-	function compactMapObject(source, iteratee = returnValue, results = {}) {
-		eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-			const result = iteratee(item, key, results, original, propertyCount, objectKeys);
+	function compactMapObject(source, iteratee = returnValue, results = {}, thisCall, additionalArg) {
+		if (!source) return results;
+		const objectKeys = keys(source);
+		const propertyCount = objectKeys.length;
+		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			const result = iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
 			if (hasValue(result)) results[key] = result;
-		});
+		}
+		else for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			const result = iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+			if (hasValue(result)) results[key] = result;
+		}
+		return results;
+	}
+
+// source/objects/compactMapAsync.js
+/**
+	* Asynchronously iterates through the calling object and creates an object with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling object.
+	*
+	* @function compactMapAsyncObject
+	* @category object
+	* @type {Function}
+	* @param {Object|Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Object|Function} - An object with mapped properties that are not null or undefined.
+	*
+	* @example
+	* import { compactMapAsyncObject, assert } from 'Acid';
+	* assert(await compactMapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
+	*   return item;
+	* }), {a: 1, c: 3});
+	*
+	* @example
+	* import { compactMapAsyncObject, assert } from 'Acid';
+	* async function describeCall(item, key, results, source, propertyCount, objectKeys) {
+	* 	return [item, key, source[key], propertyCount, objectKeys.join()].join();
+	* }
+	* assert(await compactMapAsyncObject({ a: 1 }, describeCall), { a: '1,a,1,1,a' });
+	* assert(await compactMapAsyncObject(null, describeCall), {});
+	*
+	* @example
+	* import { compactMapAsyncObject, assert } from 'Acid';
+	* async function returnExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	* 	return additionalArg + this.tag;
+	* }
+	* const target = {};
+	* const mapped = await compactMapAsyncObject({ a: 1 }, returnExtra, target, { tag: '!' }, 'extra');
+	* assert(mapped === target, true);
+	* assert(mapped, { a: 'extra!' });
+	*/
+	async function compactMapAsyncObject(source, iteratee = returnValue, results = {}, thisCall, additionalArg) {
+		if (!source) return results;
+		const objectKeys = keys(source);
+		const propertyCount = objectKeys.length;
+		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			const result = await iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+			if (hasValue(result)) results[key] = result;
+		}
+		else for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			const result = await iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+			if (hasValue(result)) results[key] = result;
+		}
 		return results;
 	}
 
 // source/objects/consolidate.js
-	const objectAssign$1 = Object.assign;
-	/**
+/**
 	* Copy the values (which are not undefined or null) of all enumerable own properties from one or more source objects to a new object. It will return a new object.
 	*
 	* @function consolidate
@@ -4886,11 +5340,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the target object.
 	*
 	* @example
-	* import { consolidate, assert } from '@universalweb/acid';
+	* import { consolidate, assert } from 'Acid';
 	* assert(consolidate({b: 2}, {a: 1}), {b: 2, a: 1});
 	*/
 	function consolidate(...sources) {
-		return objectAssign$1({}, ...sources);
+		return objectAssign({}, ...sources);
 	}
 
 // source/objects/copy.js
@@ -4903,7 +5357,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|undefined} - Returns the copied object.
 	*
 	* @example
-	* import { copy, assert } from '@universalweb/acid';
+	* import { copy, assert } from 'Acid';
 	* assert(copy({a: 1, b: 2}), {a: 1, b: 2});
 	*/
 	function copy(target) {
@@ -4924,7 +5378,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - A new object combining target with defaults.
 	*
 	* @example
-	* import { defaults, assert } from '@universalweb/acid';
+	* import { defaults, assert } from 'Acid';
 	* assert(defaults({a: 1}, {a: 2, b: 2}), {a: 1, b: 2});
 	*/
 	function defaults(target, ...sources) {
@@ -4932,14 +5386,105 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const sourceCount = sources.length;
 		for (let sourceIndex = 0; sourceIndex < sourceCount; sourceIndex++) {
 			const source = sources[sourceIndex];
-			const keys = Object.keys(source);
-			const keysLength = keys.length;
-			for (let index = 0; index < keysLength; index++) {
-				const key = keys[index];
-				if (result[key] === void 0) result[key] = source[key];
+			const sourceKeys = keys(source);
+			const sourceKeyCount = sourceKeys.length;
+			for (let index = 0; index < sourceKeyCount; index++) {
+				const key = sourceKeys[index];
+				if (isUndefined(result[key])) result[key] = source[key];
 			}
 		}
 		return result;
+	}
+
+// source/objects/each.js
+/**
+	* Iterates through the given object.
+	*
+	* @function eachObject
+	* @category object
+	* @type {Function}
+	* @param {Object|Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, calling object, key count, and array of keys.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Object|Function|undefined} - Returns the calling object.
+	*
+	* @example
+	* import { eachObject, assert } from 'Acid';
+	* assert(eachObject({a: 1, b: 2, c: 3}, (item) => {
+	*   console.log(item);
+	* }), {a: 1, b: 2, c: 3});
+	*
+	* @example
+	* import { eachObject, assert } from 'Acid';
+	* const calls = [];
+	* function recordCall(item, key, source, propertyCount, objectKeys, additionalArg) {
+	* 	calls.push([item, key, source[key], propertyCount, objectKeys.join(), additionalArg, this.tag].join());
+	* }
+	* eachObject({ a: 1 }, recordCall, { tag: 'bound' }, 'extra');
+	* assert(calls, ['1,a,1,1,a,extra,bound']);
+	* assert(eachObject(null, recordCall), undefined);
+	*/
+	function eachObject(source, iteratee, thisCall, additionalArg) {
+		if (!source) return;
+		const objectKeys = keys(source);
+		const propertyCount = objectKeys.length;
+		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			iteratee.call(thisCall, source[key], key, source, propertyCount, objectKeys, additionalArg);
+		}
+		else for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			iteratee(source[key], key, source, propertyCount, objectKeys, additionalArg);
+		}
+		return source;
+	}
+
+// source/objects/everyAsync.js
+/**
+	* Iterates through the given object while the iteratee returns true. An empty object returns true.
+	*
+	* @function everyAsyncObject
+	* @category object
+	* @type {Function}
+	* @param {Object} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
+	*
+	* @example
+	* import { everyAsyncObject, assert } from 'Acid';
+	* const result =  await everyAsyncObject({a: true, b: true, c: true}, (item) => {
+	*   return item;
+	* });
+	* assert(result, true);
+	*
+	* @example
+	* import { everyAsyncObject, assert } from 'Acid';
+	* async function isPositiveItem(item) {
+	* 	return item > 0;
+	* }
+	* assert(await everyAsyncObject({ a: 1, b: -1 }, isPositiveItem), false);
+	* assert(await everyAsyncObject({}, isPositiveItem), true);
+	* assert(await everyAsyncObject(null, isPositiveItem), undefined);
+	*
+	* @example
+	* import { everyAsyncObject, assert } from 'Acid';
+	* async function itemMatchesExtra(item, key, source, propertyCount, objectKeys, additionalArg) {
+	* 	return item === additionalArg;
+	* }
+	* assert(await everyAsyncObject({ a: 1, b: 1 }, itemMatchesExtra, 1), true);
+	* assert(await everyAsyncObject({ a: 1 }, itemMatchesExtra, 2), false);
+	*/
+	async function everyAsyncObject(source, iteratee, additionalArg) {
+		if (!source) return;
+		const objectKeys = keys(source);
+		const propertyCount = objectKeys.length;
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			if (await iteratee(source[key], key, source, propertyCount, objectKeys, additionalArg) === false) return false;
+		}
+		return true;
 	}
 
 // source/objects/filter.js
@@ -4952,16 +5497,37 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Object|Function} source - Object that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
 	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Object|Function} - An object with properties that passed the test.
 	*
 	* @example
-	* import { filterObject, assert } from '@universalweb/acid';
+	* import { filterObject, assert } from 'Acid';
 	* assert(filterObject({a: false, b: true, c: true}, (item) => item), {b: true, c: true});
+	*
+	* @example
+	* import { filterObject, assert } from 'Acid';
+	* function matchesCall(item, key, results, source, propertyCount, objectKeys) {
+	* 	return source[key] === item && propertyCount === 1 && objectKeys[0] === key;
+	* }
+	* assert(filterObject({ a: 1 }, matchesCall), { a: 1 });
+	* assert(filterObject(null, matchesCall), {});
+	*
+	* @example
+	* import { filterObject, assert } from 'Acid';
+	* function itemMatchesExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	* 	return item === additionalArg;
+	* }
+	* assert(filterObject({ a: 1, b: 2 }, itemMatchesExtra, {}, 2), { b: 2 });
 	*/
-	function filterObject(source, iteratee, results = {}) {
-		eachObject(source, (item, key, original, propertyCount, objectKeys) => {
-			if (iteratee(item, key, results, original, propertyCount, objectKeys) === true) results[key] = item;
-		});
+	function filterObject(source, iteratee, results = {}, additionalArg) {
+		if (!source) return results;
+		const objectKeys = keys(source);
+		const propertyCount = objectKeys.length;
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			const item = source[key];
+			if (iteratee(item, key, results, source, propertyCount, objectKeys, additionalArg) === true) results[key] = item;
+		}
 		return results;
 	}
 
@@ -4975,16 +5541,37 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Object|Function} source - Object that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
 	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Object|Function} - An object with properties that passed the test.
 	*
 	* @example
-	* import { filterAsyncObject, assert } from '@universalweb/acid';
+	* import { filterAsyncObject, assert } from 'Acid';
 	* assert(await filterAsyncObject({a: false, b: true, c: true}, async (item) => item), {b: true, c: true});
+	*
+	* @example
+	* import { filterAsyncObject, assert } from 'Acid';
+	* async function matchesCall(item, key, results, source, propertyCount, objectKeys) {
+	* 	return source[key] === item && propertyCount === 1 && objectKeys[0] === key;
+	* }
+	* assert(await filterAsyncObject({ a: 1 }, matchesCall), { a: 1 });
+	* assert(await filterAsyncObject(null, matchesCall), {});
+	*
+	* @example
+	* import { filterAsyncObject, assert } from 'Acid';
+	* async function itemMatchesExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+	* 	return item === additionalArg;
+	* }
+	* assert(await filterAsyncObject({ a: 1, b: 2 }, itemMatchesExtra, {}, 2), { b: 2 });
 	*/
-	async function filterAsyncObject(source, iteratee, results = {}) {
-		await eachAsyncObject(source, async (item, key, original, propertyCount, objectKeys) => {
-			if (await iteratee(item, key, results, original, propertyCount, objectKeys) === true) results[key] = item;
-		});
+	async function filterAsyncObject(source, iteratee, results = {}, additionalArg) {
+		if (!source) return results;
+		const objectKeys = keys(source);
+		const propertyCount = objectKeys.length;
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			const item = source[key];
+			if (await iteratee(item, key, results, source, propertyCount, objectKeys, additionalArg) === true) results[key] = item;
+		}
 		return results;
 	}
 
@@ -4999,7 +5586,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|undefined} - Returns the Object.entries of the source object.
 	*
 	* @example
-	* import { getEntries, assert } from '@universalweb/acid';
+	* import { getEntries, assert } from 'Acid';
 	* assert(getEntries({b: 2, a: 1}), [['b', 2],['a', 1]]);
 	*/
 	function getEntries(source) {
@@ -5008,6 +5595,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // source/objects/hasKeys.js
 	const hasOwn = Object.hasOwn;
+	function hasKeyPath(source, property) {
+		const pathArray = toPath(property);
+		if (pathArray.length === 1) return hasOwn(source, property);
+		const lastPath = pathArray.pop();
+		const initialPathObject = get(pathArray, source);
+		if (initialPathObject) return hasOwn(initialPathObject, lastPath);
+		return false;
+	}
+	function matchKeyPath(property, index, properties, propertyCount, source) {
+		return hasKeyPath(source, property);
+	}
 	/**
 	* Checks to see if an object has all of the given property names.
 	*
@@ -5019,21 +5617,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean|undefined} - Returns true or false.
 	*
 	* @example
-	* import { hasKeys, assert } from '@universalweb/acid';
+	* import { hasKeys, assert } from 'Acid';
 	* assert(hasKeys({a: {b: { c: 1}}}, 'a', 'a.b', 'a.b.c'), true);
+	*
+	* @example
+	* import { hasKeys, assert } from 'Acid';
+	* assert(hasKeys({ a: { b: 1 } }, 'a.b'), true);
+	* assert(hasKeys({ a: { b: 1 } }, 'a.c'), false);
 	*/
 	function hasKeys(source, ...properties) {
 		if (!source) return;
-		return everyArray(properties, (item) => {
-			const pathArray = toPath(item);
-			if (pathArray.length === 1) return hasOwn(source, item);
-			else {
-				const lastPath = pathArray.pop();
-				const initialPathObject = get(pathArray, source);
-				if (initialPathObject) return hasOwn(initialPathObject, lastPath);
-				return false;
-			}
-		});
+		return everyArray(properties, matchKeyPath, source);
 	}
 	/**
 	* Checks to see if an object has any of the given property names.
@@ -5046,22 +5640,21 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean|undefined} - Returns true or false.
 	*
 	* @example
-	* import { hasAnyKeys, assert } from '@universalweb/acid';
+	* import { hasAnyKeys, assert } from 'Acid';
 	* assert(hasAnyKeys({a: {b: { yes : 1}}}, 'no', 'nope', 'a.b.yes'), true);
 	* assert(hasAnyKeys({a: {b: { yes : 1}}}, 'no', 'nope', 'a.b.noped'), false);
+	*
+	* @example
+	* import { hasAnyKeys, assert } from 'Acid';
+	* assert(hasAnyKeys({ a: { b: 1 } }, 'a.b'), true);
+	* assert(hasAnyKeys({ a: { b: 1 } }, 'a.c'), false);
+	* assert(hasAnyKeys({ '': 1 }, ''), true);
 	*/
 	function hasAnyKeys(source, ...properties) {
 		if (!source) return;
-		return Boolean(properties.find((item) => {
-			const pathArray = toPath(item);
-			if (pathArray.length === 1) return hasOwn(source, item);
-			else {
-				const lastPath = pathArray.pop();
-				const initialPathObject = get(pathArray, source);
-				if (initialPathObject) return hasOwn(initialPathObject, lastPath);
-				return false;
-			}
-		}));
+		const propertyCount = properties.length;
+		for (let index = 0; index < propertyCount; index++) if (hasKeyPath(source, properties[index])) return true;
+		return false;
 	}
 
 // source/objects/invert.js
@@ -5076,14 +5669,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|undefined} - Returns object with keys and values switched.
 	*
 	* @example
-	* import { invert, assert } from '@universalweb/acid';
+	* import { invert, assert } from 'Acid';
 	* assert(invert({a:1}), {1:'a'});
 	*/
 	function invert(source, target = {}) {
 		if (!source) return;
-		eachObject(source, (item, key) => {
-			target[item] = key;
-		});
+		const sourceKeys = keys(source);
+		const keyCount = sourceKeys.length;
+		for (let index = 0; index < keyCount; index++) {
+			const key = sourceKeys[index];
+			target[source[key]] = key;
+		}
 		return target;
 	}
 
@@ -5099,17 +5695,53 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { assert, isMatchObject } from '@universalweb/acid';
+	* import { assert, isMatchObject } from 'Acid';
 	* assert(isMatchObject({a: 1}, {a: 1}), true);
+	*
+	* @example
+	* import { isMatchObject, assert } from 'Acid';
+	* assert(isMatchObject({}, {}), true);
 	*/
 	function isMatchObject(source, target) {
 		if (source === target) return true;
 		const sourceKeys = keys(source);
 		const targetKeys = keys(target);
-		if (sourceKeys.length === targetKeys.length) return everyArray(sourceKeys, (key) => {
-			return source[key] === target[key];
-		});
-		return false;
+		const keyCount = sourceKeys.length;
+		if (keyCount !== targetKeys.length) return false;
+		for (let keyIndex = 0; keyIndex < keyCount; keyIndex++) {
+			const key = sourceKeys[keyIndex];
+			if (source[key] !== target[key]) return false;
+		}
+		return true;
+	}
+
+// source/objects/mapAsync.js
+/**
+	* Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
+	*
+	* @function mapObjectAsync
+	* @category object
+	* @type {Function}
+	* @param {Object|Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
+	* @returns {Object|Function|undefined} - An object of the same calling object's type.
+	*
+	* @example
+	* import { mapAsyncObject, assert } from '@universalweb/acid';
+	* assert(await mapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
+	*   return item;
+	* }), {a: 1, b: undefined, c: 3});
+	*/
+	async function mapAsyncObject(source, iteratee, results = {}) {
+		if (!source) return;
+		const objectKeys = Object.keys(source);
+		const propertyCount = objectKeys.length;
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			results[key] = await iteratee(source[key], key, results, source, propertyCount, objectKeys);
+		}
+		return results;
 	}
 
 // source/objects/mapKeys.js
@@ -5124,15 +5756,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - New object with transformed keys.
 	*
 	* @example
-	* import { mapKeys, assert } from '@universalweb/acid';
+	* import { mapKeys, assert } from 'Acid';
 	* assert(mapKeys({a: 1}, (value, key) => key.toUpperCase()), {A: 1});
 	*/
 	function mapKeys(source, iteratee) {
 		const result = {};
-		const keys = Object.keys(source);
-		const keysLength = keys.length;
-		for (let index = 0; index < keysLength; index++) {
-			const key = keys[index];
+		const sourceKeys = keys(source);
+		const sourceKeyCount = sourceKeys.length;
+		for (let index = 0; index < sourceKeyCount; index++) {
+			const key = sourceKeys[index];
 			const value = source[key];
 			result[iteratee(value, key, source)] = value;
 		}
@@ -5151,99 +5783,63 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - New object with transformed values.
 	*
 	* @example
-	* import { mapValues, assert } from '@universalweb/acid';
+	* import { mapValues, assert } from 'Acid';
 	* assert(mapValues({a: 1, b: 2}, (value) => value * 10), {a: 10, b: 20});
 	*/
 	function mapValues(source, iteratee) {
 		const result = {};
-		const keys = Object.keys(source);
-		const keysLength = keys.length;
-		for (let index = 0; index < keysLength; index++) {
-			const key = keys[index];
+		const sourceKeys = keys(source);
+		const sourceKeyCount = sourceKeys.length;
+		for (let index = 0; index < sourceKeyCount; index++) {
+			const key = sourceKeys[index];
 			result[key] = iteratee(source[key], key, source);
 		}
 		return result;
 	}
 
-// source/regexps/escapeRegex.js
-	const escapeRegexRegex = /[()[\]{}*+?^$|#.,/\\\s-]/g;
-	/**
-	* Returns a regex-safe version of a string with special characters escaped.
-	*
-	* @function escapeRegex
-	* @category regex
-	* @type {Function}
-	* @param {String} source - String to make regex-safe.
-	* @returns {String} - Regex-safe version of the string.
-	*
-	* @example
-	* import { escapeRegex, assert } from '@universalweb/acid';
-	* assert(escapeRegex('.+'), '\\.\\+');
-	*/
-	function escapeRegex(source) {
-		return source.replace(escapeRegexRegex, "\\$&");
-	}
-
-// source/regexps/arrayToRegex.js
-/**
-	* Convert array of strings to regex.
-	*
-	* @function arrayToRegex
-	* @category regex
-	* @type {Function}
-	* @param {Object} source - Array of strings.
-	* @returns {Object} - Returns a regex safe version of the string.
-	*
-	* @example
-	* import { arrayToRegex, assert } from '@universalweb/acid';
-	* assert(String(arrayToRegex(['a','b'])), String(/a|b/));
-	*/
-	function arrayToRegex(source, makeSafe) {
-		if (makeSafe) return arrayToRegex(mapArray(source, escapeRegex));
-		return RegExp(source.join("|"));
-	}
-
 // source/objects/omit.js
-/**
+	function omitListedKey(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+		return !additionalArg.has(key);
+	}
+	function omitPatternKey(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+		return !additionalArg.test(key);
+	}
+	function omitExactKey(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+		return key !== additionalArg;
+	}
+	function omitRejectedKey(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+		return !additionalArg(item, key);
+	}
+	/**
 	* Returns a clone of the given object without the given properties.
 	*
 	* @function omit
 	* @category object
 	* @type {Function}
 	* @param {Object} source - Object from which keys are extracted.
-	* @param {Array|RegExp|String} blacklist - List of property keys to omit from the returned object.
+	* @param {Array|RegExp|String|Number|Function} blacklist - Keys to omit (an array matches whole keys), a RegExp tested against each key, a single key, or a predicate.
 	* @returns {Object|undefined} - A new object with the removed.
 	*
 	* @example
-	* import { omit, assert } from '@universalweb/acid';
+	* import { omit, assert } from 'Acid';
 	* assert(omit({a:1, b:2}, ['a']), {b:2});
 	* assert(omit({a:1, b:2}, 'a'), {b:2});
 	* assert(omit({1:'test', b:2}, 1), {b:2});
+	* assert(omit({a: 1, ab: 2}, ['a']), {ab: 2});
+	* assert(omit({'a.b': 1, axb: 2}, ['a.b']), {axb: 2});
+	* assert(omit({1: 'x', 10: 'y'}, [1]), {10: 'y'});
 	*/
 	function omit(source, blacklist) {
 		if (!source) return {};
 		if (isArray(blacklist)) {
-			const blacklistRegex = arrayToRegex(blacklist);
-			return filterObject(source, (item, key) => {
-				return !blacklistRegex.test(key);
-			});
+			const blacklistKeys = new Set(mapArray(blacklist, String));
+			return filterObject(source, omitListedKey, {}, blacklistKeys);
 		}
-		if (isRegex(blacklist)) return filterObject(source, (item, key) => {
-			return !blacklist.test(key);
-		});
-		if (isString(blacklist)) return filterObject(source, (item, key) => {
-			return key !== blacklist;
-		});
-		if (isNumber(blacklist)) {
-			const numberToString = blacklist.toString();
-			return filterObject(source, (item, key) => {
-				return key !== numberToString;
-			});
-		}
-		if (isFunction(blacklist)) return filterObject(source, (item, key) => {
-			return !blacklist(item, key);
-		});
-		return objectAssign({}, source);
+		if (isRegex(blacklist)) return filterObject(source, omitPatternKey, {}, blacklist);
+		if (isString(blacklist)) return filterObject(source, omitExactKey, {}, blacklist);
+		if (isNumber(blacklist)) return filterObject(source, omitExactKey, {}, blacklist.toString());
+		if (isFunction(blacklist)) return filterObject(source, omitRejectedKey, {}, blacklist);
+		return { ...source };
 	}
 
 // source/objects/pick.js
@@ -5259,14 +5855,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|undefined} - A new object with plucked properties.
 	*
 	* @example
-	* import { pick, assert } from '@universalweb/acid';
+	* import { pick, assert } from 'Acid';
 	* assert(pick({a:1, b:2, c:3}, ['a','b']), {a:1, b:2});
 	*/
 	function pick(source, whitelist, target = {}) {
 		if (!source) return;
-		eachArray(whitelist, (item) => {
-			target[item] = source[item];
-		});
+		if (!whitelist) return target;
+		const propertyCount = whitelist.length;
+		for (let index = 0; index < propertyCount; index++) {
+			const propertyName = whitelist[index];
+			target[propertyName] = source[propertyName];
+		}
 		return target;
 	}
 
@@ -5280,8 +5879,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Number|undefined} - The amount of keys.
 	*
 	* @example
-	* import { objectSize, assert } from '@universalweb/acid';
+	* import { objectSize, assert } from 'Acid';
 	* assert(objectSize({ 0: 'a', 1: 'b', 2: 'c' }), 3);
+	*
+	* @example
+	* import { objectSize, assert } from 'Acid';
+	* assert(objectSize(new Map([[1, 1], [2, 2]])), 2);
+	* assert(objectSize(new Set([1, 2, 3])), 3);
 	*/
 	function objectSize(source) {
 		if (!source) return;
@@ -5289,7 +5893,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const objectLengthProperty = source.length;
 		if (hasValue(objectLengthProperty)) return objectLengthProperty;
 		const objectSizeProperty = source.size;
-		if (hasValue(objectLengthProperty)) return objectSizeProperty;
+		if (hasValue(objectSizeProperty)) return objectSizeProperty;
 		return keys(source).length;
 	}
 
@@ -5305,14 +5909,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the new object.
 	*
 	* @example
-	* import { zipObject, assert } from '@universalweb/acid';
+	* import { zipObject, assert } from 'Acid';
 	* assert(zipObject(['a', 'b'], [1, 2]), { a: 1, b: 2 });
 	*/
 	function zipObject(properties, values) {
 		const source = {};
-		eachArray(properties, (item, key) => {
-			source[item] = values[key];
-		});
+		const propertyCount = properties?.length ?? 0;
+		for (let index = 0; index < propertyCount; index++) source[properties[index]] = values[index];
 		return source;
 	}
 	/**
@@ -5325,21 +5928,58 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Returns two arrays one of keys and the other of values inside a single array.
 	*
 	* @example
-	* import { unZipObject, assert } from '@universalweb/acid';
+	* import { unZipObject, assert } from 'Acid';
 	* assert(unZipObject({ a: 1, b: 2 }), [['a', 'b'], [1, 2]]);
 	*/
 	function unZipObject(object) {
-		const objectKeys = [];
+		const objectKeys = keys(object) ?? [];
+		const keyCount = objectKeys.length;
 		const objectValues = [];
-		eachObject(object, (item, key) => {
-			objectKeys.push(key);
-			objectValues.push(item);
-		});
+		for (let index = 0; index < keyCount; index++) objectValues.push(object[objectKeys[index]]);
 		return [objectKeys, objectValues];
 	}
 
+// source/regexps/escapeRegex.js
+	const escapeRegexRegex = /[()[\]{}*+?^$|#.,/\\\s-]/g;
+	/**
+	* Returns a regex-safe version of a string with special characters escaped.
+	*
+	* @function escapeRegex
+	* @category regex
+	* @type {Function}
+	* @param {String} source - String to make regex-safe.
+	* @returns {String} - Regex-safe version of the string.
+	*
+	* @example
+	* import { escapeRegex, assert } from 'Acid';
+	* assert(escapeRegex('.+'), '\\.\\+');
+	*/
+	function escapeRegex(source) {
+		return source.replaceAll(escapeRegexRegex, "\\$&");
+	}
+
+// source/regexps/arrayToRegex.js
+/**
+	* Convert array of strings to regex.
+	*
+	* @function arrayToRegex
+	* @category regex
+	* @type {Function}
+	* @param {Object} source - Array of strings.
+	* @param {Boolean} [makeSafe] - Escape each entry before joining.
+	* @returns {Object} - Returns a regex safe version of the string.
+	*
+	* @example
+	* import { arrayToRegex, assert } from 'Acid';
+	* assert(String(arrayToRegex(['a','b'])), String(/a|b/));
+	*/
+	function arrayToRegex(source, makeSafe) {
+		if (makeSafe) return arrayToRegex(mapArray(source, escapeRegex));
+		return RegExp(source.join("|"));
+	}
+
 // source/strings/camelCase.js
-	const normalizeCase$4 = /[ _-]+/g;
+	const normalizeCase = /[ _-]+/g;
 	/**
 	* Converts a string into Camel case format.
 	*
@@ -5350,23 +5990,59 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Converted string in Camel case.
 	*
 	* @example
-	* import { camelCase, assert } from '@universalweb/acid';
+	* import { camelCase, assert } from 'Acid';
 	* assert(camelCase('camel case'), 'camelCase');
+	*
+	* @example
+	* import { camelCase, assert } from 'Acid';
+	* assert(camelCase('  hello_world-FOO '), 'helloWorldFoo');
+	* assert(camelCase(''), '');
+	* assert(camelCase('-lead'), 'lead');
 	*/
 	function camelCase(source) {
-		let result = "";
-		source.replace(normalizeCase$4, " ").trim().split(" ").forEach((item, index) => {
-			if (index === 0) result += item.toLowerCase();
-			else result += item[0].toUpperCase() + item.slice(1).toLowerCase();
-		});
+		const words = source.replaceAll(normalizeCase, " ").trim().split(" ");
+		const wordCount = words.length;
+		let result = words[0].toLowerCase();
+		for (let wordIndex = 1; wordIndex < wordCount; wordIndex++) {
+			const word = words[wordIndex];
+			result += word[0].toUpperCase() + word.slice(1).toLowerCase();
+		}
 		return result;
 	}
 
+// source/internal/spaceWords.js
+	const capitalRunPattern = /([A-Z]+)/g;
+	const separatorPattern = /[ _-]+/g;
+	function spaceWords(source) {
+		return source.replace(capitalRunPattern, " $1").replace(separatorPattern, " ").trim();
+	}
+
+// source/strings/lowerCase.js
+/**
+	* Converts a string into single space separated words in lowerCase.
+	*
+	* @function lowerCase
+	* @category string
+	* @type {Function}
+	* @param {String} source - String to be converted into lower case.
+	* @returns {String} - Converted string in lower case.
+	*
+	* @example
+	* import { lowerCase, assert } from 'Acid';
+	* assert(lowerCase('lower-CASE'), 'lower case');
+	*
+	* @example
+	* import { lowerCase, assert } from 'Acid';
+	* assert(lowerCase('Hello World_fooBar-baz'), 'hello world foo bar baz');
+	*/
+	function lowerCase(source) {
+		return spaceWords(source).toLowerCase();
+	}
+
 // source/strings/kebabCase.js
-	const normalizeCase$3 = /[ _-]+/g;
-	const space$1 = /[ ]+/g;
+	const spacePattern$1 = /[ ]+/g;
 	/**
-	* Converts a string into single space sepperated words in Kebab case.
+	* Converts a string into single space separated words in Kebab case.
 	*
 	* @function kebabCase
 	* @category string
@@ -5375,37 +6051,22 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Converted string in Kebab case.
 	*
 	* @example
-	* import { kebabCase, assert } from '@universalweb/acid';
+	* import { kebabCase, assert } from 'Acid';
 	* assert(kebabCase('kebab case'), 'kebab-case');
-	*/
-	function kebabCase(source) {
-		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase$3, " ").trim().toLowerCase().replace(space$1, "-");
-	}
-
-// source/strings/lowerCase.js
-	const normalizeCase$2 = /[ _-]+/g;
-	/**
-	* Converts a string into single space sepperated words in lowerCase.
-	*
-	* @function lowerCase
-	* @category string
-	* @type {Function}
-	* @param {String} source - String to be converted into upper case.
-	* @returns {String} - Converted string in upper case.
 	*
 	* @example
-	* import { lowerCase, assert } from '@universalweb/acid';
-	* assert(lowerCase('lower-CASE'), 'lower case');
+	* import { kebabCase, assert } from 'Acid';
+	* assert(kebabCase('Hello World_fooBar-baz'), 'hello-world-foo-bar-baz');
+	* assert(kebabCase('XMLHttp request'), 'xmlhttp-request');
 	*/
-	function lowerCase(source) {
-		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase$2, " ").trim().toLowerCase();
+	function kebabCase(source) {
+		return lowerCase(source).replaceAll(spacePattern$1, "-");
 	}
 
 // source/strings/snakeCase.js
-	const normalizeCase$1 = /[ _-]+/g;
-	const space = /[ ]+/g;
+	const spacePattern = /[ ]+/g;
 	/**
-	* Converts a string into single space sepperated words in snake case.
+	* Converts a string into single space separated words in snake case.
 	*
 	* @function snakeCase
 	* @category string
@@ -5414,17 +6075,20 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Converted string in Snake case.
 	*
 	* @example
-	* import { snakeCase, assert } from '@universalweb/acid';
+	* import { snakeCase, assert } from 'Acid';
 	* assert(snakeCase('snake case'), 'snake_case');
+	*
+	* @example
+	* import { snakeCase, assert } from 'Acid';
+	* assert(snakeCase('Hello World_fooBar-baz'), 'hello_world_foo_bar_baz');
 	*/
 	function snakeCase(source) {
-		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase$1, " ").trim().toLowerCase().replace(space, "_");
+		return lowerCase(source).replaceAll(spacePattern, "_");
 	}
 
 // source/strings/upperCase.js
-	const normalizeCase = /[ _-]+/g;
-	/**
-	* Converts a string into single space sepperated words in uppercase.
+/**
+	* Converts a string into single space separated words in uppercase.
 	*
 	* @function upperCase
 	* @category string
@@ -5433,12 +6097,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Converted string in upper case.
 	*
 	* @example
-	* import { upperCase, assert } from '@universalweb/acid';
+	* import { upperCase, assert } from 'Acid';
 	* assert(upperCase('upper-case'), 'UPPER CASE');
 	* assert(upperCase('upper_case'), 'UPPER CASE');
+	*
+	* @example
+	* import { upperCase, assert } from 'Acid';
+	* assert(upperCase('Hello World_fooBar-baz'), 'HELLO WORLD FOO BAR BAZ');
 	*/
 	function upperCase(source) {
-		return source.replace(/([A-Z]+)/g, " $1").replace(normalizeCase, " ").trim().toUpperCase();
+		return spaceWords(source).toUpperCase();
 	}
 
 // source/strings/randomString.js
@@ -5454,7 +6122,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Random string of the given length.
 	*
 	* @example
-	* import { randomString, assert } from '@universalweb/acid';
+	* import { randomString, assert } from 'Acid';
 	* assert(randomString(8).length, 8);
 	*/
 	function randomString(stringLength, alphabet = defaultAlphabet) {
@@ -5477,11 +6145,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - The string with the text inserted at the given point.
 	*
 	* @example
-	* import { insertInRange, assert } from '@universalweb/acid';
+	* import { insertInRange, assert } from 'Acid';
 	* assert(insertInRange('A from Lucy.', 1, ' tab'), 'A tab from Lucy.');
 	*/
 	function insertInRange(string, index, text) {
-		return string.slice(0, index) + text + string.slice(index, string.length);
+		return string.slice(0, index) + text + string.slice(index);
 	}
 	/**
 	* Plucks a letter using the index starting from the right.
@@ -5494,12 +6162,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - A letter at the given index.
 	*
 	* @example
-	* import { rightString, assert } from '@universalweb/acid';
+	* import { rightString, assert } from 'Acid';
 	* assert(rightString('rightString'), 'g');
 	* assert(rightString('rightString', 2), 'n');
 	*/
 	function rightString(string, index = 1) {
-		return string[string.length - index];
+		return string.at(-index);
 	}
 	/**
 	* Splits up a string into chunks.
@@ -5512,7 +6180,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array with strings that are <= size parameter.
 	*
 	* @example
-	* import { chunkString, assert } from '@universalweb/acid';
+	* import { chunkString, assert } from 'Acid';
 	* assert(chunkString('chunk', 2), ['ch', 'un', 'k']);
 	*/
 	function chunkString(string, size) {
@@ -5529,7 +6197,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - A string with the characters before the index starting from the right.
 	*
 	* @example
-	* import { initialString, assert } from '@universalweb/acid';
+	* import { initialString, assert } from 'Acid';
 	* assert(initialString('initialString', 2), 'initialStri');
 	*/
 	function initialString(string, index = 1) {
@@ -5546,7 +6214,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - A string without the characters up-to to the index.
 	*
 	* @example
-	* import { restString, assert } from '@universalweb/acid';
+	* import { restString, assert } from 'Acid';
 	* assert(restString('restString', 2), 'stString');
 	*/
 	function restString(string, index = 1) {
@@ -5566,11 +6234,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - The string with the replacement.
 	*
 	* @example
-	* import { replaceList, assert } from '@universalweb/acid';
+	* import { replaceList, assert } from 'Acid';
 	* assert(replaceList('user name was user.', ['user'], 'this'), 'this name was this.');
+	*
+	* @example
+	* import { replaceList, assert } from 'Acid';
+	* assert(replaceList('catx xdog', ['cat', 'dog'], 'X'), 'catx xdog');
+	* assert(replaceList('axb a.b', ['a.b'], 'X'), 'axb X');
 	*/
 	function replaceList(string, words, value) {
-		return string.replace(new RegExp(`\\b${words.join("|")}\\b`, "gi"), value);
+		const alternation = words.map(escapeRegex).join("|");
+		return string.replace(new RegExp(`\\b(?:${alternation})\\b`, "gi"), value);
 	}
 
 // source/strings/sanitize.js
@@ -5579,6 +6253,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	const lessThanRegex = /</g;
 	const moreThanRegex = />/g;
 	const doubleQuoteRegex = /"/g;
+	const singleQuoteRegex = /'/g;
 	/**
 	* Raw URL decoder.
 	*
@@ -5589,13 +6264,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Converted string into the decoded URI Component .
 	*
 	* @example
-	* import { rawURLDecode, assert } from '@universalweb/acid';
+	* import { rawURLDecode, assert } from 'Acid';
 	* assert(rawURLDecode('Lucy%20saw%20diamonds%20in%20the%20sky.'), 'Lucy saw diamonds in the sky.');
 	*/
 	function rawURLDecode(string) {
-		return decodeURIComponent(string.replace(rawURLDecodeRegex, () => {
-			return "%25";
-		}));
+		return decodeURIComponent(string.replaceAll(rawURLDecodeRegex, "%25"));
 	}
 	/**
 	* Replaced sensitive characters with their matching html entity.
@@ -5607,11 +6280,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Replaced string.
 	*
 	* @example
-	* import { htmlEntities, assert } from '@universalweb/acid';
-	* assert(htmlEntities(`<script>console.log('Lucy & diamonds.')<\/script>`), `&lt;script&gt;console.log('Lucy &amp; diamonds.')&lt;/script&gt;`);
+	* import { htmlEntities, assert } from 'Acid';
+	* assert(htmlEntities(`<script>console.log('Lucy & diamonds.')<\/script>`), `&lt;script&gt;console.log(&#39;Lucy &amp; diamonds.&#39;)&lt;/script&gt;`);
+	*
+	* @example
+	* import { htmlEntities, assert } from 'Acid';
+	* assert(htmlEntities("' onmouseover='x"), '&#39; onmouseover=&#39;x');
 	*/
 	function htmlEntities(string) {
-		return string.replace(andRegex, "&amp;").replace(lessThanRegex, "&lt;").replace(moreThanRegex, "&gt;").replace(doubleQuoteRegex, "&quot;");
+		return string.replaceAll(andRegex, "&amp;").replaceAll(lessThanRegex, "&lt;").replaceAll(moreThanRegex, "&gt;").replaceAll(doubleQuoteRegex, "&quot;").replaceAll(singleQuoteRegex, "&#39;");
 	}
 	/**
 	* Executes rawURLDecode followd by htmlEntities methods on a string.
@@ -5623,8 +6300,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Replaced string.
 	*
 	* @example
-	* import { sanitize, assert } from '@universalweb/acid';
-	* assert(sanitize(`<script>console.log('Lucy%20&%20diamonds.')<\/script>`),`&lt;script&gt;console.log('Lucy &amp; diamonds.')&lt;/script&gt;`);
+	* import { sanitize, assert } from 'Acid';
+	* assert(sanitize(`<script>console.log('Lucy%20&%20diamonds.')<\/script>`),`&lt;script&gt;console.log(&#39;Lucy &amp; diamonds.&#39;)&lt;/script&gt;`);
 	*/
 	function sanitize(string) {
 		return htmlEntities(rawURLDecode(string));
@@ -5646,14 +6323,20 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Slugified string.
 	*
 	* @example
-	* import { slugify, assert } from '@universalweb/acid';
+	* import { slugify, assert } from 'Acid';
 	* assert(slugify('Héllo World!'), 'hello-world');
+	*
+	* @example
+	* import { slugify, assert } from 'Acid';
+	* assert(slugify('Hello World', '.'), 'hello.world');
+	* assert(slugify('..Hello World..', '.'), 'hello.world');
+	* assert(slugify('a b', '+'), 'a+b');
 	*/
 	function slugify(source, separator = "-") {
-		const replaced = source.normalize("NFKD").replace(diacriticsRegex, "").toLowerCase().replace(nonAlnumRegex, separator);
-		if (separator === "-") return replaced.replace(trimDashRegex, "");
-		const escaped = separator.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-		return replaced.replace(new RegExp(`^${escaped}+|${escaped}+$`, "g"), "");
+		const replaced = source.normalize("NFKD").replaceAll(diacriticsRegex, "").toLowerCase().replaceAll(nonAlnumRegex, separator);
+		if (separator === "-") return replaced.replaceAll(trimDashRegex, "");
+		const escaped = escapeRegex(separator);
+		return replaced.replaceAll(new RegExp(`^${escaped}+|${escaped}+$`, "g"), "");
 	}
 
 // source/strings/tokenize.js
@@ -5669,7 +6352,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Array of words without white space characters.
 	*
 	* @example
-	* import { tokenize, assert } from '@universalweb/acid';
+	* import { tokenize, assert } from 'Acid';
 	* assert(tokenize('I am Acid!'), ['I', 'am', 'Acid!']);
 	*/
 	function tokenize(string) {
@@ -5680,11 +6363,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*
 	* @function words
 	* @type {Function}
+	* @category string
 	* @param {String} string - String to be broken up.
 	* @returns {Array} - Array of words with word characters only.
 	*
 	* @example
-	* import { words, assert } from '@universalweb/acid';
+	* import { words, assert } from 'Acid';
 	* assert(words('I am Acid!'), ["I", "am", "Acid"]);
 	*/
 	function words(string) {
@@ -5693,25 +6377,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // source/strings/truncate.js
 	function truncateDown(string, maxLength, stringLength) {
-		const breakAll = string.split("");
-		const breakAllLength = breakAll.length;
-		let item;
 		let index = stringLength - maxLength;
-		for (; index < breakAllLength && index >= 0; index--) {
-			item = breakAll[index];
-			if (item === " ") break;
-		}
+		for (; index < stringLength && index >= 0; index--) if (string[index] === " ") break;
 		return string.slice(0, index).trim();
 	}
 	function truncateUp(string, maxLength, stringLength) {
-		const breakAll = string.split("");
-		const breakAllLength = breakAll.length;
-		let item;
 		let index = maxLength;
-		for (; index < breakAllLength && index > 0; index++) {
-			item = breakAll[index];
-			if (item === " ") break;
-		}
+		for (; index < stringLength && index > 0; index++) if (string[index] === " ") break;
 		return string.substring(index, stringLength).trim();
 	}
 	/**
@@ -5725,7 +6397,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - The mutated string.
 	*
 	* @example
-	* import { truncate, assert } from '@universalweb/acid';
+	* import { truncate, assert } from 'Acid';
 	* assert(truncate('Where is Lucy?', 2), 'Where is');
 	*/
 	function truncate(string, maxLength) {
@@ -5743,7 +6415,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - The mutated string.
 	*
 	* @example
-	* import { truncateRight, assert } from '@universalweb/acid';
+	* import { truncateRight, assert } from 'Acid';
 	* assert(truncateRight('Where is Lucy?', 6), 'Lucy?');
 	*/
 	function truncateRight(string, maxLength) {
@@ -5763,11 +6435,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - An upper case letter.
 	*
 	* @example
-	* import { upperFirstLetter, assert } from '@universalweb/acid';
+	* import { upperFirstLetter, assert } from 'Acid';
 	* assert(upperFirstLetter('upper'), 'U');
+	* assert(upperFirstLetter(''), '');
 	*/
 	function upperFirstLetter(string) {
-		return string[0].toUpperCase();
+		return string[0]?.toUpperCase() ?? "";
 	}
 	/**
 	* Capitalizes the first letter.
@@ -5779,8 +6452,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - String with first letter capitalized.
 	*
 	* @example
-	* import { upperFirst, assert } from '@universalweb/acid';
+	* import { upperFirst, assert } from 'Acid';
 	* assert(upperFirst('upper'), 'Upper');
+	* assert(upperFirst(''), '');
 	*/
 	function upperFirst(string) {
 		return upperFirstLetter(string) + restString(string);
@@ -5795,8 +6469,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - String with first letter capitalized.
 	*
 	* @example
-	* import { upperFirstOnly, assert } from '@universalweb/acid';
+	* import { upperFirstOnly, assert } from 'Acid';
 	* assert(upperFirstOnly('upper'), 'Upper');
+	* assert(upperFirstOnly(''), '');
 	*/
 	function upperFirstOnly(string) {
 		return upperFirstLetter(string) + restString(string).toLowerCase();
@@ -5811,13 +6486,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - String with all first letters capitalized.
 	*
 	* @example
-	* import { upperFirstAll, assert } from '@universalweb/acid';
+	* import { upperFirstAll, assert } from 'Acid';
 	* assert(upperFirstAll('uPPer'), 'UPPer');
+	* assert(upperFirstAll(''), '');
 	*/
 	function upperFirstAll(string) {
-		return string.replace(getWords, (match) => {
-			return upperFirst(match);
-		});
+		return string.replaceAll(getWords, upperFirst);
 	}
 	/**
 	* Capitalize all first letters and lower case the rest.
@@ -5829,13 +6503,55 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - String with all first letters capitalized.
 	*
 	* @example
-	* import { upperFirstOnlyAll, assert } from '@universalweb/acid';
+	* import { upperFirstOnlyAll, assert } from 'Acid';
 	* assert(upperFirstOnlyAll('this is'), 'This Is');
+	* assert(upperFirstOnlyAll(''), '');
 	*/
 	function upperFirstOnlyAll(string) {
-		return string.replace(getWords, (match) => {
-			return upperFirstOnly(match);
-		});
+		return string.replaceAll(getWords, upperFirstOnly);
+	}
+
+// source/types/cloneType.js
+	function emptyFunction() {}
+	async function emptyAsyncFunction() {}
+	function* emptyGeneratorFunction() {}
+	async function* emptyAsyncGeneratorFunction() {}
+	const emptyByConstructor = /* @__PURE__ */ new Map([
+		[emptyFunction.constructor, emptyFunction],
+		[emptyAsyncFunction.constructor, emptyAsyncFunction],
+		[emptyGeneratorFunction.constructor, emptyGeneratorFunction],
+		[emptyAsyncGeneratorFunction.constructor, emptyAsyncGeneratorFunction]
+	]);
+	/**
+	* Returns a new empty object of the same type.
+	* A function source returns a shared empty function of the same kind (sync, async, generator or async generator).
+	*
+	* @function cloneType
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @param {Array} [args] - Constructor arguments: unused for a function source; a Buffer source takes its length.
+	* @returns {*} - The empty value of the same type.
+	*
+	* @example
+	* import { cloneType, assert } from 'Acid';
+	* assert(cloneType([1]), []);
+	*
+	* @example
+	* import { cloneType, assert } from 'Acid';
+	* assert(cloneType(function payload() {}).name, 'emptyFunction');
+	* assert(cloneType(async () => {}).name, 'emptyAsyncFunction');
+	* assert(cloneType(function* () {}).name, 'emptyGeneratorFunction');
+	* assert(cloneType(async function* () {}).name, 'emptyAsyncGeneratorFunction');
+	* assert(cloneType(Function.prototype).name, 'emptyFunction');
+	* assert(cloneType(Buffer.from('ab')).length, 0);
+	* assert(cloneType(Buffer.from('ab'), [3]).length, 3);
+	*/
+	function cloneType(source, args = []) {
+		const sourceType = getType(source);
+		const emptyCallable = emptyByConstructor.get(sourceType);
+		if (emptyCallable || isFunction(source)) return emptyCallable ?? emptyFunction;
+		if (isBuffer(source)) return sourceType.alloc(args[0] ?? 0);
+		return construct(sourceType, args);
 	}
 
 // source/types/getChild.js
@@ -5849,14 +6565,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function|null} - Returns the constructor function (the "child" type) or null when none exists.
 	*
 	* @example
-	* import { getChild, assert } from '@universalweb/acid';
+	* import { getChild, assert } from 'Acid';
 	* class Parent {}
 	* class Child extends Parent {}
 	* const child = new Child();
 	* assert(getChild(child), Child);
 	*/
 	function getChild(source) {
-		if (source === null || source === void 0) return null;
+		if (noValue(source)) return null;
 		return source.constructor ?? null;
 	}
 
@@ -5870,13 +6586,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*} - Returns the parent prototype or null when none exists.
 	*
 	* @example
-	* import { getParent, assert } from '@universalweb/acid';
+	* import { getParent, assert } from 'Acid';
 	* class Parent {}
 	* class Child extends Parent {}
 	* assert(getParent(Child.prototype), Parent.prototype);
 	*/
 	function getParent(source) {
-		if (source === null || source === void 0) return null;
+		if (noValue(source)) return null;
 		return Object.getPrototypeOf(source);
 	}
 
@@ -5890,13 +6606,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isArguments, assert } from '@universalweb/acid';
+	* import { isArguments, assert } from 'Acid';
 	* assert(isArguments((function() { return arguments;})()), true);
 	* assert(isArguments([]), false);
+	* assert(isArguments('[object Arguments]'), false);
+	* assert(isArguments({ toString() { return '[object Arguments]'; } }), false);
 	*/
+	const objectToString = Object.prototype.toString;
 	const objectArguments = "[object Arguments]";
 	function isArguments(source) {
-		return hasValue(source) ? source.toString() === objectArguments : false;
+		return hasValue(source) ? objectToString.call(source) === objectArguments : false;
 	}
 
 // source/types/isArrayBuffer.js
@@ -5909,54 +6628,23 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isArrayBuffer, assert } from '@universalweb/acid';
+	* import { isArrayBuffer, assert } from 'Acid';
 	* assert(isArrayBuffer(new ArrayBuffer()), true);
 	* assert([new ArrayBuffer(), null].filter(isArrayBuffer).length, 1);
+	*
+	* @example
+	* import { isArrayBuffer, assert } from 'Acid';
+	* class LocalArrayBuffer extends ArrayBuffer {}
+	* assert(isArrayBuffer(new LocalArrayBuffer()), true);
+	* assert(isArrayBuffer({ constructor: ArrayBuffer }), false);
 	*/
 	function isArrayBuffer(source) {
-		return source?.constructor === ArrayBuffer;
-	}
-
-// source/types/isMap.js
-/**
-	* Checks if the value is a Map.
-	*
-	* @function isMap
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isMap, assert } from '@universalweb/acid';
-	* assert(isMap(new Map()), true);
-	* assert([new Map(), null].filter(isMap).length, 1);
-	*/
-	function isMap(source) {
-		return source?.constructor === Map;
-	}
-
-// source/types/noValue.js
-/**
-	* Checks if an object is null or undefined.
-	*
-	* @function noValue
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { noValue, assert } from '@universalweb/acid';
-	* assert(noValue(null), true);
-	* assert(noValue(undefined), true);
-	* assert(noValue(1), false);
-	* assert(noValue(0), false);
-	*/
-	function noValue(source) {
-		return !hasValue(source);
+		return source instanceof ArrayBuffer;
 	}
 
 // source/types/isArrayLike.js
-/**
+	const canonicalIndexRegex = /^(?:0|[1-9]\d*)$/;
+	/**
 	* Checks if an object has a .length property that's greater than or equal to 0 & is not a function. If strict is enabled it will check to see if there is an item returned in range of the number returned bu the length property.
 	*
 	* @function isArrayLike
@@ -5966,9 +6654,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isArrayLike, assert } from '@universalweb/acid';
+	* import { isArrayLike, assert } from 'Acid';
 	* assert(isArrayLike([]), true);
 	* assert(isArrayLike(2), false);
+	*
+	* @example
+	* import { isArrayLike, assert } from 'Acid';
+	* assert(isArrayLike({ length: 2, foo: 1, bar: 2 }, true), false);
+	* assert(isArrayLike({ 0: 'a', length: 1 }, true), true);
+	* assert(isArrayLike({ 1: 'b', length: 1 }, true), false);
+	* assert(isArrayLike({ '01': 'a', length: 2 }, true), false);
 	*/
 	function isArrayLike(source, strictFlag) {
 		if (noValue(source) || isFunction(source)) return false;
@@ -5976,13 +6671,55 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const sourceLength = source.length;
 		if (noValue(sourceLength) || !isNumber(sourceLength) || sourceLength < 0) return false;
 		if (strictFlag) {
-			const indexes = keys(source);
-			if (indexes) return every(indexes, (value, index) => {
-				return index >= 0 && isNumber(index);
-			});
+			const sourceKeys = keys(source);
+			if (sourceKeys) {
+				const keyCount = sourceKeys.length;
+				for (let keyIndex = 0; keyIndex < keyCount; keyIndex++) {
+					const key = sourceKeys[keyIndex];
+					if (key !== "length" && !(canonicalIndexRegex.test(key) && Number(key) < sourceLength)) return false;
+				}
+				return true;
+			}
 			return false;
 		}
 		return true;
+	}
+
+// source/types/isAsync.js
+/**
+	* Checks if an object is an async function.
+	*
+	* @function isAsync
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True or false.
+	*
+	* @example
+	* import { isAsync, assert } from 'Acid';
+	* assert(isAsync(async() => {}), true);
+	* assert([async() => {}, null].filter(isAsync).length, 1);
+	*/
+	function isAsync(source) {
+		return getTypeName(source) === "AsyncFunction";
+	}
+
+// source/types/isAsyncGenerator.js
+/**
+	* Checks if a value is an AsyncGeneratorFunction.
+	*
+	* @function isAsyncGenerator
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isAsyncGenerator, assert } from 'Acid';
+	* assert(isAsyncGenerator(async function* () {}), true);
+	* assert(isAsyncGenerator(function* () {}), false);
+	* assert([async function* () {}, null].filter(isAsyncGenerator).length, 1);
+	*/
+	function isAsyncGenerator(source) {
+		return getTypeName(source) === "AsyncGeneratorFunction";
 	}
 
 // source/types/isBigInt.js
@@ -5995,7 +6732,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isBigInt, assert } from '@universalweb/acid';
+	* import { isBigInt, assert } from 'Acid';
 	* assert(isBigInt(BigInt(123)), true);
 	* assert([BigInt(123), null].filter(isBigInt).length, 1);
 	*/
@@ -6013,7 +6750,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isBoolean, assert } from '@universalweb/acid';
+	* import { isBoolean, assert } from 'Acid';
 	* assert(isBoolean(true), true);
 	* assert([true, null].filter(isBoolean).length, 1);
 	*/
@@ -6032,7 +6769,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isChild, construct, assert } from '@universalweb/acid';
+	* import { isChild, construct, assert } from 'Acid';
 	* class Grandparent {}
 	* class Parent extends Grandparent {}
 	* class Child extends Parent {}
@@ -6047,10 +6784,50 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return sourceChild instanceof targetParent;
 	}
 
+// source/types/isError.js
+/**
+	* Checks if the value is an Error object, including subclasses such as TypeError.
+	*
+	* @function isError
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isError, assert } from 'Acid';
+	* assert(isError(new Error()), true);
+	* assert([new Error(), null].filter(isError).length, 1);
+	* assert(isError(new TypeError('x')), true);
+	* assert(isError({ message: 'x' }), false);
+	*/
+	function isError(source) {
+		return source instanceof Error;
+	}
+
 // source/types/isCloneable.js
-	const constructorNames = RegExp("Array|ArrayBuffer|Boolean|DataView|Date|Map|Object|Boolean|Number|BigInt|String|RegExp|Set|Error|EvalError|RangeError|ReferenceError|SyntaxError|TypeError|URIError");
+	const cloneableTypeNames = /* @__PURE__ */ new Set([
+		"Array",
+		"ArrayBuffer",
+		"BigInt",
+		"Boolean",
+		"DataView",
+		"Date",
+		"Error",
+		"EvalError",
+		"Map",
+		"Number",
+		"Object",
+		"RangeError",
+		"ReferenceError",
+		"RegExp",
+		"Set",
+		"String",
+		"SyntaxError",
+		"TypeError",
+		"URIError"
+	]);
 	/**
-	* Checks if the value is a structured-cloneable type.
+	* Checks if the value is a structured-cloneable type: an exact built-in constructor name, any typed array, or any Error.
 	*
 	* @function isCloneable
 	* @category type
@@ -6058,15 +6835,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isCloneable, assert } from '@universalweb/acid';
+	* import { isCloneable, assert } from 'Acid';
 	* assert(isCloneable(function (){}), false);
+	* assert(isCloneable(new Map()), true);
+	* assert(isCloneable(new WeakMap()), false);
+	* assert(isCloneable(new WeakSet()), false);
+	* class CacheMap {}
+	* assert(isCloneable(new CacheMap()), false);
+	* assert(isCloneable(new Uint8Array(1)), true);
+	* assert(isCloneable(new TypeError('x')), true);
+	* assert(isCloneable(null), false);
 	*/
 	function isCloneable(source) {
-		if (hasValue(source)) {
-			const constructorName = source?.constructor?.name;
-			return constructorNames.test(constructorName);
-		}
-		return false;
+		return cloneableTypeNames.has(getTypeName(source)) || isTypedArray(source) || isError(source);
 	}
 
 // source/types/isConstructorFactory.js
@@ -6075,12 +6856,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			return false;
 		};
 		return (target) => {
-			return target?.constructor === source || false;
+			return target?.constructor === source;
 		};
 	}
 
 // source/types/isDeno.js
-	const isDeno = typeof globalThis.Deno !== "undefined";
+	const isDeno = !isUndefined(globalThis.Deno);
+
+// source/utilities/hasLength.js
+/**
+	* Checks if the value has length greater than 0.
+	*
+	* @function hasLength
+	* @category utility
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { hasLength, assert } from 'Acid';
+	* assert(hasLength([1]), true);
+	*/
+	function hasLength(source) {
+		return Boolean(source.length);
+	}
 
 // source/types/isEmpty.js
 /**
@@ -6092,31 +6890,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isEmpty, assert } from '@universalweb/acid';
+	* import { isEmpty, assert } from 'Acid';
 	* assert(isEmpty([]), true);
 	*/
 	function isEmpty(source) {
 		if (isString(source) || isArray(source)) return !hasLength(source);
 		else if (isPlainObject(source)) return !objectSize(source);
 		return !hasValue(source);
-	}
-
-// source/types/isError.js
-/**
-	* Checks if the value is an Error object.
-	*
-	* @function isError
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isError, assert } from '@universalweb/acid';
-	* assert(isError(new Error()), true);
-	* assert([new Error(), null].filter(isError).length, 1);
-	*/
-	function isError(source) {
-		return source?.constructor === Error;
 	}
 
 // source/types/isF32.js
@@ -6129,12 +6909,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isF32, assert } from '@universalweb/acid';
+	* import { isF32, assert } from 'Acid';
 	* assert(isF32(new Float32Array()), true);
 	* assert([new Float32Array(), null].filter(isF32).length, 1);
+	*
+	* @example
+	* import { isF32, assert } from 'Acid';
+	* class LocalFloat32Array extends Float32Array {}
+	* assert(isF32(new LocalFloat32Array()), true);
+	* assert(isF32({ constructor: Float32Array }), false);
 	*/
 	function isF32(source) {
-		return source?.constructor === Float32Array;
+		return source instanceof Float32Array;
 	}
 
 // source/types/isF64.js
@@ -6147,12 +6933,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isF64, assert } from '@universalweb/acid';
+	* import { isF64, assert } from 'Acid';
 	* assert(isF64(new Float64Array()), true);
 	* assert([new Float64Array(), null].filter(isF64).length, 1);
+	*
+	* @example
+	* import { isF64, assert } from 'Acid';
+	* class LocalFloat64Array extends Float64Array {}
+	* assert(isF64(new LocalFloat64Array()), true);
+	* assert(isF64({ constructor: Float64Array }), false);
 	*/
 	function isF64(source) {
-		return source?.constructor === Float64Array;
+		return source instanceof Float64Array;
 	}
 
 // source/types/isFalse.js
@@ -6166,7 +6958,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true if the item equals false.
 	*
 	* @example
-	* import { isFalse, assert } from '@universalweb/acid';
+	* import { isFalse, assert } from 'Acid';
 	* assert(isFalse(1), false);
 	* assert(isFalse(true), false);
 	* assert(isFalse(false), true);
@@ -6187,7 +6979,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean|*} - Returns true if the item is isFalsy or returnIfTrue if provided otherwise returns false.
 	*
 	* @example
-	* import { isFalsy, assert } from '@universalweb/acid';
+	* import { isFalsy, assert } from 'Acid';
 	* assert(isFalsy(0), true);
 	* assert(isFalsy(1), false);
 	*/
@@ -6205,12 +6997,30 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isFloat, assert } from '@universalweb/acid';
+	* import { isFloat, assert } from 'Acid';
 	* assert(isFloat(1.01), true);
 	* assert(isFloat(1), false);
 	*/
 	function isFloat(source) {
 		return Number.isFinite(source) && !Number.isInteger(source);
+	}
+
+// source/types/isGenerator.js
+/**
+	* Checks if a value is a GeneratorFunction.
+	*
+	* @function isGenerator
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isGenerator, assert } from 'Acid';
+	* assert(isGenerator(function* (){}), true);
+	* assert([function* (){}, null].filter(isGenerator).length, 1);
+	*/
+	function isGenerator(source) {
+		return getTypeName(source) === "GeneratorFunction";
 	}
 
 // source/types/isI8.js
@@ -6223,12 +7033,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isI8, assert } from '@universalweb/acid';
+	* import { isI8, assert } from 'Acid';
 	* assert(isI8(new Int8Array()), true);
 	* assert([new Int8Array(), null].filter(isI8).length, 1);
+	*
+	* @example
+	* import { isI8, assert } from 'Acid';
+	* class LocalInt8Array extends Int8Array {}
+	* assert(isI8(new LocalInt8Array()), true);
+	* assert(isI8({ constructor: Int8Array }), false);
 	*/
 	function isI8(source) {
-		return source?.constructor === Int8Array;
+		return source instanceof Int8Array;
 	}
 
 // source/types/isI16.js
@@ -6241,12 +7057,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isI16, assert } from '@universalweb/acid';
+	* import { isI16, assert } from 'Acid';
 	* assert(isI16(new Int16Array()), true);
 	* assert([new Int16Array(), null].filter(isI16).length, 1);
+	*
+	* @example
+	* import { isI16, assert } from 'Acid';
+	* class LocalInt16Array extends Int16Array {}
+	* assert(isI16(new LocalInt16Array()), true);
+	* assert(isI16({ constructor: Int16Array }), false);
 	*/
 	function isI16(source) {
-		return source?.constructor === Int16Array;
+		return source instanceof Int16Array;
 	}
 
 // source/types/isI32.js
@@ -6259,12 +7081,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isI32, assert } from '@universalweb/acid';
+	* import { isI32, assert } from 'Acid';
 	* assert(isI32(new Int32Array()), true);
 	* assert([new Int32Array(), null].filter(isI32).length, 1);
+	*
+	* @example
+	* import { isI32, assert } from 'Acid';
+	* class LocalInt32Array extends Int32Array {}
+	* assert(isI32(new LocalInt32Array()), true);
+	* assert(isI32({ constructor: Int32Array }), false);
 	*/
 	function isI32(source) {
-		return source?.constructor === Int32Array;
+		return source instanceof Int32Array;
 	}
 
 // source/types/isIndexable.js
@@ -6277,7 +7105,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isIndexable, assert } from '@universalweb/acid';
+	* import { isIndexable, assert } from 'Acid';
 	* assert(isIndexable([1, 2]), true);
 	* assert(isIndexable('abc'), true);
 	* assert(isIndexable({}), false);
@@ -6296,14 +7124,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isIterable, assert } from '@universalweb/acid';
+	* import { isIterable, assert } from 'Acid';
 	* assert(isIterable([]), true);
 	* assert(isIterable(new Int8Array()), true);
 	* assert(isIterable('test'), true);
 	* assert(isIterable({}), false);
 	*/
 	function isIterable(source) {
-		return hasValue(source) && typeof source[Symbol.iterator] === "function";
+		return hasValue(source) && isFunction(source[Symbol.iterator]);
 	}
 
 // source/types/isPromise.js
@@ -6316,12 +7144,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - True or false.
 	*
 	* @example
-	* import { isPromise, assert } from '@universalweb/acid';
-	* assert(isPromise(new Promise(() => {})), true)
+	* import { isPromise, assert } from 'Acid';
+	* assert(isPromise(new Promise(() => {})), true);
+	* assert(isPromise(null), false);
+	* assert(isPromise(undefined), false);
 	*/
 	function isPromise(source) {
-		if (source) return source instanceof Promise;
-		return false;
+		return source instanceof Promise;
 	}
 
 // source/types/isKindAsync.js
@@ -6334,7 +7163,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - True or false.
 	*
 	* @example
-	* import { isKindAsync, assert } from '@universalweb/acid';
+	* import { isKindAsync, assert } from 'Acid';
 	* assert(isKindAsync(async() => {}), true);
 	*/
 	function isKindAsync(source) {
@@ -6342,8 +7171,32 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return false;
 	}
 
+// source/types/isMap.js
+/**
+	* Checks if the value is a Map. Subclasses of Map are included.
+	*
+	* @function isMap
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isMap, assert } from 'Acid';
+	* assert(isMap(new Map()), true);
+	* assert([new Map(), null].filter(isMap).length, 1);
+	*
+	* @example
+	* import { isMap, assert } from 'Acid';
+	* class TagMap extends Map {}
+	* assert(isMap(new TagMap()), true);
+	* assert(isMap({ constructor: Map }), false);
+	*/
+	function isMap(source) {
+		return source instanceof Map;
+	}
+
 // source/types/isNode.js
-	const isNodejs = typeof globalThis.process !== "undefined" && process.versions && process.versions.node;
+	const isNodejs = !isUndefined(globalThis.process?.versions?.node);
 
 // source/types/isParent.js
 /**
@@ -6356,7 +7209,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isParent, construct, assert } from '@universalweb/acid';
+	* import { isParent, construct, assert } from 'Acid';
 	* class ParentClass {}
 	* class OtherClass {}
 	* const child1 = construct(ParentClass);
@@ -6366,7 +7219,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* assert(isParent(ParentClass, child1), false);
 	*/
 	function isParent(sourceParent, targetChild) {
-		if (!sourceParent || !targetChild || !targetChild.call) return false;
+		if (!sourceParent || !isFunction(targetChild)) return false;
 		return sourceParent instanceof targetChild;
 	}
 
@@ -6380,13 +7233,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - True or false.
 	*
 	* @example
-	* import { isPrimitive, assert } from '@universalweb/acid';
+	* import { isPrimitive, assert } from 'Acid';
 	* assert(isPrimitive(1), true);
 	* assert(isPrimitive(() => {}), false);
 	*/
 	function isPrimitive(source) {
 		const sourceType = typeof source;
-		return source === null || source === void 0 || sourceType !== "object" && sourceType !== "function";
+		return noValue(source) || sourceType !== "object" && sourceType !== "function";
 	}
 
 // source/types/isRelated.js
@@ -6400,7 +7253,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isRelated, construct, assert } from '@universalweb/acid';
+	* import { isRelated, construct, assert } from 'Acid';
 	* class parentClass{}
 	* class otherClass{}
 	* const child1 = construct(parentClass);
@@ -6413,8 +7266,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function isRelated(targetOne, targetTwo) {
 		if (noValue(targetOne) || noValue(targetTwo)) return false;
-		if (targetOne.call) return targetTwo instanceof targetOne;
-		if (targetTwo.call) return targetOne instanceof targetTwo;
+		if (isFunction(targetOne)) return targetTwo instanceof targetOne;
+		if (isFunction(targetTwo)) return targetOne instanceof targetTwo;
 		return targetTwo.constructor === targetOne.constructor;
 	}
 
@@ -6428,7 +7281,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isSafeInt, assert } from '@universalweb/acid';
+	* import { isSafeInt, assert } from 'Acid';
 	* assert(isSafeInt(1), true);
 	* assert(isSafeInt(Number.MAX_SAFE_INTEGER + 1), false);
 	*/
@@ -6445,12 +7298,36 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - True when both share the same type.
 	*
 	* @example
-	* import { isSameType, assert } from '@universalweb/acid';
+	* import { isSameType, assert } from 'Acid';
 	* assert(isSameType(1, 2), true);
 	* assert(isSameType(1, 'a'), false);
 	*/
 	function isSameType(source, other) {
 		return getType(source) === getType(other);
+	}
+
+// source/types/isSet.js
+/**
+	* Checks if the value is a Set. Subclasses of Set are included.
+	*
+	* @function isSet
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isSet, assert } from 'Acid';
+	* assert(isSet(new Set()), true);
+	* assert([new Set(), null].filter(isSet).length, 1);
+	*
+	* @example
+	* import { isSet, assert } from 'Acid';
+	* class TagSet extends Set {}
+	* assert(isSet(new TagSet()), true);
+	* assert(isSet({ constructor: Set }), false);
+	*/
+	function isSet(source) {
+		return source instanceof Set;
 	}
 
 // source/types/isTrue.js
@@ -6464,33 +7341,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true if the item is true.
 	*
 	* @example
-	* import { isTrue, assert } from '@universalweb/acid';
+	* import { isTrue, assert } from 'Acid';
 	* assert(isTrue(1), false);
 	* assert(isTrue(true), true);
 	* assert(isTrue(false), false);
 	*/
 	function isTrue(source) {
 		return source === true;
-	}
-
-// source/types/isTruthy.js
-/**
-	* Check if a value is isTruthy which is anything but false, null, 0, "", undefined, and NaN.
-	*
-	* @function isTruthy
-	* @category type
-	* @type {Function}
-	* @param {*} source - Item to be isTruthy checked.
-	* @param {*} [returnIfTrue = true] - Item to be returned if item is isTruthy.
-	* @returns {Boolean|*} - Returns true if the item is isTruthy or returnIfTrue if provided otherwise returns false.
-	*
-	* @example
-	* import { isTruthy, assert } from '@universalweb/acid';
-	* assert(isTruthy(1), true);
-	* assert(isTruthy(0), false);
-	*/
-	function isTruthy(source, returnIfTrue = true) {
-		return Boolean(source) && returnIfTrue;
 	}
 
 // source/types/isU8.js
@@ -6503,12 +7360,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isU8, assert } from '@universalweb/acid';
+	* import { isU8, assert } from 'Acid';
 	* assert(isU8(new Uint8Array()), true);
 	* assert([new Uint8Array(), null].filter(isU8).length, 1);
+	*
+	* @example
+	* import { isU8, assert } from 'Acid';
+	* class LocalUint8Array extends Uint8Array {}
+	* assert(isU8(new LocalUint8Array()), true);
+	* assert(isU8({ constructor: Uint8Array }), false);
+	* assert(isU8(Buffer.from('a')), true);
 	*/
 	function isU8(source) {
-		return source?.constructor === Uint8Array;
+		return source instanceof Uint8Array;
 	}
 
 // source/types/isU8C.js
@@ -6521,12 +7385,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isU8C, assert } from '@universalweb/acid';
+	* import { isU8C, assert } from 'Acid';
 	* assert(isU8C(new Uint8ClampedArray()), true);
 	* assert([new Uint8ClampedArray(), null].filter(isU8C).length, 1);
+	*
+	* @example
+	* import { isU8C, assert } from 'Acid';
+	* class LocalUint8ClampedArray extends Uint8ClampedArray {}
+	* assert(isU8C(new LocalUint8ClampedArray()), true);
+	* assert(isU8C({ constructor: Uint8ClampedArray }), false);
 	*/
 	function isU8C(source) {
-		return source?.constructor === Uint8ClampedArray;
+		return source instanceof Uint8ClampedArray;
 	}
 
 // source/types/isU16.js
@@ -6539,12 +7409,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isU16, assert } from '@universalweb/acid';
+	* import { isU16, assert } from 'Acid';
 	* assert(isU16(new Uint16Array()), true);
 	* assert([new Uint16Array(), null].filter(isU16).length, 1);
+	*
+	* @example
+	* import { isU16, assert } from 'Acid';
+	* class LocalUint16Array extends Uint16Array {}
+	* assert(isU16(new LocalUint16Array()), true);
+	* assert(isU16({ constructor: Uint16Array }), false);
 	*/
 	function isU16(source) {
-		return source?.constructor === Uint16Array;
+		return source instanceof Uint16Array;
 	}
 
 // source/types/isU32.js
@@ -6557,12 +7433,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isU32, assert } from '@universalweb/acid';
+	* import { isU32, assert } from 'Acid';
 	* assert(isU32(new Uint32Array()), true);
 	* assert([new Uint32Array(), null].filter(isU32).length, 1);
+	*
+	* @example
+	* import { isU32, assert } from 'Acid';
+	* class LocalUint32Array extends Uint32Array {}
+	* assert(isU32(new LocalUint32Array()), true);
+	* assert(isU32({ constructor: Uint32Array }), false);
 	*/
 	function isU32(source) {
-		return source?.constructor === Uint32Array;
+		return source instanceof Uint32Array;
 	}
 
 // source/types/isWeakMap.js
@@ -6575,12 +7457,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isWeakMap, assert } from '@universalweb/acid';
+	* import { isWeakMap, assert } from 'Acid';
 	* assert(isWeakMap(new WeakMap()), true);
 	* assert([new WeakMap(), null].filter(isWeakMap).length, 1);
+	*
+	* @example
+	* import { isWeakMap, assert } from 'Acid';
+	* class LocalWeakMap extends WeakMap {}
+	* assert(isWeakMap(new LocalWeakMap()), true);
+	* assert(isWeakMap({ constructor: WeakMap }), false);
 	*/
 	function isWeakMap(source) {
-		return source?.constructor === WeakMap;
+		return source instanceof WeakMap;
 	}
 
 // source/types/notEmpty.js
@@ -6593,7 +7481,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { notEmpty, assert } from '@universalweb/acid';
+	* import { notEmpty, assert } from 'Acid';
 	* assert(notEmpty([1]), true);
 	*/
 	function notEmpty(source) {
@@ -6613,7 +7501,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true when both values' constructors strictly equal one another.
 	*
 	* @example
-	* import { sameClass, assert } from '@universalweb/acid';
+	* import { sameClass, assert } from 'Acid';
 	* assert(sameClass([], []), true);
 	* assert(sameClass({}, []), false);
 	*/
@@ -6634,7 +7522,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true when typeof source equals typeof target.
 	*
 	* @example
-	* import { sameType, assert } from '@universalweb/acid';
+	* import { sameType, assert } from 'Acid';
 	* assert(sameType(1, 2), true);
 	* assert(sameType(1, '2'), false);
 	*/
@@ -6644,25 +7532,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // source/utilities/arraysToObject.js
 /**
-	* Takes all but the last item in the array.
+	* Creates an object by pairing each property name with the value at the same position. This is zipObject with the arguments swapped.
 	*
 	* @function arraysToObject
 	* @type {Function}
 	* @category utility
-	* @param {Array} source - Array to have items extracted from.
-	* @param {Array} properties - Array to have items extracted from.
-	* @returns {Array} - Returns a completely flattened array.
+	* @param {Array} source - The property values.
+	* @param {Array} properties - The property names, which decide the keys of the result.
+	* @returns {Object} - Returns the new object.
 	*
 	* @example
-	* import { arraysToObject, assert } from '@universalweb/acid';
+	* import { arraysToObject, assert } from 'Acid';
 	* assert(arraysToObject([1, 2, 3], ['a', 'b', 'c']), {a:1, b:2, c: 3});
+	*
+	* @example
+	* import { arraysToObject, assert } from 'Acid';
+	* assert(arraysToObject([1, 2, 3], ['a', 'b']), { a: 1, b: 2 });
+	* assert(arraysToObject([1], ['a', 'b']), { a: 1, b: undefined });
 	*/
 	function arraysToObject(source, properties) {
-		const sortedObject = {};
-		eachArray(source, (item, key) => {
-			sortedObject[properties[key]] = item;
-		});
-		return sortedObject;
+		return zipObject(properties, source);
 	}
 
 // source/utilities/json.js
@@ -6680,7 +7569,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|undefined} - Returns the parsed object.
 	*
 	* @example
-	* import { jsonParse, assert } from '@universalweb/acid';
+	* import { jsonParse, assert } from 'Acid';
 	* assert(jsonParse('{"a":1}'), {a: 1});
 	*/
 	function jsonParse(source, reviver) {
@@ -6698,14 +7587,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|undefined} - Returns the parsed object.
 	*
 	* @example
-	* import { jsonParseTry, assert } from '@universalweb/acid';
+	* import { jsonParseTry, assert } from 'Acid';
 	* assert(jsonParseTry('not json'), undefined);
 	* assert(jsonParseTry('{"a":1}'), {a: 1});
 	*/
 	function jsonParseTry(source, reviver) {
 		if (source) try {
 			return jsonParse(source, reviver);
-		} catch (error) {
+		} catch {
 			return;
 		}
 	}
@@ -6719,7 +7608,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Returns the object as a valid JSON string.
 	*
 	* @example
-	* import { stringify, assert } from '@universalweb/acid';
+	* import { stringify, assert } from 'Acid';
 	* assert(stringify({a: 1}), '{"a":1}');
 	*/
 	const stringify = jsonNative.stringify;
@@ -6736,7 +7625,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { notEqual, assert } from '@universalweb/acid';
+	* import { notEqual, assert } from 'Acid';
 	* assert(notEqual({a: [1,2,3]}, {a: [1,3,3]}), true);
 	*/
 	function notEqual(source, target) {
@@ -6744,16 +7633,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/utilities/assert.js
-	function createAssertError(source, expected, localOptions) {
-		const options = globalThis.options || localOptions;
+	function createAssertError(source, expected, options) {
 		let errorTitle;
 		if (isFunction(options)) errorTitle = `${options.name} : ${options.constructor.name}`;
-		else if (options) errorTitle = `${options.title || options.method.name} -> ${options.file}`;
+		else if (options) errorTitle = `${options.title ?? options.method?.name} -> ${options.file}`;
 		return new Error(`Test Failed: ${errorTitle}\n\t\t\tResult: ${stringify(source)}\n\t\t\tExpected: ${stringify(expected)}`, options);
 	}
 	const classPattern = /^class[\s{]/;
 	function isClassConstructor(target) {
-		return typeof target === "function" && classPattern.test(Function.prototype.toString.call(target));
+		return isFunction(target) && classPattern.test(Function.prototype.toString.call(target));
 	}
 	function isPredicate(target) {
 		return isFunction(target) && !isClassConstructor(target);
@@ -6774,10 +7662,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise<true|Error>} - `true` on pass, Error on fail.
 	*
 	* @example
-	* import { assertAsync } from '@universalweb/acid';
+	* import { assertAsync } from 'Acid';
 	* await assertAsync(Promise.resolve(2), 2);
 	* await assertAsync(Promise.resolve(2), Promise.resolve(2));
 	* await assertAsync(Promise.resolve(3), async (value) => value === 3);
+	*
+	* @example
+	* import { assert, assertAsync } from 'Acid';
+	* const untitled = await assertAsync(1, 2, { file: 'math.js' });
+	* assert(untitled.message.includes('undefined -> math.js'), true);
+	* const titled = await assertAsync(1, 2, { title: 'passed', file: 'math.js' });
+	* assert(titled.message.includes('passed -> math.js'), true);
 	*/
 	async function assertAsync(sourceArg, expected, options) {
 		const source = await sourceArg;
@@ -6803,7 +7698,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {true|Error|Promise<true|Error>} - `true` on pass, Error on fail, or a Promise of the same when async.
 	*
 	* @example
-	* import { assert } from '@universalweb/acid';
+	* import { assert } from 'Acid';
 	* if (!assert(1, 1)) {
 	*   throw new Error('Assert Method Failed');
 	* }
@@ -6820,7 +7715,22 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/utilities/bindAll.js
-/**
+	function bindOrKeep(item, bindThis) {
+		if (isFunction(item)) return item.bind(bindThis);
+		return item;
+	}
+	function bindItemArray(item, index, results, source, arrayLength, additionalArg) {
+		return bindOrKeep(item, additionalArg);
+	}
+	function bindItemObject(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+		return bindOrKeep(item, additionalArg);
+	}
+	function bindCollection(collection, bindThis) {
+		if (!hasValue(collection)) return;
+		if (isArray(collection)) return mapArray(collection, bindItemArray, [], void 0, bindThis);
+		return mapObject(collection, bindItemObject, {}, void 0, bindThis);
+	}
+	/**
 	* Loops through an object or an array and binds the given object to all functions encountered. Optionally accepts an object which to assign the newly bound functions to.
 	*
 	* @function bindAll
@@ -6832,14 +7742,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|Function|Array} - Returns the collection of bound functions or the assign target provided.
 	*
 	* @example
-	* import { assert, bindAll } from '@universalweb/acid';
+	* import { assert, bindAll } from 'Acid';
 	* const bounded = bindAll([function () { return this;}], 'Bounded');
 	* assert(bounded[0](), 'Bounded');
 	*/
 	function bindAll(collection, bindThis, targetAssign) {
-		const results = map(collection, (item) => {
-			return isFunction(item) ? item.bind(bindThis) : item;
-		});
+		const results = bindCollection(collection, bindThis);
 		return targetAssign ? assign(targetAssign, results) : results;
 	}
 
@@ -6855,7 +7763,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Cached method.
 	*
 	* @example
-	* import { cacheNativeMethod, assert } from '@universalweb/acid';
+	* import { cacheNativeMethod, assert } from 'Acid';
 	* assert(cacheNativeMethod(Array.prototype.push)([], 1), 1);
 	*/
 	function cacheNativeMethod(method) {
@@ -6873,14 +7781,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The originally given array.
 	*
 	* @example
-	* import { clear, assert } from '@universalweb/acid';
+	* import { clear, assert } from 'Acid';
 	* assert(clear([1, 2, 3]), []);
 	*/
 	function clear(source) {
 		if (source) {
 			if (isBuffer(source)) return clearBuffer(source);
 			else if (isArray(source)) return clearArray(source);
-			else if (source.clear) source.clear();
+			else if (isFunction(source.clear)) source.clear();
 			else source.length &&= 0;
 		}
 		return source;
@@ -6897,7 +7805,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns a deep clone of an object.
 	*
 	* @example
-	* import { clone, assert } from '@universalweb/acid';
+	* import { clone, assert } from 'Acid';
 	* assert(clone({a:{b:[2]}}), {a:{b:[2]}});
 	*/
 	const structuredCloneSafe = globalThis.structuredClone;
@@ -6916,7 +7824,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|Object} - A new object or array containing the filtered values.
 	*
 	* @example
-	* import { compact, assert } from '@universalweb/acid';
+	* import { compact, assert } from 'Acid';
 	* assert(compact([1,'B', 'Cat', false, null, 0 , '', undefined, NaN]), [1, 'B', 'Cat']);
 	*/
 	function compact(source) {
@@ -6936,64 +7844,209 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		});
 	}
 
+// source/internal/isAnyGenerator.js
+	function isAnyGenerator(source) {
+		return isGenerator(source) || isAsyncGenerator(source);
+	}
+
+// source/internal/dispatchLoop.js
+	function selectLoop(loops, source, asyncFlag) {
+		if (isArray(source)) return asyncFlag ? loops.arrayAsync : loops.array;
+		if (isAnyGenerator(source)) return loops.forOfAsync;
+		if (loops.forOf && !isPlainObject(source) && !isFunction(source)) return asyncFlag ? loops.forOfAsync : loops.forOf;
+		return asyncFlag ? loops.objectAsync : loops.object;
+	}
+	/**
+	* Selects the loop for `source` and `iteratee`, then forwards the three trailing arguments in order.
+	* The third is the iteratee's last argument for map, compactMap, filter, each, and every.
+	*
+	* @param {Object} loops - Loop functions keyed by array, arrayAsync, object, objectAsync, forOf, and forOfAsync.
+	* @param {*} source - The collection to walk.
+	* @param {Function} iteratee - The function passed to the selected loop. An async function selects the async loop.
+	* @param {*} argument1 - First value forwarded to the loop.
+	* @param {*} argument2 - Second value forwarded to the loop.
+	* @param {*} argument3 - Third value forwarded to the loop.
+	* @returns {*} - Whatever the selected loop returns. Undefined when source or iteratee is missing.
+	*
+	* @example
+	* import { map, compactMap, filter, each, every, assert } from 'Acid';
+	* const sentinel = { id: 'channel' };
+	* const arraySource = [1];
+	* const objectSource = { a: 1 };
+	* const three = [undefined, undefined, sentinel];
+	* const two = [undefined, sentinel];
+	* const one = [sentinel];
+	* const seen = [];
+	* function recordLast(...received) {
+	* 	seen.push(received.at(-1));
+	* 	return true;
+	* }
+	* async function recordLastAsync(...received) {
+	* 	seen.push(received.at(-1));
+	* 	return true;
+	* }
+	* const rows = [
+	* 	[map, arraySource, three, false, 'map array'],
+	* 	[map, arraySource, three, true, 'map array async'],
+	* 	[map, objectSource, three, false, 'map object'],
+	* 	// map with an async iteratee and an object source is omitted: mapAsyncObject does not take the channel, and source/objects/mapAsync.js stays untouched.
+	* 	[compactMap, arraySource, three, false, 'compactMap array'],
+	* 	[compactMap, arraySource, three, true, 'compactMap array async'],
+	* 	[compactMap, objectSource, three, false, 'compactMap object'],
+	* 	[compactMap, objectSource, three, true, 'compactMap object async'],
+	* 	[filter, arraySource, two, false, 'filter array'],
+	* 	[filter, arraySource, two, true, 'filter array async'],
+	* 	[filter, objectSource, two, false, 'filter object'],
+	* 	[filter, objectSource, two, true, 'filter object async'],
+	* 	[each, arraySource, two, false, 'each array'],
+	* 	[each, arraySource, two, true, 'each array async'],
+	* 	[each, objectSource, two, false, 'each object'],
+	* 	[each, objectSource, two, true, 'each object async'],
+	* 	[every, arraySource, one, false, 'every array'],
+	* 	[every, arraySource, one, true, 'every array async'],
+	* 	[every, objectSource, one, false, 'every object'],
+	* 	[every, objectSource, one, true, 'every object async'],
+	* ];
+	* const rowCount = rows.length;
+	* for (let index = 0; index < rowCount; index++) {
+	* 	const row = rows[index];
+	* 	seen.length = 0;
+	* 	const iteratee = row[3] ? recordLastAsync : recordLast;
+	* 	await row[0](row[1], iteratee, ...row[2]);
+	* 	assert(seen.length === 1 && seen[0] === sentinel, true, {
+	* 		title: row[4],
+	* 		file: 'dispatchLoop.js',
+	* 	});
+	* }
+	*/
+	function dispatchLoop(loops, source, iteratee, argument1, argument2, argument3) {
+		if (!hasValue(source) || !iteratee) return;
+		return selectLoop(loops, source, isAsync(iteratee))(source, iteratee, argument1, argument2, argument3);
+	}
+
+// source/internal/isValueCollection.js
+	function isValueCollection(source) {
+		return isArray(source) || isSet(source) || isTypedArray(source);
+	}
+
+// source/internal/writeResult.js
+	function isAddCollection(results) {
+		return isFunction(results.add) && !isFunction(results.push);
+	}
+	function appendValue(results, value, isAddResults) {
+		if (isAddResults) results.add(value);
+		else results.push(value);
+	}
+	function assignEntry(results, key, value, hasSetMethod) {
+		if (hasSetMethod) results.set(key, value);
+		else results[key] = value;
+	}
+	function appendDefinedValue(results, value, isAddResults) {
+		if (hasValue(value)) appendValue(results, value, isAddResults);
+	}
+	function assignDefinedEntry(results, key, value, hasSetMethod) {
+		if (hasValue(value)) assignEntry(results, key, value, hasSetMethod);
+	}
+
 // source/utilities/forOfCompactMap.js
 /**
 	* Iterates (for of) through the calling object and creates an object with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling object.
+	* A typed array or Buffer is iterated by value (the iteratee gets value, with no index); without a resultsObject it gives a typed array of the same type.
 	*
 	* @function forOfCompactMap
 	* @category utility
 	* @type {Function}
-	* @param {Object|Function|Class|Map|Set|Array} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Object|Function|Class|Map|Set|Array|TypedArray} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function; null and undefined results are dropped. Called with (value, results, source) for an array, Set or typed array, and (value, key, results, source) for entries.
 	* @param {Object|Function|Class|Map|Set|Array} resultsObject - Object that will be used to assign results else source is type cloned.
-	* @returns {Object|Function|Class|Map|Set|Array} - An object with mapped properties that are not null or undefined.
+	* @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties that are not null or undefined.
 	*
 	* @example
-	* import { forOfCompactMap, assert } from '@universalweb/acid';
+	* import { forOfCompactMap, assert } from 'Acid';
 	* assert(forOfCompactMap([1, null, 2, undefined, 3], (item) => item), [1, 2, 3]);
+	*
+	* @example
+	* import { forOfCompactMap, assert } from 'Acid';
+	* function keepAboveOne(item) {
+	* 	if (item > 1) {
+	* 		return item;
+	* 	}
+	* }
+	* const kept = forOfCompactMap(new Uint8Array([1, 2, 3]), keepAboveOne);
+	* assert(kept, new Uint8Array([2, 3]));
+	* assert(kept.constructor.name, 'Uint8Array');
+	* class TagSet extends Set {}
+	* assert([...forOfCompactMap(new TagSet([1, 2]), keepAboveOne)], [2]);
 	*/
 	function forOfCompactMap(source, iteratee = returnValue, resultsObject) {
+		if (isTypedArray(source) && !resultsObject) {
+			const sourceLength = source.length;
+			const collected = [];
+			for (let index = 0; index < sourceLength; index++) appendDefinedValue(collected, iteratee(source[index], collected, source), false);
+			return getType(source).from(collected);
+		}
 		const results = resultsObject || cloneType(source);
-		if (isArray(source) || isSet(source)) {
-			const isSetResults = isSet(results);
-			for (const value of source) {
-				const result = iteratee(value, results, source);
-				if (hasValue(result)) {
-					if (isSetResults) results.add(result);
-					else results.push(result);
-				}
-			}
+		if (isValueCollection(source)) {
+			const isAddResults = isAddCollection(results);
+			for (const value of source) appendDefinedValue(results, iteratee(value, results, source), isAddResults);
 			return results;
 		}
 		const hasSetMethod = isFunction(results.set);
-		for (const [key, value] of source) {
-			const result = iteratee(value, key, results, source);
-			if (hasValue(result)) {
-				if (hasSetMethod) results.set(key, result);
-				else results[key] = result;
-			}
-		}
+		for (const [key, value] of source) assignDefinedEntry(results, key, iteratee(value, key, results, source), hasSetMethod);
 		return results;
 	}
 
 // source/utilities/forOfCompactMapAsync.js
 /**
 	* Asynchronously iterates (for of) through the calling object and creates an object with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling object.
+	* A typed array or Buffer is iterated by value (the iteratee gets value, with no index); without a resultsObject it gives a typed array of the same type.
 	*
 	* @function forOfCompactMapAsync
 	* @category utility
 	* @type {Function}
-	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Object|Function|Map|Set|Array|TypedArray} source - Object that will be looped through.
+	* @param {Function} iteratee - Awaited transformation function; null and undefined results are dropped. Called with (value, results, source) for an array, Set, typed array or generator item, and (value, key, results, source) for entries. A generator item gets the plain results array.
 	* @param {Object|Function|Class|Map|Set|Array} resultsObject - Object that will be used to assign results else source is type cloned.
-	* @returns {Object|Function|Class|Map|Set|Array} - An object with mapped properties that are not null or undefined.
+	* @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties that are not null or undefined.
 	*
 	* @example
-	* import { forOfCompactMapAsync, assert } from '@universalweb/acid';
+	* import { forOfCompactMapAsync, assert } from 'Acid';
 	* assert(await forOfCompactMapAsync([1, null, 2, undefined, 3], async (item) => item), [1, 2, 3]);
+	*
+	* @example
+	* import { forOfCompactMapAsync, assert } from 'Acid';
+	* function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* assert(await forOfCompactMapAsync(numbers, async (item) => item), [1, 2]);
+	*
+	* @example
+	* import { forOfCompactMapAsync, assert } from 'Acid';
+	* async function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* async function keepItem(item) {
+	* 	return item;
+	* }
+	* assert(await forOfCompactMapAsync(numbers, keepItem), [1, 2]);
+	*
+	* @example
+	* import { forOfCompactMapAsync, assert } from 'Acid';
+	* async function keepAboveOne(item) {
+	* 	if (item > 1) {
+	* 		return item;
+	* 	}
+	* }
+	* const kept = await forOfCompactMapAsync(new Uint8Array([1, 2, 3]), keepAboveOne);
+	* assert(kept, new Uint8Array([2, 3]));
+	* assert(kept.constructor.name, 'Uint8Array');
+	* class TagSet extends Set {}
+	* assert([...await forOfCompactMapAsync(new TagSet([1, 2]), keepAboveOne)], [2]);
 	*/
-	async function forOfCompactMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs) {
-		if (isGenerator(source)) {
+	async function forOfCompactMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
+		if (isAnyGenerator(source)) {
 			const resultsGenerator = [];
 			for await (const item of source(...generatorArgs)) {
 				const result = await iteratee(item, resultsGenerator, source);
@@ -7001,31 +8054,33 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			}
 			return resultsGenerator;
 		}
+		if (isTypedArray(source) && !resultsObject) {
+			const sourceLength = source.length;
+			const collected = [];
+			for (let index = 0; index < sourceLength; index++) appendDefinedValue(collected, await iteratee(source[index], collected, source), false);
+			return getType(source).from(collected);
+		}
 		const results = resultsObject || cloneType(source);
-		if (isArray(source) || isSet(source)) {
-			const isSetResults = isSet(results);
-			for (const value of source) {
-				const result = await iteratee(value, results, source);
-				if (hasValue(result)) {
-					if (isSetResults) results.add(result);
-					else results.push(result);
-				}
-			}
+		if (isValueCollection(source)) {
+			const isAddResults = isAddCollection(results);
+			for (const value of source) appendDefinedValue(results, await iteratee(value, results, source), isAddResults);
 			return results;
 		}
 		const hasSetMethod = isFunction(results.set);
-		for await (const [key, value] of source) {
-			const result = await iteratee(value, key, results, source);
-			if (hasValue(result)) {
-				if (hasSetMethod) results.set(key, result);
-				else results[key] = result;
-			}
-		}
+		for await (const [key, value] of source) assignDefinedEntry(results, key, await iteratee(value, key, results, source), hasSetMethod);
 		return results;
 	}
 
 // source/utilities/compactMap.js
-/**
+	const compactMapLoops = Object.freeze({
+		array: compactMapArray,
+		arrayAsync: compactMapAsyncArray,
+		object: compactMapObject,
+		objectAsync: compactMapAsyncObject,
+		forOf: forOfCompactMap,
+		forOfAsync: forOfCompactMapAsync
+	});
+	/**
 	* Iterates through the calling object and creates a new object based on the calling object's type with the results, (excludes results which are null or undefined), of the iteratee on every element in the calling object.
 	*
 	* @function compactMap
@@ -7034,15 +8089,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Array | object | Function} source - Object that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created map object and arguments unique to mapArray or mapObject depending on the object type.
 	* @param {Object | Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} thisCall - An object to be given each time to an array iteratee as this.
+	* @param {*} additionalArg - An object to be given each time to an array iteratee.
 	* @returns {Array | object | Function} - A new object of the same calling object's type.
 	*
 	* @example
-	* import { compactMap, assert } from '@universalweb/acid';
+	* import { compactMap, assert } from 'Acid';
 	* assert(compactMap({a: null, b: 2, c: 3}, (item) => {
 	*   return item;
 	* }), {b: 2, c: 3});
+	*
+	* @example
+	* import { compactMap, assert } from 'Acid';
+	* function keepAboveOne(item) {
+	* 	if (item > 1) {
+	* 		return item;
+	* 	}
+	* }
+	* assert(compactMap([1, 2], keepAboveOne), [2]);
+	* assert(compactMap(null, keepAboveOne), undefined);
 	*/
-	const compactMap = generateLoop(compactMapArray, compactMapAsyncArray, compactMapObject, compactMapAsyncObject, forOfCompactMap, forOfCompactMapAsync);
+	function compactMap(source, iteratee, results, thisCall, additionalArg) {
+		return dispatchLoop(compactMapLoops, source, iteratee, results, thisCall, additionalArg);
+	}
 
 // source/utilities/concurrent.js
 /**
@@ -7058,7 +8127,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - The originally given array.
 	*
 	* @example
-	* import { concurrent, assert } from '@universalweb/acid';
+	* import { concurrent, assert } from 'Acid';
 	* const results = await concurrent([
 	*   async (item) => item,
 	*   async (item) => item,
@@ -7070,7 +8139,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const results = [];
 		if (thisBind) for (let index = 0; index < arrayLength; index++) {
 			const callable = source[index];
-			results[index] = source[index].call(thisBind, ...args, index, results, callable);
+			results[index] = callable.call(thisBind, ...args, index, results, callable);
 		}
 		else for (let index = 0; index < arrayLength; index++) {
 			const callable = source[index];
@@ -7089,18 +8158,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Array} source - Array that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, index, calling array, and array length.
 	* @param {*} thisBind - Object to use as the "this" within the function.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Promise|Array|undefined} - The array from Promise.all.
 	*
 	* @example
-	* import { concurrentEach, has, assert } from '@universalweb/acid';
+	* import { concurrentEach, has, assert } from 'Acid';
 	* const results = await concurrentEach([1, 2, 3], async (item) => {
 	*   return item * 2;
 	* });
 	* assert(has(results, [2, 4, 6]), true);
+	*
+	* @example
+	* import { concurrentEach, assert } from 'Acid';
+	* async function returnExtra(item, index, pending, arrayLength, additionalArg) {
+	* 	return additionalArg;
+	* }
+	* assert(await concurrentEach([1], returnExtra, undefined, 'extra'), ['extra']);
 	*/
-	async function concurrentEach(source, iteratee, thisBind) {
+	async function concurrentEach(source, iteratee, thisBind, additionalArg) {
 		if (!source) return;
-		if (isArray(source)) return concurrentEachArray(source, iteratee, thisBind);
+		if (isArray(source)) return concurrentEachArray(source, iteratee, thisBind, additionalArg);
 	}
 
 // source/utilities/concurrentStatus.js
@@ -7116,7 +8193,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - The array from Promise.allSettled.
 	*
 	* @example
-	* import { concurrentStatus, assert } from '@universalweb/acid';
+	* import { concurrentStatus, assert } from 'Acid';
 	* const results = await concurrentStatus([1, 2], async (item) => item);
 	* assert(results, [{status: 'fulfilled', value: 1}, {status: 'fulfilled', value: 2}]);
 	*/
@@ -7140,14 +8217,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise} - Promise that resolves with the given value.
 	*
 	* @example
-	* import { delay } from '@universalweb/acid';
+	* import { delay } from 'Acid';
 	* await delay(100);
 	*/
 	function delay(ms, value) {
-		return new Promise((resolve) => {
-			setTimeout(() => {
-				return resolve(value);
-			}, ms);
+		return new Promise((accept) => {
+			setTimeout(accept, ms, value);
 		});
 	}
 	/**
@@ -7160,21 +8235,344 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise} - Promise resolving when the next frame fires.
 	*
 	* @example
-	* import { nextFrame } from '@universalweb/acid';
+	* import { nextFrame } from 'Acid';
 	* await nextFrame();
 	*/
 	const raf = globalThis.requestAnimationFrame;
 	function nextFrame() {
-		if (raf) return new Promise((resolve) => {
-			return raf(resolve);
+		if (raf) return new Promise((accept) => {
+			return raf(accept);
 		});
-		return new Promise((resolve) => {
-			return setTimeout(resolve, 0);
+		return new Promise((accept) => {
+			return setTimeout(accept, 0);
 		});
 	}
 
-// source/utilities/everyArg.js
+// source/utilities/forOf.js
 /**
+	* Iterates (for of) through a Set or typed array by value, or through an iterable of [key, value] entries such as a Map or an array of pairs.
+	* A typed array or Buffer gives the iteratee (value, source) with no index.
+	*
+	* @function forOf
+	* @category utility
+	* @type {Function}
+	* @param {Set|Map|Array|TypedArray} source - Iterable that will be looped through.
+	* @param {Function} iteratee - Called with (value, source) for a Set or typed array, and (value, key, source) for entries.
+	* @returns {Set|Map|Array|TypedArray} - The source.
+	*
+	* @example
+	* import { forOf, assert } from 'Acid';
+	* const seen = [];
+	* function collect(value) {
+	* 	seen.push(value);
+	* }
+	* forOf(new Uint8Array([1, 2]), collect);
+	* assert(seen, [1, 2]);
+	* forOf(Buffer.from([3]), collect);
+	* assert(seen, [1, 2, 3]);
+	* class TagSet extends Set {}
+	* forOf(new TagSet([4]), collect);
+	* assert(seen, [1, 2, 3, 4]);
+	*
+	* @example
+	* import { forOf, assert } from 'Acid';
+	* const seen = [];
+	* function collect(value, key) {
+	* 	seen.push([key, value]);
+	* }
+	* forOf(new Map([['a', 1]]), collect);
+	* forOf([['b', 2]], collect);
+	* assert(seen, [['a', 1], ['b', 2]]);
+	*/
+	function forOf(source, iteratee) {
+		if (isSet(source) || isTypedArray(source)) {
+			for (const value of source) iteratee(value, source);
+			return source;
+		}
+		for (const [key, value] of source) iteratee(value, key, source);
+		return source;
+	}
+
+// source/utilities/forOfAsync.js
+/**
+	* Asynchronously iterates (for of) through a Set, a typed array, an iterable of [key, value] entries, or a generator function, awaiting the iteratee for each item.
+	* A typed array or Buffer gives the iteratee (value, source) with no index.
+	*
+	* @function forOfAsync
+	* @category utility
+	* @type {Function}
+	* @async
+	* @param {Set|Map|Array|TypedArray|Function} source - Iterable or generator function that will be looped through.
+	* @param {Function} iteratee - Awaited; called with (value, source) for a Set, typed array or generator item, and (value, key, source) for entries.
+	* @param {Array} [generatorArgs] - Arguments for a generator function source.
+	* @returns {Set|Map|Array|TypedArray|Function} - The source.
+	*
+	* @example
+	* import { forOfAsync, assert } from 'Acid';
+	* const seen = [];
+	* function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* await forOfAsync(numbers, (item) => {
+	* 	seen.push(item);
+	* });
+	* assert(seen, [1, 2]);
+	*
+	* @example
+	* import { forOfAsync, assert } from 'Acid';
+	* async function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* const seen = [];
+	* function collect(item) {
+	* 	seen.push(item);
+	* }
+	* await forOfAsync(numbers, collect);
+	* assert(seen, [1, 2]);
+	*
+	* @example
+	* import { forOfAsync, assert } from 'Acid';
+	* const seen = [];
+	* async function collect(value) {
+	* 	seen.push(value);
+	* }
+	* await forOfAsync(new Uint8Array([1, 2]), collect);
+	* assert(seen, [1, 2]);
+	* await forOfAsync(Buffer.from([3]), collect);
+	* assert(seen, [1, 2, 3]);
+	* class TagSet extends Set {}
+	* await forOfAsync(new TagSet([4]), collect);
+	* assert(seen, [1, 2, 3, 4]);
+	*/
+	async function forOfAsync(source, iteratee, generatorArgs = []) {
+		if (isSet(source) || isTypedArray(source)) {
+			for (const value of source) await iteratee(value, source);
+			return source;
+		}
+		if (isAnyGenerator(source)) {
+			for await (const item of source(...generatorArgs)) await iteratee(item, source);
+			return source;
+		}
+		for (const [key, value] of source) await iteratee(value, key, source);
+		return source;
+	}
+
+// source/utilities/each.js
+	const eachLoops = Object.freeze({
+		array: eachArray,
+		arrayAsync: eachAsyncArray,
+		object: eachObject,
+		objectAsync: eachAsyncObject,
+		forOf,
+		forOfAsync
+	});
+	/**
+	* Iterates through the given object.
+	*
+	* @function each
+	* @category utility
+	* @type {Function}
+	* @param {Array | object | Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created map object and arguments unique to mapArray or mapObject depending on the object type.
+	* @param {*} thisCall - An object to be given each time to the iteratee. For a generator function source, its argument array.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Array | object | Function} - The originally given object.
+	*
+	* @example
+	* import { each, assert } from 'Acid';
+	* const list = {};
+	* each({a: 1, b: 2, c: 3}, (item, key) => {
+	*   list[key] = item;
+	* });
+	* assert(list, {a: 1, b: 2, c: 3});
+	*
+	* @example
+	* import { each, assert } from 'Acid';
+	* const collected = [];
+	* function* letters() {
+	* 	yield 'a';
+	* 	yield 'b';
+	* }
+	* await each(letters, (item) => {
+	* 	collected.push(item);
+	* });
+	* assert(collected, ['a', 'b']);
+	*
+	* @example
+	* import { each, assert } from 'Acid';
+	* const collected = [];
+	* function collect(item) {
+	* 	collected.push(item);
+	* }
+	* async function* letters(suffix) {
+	* 	yield 'a' + suffix;
+	* 	yield 'b' + suffix;
+	* }
+	* await each(letters, collect, ['!']);
+	* assert(collected, ['a!', 'b!']);
+	* assert(each(null, collect), undefined);
+	* assert(each([1]), undefined);
+	*/
+	function each(source, iteratee, thisCall, additionalArg) {
+		return dispatchLoop(eachLoops, source, iteratee, thisCall, additionalArg);
+	}
+
+// source/utilities/forOfEvery.js
+/**
+	* Iterates (for of) through the given object while the iteratee returns true using a for of loop.
+	* A typed array or Buffer is iterated by value (the iteratee gets value, with no index).
+	*
+	* @function forOfEvery
+	* @category utility
+	* @type {Function}
+	* @param {Object|Function|Class|Map|Set|Array|TypedArray} source - Object that will be looped through.
+	* @param {Function} iteratee - Test function; iteration stops when it returns false. Called with (value, source) for an array, Set or typed array, and (value, key, source) for entries.
+	* @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false; undefined when source is null or undefined.
+	*
+	* @example
+	* import { forOfEvery, assert } from 'Acid';
+	* assert(forOfEvery([true, true, true], (item) => item), true);
+	* assert(forOfEvery([true, false, true], (item) => item), false);
+	* assert(forOfEvery(null), undefined);
+	*
+	* @example
+	* import { forOfEvery, assert } from 'Acid';
+	* function isPositive(item) {
+	* 	return item > 0;
+	* }
+	* assert(forOfEvery(new Uint8Array([1, 2]), isPositive), true);
+	* assert(forOfEvery(new Uint8Array([1, 0]), isPositive), false);
+	* class TagSet extends Set {}
+	* assert(forOfEvery(new TagSet([1, 2]), isPositive), true);
+	* assert(forOfEvery(new TagSet([1, 0]), isPositive), false);
+	*/
+	function forOfEvery(source, iteratee = returnValue) {
+		if (noValue(source)) return;
+		if (isValueCollection(source)) {
+			for (const value of source) if (iteratee(value, source) === false) return false;
+		} else for (const [key, value] of source) if (iteratee(value, key, source) === false) return false;
+		return true;
+	}
+
+// source/utilities/forOfEveryAsync.js
+/**
+	* Asynchronously iterates (for of) through the given object while the iteratee returns true using a for of loop.
+	* A typed array or Buffer is iterated by value (the iteratee gets value, with no index).
+	*
+	* @function forOfEveryAsync
+	* @category utility
+	* @type {Function}
+	* @param {Object|Function|Class|Map|Set|Array|TypedArray} source - Object that will be looped through.
+	* @param {Function} iteratee - Awaited test function; iteration stops when it returns false. Called with (value, source) for an array, Set, typed array or generator item, and (value, key, source) for entries.
+	* @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false; undefined when source is null or undefined.
+	*
+	* @example
+	* import { forOfEveryAsync, assert } from 'Acid';
+	* assert(await forOfEveryAsync([true, true, true], async (item) => item), true);
+	* assert(await forOfEveryAsync([true, false, true], async (item) => item), false);
+	*
+	* @example
+	* import { forOfEveryAsync, assert } from 'Acid';
+	* function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* assert(await forOfEveryAsync(numbers, async (item) => item > 0), true);
+	*
+	* @example
+	* import { forOfEveryAsync, assert } from 'Acid';
+	* async function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* async function isPositiveItem(item) {
+	* 	return item > 0;
+	* }
+	* assert(await forOfEveryAsync(numbers, isPositiveItem), true);
+	*
+	* @example
+	* import { forOfEveryAsync, assert } from 'Acid';
+	* async function isPositive(item) {
+	* 	return item > 0;
+	* }
+	* assert(await forOfEveryAsync(null), undefined);
+	* assert(await forOfEveryAsync(new Uint8Array([1, 2]), isPositive), true);
+	* assert(await forOfEveryAsync(new Uint8Array([1, 0]), isPositive), false);
+	* class TagSet extends Set {}
+	* assert(await forOfEveryAsync(new TagSet([1, 2]), isPositive), true);
+	*/
+	async function forOfEveryAsync(source, iteratee = returnValue, generatorArgs = []) {
+		if (noValue(source)) return;
+		if (isAnyGenerator(source)) {
+			for await (const item of source(...generatorArgs)) if (await iteratee(item, source) === false) return false;
+		} else if (isValueCollection(source)) {
+			for (const value of source) if (await iteratee(value, source) === false) return false;
+		} else for (const [key, value] of source) if (await iteratee(value, key, source) === false) return false;
+		return true;
+	}
+
+// source/utilities/every.js
+	const everyLoops = Object.freeze({
+		array: everyArray,
+		arrayAsync: everyAsyncArray,
+		object: everyObject,
+		objectAsync: everyAsyncObject,
+		forOf: forOfEvery,
+		forOfAsync: forOfEveryAsync
+	});
+	/**
+	* Iterates through the given object while the iteratee returns true.
+	*
+	* @function every
+	* @category utility
+	* @type {Function}
+	* @param {Object | Array | Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
+	* @param {*} additionalArgument - An object to be given each time to an array iteratee.
+	* @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
+	*
+	* @example
+	* import { every, assert } from 'Acid';
+	* assert(every({a: false, b: true, c: true}, (item) => {
+	*  return item;
+	* }), false);
+	*
+	* @example
+	* import { every, assert } from 'Acid';
+	* function isPositiveItem(item) {
+	* 	return item > 0;
+	* }
+	* assert(every([1, -1], isPositiveItem), false);
+	* assert(every({}, isPositiveItem), true);
+	* assert(every([], isPositiveItem), true);
+	* assert(every(null, isPositiveItem), undefined);
+	*/
+	function every(source, iteratee, additionalArgument) {
+		return dispatchLoop(everyLoops, source, iteratee, additionalArgument);
+	}
+
+// source/utilities/everyArg.js
+	function methodAcceptsItem(item, index, source, sourceLength, additionalArg) {
+		return additionalArg(item);
+	}
+	function everyMethodAccepts(method, index, source, sourceLength, additionalArg) {
+		return everyArray(additionalArg, methodAcceptsItem, method);
+	}
+	function runEveryArg(methods, args) {
+		return everyArray(methods, everyMethodAccepts, args);
+	}
+	async function methodAcceptsItemAsync(item, index, source, sourceLength, additionalArg) {
+		return additionalArg(item);
+	}
+	async function everyMethodAcceptsAsync(method, index, source, sourceLength, additionalArg) {
+		return every(additionalArg, methodAcceptsItemAsync, method);
+	}
+	function runEveryArgAsync(methods, args) {
+		return every(methods, everyMethodAcceptsAsync, args);
+	}
+	/**
 	* Returns a function that, given a set of arguments, returns true only when every supplied method evaluates truthy against every argument. The returned function is async when any of the methods is async.
 	*
 	* @function everyArg
@@ -7184,58 +8582,75 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - The combined predicate.
 	*
 	* @example
-	* import { everyArg, isNumber, assert } from '@universalweb/acid';
+	* import { everyArg, isNumber, assert } from 'Acid';
 	* const allNumbers = everyArg(isNumber);
 	* assert(allNumbers(1, 2, 3), true);
 	* assert(allNumbers(1, 'a'), false);
+	*
+	* @example
+	* import { everyArg, assert } from 'Acid';
+	* async function isPositive(value) {
+	* 	return value > 0;
+	* }
+	* const allPositive = everyArg(isPositive);
+	* assert(await allPositive(1, 2), true);
+	* assert(await allPositive(1, -1), false);
 	*/
 	function everyArg(...methods) {
-		if (isAsync(methods[0])) return async function(...args) {
-			return every(methods, async (method) => {
-				return every(args, async (item) => {
-					return method(item);
-				});
-			});
+		if (isAsync(methods[0])) return async (...args) => {
+			return runEveryArgAsync(methods, args);
 		};
-		return function(...args) {
-			return every(methods, (method) => {
-				return every(args, (item) => {
-					return method(item);
-				});
-			});
+		return (...args) => {
+			return runEveryArg(methods, args);
 		};
 	}
 
 // source/utilities/forOfFilter.js
 /**
 	* Iterates (for of) through the calling object and creates a new object of the same calling object's type with all elements that pass the test implemented by the iteratee.
+	* A typed array or Buffer is iterated by value (the iteratee gets value, with no index); without a resultsObject it gives a typed array of the same type.
 	*
 	* @function forOfFilter
 	* @category utility
 	* @type {Function}
-	* @param {Object|Function|Class|Map|Set|Array} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Object|Function|Class|Map|Set|Array|TypedArray} source - Object that will be looped through.
+	* @param {Function} iteratee - Test function; an item is kept only when it returns true. Called with (value, results, source) for an array, Set or typed array, and (value, key, results, source) for entries.
 	* @param {Object|Function|Class|Map|Set|Array} resultsObject - Object that will be used to assign results else source is type cloned.
-	* @returns {Object|Function|Class|Map|Set|Array} - An object with mapped properties.
+	* @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties.
 	*
 	* @example
-	* import { forOfFilter, assert } from '@universalweb/acid';
+	* import { forOfFilter, assert } from 'Acid';
 	* assert(forOfFilter([1, 2, 3, 4], (item) => item % 2 === 0), [2, 4]);
+	*
+	* @example
+	* import { forOfFilter, assert } from 'Acid';
+	* function isEven(item) {
+	* 	return item % 2 === 0;
+	* }
+	* const evens = forOfFilter(new Uint8Array([1, 2, 3, 4]), isEven);
+	* assert(evens, new Uint8Array([2, 4]));
+	* assert(evens.constructor.name, 'Uint8Array');
+	* assert(forOfFilter(Buffer.from([1, 2]), isEven).constructor.name, 'Buffer');
+	* class TagSet extends Set {}
+	* assert([...forOfFilter(new TagSet([1, 2]), isEven)], [2]);
 	*/
 	function forOfFilter(source, iteratee = returnValue, resultsObject) {
-		const results = resultsObject || cloneType(source);
-		if (isArray(source) || isSet(source)) {
-			const isSetResults = isSet(results);
-			for (const value of source) if (iteratee(value, results, source) === true) {
-				if (isSetResults) results.add(value);
-				else results.push(value);
+		if (isTypedArray(source) && !resultsObject) {
+			const sourceLength = source.length;
+			const collected = [];
+			for (let index = 0; index < sourceLength; index++) {
+				const value = source[index];
+				if (iteratee(value, collected, source) === true) collected.push(value);
 			}
+			return getType(source).from(collected);
+		}
+		const results = resultsObject || cloneType(source);
+		if (isValueCollection(source)) {
+			const isAddResults = isAddCollection(results);
+			for (const value of source) if (iteratee(value, results, source) === true) appendValue(results, value, isAddResults);
 		} else {
 			const hasSetMethod = isFunction(results.set);
-			for (const [key, value] of source) if (iteratee(value, key, results, source) === true) {
-				if (hasSetMethod) results.set(key, value);
-				else results[key] = value;
-			}
+			for (const [key, value] of source) if (iteratee(value, key, results, source) === true) assignEntry(results, key, value, hasSetMethod);
 		}
 		return results;
 	}
@@ -7243,44 +8658,86 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // source/utilities/forOfFilterAsync.js
 /**
 	* Asynchronously iterates (for of)through the calling object and creates a new object of the same calling object's type with all elements that pass the test implemented by the iteratee.
+	* A typed array or Buffer is iterated by value (the iteratee gets value, with no index); without a resultsObject it gives a typed array of the same type.
 	*
 	* @function forOfFilterAsync
 	* @category utility
 	* @type {Function}
-	* @param {Object|Function|Class|Map|Set|Array} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Object|Function|Class|Map|Set|Array|TypedArray} source - Object that will be looped through.
+	* @param {Function} iteratee - Awaited test function; an item is kept only when it returns true. Called with (value, results, source) for an array, Set, typed array or generator item, and (value, key, results, source) for entries. A generator item gets the plain results array.
 	* @param {Object|Function|Class|Map|Set|Array} resultsObject - Object that will be used to assign results else source is type cloned.
-	* @returns {Object|Function|Class|Map|Set|Array} - An object with mapped properties.
+	* @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties.
 	*
 	* @example
-	* import { forOfFilterAsync, assert } from '@universalweb/acid';
+	* import { forOfFilterAsync, assert } from 'Acid';
 	* assert(await forOfFilterAsync([1, 2, 3, 4], async (item) => item % 2 === 0), [2, 4]);
+	*
+	* @example
+	* import { forOfFilterAsync, assert } from 'Acid';
+	* function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* assert(await forOfFilterAsync(numbers, async (item) => item > 1), [2]);
+	*
+	* @example
+	* import { forOfFilterAsync, assert } from 'Acid';
+	* async function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* async function isAboveOne(item) {
+	* 	return item > 1;
+	* }
+	* assert(await forOfFilterAsync(numbers, isAboveOne), [2]);
+	*
+	* @example
+	* import { forOfFilterAsync, assert } from 'Acid';
+	* async function isEven(item) {
+	* 	return item % 2 === 0;
+	* }
+	* const evens = await forOfFilterAsync(new Uint8Array([1, 2, 3, 4]), isEven);
+	* assert(evens, new Uint8Array([2, 4]));
+	* assert(evens.constructor.name, 'Uint8Array');
+	* class TagSet extends Set {}
+	* assert([...await forOfFilterAsync(new TagSet([1, 2]), isEven)], [2]);
 	*/
-	async function forOfFilterAsync(source, iteratee = returnValue, resultsObject, generatorArgs) {
-		if (isGenerator(source)) {
+	async function forOfFilterAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
+		if (isAnyGenerator(source)) {
 			const resultsGenerator = [];
 			for await (const item of source(...generatorArgs)) if (await iteratee(item, resultsGenerator, source) === true) resultsGenerator.push(item);
 			return resultsGenerator;
 		}
-		const results = resultsObject || cloneType(source);
-		if (isArray(source) || isSet(source)) {
-			const isSetResults = isSet(results);
-			for (const value of source) if (await iteratee(value, results, source) === true) {
-				if (isSetResults) results.add(value);
-				else results.push(value);
+		if (isTypedArray(source) && !resultsObject) {
+			const sourceLength = source.length;
+			const collected = [];
+			for (let index = 0; index < sourceLength; index++) {
+				const value = source[index];
+				if (await iteratee(value, collected, source) === true) collected.push(value);
 			}
+			return getType(source).from(collected);
+		}
+		const results = resultsObject || cloneType(source);
+		if (isValueCollection(source)) {
+			const isAddResults = isAddCollection(results);
+			for (const value of source) if (await iteratee(value, results, source) === true) appendValue(results, value, isAddResults);
 		} else {
 			const hasSetMethod = isFunction(results.set);
-			for await (const [key, value] of source) if (await iteratee(value, key, results, source) === true) {
-				if (hasSetMethod) results.set(key, value);
-				else results[key] = value;
-			}
+			for await (const [key, value] of source) if (await iteratee(value, key, results, source) === true) assignEntry(results, key, value, hasSetMethod);
 		}
 		return results;
 	}
 
 // source/utilities/filter.js
-/**
+	const filterLoops = Object.freeze({
+		array: filterArray,
+		arrayAsync: filterAsyncArray,
+		object: filterObject,
+		objectAsync: filterAsyncObject,
+		forOf: forOfFilter,
+		forOfAsync: forOfFilterAsync
+	});
+	/**
 	* Iterates through the calling object and creates a new object of the same calling object's type with all elements that pass the test implemented by the iteratee.
 	*
 	* @function filter
@@ -7289,15 +8746,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {Array | object | Function} source - Object that will be looped through.
 	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created map object and arguments unique to mapArray or mapObject depending on the object type.
 	* @param {Object | Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} additionalArgument - An object to be given each time to an array iteratee.
 	* @returns {Array | object | Function} - A new object of the same calling object's type.
 	*
 	* @example
-	* import { filter, assert } from '@universalweb/acid';
+	* import { filter, assert } from 'Acid';
 	* assert(filter({a: false, b: true, c: true}, (item) => {
 	*   return item;
 	* }), {b: true, c: true});
+	*
+	* @example
+	* import { filter, assert } from 'Acid';
+	* function isTwo(item) {
+	* 	return item === 2;
+	* }
+	* assert(filter([1, 2], isTwo), [2]);
+	* assert(filter(null, isTwo), undefined);
 	*/
-	const filter = generateLoop(filterArray, filterAsyncArray, filterObject, filterAsyncObject, forOfFilter, forOfFilterAsync);
+	function filter(source, iteratee, results, additionalArgument) {
+		return dispatchLoop(filterLoops, source, iteratee, results, additionalArgument);
+	}
 
 // source/utilities/flow.js
 /**
@@ -7310,15 +8778,24 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new composite function.
 	*
 	* @example
-	* import { flow, increment, deduct, assert } from '@universalweb/acid';
+	* import { flow, increment, deduct, assert } from 'Acid';
 	* assert(flow(increment, increment, deduct)(0), 1);
+	*
+	* @example
+	* import { flow, assert } from 'Acid';
+	* function addOne(item) {
+	* 	return item + 1;
+	* }
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* assert(flow(addOne, double)(1), 4);
 	*/
 	function flow(...methods) {
 		return function flowComposed(arg) {
 			let value = arg;
-			eachArray(methods, (item) => {
-				value = item(value);
-			});
+			const methodCount = methods.length;
+			for (let index = 0; index < methodCount; index++) value = (0, methods[index])(value);
 			return value;
 		};
 	}
@@ -7332,15 +8809,24 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new composite function.
 	*
 	* @example
-	* import { flowRight, increment, deduct, assert } from '@universalweb/acid';
+	* import { flowRight, increment, deduct, assert } from 'Acid';
 	* assert(flowRight(increment, increment, deduct)(0), 1);
+	*
+	* @example
+	* import { flowRight, assert } from 'Acid';
+	* function addOne(item) {
+	* 	return item + 1;
+	* }
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* assert(flowRight(addOne, double)(1), 3);
 	*/
 	function flowRight(...methods) {
 		return function flowRightComposed(arg) {
 			let value = arg;
-			eachRight(methods, (item) => {
-				value = item(value);
-			});
+			const methodCount = methods.length;
+			for (let index = methodCount - 1; index >= 0; index--) value = (0, methods[index])(value);
 			return value;
 		};
 	}
@@ -7357,15 +8843,24 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new composite function.
 	*
 	* @example
-	* import { flowAsync, increment, assert } from '@universalweb/acid';
+	* import { flowAsync, increment, assert } from 'Acid';
 	* assert(await flowAsync(async (item) => increment(item), async (item) => increment(item))(0), 2);
+	*
+	* @example
+	* import { flowAsync, assert } from 'Acid';
+	* function addOne(item) {
+	* 	return item + 1;
+	* }
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* assert(await flowAsync(addOne, double)(1), 4);
 	*/
 	function flowAsync(...methods) {
 		return async function flowAsyncComposed(arg) {
 			let value = arg;
-			await eachAsyncArray(methods, async (item) => {
-				value = await item(value);
-			});
+			const methodCount = methods.length;
+			for (let index = 0; index < methodCount; index++) value = await (0, methods[index])(value);
 			return value;
 		};
 	}
@@ -7380,79 +8875,508 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new composite function.
 	*
 	* @example
-	* import { flowAsyncRight, increment, assert } from '@universalweb/acid';
+	* import { flowAsyncRight, increment, assert } from 'Acid';
 	* assert(await flowAsyncRight(async (item) => increment(item), async (item) => increment(item))(0), 2);
+	*
+	* @example
+	* import { flowAsyncRight, assert } from 'Acid';
+	* function addOne(item) {
+	* 	return item + 1;
+	* }
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* assert(await flowAsyncRight(addOne, double)(1), 3);
 	*/
 	function flowAsyncRight(...methods) {
 		return async function flowAsyncRightComposed(arg) {
 			let value = arg;
-			await eachRightAsync(methods, async (item) => {
-				value = await item(value);
-			});
+			const methodCount = methods.length;
+			for (let index = methodCount - 1; index >= 0; index--) value = await (0, methods[index])(value);
 			return value;
 		};
 	}
 
 // source/utilities/forCompactMap.js
 /**
-	* Iterates source via forEach, cloning the source's type, and pushes/sets each non-null/undefined returned value onto the clone.
+	* Iterates source, cloning the source's type, and pushes/sets each non-null/undefined returned value onto the clone.
+	* A typed array or Buffer gives a typed array of the same type holding only the kept values, and the callback gets item and the kept values so far with no index.
 	*
 	* @function forCompactMap
 	* @category utility
 	* @type {Function}
-	* @param {Array|Object|Map|Set} source - Object that will be looped through.
+	* @param {Array|TypedArray|Object|Map|Set} source - Collection to loop through: an array, typed array, Set, Map, plain object, or a custom collection with its own forEach.
 	* @param {Function} callback - Transformation function returning the new value.
-	* @returns {Array|Object|Map|Set} - A new collection of the same type containing the mapped values.
+	* @returns {Array|TypedArray|Object|Map|Set} - A new collection of the same type containing the mapped values.
 	*
 	* @example
-	* import { forCompactMap, assert } from '@universalweb/acid';
+	* import { forCompactMap, assert } from 'Acid';
 	* assert(forCompactMap([1, 2, null, 3], (item) => item), [1, 2, 3]);
+	*
+	* @example
+	* import { forCompactMap, assert } from 'Acid';
+	* function keepAboveOne(item) {
+	* 	if (item > 1) {
+	* 		return item;
+	* 	}
+	* }
+	* assert([...forCompactMap(new Set([1, 2]), keepAboveOne)], [2]);
+	* assert([...forCompactMap(new Map([['a', 1], ['b', 2]]), keepAboveOne)], [['b', 2]]);
+	* assert(forCompactMap({ a: 1, b: 2 }, keepAboveOne), { b: 2 });
+	*
+	* @example
+	* import { forCompactMap, assert } from 'Acid';
+	* function keepAboveOne(item) {
+	* 	if (item > 1) {
+	* 		return item;
+	* 	}
+	* }
+	* class Pairs {
+	* 	forEach(visit) {
+	* 		visit(1, 'a');
+	* 		visit(2, 'b');
+	* 	}
+	* }
+	* const result = forCompactMap(new Pairs(), keepAboveOne);
+	* assert(result.b, 2);
+	* assert(result.a, undefined);
+	*
+	* @example
+	* import { forCompactMap, assert } from 'Acid';
+	* function keepAboveOne(item) {
+	* 	if (item > 1) {
+	* 		return item;
+	* 	}
+	* }
+	* const result = forCompactMap(new Uint8Array([1, 2, 3]), keepAboveOne);
+	* assert(result, new Uint8Array([2, 3]));
+	* assert(result.constructor.name, 'Uint8Array');
+	* assert(forCompactMap(Buffer.from([1, 2]), keepAboveOne).constructor.name, 'Buffer');
+	*
+	* @example
+	* import { forCompactMap, assert } from 'Acid';
+	* function keepAboveOne(item) {
+	* 	if (item > 1) {
+	* 		return item;
+	* 	}
+	* }
+	* class TagSet extends Set {}
+	* assert([...forCompactMap(new TagSet([1, 2]), keepAboveOne)], [2]);
 	*/
 	function forCompactMap(source, callback) {
+		if (isTypedArray(source)) {
+			const sourceLength = source.length;
+			const keptValues = [];
+			for (let index = 0; index < sourceLength; index++) appendDefinedValue(keptValues, callback(source[index], keptValues), false);
+			return getType(source).from(keptValues);
+		}
 		const cloned = cloneType(source);
 		if (isFunction(cloned.push) || isFunction(cloned.add)) {
-			const isSetCloned = isSet(cloned);
-			source.forEach((item) => {
-				const result = callback(item, cloned);
-				if (hasValue(result)) {
-					if (isSetCloned) cloned.add(result);
-					else cloned.push(result);
-				}
+			const isAddCloned = isAddCollection(cloned);
+			if (isArray(source)) {
+				const arrayLength = source.length;
+				for (let index = 0; index < arrayLength; index++) if (index in source) appendDefinedValue(cloned, callback(source[index], cloned), isAddCloned);
+			} else if (!isIterable(source) && isFunction(source.forEach)) source.forEach((item) => {
+				return appendDefinedValue(cloned, callback(item, cloned), isAddCloned);
 			});
-		} else if (isFunction(cloned.set)) source.forEach((item, key) => {
-			const result = callback(item, key, cloned);
-			if (hasValue(result)) cloned.set(key, result);
-		});
-		else source.forEach((item, key) => {
-			const result = callback(item, key, cloned);
-			if (hasValue(result)) cloned[key] = result;
+			else for (const item of source) appendDefinedValue(cloned, callback(item, cloned), isAddCloned);
+		} else if (isFunction(cloned.set)) {
+			if (!isFunction(source.entries) && isFunction(source.forEach)) source.forEach((item, key) => {
+				return assignDefinedEntry(cloned, key, callback(item, key, cloned), true);
+			});
+			else for (const [key, item] of source.entries()) assignDefinedEntry(cloned, key, callback(item, key, cloned), true);
+		} else if (isPlainObject(source)) {
+			const sourceKeys = keys(source);
+			const keyCount = sourceKeys.length;
+			for (let keyIndex = 0; keyIndex < keyCount; keyIndex++) {
+				const key = sourceKeys[keyIndex];
+				assignDefinedEntry(cloned, key, callback(source[key], key, cloned), false);
+			}
+		} else if (isFunction(source.forEach)) source.forEach((item, key) => {
+			return assignDefinedEntry(cloned, key, callback(item, key, cloned), false);
 		});
 		return cloned;
+	}
+
+// source/utilities/forEach.js
+	function forEach(source, callback) {
+		source.forEach(callback);
+		return source;
+	}
+
+// source/utilities/forEachAsync.js
+	function collectEntry(collector, item, key) {
+		collector.values.push(item);
+		collector.keys.push(key);
+	}
+	/**
+	* Iterates the source with `forEach` to collect (value, key) pairs, then awaits the callback sequentially for each pair and stores the awaited return value. For Array/Set/Map sources returns an Array indexed in iteration order. For plain objects returns an object mapped by the original keys.
+	*
+	* @function forEachAsync
+	* @category utility
+	* @async
+	* @type {Function}
+	* @param {Array|Set|Map|Object} source - Source iterable supporting `.forEach` or a plain object.
+	* @param {Function} callback - Async callback invoked with `(value, key, source)`. Its resolved value is captured.
+	* @returns {Promise<Array|Object>} - Awaited results positioned by original index or keyed by original key.
+	*
+	* @example
+	* import { forEachAsync, assert } from 'Acid';
+	* const doubled = await forEachAsync([1, 2, 3], async (item) => item * 2);
+	* assert(doubled, [2, 4, 6]);
+	* const keyed = await forEachAsync({a: 1, b: 2}, async (item) => item + 10);
+	* assert(keyed, {a: 11, b: 12});
+	*/
+	async function forEachAsync(source, callback) {
+		const sourceIsPlainObject = isPlainObject(source);
+		const values = [];
+		const collectedKeys = [];
+		if (sourceIsPlainObject) {
+			const sourceKeys = keys(source);
+			const sourceKeyCount = sourceKeys.length;
+			for (let index = 0; index < sourceKeyCount; index++) {
+				const key = sourceKeys[index];
+				values.push(source[key]);
+				collectedKeys.push(key);
+			}
+		} else {
+			const collector = {
+				values,
+				keys: collectedKeys
+			};
+			source.forEach((item, key) => {
+				return collectEntry(collector, item, key);
+			});
+		}
+		const collectedCount = values.length;
+		if (sourceIsPlainObject) {
+			const keyedResults = {};
+			for (let index = 0; index < collectedCount; index++) keyedResults[collectedKeys[index]] = await callback(values[index], collectedKeys[index], source);
+			return keyedResults;
+		}
+		const results = new Array(collectedCount);
+		for (let index = 0; index < collectedCount; index++) results[index] = await callback(values[index], collectedKeys[index], source);
+		return results;
 	}
 
 // source/utilities/forMap.js
+/**
+	* Maps an array, typed array, Buffer, Set, Map or plain object into a new collection of the same type.
+	* A typed array or Buffer gives a typed array of the same type, and the callback gets item and the clone with no index.
+	*
+	* @function forMap
+	* @category utility
+	* @type {Function}
+	* @param {Array|TypedArray|Object|Map|Set} source - Collection to loop through: an array, typed array, Set, Map, plain object, or a custom collection with its own forEach.
+	* @param {Function} callback - Called with item and the clone, or with item, key and the clone for a Map or object.
+	* @returns {Array|TypedArray|Object|Map|Set} - A new collection of the same type containing the mapped values.
+	*
+	* @example
+	* import { forMap, assert } from 'Acid';
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* assert(forMap([1, 2], double), [2, 4]);
+	* assert(forMap([1, , 3], double), [2, 6]);
+	* assert([...forMap(new Set([1, 2]), double)], [2, 4]);
+	* assert([...forMap(new Map([['a', 1]]), double)], [['a', 2]]);
+	* assert(forMap({ a: 1 }, double), { a: 2 });
+	*
+	* @example
+	* import { forMap, assert } from 'Acid';
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* class Bag {
+	* 	constructor() {
+	* 		this.store = [];
+	* 	}
+	* 	push(item) {
+	* 		this.store.push(item);
+	* 	}
+	* 	forEach(visit) {
+	* 		const store = this.store;
+	* 		const storeLength = store.length;
+	* 		for (let index = 0; index < storeLength; index++) {
+	* 			visit(store[index], index);
+	* 		}
+	* 	}
+	* }
+	* const bag = new Bag();
+	* bag.push(1);
+	* bag.push(2);
+	* assert(forMap(bag, double).store, [2, 4]);
+	*
+	* @example
+	* import { forMap, assert } from 'Acid';
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* assert(forMap(new Uint8Array([1, 2]), double), new Uint8Array([2, 4]));
+	* assert(forMap(new Uint8Array([1, 2]), double).constructor.name, 'Uint8Array');
+	* assert(forMap(Buffer.from([1, 2]), double).constructor.name, 'Buffer');
+	*
+	* @example
+	* import { forMap, assert } from 'Acid';
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* class TagSet extends Set {}
+	* const mapped = forMap(new TagSet([1, 2]), double);
+	* assert(mapped.constructor.name, 'TagSet');
+	* assert([...mapped], [2, 4]);
+	*
+	* @example
+	* import { forMap, assert } from 'Acid';
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* class Tags {
+	* 	constructor() {
+	* 		this.store = [];
+	* 	}
+	* 	add(item) {
+	* 		this.store.push(item);
+	* 	}
+	* 	forEach(visit) {
+	* 		const store = this.store;
+	* 		const storeLength = store.length;
+	* 		for (let index = 0; index < storeLength; index++) {
+	* 			visit(store[index], index);
+	* 		}
+	* 	}
+	* }
+	* const tags = new Tags();
+	* tags.add(1);
+	* tags.add(2);
+	* assert(forMap(tags, double).store, [2, 4]);
+	*/
 	function forMap(source, callback) {
+		if (isTypedArray(source)) {
+			const sourceLength = source.length;
+			const clonedTyped = cloneType(source, [sourceLength]);
+			for (let index = 0; index < sourceLength; index++) clonedTyped[index] = callback(source[index], clonedTyped);
+			return clonedTyped;
+		}
 		const cloned = cloneType(source);
 		if (isFunction(cloned.push) || isFunction(cloned.add)) {
-			const isSetCloned = isSet(cloned);
-			source.forEach((item) => {
-				const result = callback(item, cloned);
-				if (isSetCloned) cloned.add(result);
-				else cloned.push(result);
+			const isAddCloned = isAddCollection(cloned);
+			if (isArray(source)) {
+				const arrayLength = source.length;
+				for (let index = 0; index < arrayLength; index++) if (index in source) appendValue(cloned, callback(source[index], cloned), isAddCloned);
+			} else if (!isIterable(source) && isFunction(source.forEach)) source.forEach((item) => {
+				return appendValue(cloned, callback(item, cloned), isAddCloned);
 			});
-		} else if (isFunction(cloned.set)) source.forEach((item, key) => {
-			const result = callback(item, key, cloned);
-			cloned.set(key, result);
-		});
-		else source.forEach((item, key) => {
-			const result = callback(item, key, cloned);
-			cloned[key] = result;
+			else for (const item of source) appendValue(cloned, callback(item, cloned), isAddCloned);
+		} else if (isFunction(cloned.set)) {
+			if (!isFunction(source.entries) && isFunction(source.forEach)) source.forEach((item, key) => {
+				return assignEntry(cloned, key, callback(item, key, cloned), true);
+			});
+			else for (const [key, item] of source.entries()) assignEntry(cloned, key, callback(item, key, cloned), true);
+		} else if (isPlainObject(source)) {
+			const sourceKeys = keys(source);
+			const keyCount = sourceKeys.length;
+			for (let keyIndex = 0; keyIndex < keyCount; keyIndex++) {
+				const key = sourceKeys[keyIndex];
+				assignEntry(cloned, key, callback(source[key], key, cloned), false);
+			}
+		} else if (isFunction(source.forEach)) source.forEach((item, key) => {
+			return assignEntry(cloned, key, callback(item, key, cloned), false);
 		});
 		return cloned;
 	}
 
-// source/utilities/has.js
+// source/utilities/forOfMap.js
 /**
+	* Iterates through (using for of) the calling object and creates an object with the results of the iteratee on every element in the calling object.
+	* A typed array or Buffer is iterated by value (the iteratee gets value, with no index).
+	* Without a resultsObject a typed array or Buffer gives a typed array of the same type.
+	*
+	* @function forOfMap
+	* @category utility
+	* @type {Function}
+	* @param {Map|Set|Array|TypedArray} source - Iterable that will be looped through.
+	* @param {Function} iteratee - Transformation function; its return value is stored. Called with (value, results, source) for an array, Set or typed array, and (value, key, results, source) for entries.
+	* @param {Map|Set|Array} resultsObject - Object that will be used to assign results else source is type cloned.
+	* @returns {Map|Set|Array|TypedArray} - An object with mapped values.
+	*
+	* @example
+	* import { forOfMap, assert } from 'Acid';
+	* assert(forOfMap([1, 2, 3], (item) => item * 2), [2, 4, 6]);
+	*
+	* @example
+	* import { forOfMap, assert } from 'Acid';
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* const doubled = forOfMap(new Uint8Array([1, 2]), double);
+	* assert(doubled, new Uint8Array([2, 4]));
+	* assert(doubled.constructor.name, 'Uint8Array');
+	* assert(forOfMap(Buffer.from([1, 2]), double).constructor.name, 'Buffer');
+	* assert(forOfMap(new Uint8Array([1, 2]), double, []), [2, 4]);
+	*
+	* @example
+	* import { forOfMap, assert } from 'Acid';
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* class TagSet extends Set {}
+	* const mapped = forOfMap(new TagSet([1, 2]), double);
+	* assert(mapped.constructor.name, 'TagSet');
+	* assert([...mapped], [2, 4]);
+	*/
+	function forOfMap(source, iteratee = returnValue, resultsObject) {
+		if (isTypedArray(source) && !resultsObject) {
+			const sourceLength = source.length;
+			const typedResults = cloneType(source, [sourceLength]);
+			for (let index = 0; index < sourceLength; index++) typedResults[index] = iteratee(source[index], typedResults, source);
+			return typedResults;
+		}
+		const results = resultsObject || cloneType(source);
+		if (isValueCollection(source)) {
+			const isAddResults = isAddCollection(results);
+			for (const value of source) {
+				const result = iteratee(value, results, source);
+				appendValue(results, result, isAddResults);
+			}
+			return results;
+		}
+		const hasSetMethod = isFunction(results.set);
+		for (const [key, value] of source) {
+			const result = iteratee(value, key, results, source);
+			assignEntry(results, key, result, hasSetMethod);
+		}
+		return results;
+	}
+
+// source/utilities/forOfMapAsync.js
+/**
+	* Asynchronously iterates (for of) through the calling object and creates an object with the results of the iteratee on every element in the calling object.
+	* A typed array or Buffer is iterated by value (the iteratee gets value, with no index).
+	* Without a resultsObject a typed array or Buffer gives a typed array of the same type.
+	*
+	* @function forOfMapAsync
+	* @category utility
+	* @type {Function}
+	* @param {Map|Set|Array|TypedArray} source - Iterable that will be looped through.
+	* @param {Function} iteratee - Awaited transformation function; its return value is stored. Called with (value, results, source) for an array, Set, typed array or generator item, and (value, key, results, source) for entries. A generator item gets the plain results array.
+	* @param {Map|Set|Array} resultsObject - Object that will be used to assign results.
+	* @returns {Map|Set|Array|TypedArray} - An object with the mapped values.
+	*
+	* @example
+	* import { forOfMapAsync, assert } from 'Acid';
+	* assert(await forOfMapAsync([1, 2, 3], async (item) => item * 2), [2, 4, 6]);
+	*
+	* @example
+	* import { forOfMapAsync, assert } from 'Acid';
+	* function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* assert(await forOfMapAsync(numbers, async (item) => item * 2), [2, 4]);
+	*
+	* @example
+	* import { forOfMapAsync, assert } from 'Acid';
+	* async function* numbers() {
+	* 	yield 1;
+	* 	yield 2;
+	* }
+	* async function double(item) {
+	* 	return item * 2;
+	* }
+	* assert(await forOfMapAsync(numbers, double), [2, 4]);
+	*
+	* @example
+	* import { forOfMapAsync, assert } from 'Acid';
+	* async function double(item) {
+	* 	return item * 2;
+	* }
+	* const doubled = await forOfMapAsync(new Uint8Array([1, 2]), double);
+	* assert(doubled, new Uint8Array([2, 4]));
+	* assert(doubled.constructor.name, 'Uint8Array');
+	* class TagSet extends Set {}
+	* const mapped = await forOfMapAsync(new TagSet([1, 2]), double);
+	* assert(mapped.constructor.name, 'TagSet');
+	* assert([...mapped], [2, 4]);
+	*/
+	async function forOfMapAsync(source, iteratee = returnValue, resultsObject, generatorArgs = []) {
+		if (isAnyGenerator(source)) {
+			const resultsGenerator = [];
+			for await (const item of source(...generatorArgs)) resultsGenerator.push(await iteratee(item, resultsGenerator, source));
+			return resultsGenerator;
+		}
+		if (isTypedArray(source) && !resultsObject) {
+			const sourceLength = source.length;
+			const typedResults = cloneType(source, [sourceLength]);
+			for (let index = 0; index < sourceLength; index++) typedResults[index] = await iteratee(source[index], typedResults, source);
+			return typedResults;
+		}
+		const results = resultsObject || cloneType(source);
+		if (isValueCollection(source)) {
+			const isAddResults = isAddCollection(results);
+			for (const value of source) {
+				const result = await iteratee(value, results, source);
+				appendValue(results, result, isAddResults);
+			}
+			return results;
+		}
+		const hasSetMethod = isFunction(results.set);
+		for await (const [key, value] of source) {
+			const result = await iteratee(value, key, results, source);
+			assignEntry(results, key, result, hasSetMethod);
+		}
+		return results;
+	}
+
+// source/utilities/generateLoop.js
+/**
+	* Builds a loop function which picks the array, object or for of loop that suits each source it is given.
+	*
+	* @function generateLoop
+	* @category utility
+	* @type {Function}
+	* @param {Function} arrayLoop - Loop for an array source.
+	* @param {Function} arrayLoopAsync - Loop for an array source with an async iteratee.
+	* @param {Function} objectLoop - Loop for a plain object or function source.
+	* @param {Function} objectLoopAsync - Loop for a plain object or function source with an async iteratee.
+	* @param {Function} forOfLoop - Loop for any other source.
+	* @param {Function} forOfLoopAsync - Loop for a generator function source, or any other source with an async iteratee.
+	* @returns {Function} - The dispatching loop.
+	*
+	* @example
+	* import { generateLoop, eachArray, eachObject, assert } from 'Acid';
+	* const walk = generateLoop(eachArray, undefined, eachObject);
+	* const seen = [];
+	* function collect(item) {
+	* 	seen.push(item);
+	* }
+	* walk([1, 2], collect);
+	* walk({ a: 3 }, collect);
+	* assert(seen, [1, 2, 3]);
+	*/
+	function generateLoop(arrayLoop, arrayLoopAsync, objectLoop, objectLoopAsync, forOfLoop, forOfLoopAsync) {
+		const loops = Object.freeze({
+			array: arrayLoop,
+			arrayAsync: arrayLoopAsync,
+			object: objectLoop,
+			objectAsync: objectLoopAsync,
+			forOf: forOfLoop,
+			forOfAsync: forOfLoopAsync
+		});
+		function generatedLoop(source, iteratee, argument1, argument2, argument3) {
+			return dispatchLoop(loops, source, iteratee, argument1, argument2, argument3);
+		}
+		return generatedLoop;
+	}
+
+// source/utilities/has.js
+	function hasSearchItem(item, index, search, searchLength, source) {
+		return has(source, item);
+	}
+	function propertyMatches(item, key, searchObject, propertyCount, objectKeys, additionalArg) {
+		return additionalArg[key] === item;
+	}
+	/**
 	* Checks if an object contains something. For basic searches.
 	*
 	* @function has
@@ -7463,9 +9387,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { has, assert } from '@universalweb/acid';
+	* import { has, assert } from 'Acid';
 	* assert(has('Hello World', 'Hello'), true);
 	* assert(has(['Hello', 'World'], 'Hello'), true);
+	*
+	* @example
+	* import { has, assert } from 'Acid';
+	* assert(has('abc', []), true);
+	* assert(has({ a: 1, b: 2 }, { a: 1 }), true);
+	* assert(has({ a: 1 }, { a: 2 }), false);
 	*/
 	function has(source, search, position) {
 		if (noValue(source) || noValue(search)) return false;
@@ -7474,9 +9404,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			if (isString(search)) return source.includes(search, position);
 			if (isRegex(search)) return search.test(source);
 			if (isFunction(search)) return search(source);
-			if (isArray(search)) return everyArray(search, (item) => {
-				return has(source, item);
-			});
+			if (isArray(search)) return everyArray(search, hasSearchItem, source);
 			return every(search, (item) => {
 				return has(source, item);
 			});
@@ -7486,29 +9414,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				return search.test(item);
 			});
 			if (isFunction(search)) return source.some(search);
-			if (isArray(search)) return everyArray(search, (item) => {
-				return has(source, item);
-			});
+			if (isArray(search)) return everyArray(search, hasSearchItem, source);
 			return source.includes(search, position);
 		}
 		if (isPlainObject(source)) {
-			const keys = Object.keys(source);
-			const keysLength = keys.length;
+			const sourceKeys = keys(source);
+			const sourceKeyCount = sourceKeys.length;
 			if (isRegex(search)) {
-				for (let index = 0; index < keysLength; index++) if (search.test(source[keys[index]])) return true;
+				for (let index = 0; index < sourceKeyCount; index++) if (search.test(source[sourceKeys[index]])) return true;
 				return false;
 			}
 			if (isFunction(search)) {
-				for (let index = 0; index < keysLength; index++) {
-					const key = keys[index];
+				for (let index = 0; index < sourceKeyCount; index++) {
+					const key = sourceKeys[index];
 					if (search(source[key], key, source)) return true;
 				}
 				return false;
 			}
-			if (isPlainObject(search)) return everyObject(search, (item, key) => {
-				return source[key] === item;
-			});
-			for (let index = 0; index < keysLength; index++) if (source[keys[index]] === search) return true;
+			if (isPlainObject(search)) return everyObject(search, propertyMatches, source);
+			for (let index = 0; index < sourceKeyCount; index++) if (source[sourceKeys[index]] === search) return true;
 			return false;
 		}
 		return false;
@@ -7525,11 +9449,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { hasDot, assert } from '@universalweb/acid';
+	* import { hasDot, assert } from 'Acid';
 	* assert(hasDot('test.js'), true);
 	*/
 	function hasDot(source) {
-		return source !== void 0 && source !== null && dotRegex.test(source);
+		return testPattern(dotRegex, source);
 	}
 
 // source/utilities/ifNotAssign.js
@@ -7545,7 +9469,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the provided rootObject.
 	*
 	* @example
-	* import { ifNotAssign, assert } from '@universalweb/acid';
+	* import { ifNotAssign, assert } from 'Acid';
 	* assert(ifNotAssign({}, 'a', 1), {a:1});
 	*/
 	function ifNotAssign(rootObject, property, equalThis) {
@@ -7566,7 +9490,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {source|undefined} The source object if it passes the hasValue check.
 	*
 	* @example
-	* import { ifValue, assert } from '@universalweb/acid';
+	* import { ifValue, assert } from 'Acid';
 	* assert(ifValue(1, {}, 'a'), {a:1});
 	*/
 	function ifValue(source, target, optional, args) {
@@ -7595,7 +9519,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array of the awaited results in source order.
 	*
 	* @example
-	* import { inAsync, assert } from '@universalweb/acid';
+	* import { inAsync, assert } from 'Acid';
 	* const list = [];
 	* await inAsync([
 	*   async (firstArgument, index) => { list.push(index + firstArgument.a); },
@@ -7608,7 +9532,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const results = [];
 		if (thisBind) for (let index = 0; index < arrayLength; index++) {
 			const callable = source[index];
-			results[index] = await source[index].call(thisBind, ...args, index, callable);
+			results[index] = await callable.call(thisBind, ...args, index, callable);
 		}
 		else for (let index = 0; index < arrayLength; index++) {
 			const callable = source[index];
@@ -7630,7 +9554,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array of the results in source order.
 	*
 	* @example
-	* import { inSync, assert } from '@universalweb/acid';
+	* import { inSync, assert } from 'Acid';
 	* const collected = [];
 	* inSync([() => collected.push(1), () => collected.push(2)]);
 	* assert(collected, [1, 2]);
@@ -7650,31 +9574,21 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/utilities/interval.js
-	var Intervals = class Intervals {
-		static create() {
-			return new Intervals();
-		}
-		list = /* @__PURE__ */ new Map();
-		/**
-		* Remove a setInterval that was created using the intervals function.
-		*
-		* @param {Number} id - The id of the setInterval to remove.
-		* @returns {undefined} - Returns nothing.
-		*
-		* @example
-		* import { intervals } from '@universalweb/acid';
-		* const id = intervals.set(() => {}, 100);
-		* intervals.remove(id);
-		*/
-		remove(id) {
+/**
+	* Registry of setInterval ids with has, get, remove and clear.
+	*
+	* @example
+	* import { intervals } from 'Acid';
+	* const id = intervals.set(() => {}, 100);
+	* intervals.remove(id);
+	*
+	* @example
+	* import { intervals } from 'Acid';
+	* intervals.clear();
+	*/
+	var Intervals = class extends TimerRegistry {
+		cancel(id) {
 			clearInterval(id);
-			this.list.delete(id);
-		}
-		has(id) {
-			return this.list.has(id);
-		}
-		get(id) {
-			return this.list.get(id);
 		}
 		/**
 		* Create a setInterval & add it to the list of interval timers.
@@ -7682,29 +9596,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @type {Function}
 		* @param {Function} callable - The function to be invoked.
 		* @param {Number} time - The time in milliseconds.
+		* @param {...*} args - Extra arguments passed to callable, the way setInterval passes them.
 		* @returns {Object} - Returns setTimeoutId ID.
 		*
 		* @example
-		* import { intervals } from '@universalweb/acid';
+		* import { intervals } from 'Acid';
 		* const id = intervals.set(() => {}, 100);
 		* intervals.remove(id);
 		*/
-		set(callable, time) {
-			const id = setInterval(callable, time);
+		set(callable, time, ...args) {
+			const id = setInterval(callable, time, ...args);
 			this.list.set(id, true);
 			return id;
-		}
-		/**
-		* Clear all active setIntervals.
-		*
-		* @returns {undefined} - Returns undefined.
-		*
-		* @example
-		* import { intervals } from '@universalweb/acid';
-		* intervals.clear();
-		*/
-		clear() {
-			for (const id of this.list.keys()) this.remove(id);
 		}
 	};
 	const intervals = Intervals.create();
@@ -7716,15 +9619,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @type {Function}
 	* @param {Function} callable - The function to be invoked.
 	* @param {Number} time - The time in milliseconds.
+	* @param {...*} args - Extra arguments passed to callable, the way setInterval passes them.
 	* @returns {Object} - Returns setInterval ID.
 	*
 	* @example
-	* import { interval, clearIntervals } from '@universalweb/acid';
+	* import { interval, clearIntervals } from 'Acid';
 	* const id = interval(() => {}, 100);
 	* clearIntervals();
 	*/
-	function interval(callable, time) {
-		return intervals.set(callable, time);
+	function interval(callable, time, ...args) {
+		return intervals.set(callable, time, ...args);
 	}
 	/**
 	* Clears all intervals tracked by the Intervals registry.
@@ -7734,11 +9638,52 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {undefined} - Returns undefined.
 	*
 	* @example
-	* import { clearIntervals } from '@universalweb/acid';
+	* import { clearIntervals } from 'Acid';
 	* clearIntervals();
 	*/
 	function clearIntervals() {
 		intervals.clear();
+	}
+
+// source/utilities/map.js
+	const mapLoops = Object.freeze({
+		array: mapArray,
+		arrayAsync: mapAsyncArray,
+		object: mapObject,
+		objectAsync: mapAsyncObject,
+		forOf: forOfMap,
+		forOfAsync: forOfMapAsync
+	});
+	/**
+	* Iterates through the calling object and creates a new object based on the calling object's type with the results of the iteratee on every element in the calling object.
+	*
+	* @function map
+	* @category utility
+	* @type {Function}
+	* @param {Array | object | Function} source - Object that will be looped through.
+	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created map object and arguments unique to mapArray or mapObject depending on the object type.
+	* @param {Object | Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
+	* @returns {Array | object | Function} - A new object of the same calling object's type.
+	*
+	* @example
+	* import { map, assert } from 'Acid';
+	* assert(map({a: 1, b: 2, c: 3}, (item) => {
+	*   return item * 2;
+	* }), {a: 2, b: 4, c: 6});
+	*
+	* @example
+	* import { map, assert } from 'Acid';
+	* function double(item) {
+	* 	return item * 2;
+	* }
+	* assert(map([1, 2], double), [2, 4]);
+	* assert([...map(new Set([1, 2]), double)], [2, 4]);
+	* assert(map(null, double), undefined);
+	*/
+	function map(source, iteratee, results, thisCall, additionalArg) {
+		return dispatchLoop(mapLoops, source, iteratee, results, thisCall, additionalArg);
 	}
 
 // source/utilities/memoize.js
@@ -7749,7 +9694,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category utility
 	*
 	* @example
-	* import { Memoizer, assert } from '@universalweb/acid';
+	* import { Memoizer, assert } from 'Acid';
 	* let count = 0;
 	* function slow(n) { count++; return n * 2; }
 	* const memo = Memoizer.create(slow);
@@ -7778,15 +9723,64 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	};
 
 // source/utilities/merge.js
-	globalThis.structuredClone;
+	function mergeEntry(target, sourceItem, sourceKey) {
+		if (isUnsafeKey(sourceKey)) return;
+		const targetValue = target[sourceKey];
+		if (targetValue && (Object.hasOwn(target, sourceKey) || !isFunction(targetValue))) {
+			if (isPlainObject(sourceItem) || isArray(sourceItem)) return merge(targetValue, sourceItem);
+		}
+		target[sourceKey] = sourceItem;
+	}
+	function mergeSource(target, currentSource) {
+		each(currentSource, (sourceItem, sourceKey) => {
+			return mergeEntry(target, sourceItem, sourceKey);
+		});
+	}
+	/**
+	* Recursively deep assign a target object with a source object. The source objects values are assigned onto the target object's matching properties.
+	* The keys `__proto__`, `constructor` and `prototype` are skipped. An inherited function such as `toString` is never walked into; the source value becomes an own property instead.
+	*
+	* @function merge
+	* @category utility
+	* @type {Function}
+	* @param {Object} target - The object which will be modified.
+	* @param {...Object} sources - Source objects to merge into the target object.
+	* @returns {Object} - Returns target.
+	*
+	* @example
+	* import { merge, assert } from 'Acid';
+	* assert(merge([1,2,4],[3]), [3, 2, 4]);
+	*
+	* @example
+	* import { merge, assert } from 'Acid';
+	* const merged = merge({}, JSON.parse('{"__proto__":{"pollutedByMergeProto":1},"safe":2}'));
+	* merge({}, JSON.parse('{"constructor":{"prototype":{"pollutedByMergeCtor":1}}}'));
+	* assert(({}).pollutedByMergeProto, undefined);
+	* assert(({}).pollutedByMergeCtor, undefined);
+	* assert(merged, { safe: 2 });
+	*
+	* @example
+	* import { merge, assert } from 'Acid';
+	* const shadowedByMerge = merge({}, { toString: { pollutedByMergeBuiltin: 1 } });
+	* assert(Object.prototype.toString.pollutedByMergeBuiltin, undefined);
+	* assert(Object.hasOwn(shadowedByMerge, 'toString'), true);
+	*
+	* @example
+	* import { merge, assert } from 'Acid';
+	* class MergeHolder {
+	* 	constructor() {
+	* 		this.store = { level: 1 };
+	* 	}
+	* 	get config() {
+	* 		return this.store;
+	* 	}
+	* }
+	* const mergeHolder = merge(new MergeHolder(), { config: { extra: 2 } });
+	* assert(mergeHolder.store, { level: 1, extra: 2 });
+	*/
 	function merge(target, ...sources) {
 		each(sources, (currentSource) => {
-			each(currentSource, (sourceItem, sourceKey) => {
-				if (target[sourceKey]) {
-					if (isPlainObject(sourceItem) || isArray(sourceItem)) return merge(target[sourceKey], sourceItem);
-				}
-				target[sourceKey] = sourceItem;
-			});
+			return mergeSource(target, currentSource);
 		});
 		return target;
 	}
@@ -7802,7 +9796,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Model} - The model with the given name.
 	*
 	* @example
-	* import { Model, model, assert } from '@universalweb/acid';
+	* import { Model, model, assert } from 'Acid';
 	* Model.create('test', {a: 1});
 	* assert(model('test'), {a: 1});
 	*/
@@ -7843,7 +9837,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {*} - The model source or the existing registration.
 	*
 	* @example
-	* import { model, assert } from '@universalweb/acid';
+	* import { model, assert } from 'Acid';
 	* model('test', {a: 1});
 	* assert(model('test'), {a: 1});
 	*/
@@ -7865,7 +9859,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {undefined} - Returns undefined.
 	*
 	* @example
-	* import { noop, assert } from '@universalweb/acid';
+	* import { noop, assert } from 'Acid';
 	* assert(noop(), undefined);
 	*/
 	function noop() {}
@@ -7882,7 +9876,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - Returns the new wrapped function.
 	*
 	* @example
-	* import { overArgs, assert } from '@universalweb/acid';
+	* import { overArgs, assert } from 'Acid';
 	* const sum = (a, b) => a + b;
 	* const wrapped = overArgs(sum, [(n) => n * 2, (n) => n * 10]);
 	* assert(wrapped(1, 2), 22);
@@ -7911,7 +9905,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} The array which holds the pair.
 	*
 	* @example
-	* import { pair, assert } from '@universalweb/acid';
+	* import { pair, assert } from 'Acid';
 	* assert(pair(1, 2), [1, 2]);
 	*/
 	function pair(argument1, argument2) {
@@ -7929,43 +9923,30 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise} - A constructor with a callback function.).
 	*
 	* @example
-	* import { promise, assert } from '@universalweb/acid';
+	* import { promise, assert } from 'Acid';
 	* assert(await promise((resolve) => resolve(42)), 42);
 	*/
 	function promise(callback) {
 		return new Promise(callback);
 	}
 
-// source/utilities/propertyMatch.js
-/**
-	* Using a deep comparison it checks if properties of two objects using an array are equal.
-	*
-	* @function propertyMatch
-	* @type {Function}
-	* @category utility
-	* @param {Object} source - The source object to compare.
-	* @param {Object} compared - Object to be compared to source.
-	* @param {Array} properties - List of properties to compare defaults to keys(source).
-	* @returns {Array} - Returns an array of properties.
-	*
-	* @example
-	* import { propertyMatch, assert } from '@universalweb/acid';
-	* assert(propertyMatch({
-	*   a: 1,
-	*   b: 2
-	* }, {
-	*   a: 1,
-	*   b: 2
-	* }, ['a', 'b']), true);
-	*/
-	function propertyMatch(source, compared, properties = keys(source)) {
-		return everyArray(properties, (property) => {
-			return isEqual(source[property], compared[property]);
+// source/utilities/retry.js
+	function rejectTimedOut(reject, message) {
+		reject(new Error(message));
+	}
+	function settleAndCancel(timerId, settle, outcome) {
+		clearTimeout(timerId);
+		settle(outcome);
+	}
+	function raceTimeout(accept, reject, targetPromise, ms, message) {
+		const timerId = setTimeout(rejectTimedOut, ms, reject, message);
+		targetPromise.then((value) => {
+			settleAndCancel(timerId, accept, value);
+		}, (error) => {
+			settleAndCancel(timerId, reject, error);
 		});
 	}
-
-// source/utilities/retry.js
-/**
+	/**
 	* Invokes an async function, retrying on rejection up to `attempts` times with optional backoff delay.
 	*
 	* @function retry
@@ -7980,7 +9961,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise} - Resolves with the method's value or rejects with the last error.
 	*
 	* @example
-	* import { retry, assert } from '@universalweb/acid';
+	* import { retry, assert } from 'Acid';
 	* let attempts = 0;
 	* const result = await retry(async () => {
 	*   attempts++;
@@ -8016,29 +9997,23 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise} - Resolves with the target's value or rejects on timeout.
 	*
 	* @example
-	* import { withTimeout, delay, assert } from '@universalweb/acid';
+	* import { withTimeout, delay, assert } from 'Acid';
 	* assert(await withTimeout(delay(10, 'fast'), 100), 'fast');
 	*/
 	function withTimeout(target, ms, message = "Timed out") {
-		const targetPromise = typeof target === "function" ? target() : target;
-		return new Promise((resolve, reject) => {
-			const id = setTimeout(() => {
-				return reject(new Error(message));
-			}, ms);
-			targetPromise.then((value) => {
-				clearTimeout(id);
-				resolve(value);
-			}, (error) => {
-				clearTimeout(id);
-				reject(error);
-			});
+		const targetPromise = isFunction(target) ? target() : target;
+		return new Promise((accept, reject) => {
+			raceTimeout(accept, reject, targetPromise, ms, message);
 		});
 	}
 
 // source/utilities/set.js
-/**
+	const numericKeyPattern = /^\d+$/;
+	/**
 	* Travels down an object based on a path string and sets a value on the last segment.
 	* Auto-creates missing intermediate objects (or arrays when the next segment is a numeric index).
+	* A path holding `__proto__`, `constructor` or `prototype` leaves the target unchanged.
+	* An inherited function such as `toString` is never walked into; it is shadowed by a new own container.
 	*
 	* @function set
 	* @category utility
@@ -8049,55 +10024,62 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the original target.
 	*
 	* @example
-	* import { set, assert } from '@universalweb/acid';
+	* import { set, assert } from 'Acid';
 	* const objectTarget = { post: { like: ['a', 'b', 'c'] } };
 	* set(objectTarget, 'post.like[2]', 'g');
 	* assert(objectTarget.post.like[2], 'g');
+	*
+	* @example
+	* import { set, assert } from 'Acid';
+	* const guarded = { safe: 1 };
+	* set(guarded, '__proto__.pollutedBySetProto', 1);
+	* set(guarded, 'constructor.prototype.pollutedBySetCtor', 1);
+	* set(guarded, [['__proto__'], 'pollutedBySetArray'], 1);
+	* assert(({}).pollutedBySetProto, undefined);
+	* assert(({}).pollutedBySetCtor, undefined);
+	* assert(({}).pollutedBySetArray, undefined);
+	* assert(guarded, { safe: 1 });
+	*
+	* @example
+	* import { set, assert } from 'Acid';
+	* const shadowedBySet = set({}, 'toString.pollutedBySetBuiltin', 1);
+	* set(shadowedBySet, 'hasOwnProperty.pollutedBySetBuiltin', 1);
+	* assert(Object.prototype.toString.pollutedBySetBuiltin, undefined);
+	* assert(Object.prototype.hasOwnProperty.pollutedBySetBuiltin, undefined);
+	* assert(Object.hasOwn(shadowedBySet, 'toString'), true);
+	* assert(shadowedBySet.toString.pollutedBySetBuiltin, 1);
+	*
+	* @example
+	* import { set, assert } from 'Acid';
+	* class SetHolder {
+	* 	constructor() {
+	* 		this.store = { level: 1 };
+	* 	}
+	* 	get config() {
+	* 		return this.store;
+	* 	}
+	* }
+	* const setHolder = set(new SetHolder(), 'config.extra', 2);
+	* assert(setHolder.store, { level: 1, extra: 2 });
 	*/
 	function set(target, propertyString, value) {
 		if (!target) return target;
 		const pathArray = isArray(propertyString) ? propertyString : toPath(propertyString);
+		if (pathArray.some(isUnsafeKey)) return target;
 		const lastIndex = pathArray.length - 1;
 		let link = target;
 		for (let index = 0; index < lastIndex; index++) {
 			const key = pathArray[index];
-			if (link[key] === void 0 || link[key] === null) {
+			const nextLink = link[key];
+			if (noValue(nextLink) || !Object.hasOwn(link, key) && isFunction(nextLink)) {
 				const nextKey = pathArray[index + 1];
-				link[key] = /^\d+$/.test(nextKey) ? [] : {};
-			}
-			link = link[key];
+				const container = numericKeyPattern.test(nextKey) ? [] : {};
+				link[key] = container;
+				link = container;
+			} else link = nextLink;
 		}
 		link[pathArray[lastIndex]] = value;
 		return target;
-	}
-
-// source/utilities/setKey.js
-/**
-	* Sets `value` on `source` under `key`, dispatching to the appropriate write method based on source type. Falls back to property assignment for unknown shapes.
-	*
-	* @function setKey
-	* @category utility
-	* @type {Function}
-	* @param {Object|Array|Map|Set} source - Target to set into.
-	* @param {String|Number} key - Key/index used to set.
-	* @param {*} value - Value to assign.
-	* @returns {Object|Array|Map|Set} - The source after assignment.
-	*
-	* @example
-	* import { setKey, assert } from '@universalweb/acid';
-	* assert(setKey({}, 'a', 1).a, 1);
-	* const map = new Map();
-	* setKey(map, 'k', 2);
-	* assert(map.get('k'), 2);
-	*/
-	function setKey(source, key, value) {
-		if (key && isPlainObject(source)) source[key] = value;
-		else if (isNumber(key) && isArray(source)) source[key] = value;
-		else if (source.set) source.set(key, value);
-		else if (source.push) source.push(value);
-		else if (source.add) source.add(value);
-		else source[key] = value;
-		return source;
 	}
 
 // source/utilities/setValue.js
@@ -8113,16 +10095,43 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array|Set|Object} - The source after assignment.
 	*
 	* @example
-	* import { setValue, assert } from '@universalweb/acid';
+	* import { setValue, assert } from 'Acid';
 	* const arr = [];
 	* setValue(arr, 'x');
 	* assert(arr, ['x']);
 	*/
 	function setValue(source, value, key) {
 		if (isNumber(key) && isArray(source)) source[key] = value;
-		else if (source.push) source.push(value);
-		else if (source.add) source.add(value);
+		else if (isFunction(source.push)) source.push(value);
+		else if (isFunction(source.add)) source.add(value);
 		else source[key] = value;
+		return source;
+	}
+
+// source/utilities/setKey.js
+/**
+	* Sets `value` on `source` under `key`, dispatching to the appropriate write method based on source type. Falls back to property assignment for unknown shapes.
+	*
+	* @function setKey
+	* @category utility
+	* @type {Function}
+	* @param {Object|Array|Map|Set} source - Target to set into.
+	* @param {String|Number} key - Key/index used to set.
+	* @param {*} value - Value to assign.
+	* @returns {Object|Array|Map|Set} - The source after assignment.
+	*
+	* @example
+	* import { setKey, assert } from 'Acid';
+	* assert(setKey({}, 'a', 1).a, 1);
+	* const map = new Map();
+	* setKey(map, 'k', 2);
+	* assert(map.get('k'), 2);
+	*/
+	function setKey(source, key, value) {
+		if (key && isPlainObject(source)) source[key] = value;
+		else if (isNumber(key) && isArray(source)) source[key] = value;
+		else if (isFunction(source.set)) source.set(key, value);
+		else return setValue(source, value, key);
 		return source;
 	}
 
@@ -8134,33 +10143,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category utility
 	*
 	* @example
-	* import { Store, assert } from '@universalweb/acid';
+	* import { Store, assert } from 'Acid';
 	* const store = Store.create({a: 1});
 	* store.data.a = 2;
 	* assert(store.source.a, 2);
 	*/
 	var Store = class Store {
-		static proxyHandler = {
-			get(proxySource, property) {
-				return proxySource[property];
-			},
-			set(proxySource, property, value) {
-				proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
-				return true;
-			}
-		};
+		static proxyHandler = { set(proxySource, property, value) {
+			proxySource[property] = isPlainObject(value) ? Store.create(value) : value;
+			return true;
+		} };
 		static create(source = {}) {
 			return new Store(source);
 		}
 		constructor(source = {}) {
 			this.source = source;
 			if (!isPlainObject(source)) return;
-			eachObject(source, (value, key) => {
-				if (isPlainObject(value)) source[key] = Store.create(value);
-			});
+			eachObject(source, wrapNestedStore);
 			this.data = new Proxy(source, Store.proxyHandler);
 		}
 	};
+	function wrapNestedStore(value, key, source) {
+		if (isPlainObject(value)) source[key] = Store.create(value);
+	}
 
 // source/utilities/stubArray.js
 /**
@@ -8172,7 +10177,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - Returns the new empty array.
 	*
 	* @example
-	* import { stubArray, assert } from '@universalweb/acid';
+	* import { stubArray, assert } from 'Acid';
 	* assert(stubArray(), []);
 	*/
 	function stubArray() {
@@ -8189,7 +10194,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns false.
 	*
 	* @example
-	* import { stubFalse, assert } from '@universalweb/acid';
+	* import { stubFalse, assert } from 'Acid';
 	* assert(stubFalse(), false);
 	*/
 	function stubFalse() {
@@ -8206,7 +10211,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Returns the new empty object.
 	*
 	* @example
-	* import { stubObject, assert } from '@universalweb/acid';
+	* import { stubObject, assert } from 'Acid';
 	* assert(stubObject(), {});
 	*/
 	function stubObject() {
@@ -8223,7 +10228,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - Returns the new empty string.
 	*
 	* @example
-	* import { stubString, assert } from '@universalweb/acid';
+	* import { stubString, assert } from 'Acid';
 	* assert(stubString(), '');
 	*/
 	function stubString() {
@@ -8240,7 +10245,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true.
 	*
 	* @example
-	* import { stubTrue, assert } from '@universalweb/acid';
+	* import { stubTrue, assert } from 'Acid';
 	* assert(stubTrue(), true);
 	*/
 	function stubTrue() {
@@ -8260,7 +10265,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {undefined} - Nothing.
 	*
 	* @example
-	* import { times, assert } from '@universalweb/acid';
+	* import { times, assert } from 'Acid';
 	* const collected = [];
 	* times(3, (item) => { collected.push(item); });
 	* assert(collected, [0, 1, 2]);
@@ -8284,7 +10289,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array with iteratee's returned values.
 	*
 	* @example
-	* import { timesMap, assert } from '@universalweb/acid';
+	* import { timesMap, assert } from 'Acid';
 	* assert(timesMap(3, (item) => item), [0, 1, 2]);
 	*/
 	function timesMap(amount, iteratee, results = []) {
@@ -8306,7 +10311,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {undefined} - Nothing.
 	*
 	* @example
-	* import { timesAsync, assert } from '@universalweb/acid';
+	* import { timesAsync, assert } from 'Acid';
 	* const collected = [];
 	* await timesAsync(3, async (item) => { collected.push(item); });
 	* assert(collected, [0, 1, 2]);
@@ -8331,7 +10336,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Array} - An array with iteratee's returned values.
 	*
 	* @example
-	* import { timesMapAsync, assert } from '@universalweb/acid';
+	* import { timesMapAsync, assert } from 'Acid';
 	* assert(await timesMapAsync(3, async (item) => item), [0, 1, 2]);
 	*/
 	async function timesMapAsync(amount, iteratee, results = []) {
@@ -8352,7 +10357,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {(string|number|Object|Array)} - The opposing value to the current.
 	*
 	* @example
-	* import { toggle, assert } from '@universalweb/acid';
+	* import { toggle, assert } from 'Acid';
 	* assert(toggle(true, true, false), false);
 	* assert(toggle(false, true, false), true);
 	*/
@@ -8367,7 +10372,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @module utility/uid
 	*/
 	/**
-	* Creates a unique numerical recyclable ID generator. The IDs are numerically ascending however freed ids are recycled when available.
+	* Creates a unique numerical recyclable ID generator. The IDs are numerically ascending however freed ids are recycled when available, oldest freed first. Freeing an id twice, or an id that was never handed out, is ignored.
 	*
 	* @class UniqID
 	* @type {Class}
@@ -8375,19 +10380,56 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {UniqID} - Returns a new instance of UniqID.
 	*
 	* @example
-	* import { UniqID, assert } from '@universalweb/acid';
+	* import { UniqID, assert } from 'Acid';
 	* const gen = UniqID.create();
 	* assert(gen.get(), 0);
 	* assert(gen.get(), 1);
 	* gen.free(0);
 	* assert(gen.get(), 0);
+	*
+	* @example
+	* import { UniqID, assert } from 'Acid';
+	* const gen = UniqID.create();
+	* gen.get();
+	* gen.get();
+	* gen.get();
+	* gen.free(1);
+	* gen.free(0);
+	* assert(gen.get(), 1);
+	* assert(gen.get(), 0);
+	*
+	* @example
+	* import { UniqID, assert } from 'Acid';
+	* const other = UniqID.create();
+	* other.get();
+	* other.get();
+	* other.free(0);
+	* other.free(0);
+	* assert(other.get(), 0);
+	* assert(other.get(), 2);
+	*
+	* @example
+	* import { UniqID, assert } from 'Acid';
+	* const fresh = UniqID.create();
+	* fresh.free(99);
+	* assert(fresh.get(), 0);
+	* assert(fresh.get(), 1);
+	*
+	* @example
+	* import { UniqID, assert } from 'Acid';
+	* const resetting = UniqID.create();
+	* resetting.get();
+	* resetting.get();
+	* resetting.free(1);
+	* resetting.free(0);
+	* assert(resetting.get(), 0);
 	*/
 	var UniqID = class UniqID {
 		static create() {
 			return new UniqID();
 		}
 		totalActive = 0;
-		freed = [];
+		freed = /* @__PURE__ */ new Set();
 		totalFree = 0;
 		/**
 		* Generates a new ID or recycle one that is no longer used.
@@ -8399,21 +10441,23 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {Number} - Returns a unique id.
 		*
 		* @example
-		* import { UniqID, assert } from '@universalweb/acid';
+		* import { UniqID, assert } from 'Acid';
 		* const gen = UniqID.create();
 		* assert(gen.get(), 0);
 		*/
 		get() {
-			let result = this.freed.shift();
-			if (hasValue(result)) this.totalFree--;
-			else {
-				result = this.totalActive;
-				this.totalActive++;
+			if (this.freed.size > 0) {
+				const recycledId = this.freed.values().next().value;
+				this.freed.delete(recycledId);
+				this.totalFree--;
+				return recycledId;
 			}
-			return result;
+			const newId = this.totalActive;
+			this.totalActive++;
+			return newId;
 		}
 		/**
-		* Frees an UID so that it may be recycled for later use.
+		* Frees an UID so that it may be recycled for later use. Ids freed twice or never handed out are ignored.
 		*
 		* @function free
 		* @class UniqID
@@ -8423,14 +10467,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {undefined} - Nothing is returned.
 		*
 		* @example
-		* import { UniqID, assert } from '@universalweb/acid';
+		* import { UniqID, assert } from 'Acid';
 		* const gen = UniqID.create();
 		* assert(gen.get(), 0);
 		* gen.free(0);
 		* assert(gen.get(), 0);
 		*/
 		free(id) {
-			this.freed.push(id);
+			if (!(Number.isInteger(id) && id >= 0 && id < this.totalActive) || this.freed.has(id)) return;
+			this.freed.add(id);
 			this.totalFree++;
 			const isActive = this.totalActive > 0;
 			const shouldReset = this.totalActive === this.totalFree;
@@ -8438,18 +10483,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		}
 		reset() {
 			this.totalActive = 0;
-			this.freed.length = 0;
+			this.freed.clear();
 			this.totalFree = 0;
 		}
 	};
 	/**
-	* A built in constructed instance of UniqID. Creates a unique numerical recyclable ID. The IDs are numerically ascending however freed ids are recycled when available.
+	* A built in constructed instance of UniqID. Creates a unique numerical recyclable ID. The IDs are numerically ascending however freed ids are recycled oldest first.
 	*
 	* @function uniqID
 	* @category utility
 	*
 	* @example
-	* import { uniqID, assert } from '@universalweb/acid';
+	* import { uniqID, assert } from 'Acid';
 	* assert(uniqID.get(), 0);
 	* assert(uniqID.get(), 1);
 	* uniqID.free(0);
@@ -8458,7 +10503,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	const uniqID = UniqID.create();
 
 // source/utilities/uuid.js
-/**
+	function fillPlaceholder(placeholder) {
+		const random = Math.random() * 16 | 0;
+		return (placeholder === "x" ? random : random & 3 | 8).toString(16);
+	}
+	/**
 	* Generates an RFC 4122 v4 UUID string. Uses crypto.randomUUID when available, otherwise falls back
 	* to Math.random (not cryptographically secure). Do not use the fallback for security-critical IDs.
 	*
@@ -8468,17 +10517,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - A 36-character UUID v4 string.
 	*
 	* @example
-	* import { uuid, assert } from '@universalweb/acid';
+	* import { uuid, assert } from 'Acid';
 	* assert(uuid().length, 36);
 	*/
 	const cryptoRef = globalThis.crypto;
-	const hasNativeUUID = typeof cryptoRef?.randomUUID === "function";
+	const hasNativeUUID = isFunction(cryptoRef?.randomUUID);
 	function uuid() {
 		if (hasNativeUUID) return cryptoRef.randomUUID();
-		return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
-			const random = Math.random() * 16 | 0;
-			return (char === "x" ? random : random & 3 | 8).toString(16);
-		});
+		return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replaceAll(/[xy]/g, fillPlaceholder);
 	}
 
 // source/utilities/virtualStorage.js
@@ -8491,7 +10537,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {VirtualStorage} - Returns a new VirtualStorage instance.
 	*
 	* @example
-	* import { VirtualStorage, assert } from '@universalweb/acid';
+	* import { VirtualStorage, assert } from 'Acid';
 	* const store = VirtualStorage.create();
 	* store.setItem('key', 'value');
 	* assert(store.getItem('key'), 'value');
@@ -8502,7 +10548,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		}
 		constructor(initialObject = /* @__PURE__ */ new Map()) {
 			this.items = initialObject;
-			this.isMap = initialObject instanceof Map;
+			this.isMap = isMap(initialObject);
 		}
 		/**
 		* Get an item from the virtual storage.
@@ -8511,7 +10557,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {*} - Stored value or undefined.
 		*
 		* @example
-		* import { VirtualStorage, assert } from '@universalweb/acid';
+		* import { VirtualStorage, assert } from 'Acid';
 		* const store = VirtualStorage.create();
 		* store.setItem('key', 'value');
 		* assert(store.getItem('key'), 'value');
@@ -8538,7 +10584,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {VirtualStorage} - Returns this instance.
 		*
 		* @example
-		* import { VirtualStorage, assert } from '@universalweb/acid';
+		* import { VirtualStorage, assert } from 'Acid';
 		* const store = VirtualStorage.create();
 		* store.setItem('title', 'value');
 		* assert(store.getItem('title'), 'value');
@@ -8557,7 +10603,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {VirtualStorage} - Returns this instance.
 		*
 		* @example
-		* import { VirtualStorage, assert } from '@universalweb/acid';
+		* import { VirtualStorage, assert } from 'Acid';
 		* const store = VirtualStorage.create();
 		* store.setItem('key', 'value');
 		* store.clear();
@@ -8575,7 +10621,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {VirtualStorage} - Returns this instance.
 		*
 		* @example
-		* import { VirtualStorage, assert } from '@universalweb/acid';
+		* import { VirtualStorage, assert } from 'Acid';
 		* const store = VirtualStorage.create();
 		* store.setItem('key', 'value');
 		* store.removeItem('key');
@@ -8592,7 +10638,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	};
 
 // source/browser/agent.js
-/**
+	const agentFlags = {};
+	/**
 	* Checks to see of the browser agent has a string.
 	*
 	* @function isAgent
@@ -8603,28 +10650,31 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isAgent, assert } from '@universalweb/acid';
+	* import { isAgent, assert } from 'Acid';
 	* assert(isAgent('NotThere'), false);
 	*/
 	function isAgent(source) {
-		return hasValue(source) ? isAgent[source] : keys(isAgent);
+		return hasValue(source) ? agentFlags[source] : keys(agentFlags);
+	}
+	function storeTrueFlag(value, key) {
+		if (isTrue(value)) agentFlags[key] = value;
+	}
+	function storeBrand(value) {
+		agentFlags[value.brand] = value.version;
+	}
+	function storeToken(item) {
+		agentFlags[item] = true;
 	}
 	const userAgent = globalThis.navigator?.userAgentData;
 	if (userAgent) {
-		eachObject(userAgent, (value, key) => {
-			if (isBoolean(value) && value) isAgent[key] = value;
-		});
-		eachArray(userAgent.brands, (value) => {
-			isAgent[value.brand] = value.version;
-		});
+		eachObject(userAgent, storeTrueFlag);
+		eachArray(userAgent.brands, storeBrand);
 	} else if (globalThis.navigator?.userAgent) {
 		let userAgentNormalized = globalThis.navigator.userAgent.toLowerCase();
-		userAgentNormalized = userAgentNormalized.replace(/_/g, ".");
-		userAgentNormalized = userAgentNormalized.replace(/[#_,;()]/g, "");
+		userAgentNormalized = userAgentNormalized.replaceAll("_", ".");
+		userAgentNormalized = userAgentNormalized.replaceAll(/[#_,;()]/g, "");
 		const userAgentSplit = userAgentNormalized.split(/ |\//);
-		eachArray(userAgentSplit, (item) => {
-			isAgent[item] = true;
-		});
+		eachArray(userAgentSplit, storeToken);
 	}
 
 // source/browser/append.js
@@ -8646,7 +10696,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/browser/attribute.js
-/**
+	function readAttribute(item) {
+		return this.getAttribute(item);
+	}
+	function writeAttribute(item, key) {
+		this.setAttribute(key, item);
+	}
+	/**
 	* Assign attributes to a DOM node.
 	*
 	* @function nodeAttribute
@@ -8662,12 +10718,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* nodeAttribute(document.body, { 'data-example': 'test'});
 	*/
 	function nodeAttribute(node, object) {
-		if (isArray(object)) return zipObject(object, mapArray(object, (item) => {
-			return node.getAttribute(item);
-		}));
-		eachObject(object, (item, key) => {
-			node.setAttribute(key, item);
-		});
+		if (isArray(object)) return zipObject(object, mapArray(object, readAttribute, [], node));
+		eachObject(object, writeAttribute, node);
 		return node;
 	}
 
@@ -8684,7 +10736,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise<void>}
 	*
 	* @example
-	* import { copyToClipboard } from '@universalweb/acid';
+	* import { copyToClipboard } from 'Acid';
 	* await copyToClipboard('hello');
 	*/
 	function copyToClipboard(text) {
@@ -8701,7 +10753,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise<String>} - The clipboard text.
 	*
 	* @example
-	* import { readFromClipboard } from '@universalweb/acid';
+	* import { readFromClipboard } from 'Acid';
 	* const text = await readFromClipboard();
 	*/
 	function readFromClipboard() {
@@ -8709,8 +10761,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/browser/console.js
-	function generateTheme(color, bg) {
-		return `color:${color};background:${bg};`;
+	function generateTheme(color, background) {
+		return `color:${color};background:${background};`;
 	}
 	const themes = {
 		alert: generateTheme("#fff", "#f44336"),
@@ -8758,7 +10810,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 
 // source/browser/cookie.js
-/**
+	const unsafeCookieAttribute = /[;=\u0000-\u001F\u007F]/;
+	function isSafeCookieAttribute(value) {
+		return !unsafeCookieAttribute.test(String(value));
+	}
+	/**
 	* Returns the value of a document cookie by name, or undefined.
 	*
 	* @function getCookie
@@ -8769,23 +10825,27 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String|undefined} - Decoded cookie value.
 	*
 	* @example
-	* import { getCookie } from '@universalweb/acid';
+	* import { getCookie } from 'Acid';
 	* getCookie('session');
 	*/
 	function getCookie(cookieName) {
-		const prefix = `${cookieName}=`;
+		const prefix = `${encodeURIComponent(cookieName)}=`;
 		const cookieEntries = document.cookie.split("; ");
-		for (const cookieEntry of cookieEntries) if (cookieEntry.startsWith(prefix)) return decodeURIComponent(cookieEntry.slice(prefix.length));
+		const cookieCount = cookieEntries.length;
+		for (let index = 0; index < cookieCount; index++) {
+			const cookieEntry = cookieEntries[index];
+			if (cookieEntry.startsWith(prefix)) return decodeURIComponent(cookieEntry.slice(prefix.length));
+		}
 	}
 	/**
-	* Sets a document cookie. Defaults to path '/'. Pass options to control expires/maxAge/sameSite/secure.
+	* Sets a document cookie. Defaults to path '/'. The name and value are URI-encoded.
+	* A path, domain, or sameSite containing ';', '=', or a control character is refused and nothing is written.
 	*
 	* @function setCookie
 	* @category browser
-	* @ignoreTest
 	* @type {Function}
-	* @param {String} cookieName - Cookie name.
-	* @param {String} cookieValue - Cookie value (will be URI-encoded).
+	* @param {String} cookieName - Cookie name. URI-encoded before it is written.
+	* @param {String} cookieValue - Cookie value. URI-encoded before it is written.
 	* @param {Object} [options] - Cookie attributes.
 	* @param {Number} [options.maxAge] - Max-age in seconds.
 	* @param {Date} [options.expires] - Expiry date.
@@ -8796,14 +10856,45 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {undefined}
 	*
 	* @example
-	* import { setCookie } from '@universalweb/acid';
-	* setCookie('lang', 'en', { maxAge: 3600 });
+	* import path from 'node:path';
+	* import { pathToFileURL } from 'node:url';
+	* import { assert } from 'Acid';
+	* const { setCookie } = await import(pathToFileURL(path.resolve('source/browser/cookie.js')).href);
+	* globalThis.document = { cookie: '' };
+	* setCookie('na;me', 'va;lue', { maxAge: 3600, sameSite: 'Lax', secure: true });
+	* const written = globalThis.document.cookie;
+	* delete globalThis.document;
+	* assert(written, 'na%3Bme=va%3Blue; Max-Age=3600; Path=/; SameSite=Lax; Secure');
+	*
+	* @example
+	* import path from 'node:path';
+	* import { pathToFileURL } from 'node:url';
+	* import { assert } from 'Acid';
+	* const { setCookie } = await import(pathToFileURL(path.resolve('source/browser/cookie.js')).href);
+	* globalThis.document = { cookie: '' };
+	* setCookie('lang', 'en', { path: '/; Domain=evil.com' });
+	* setCookie('lang', 'en', { domain: 'evil.com; Secure' });
+	* setCookie('lang', 'en', { sameSite: 'Lax=1' });
+	* setCookie('lang', 'en', { path: '/ok\nDomain=evil.com' });
+	* setCookie('lang', 'en', { maxAge: '1; Domain=evil.com' });
+	* const written = globalThis.document.cookie;
+	* delete globalThis.document;
+	* assert(written, '');
 	*/
 	function setCookie(cookieName, cookieValue, options = {}) {
-		let cookieString = `${cookieName}=${encodeURIComponent(cookieValue)}`;
 		const { maxAge, expires, path = "/", domain, sameSite, secure } = options;
-		if (maxAge !== void 0) cookieString += `; Max-Age=${maxAge}`;
-		if (expires) cookieString += `; Expires=${expires.toUTCString()}`;
+		if (!isSafeCookieAttribute(path)) return;
+		if (domain && !isSafeCookieAttribute(domain)) return;
+		if (sameSite && !isSafeCookieAttribute(sameSite)) return;
+		let expiresText;
+		if (expires) {
+			expiresText = expires.toUTCString();
+			if (!isSafeCookieAttribute(expiresText)) return;
+		}
+		if (!isUndefined(maxAge) && !isSafeCookieAttribute(maxAge)) return;
+		let cookieString = `${encodeURIComponent(cookieName)}=${encodeURIComponent(cookieValue)}`;
+		if (!isUndefined(maxAge)) cookieString += `; Max-Age=${maxAge}`;
+		if (expiresText) cookieString += `; Expires=${expiresText}`;
 		if (path) cookieString += `; Path=${path}`;
 		if (domain) cookieString += `; Domain=${domain}`;
 		if (sameSite) cookieString += `; SameSite=${sameSite}`;
@@ -8822,7 +10913,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {undefined}
 	*
 	* @example
-	* import { removeCookie } from '@universalweb/acid';
+	* import { removeCookie } from 'Acid';
 	* removeCookie('session');
 	*/
 	function removeCookie(cookieName, options = {}) {
@@ -8915,7 +11006,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function isDocumentReady(callable) {
 		if (typeof document === "undefined") return false;
 		const state = document.readyState;
-		if (state === "interactive" || state === "completed" || state === "complete") return callable ? callable() : true;
+		if (state === "interactive" || state === "complete") return callable ? callable() : true;
 		if (callable) eventAdd(document, "DOMContentLoaded", callable);
 		return false;
 	}
@@ -8944,7 +11035,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function updateDimensions() {
 		saveDimensions();
 	}
-	if (typeof globalThis.window !== "undefined") {
+	if (!isUndefined(globalThis.window)) {
 		isDocumentReady(updateDimensions);
 		eventAdd(globalThis, "load", updateDimensions, true);
 		eventAdd(globalThis, "resize", updateDimensions, true);
@@ -8964,7 +11055,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {undefined}
 	*
 	* @example
-	* import { download } from '@universalweb/acid';
+	* import { download } from 'Acid';
 	* download('hello world', 'hello.txt', 'text/plain');
 	*/
 	function download(source, filename, mime = "application/octet-stream") {
@@ -8975,7 +11066,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		link.download = filename;
 		document.body.appendChild(link);
 		link.click();
-		document.body.removeChild(link);
+		link.remove();
 		URL.revokeObjectURL(url);
 	}
 
@@ -8996,6 +11087,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // source/browser/importMap.js
 	const namedModules = /* @__PURE__ */ new Map();
 	const namedSources = /* @__PURE__ */ new Map();
+	function registerNamedSource(url, importName) {
+		namedSources.set(importName, url);
+	}
 	/**
 	* Dynamically imports `url` and registers the resulting module namespace under `importName`. Acts like a single import map alias entry, but installed at runtime. Later calls to `getNamedImport(importName)` return the cached module, and `resolveNamedImport(importName)` returns the URL.
 	*
@@ -9009,7 +11103,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Promise<Object>} - The imported module namespace.
 	*
 	* @example
-	* import { importNamed, getNamedImport, resolveNamedImport, assert } from '@universalweb/acid';
+	* import { importNamed, getNamedImport, resolveNamedImport, assert } from 'Acid';
 	* const dataUrl = `data:text/javascript;base64,${btoa('export const value = 42;')}`;
 	* await importNamed('answer', dataUrl);
 	* assert(getNamedImport('answer').value, 42);
@@ -9032,7 +11126,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object|undefined} - The cached module namespace or undefined.
 	*
 	* @example
-	* import { importNamed, getNamedImport, assert } from '@universalweb/acid';
+	* import { importNamed, getNamedImport, assert } from 'Acid';
 	* const dataUrl = `data:text/javascript;base64,${btoa('export const value = 7;')}`;
 	* await importNamed('seven', dataUrl);
 	* assert(getNamedImport('seven').value, 7);
@@ -9051,7 +11145,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - The aliased URL or the original input.
 	*
 	* @example
-	* import { resolveNamedImport, assert } from '@universalweb/acid';
+	* import { resolveNamedImport, assert } from 'Acid';
 	* assert(resolveNamedImport('unregistered'), 'unregistered');
 	*/
 	function resolveNamedImport(importName) {
@@ -9072,17 +11166,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {HTMLScriptElement|null} - The injected script element when `append` is true, otherwise null.
 	*
 	* @example
-	* import { importMap, resolveNamedImport, assert } from '@universalweb/acid';
+	* import { importMap, resolveNamedImport, assert } from 'Acid';
 	* importMap({ imports: { uuid: 'https://esm.sh/uuid' } });
 	* assert(resolveNamedImport('uuid'), 'https://esm.sh/uuid');
 	*/
 	function importMap(mapSpec, options = {}) {
-		if (!mapSpec || !mapSpec.imports) return null;
-		eachObject(mapSpec.imports, (url, importName) => {
-			namedSources.set(importName, url);
-		});
+		if (!mapSpec?.imports) return null;
+		eachObject(mapSpec.imports, registerNamedSource);
 		const { append = false } = options;
-		if (!append || typeof globalThis.document === "undefined") return null;
+		if (!append || isUndefined(globalThis.document)) return null;
 		const scriptElement = document.createElement("script");
 		scriptElement.type = "importmap";
 		scriptElement.textContent = stringify(mapSpec);
@@ -9103,6 +11195,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category browser
 	* @ignoreTest
 	* @type {Function}
+	* @param {String} className - Class name to find.
+	* @param {Document|Element} [context = document] - Root to query.
 	*/
 	function getByClass(className, context = document) {
 		return context.getElementsByClassName(className);
@@ -9114,6 +11208,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category browser
 	* @ignoreTest
 	* @type {Function}
+	* @param {String} tagName - Tag name to find.
+	* @param {Document|Element} [context = document] - Root to query.
 	*/
 	function getByTag(tagName, context = document) {
 		return context.getElementsByTagName(tagName);
@@ -9125,6 +11221,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category browser
 	* @ignoreTest
 	* @type {Function}
+	* @param {String} id - Element id to find.
+	* @param {Document} [context = document] - Document to query.
 	*/
 	function getById(id, context = document) {
 		return context.getElementById(id);
@@ -9136,6 +11234,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category browser
 	* @ignoreTest
 	* @type {Function}
+	* @param {String} selectors - Selector string.
+	* @param {Document|Element} [context = document] - Root to query.
 	*/
 	function querySelector(selectors, context = document) {
 		return context.querySelector(selectors);
@@ -9147,6 +11247,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category browser
 	* @ignoreTest
 	* @type {Function}
+	* @param {String} selectors - Selector string.
+	* @param {Document|Element} [context = document] - Root to query.
 	*/
 	function querySelectorAll(selectors, context = document) {
 		return context.querySelectorAll(selectors);
@@ -9158,6 +11260,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @category browser
 	* @ignoreTest
 	* @param {String} select - String to be evaluated.
+	* @param {Document|Element} [context = document] - Root to query.
 	* @type {Function}
 	* @returns {Node} - Returns a DOM node.
 	*
@@ -9182,11 +11285,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function createScriptElement() {
 		return document.createElement("script");
 	}
+	function attachLoadingEvents(accept, node) {
+		eventAdd(node, "load", accept, true);
+		eventAdd(node, "error", accept, true);
+		append(querySelector("head"), node);
+	}
 	function nodeAttachLoadingEvents(node) {
 		return promise((accept) => {
-			eventAdd(node, "load", accept, true);
-			eventAdd(node, "error", accept, true);
-			append(querySelector("head"), node);
+			attachLoadingEvents(accept, node);
 		});
 	}
 	/**
@@ -9215,20 +11321,27 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // source/browser/is.js
 /**
-	* Checks if value is a plain DOM Node.
+	* Checks whether `source` has a numeric nodeType.
 	*
 	* @function isDom
 	* @category browser
-	* @ignoreTest
 	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
+	* @returns {Boolean} - True when nodeType is a number.
 	*
 	* @example
-	* import { isDom, assert } from '@universalweb/acid';
-	* assert(isDom(document.querySelectorAll('head')), true);
+	* import path from 'node:path';
+	* import { pathToFileURL } from 'node:url';
+	* import { assert } from 'Acid';
+	* const { isDom } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);
+	* assert(isDom({ nodeType: 1 }), true);
+	* assert(isDom({ nodeType: 9 }), true);
+	* assert(isDom({ length: 0 }), false);
+	* assert(isDom({}), false);
+	* assert(isDom(1), false);
+	* assert(isDom('a'), false);
 	*/
 	function isDom(source) {
-		return source && source.nodeType !== 9;
+		return isNumber(source?.nodeType);
 	}
 	/**
 	* Checks if the value is a HTMLCollection.
@@ -9240,7 +11353,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isHTMLCollection, assert } from '@universalweb/acid';
+	* import { isHTMLCollection, assert } from 'Acid';
 	* document.body.innerHTML = '<div class="test"></div>';
 	* assert(isHTMLCollection(document.getElementsByClassName('test')), true);
 	*/
@@ -9257,7 +11370,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Boolean} - Returns true or false.
 	*
 	* @example
-	* import { isNodeList, assert } from '@universalweb/acid';
+	* import { isNodeList, assert } from 'Acid';
 	* document.body.innerHTML = '<div class="test"></div>';
 	* assert(isNodeList(document.querySelectorAll('.test')), true);
 	*/
@@ -9267,22 +11380,22 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // source/browser/isEnter.js
 /**
-	* Checks if the keycode of the event is strictly equal to 13.
+	* Checks if the event's key is Enter.
 	*
 	* @function isEnter
 	* @category browser
 	* @ignoreTest
 	* @type {Function}
 	* @param {Object} eventObject - Object to be checked.
-	* @returns {Boolean} - Returns true if the keycode property of the object equals 13.
+	* @returns {Boolean} - Returns true if the key property of the event is 'Enter'.
 	*
 	* @example
-	* import { isEnter, assert } from '@universalweb/acid';
-	* assert(isEnter({ keyCode: 13 }), true);
-	* assert(isEnter({ keyCode: 27 }), false);
+	* import { isEnter, assert } from 'Acid';
+	* assert(isEnter({ key: 'Enter' }), true);
+	* assert(isEnter({ key: 'Escape' }), false);
 	*/
 	function isEnter(eventObject) {
-		return eventObject.keyCode === 13;
+		return eventObject.key === "Enter";
 	}
 
 // source/browser/queryString.js
@@ -9298,7 +11411,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Object} - Plain object of query parameters.
 	*
 	* @example
-	* import { parseQuery, assert } from '@universalweb/acid';
+	* import { parseQuery, assert } from 'Acid';
 	* assert(parseQuery('?a=1&b=2'), {a: '1', b: '2'});
 	*/
 	function parseQuery(source) {
@@ -9307,7 +11420,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const params = new URLSearchParams(input.startsWith("?") ? input.slice(1) : input);
 		for (const [key, value] of params) if (key in result) {
 			const existing = result[key];
-			result[key] = Array.isArray(existing) ? [...existing, value] : [existing, value];
+			result[key] = isArray(existing) ? [...existing, value] : [existing, value];
 		} else result[key] = value;
 		return result;
 	}
@@ -9323,7 +11436,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {String} - URL-encoded query string.
 	*
 	* @example
-	* import { stringifyQuery, assert } from '@universalweb/acid';
+	* import { stringifyQuery, assert } from 'Acid';
 	* assert(stringifyQuery({a: 1, b: [2, 3]}), 'a=1&b=2&b=3');
 	*/
 	function stringifyQuery(source) {
@@ -9333,8 +11446,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		for (let index = 0; index < keysLength; index++) {
 			const key = keys[index];
 			const value = source[key];
-			if (value === null || value === void 0) continue;
-			if (Array.isArray(value)) {
+			if (noValue(value)) continue;
+			if (isArray(value)) {
 				const valueLength = value.length;
 				for (let valueIndex = 0; valueIndex < valueLength; valueIndex++) params.append(key, value[valueIndex]);
 			} else params.append(key, value);
@@ -9349,17 +11462,18 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @module browser/storage
 	*/
 	let hasLocal;
+	function readLocalStorage() {
+		return localStorage;
+	}
 	function hasStorage(storeCheck) {
 		try {
 			storeCheck().removeItem("TESTING");
 			hasLocal = true;
-		} catch (e) {
+		} catch {
 			hasLocal = false;
 		}
 	}
-	hasStorage(() => {
-		return localStorage;
-	});
+	hasStorage(readLocalStorage);
 	/**
 	* Constructs a virtual storage container with localStorage support.
 	* BrowserStorage will fallback to strictly virtual storage if localStorage isn't supported.
@@ -9372,7 +11486,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {BrowserStorage} - Returns a new instance of BrowserStorage.
 	*
 	* @example
-	* import { BrowserStorage, assert } from '@universalweb/acid';
+	* import { BrowserStorage, assert } from 'Acid';
 	* const storageBrowserStorage = BrowserStorage.create();
 	* storageBrowserStorage.setItem('key', 'value');
 	* assert(storageBrowserStorage.getItem('key'), 'value');
@@ -9398,7 +11512,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {undefined} - Returns undefined.
 		*
 		* @example
-		* import { BrowserStorage, assert } from '@universalweb/acid';
+		* import { BrowserStorage, assert } from 'Acid';
 		* const storageBrowserStorage = BrowserStorage.create();
 		* storageBrowserStorage.setItem('key', 'value');
 		* assert(storageBrowserStorage.getItem('key'), 'value');
@@ -9418,7 +11532,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {undefined} - Returns undefined.
 		*
 		* @example
-		* import { BrowserStorage, assert } from '@universalweb/acid';
+		* import { BrowserStorage, assert } from 'Acid';
 		* const storageBrowserStorage = BrowserStorage.create();
 		* storageBrowserStorage.setItem('key', 'value');
 		* assert(storageBrowserStorage.getItem('key'), 'value');
@@ -9426,7 +11540,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		getItem(key) {
 			const item = this.storage.getItem(key);
 			if (hasValue(item)) return item;
-			if (!hasValue(item) && this.hasLocal) return this.local.getItem(key);
+			if (this.hasLocal) return this.local.getItem(key);
 		}
 		/**
 		* Clears all data for the browserStorage including all of localStorage if supported.
@@ -9438,7 +11552,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {undefined} - Returns undefined.
 		*
 		* @example
-		* import { BrowserStorage, assert } from '@universalweb/acid';
+		* import { BrowserStorage, assert } from 'Acid';
 		* const storageBrowserStorage = BrowserStorage.create();
 		* storageBrowserStorage.setItem('key', 'value');
 		* assert(storageBrowserStorage.getItem('key'), 'value');
@@ -9460,7 +11574,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {undefined} - Returns undefined.
 		*
 		* @example
-		* import { BrowserStorage, assert } from '@universalweb/acid';
+		* import { BrowserStorage, assert } from 'Acid';
 		* const storageBrowserStorage = BrowserStorage.create();
 		* storageBrowserStorage.setItem('key', 'value');
 		* assert(storageBrowserStorage.getItem('key'), 'value');
@@ -9554,68 +11668,68 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	/**
 	* Minimal browser Buffer polyfill extending Uint8Array. Implements the most common Node.js Buffer surface: static `from`, `alloc`, `allocUnsafe`, `concat`, `isBuffer`, `byteLength`; instance `toString`, `write`, `slice`, `equals`. Supported encodings: utf-8 / utf8, hex, base64, base64url, ascii, binary / latin1.
 	*
-	* @class BUFFER
+	* @class BufferPolyfill
 	* @category buffer
 	* @ignoreTest
 	*
 	* @example
-	* import { BUFFER } from '@universalweb/acid';
-	* const buf = BUFFER.from('hi', 'utf-8');
+	* import { BufferPolyfill } from 'Acid';
+	* const buf = BufferPolyfill.from('hi', 'utf-8');
 	* buf.toString('hex');
 	*/
-	var BUFFER = class BUFFER extends Uint8Array {
+	var BufferPolyfill = class BufferPolyfill extends Uint8Array {
 		static from(value, encodingOrOffset, viewLength) {
-			if (typeof value === "string") {
+			if (isString(value)) {
 				const bytes = encodeString(value, encodingOrOffset);
-				return new BUFFER(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+				return new BufferPolyfill(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 			}
-			if (value instanceof ArrayBuffer) {
+			if (isArrayBuffer(value)) {
 				const offset = encodingOrOffset ?? 0;
-				const view = viewLength === void 0 ? new Uint8Array(value, offset) : new Uint8Array(value, offset, viewLength);
-				return new BUFFER(view.buffer, view.byteOffset, view.byteLength);
+				const view = isUndefined(viewLength) ? new Uint8Array(value, offset) : new Uint8Array(value, offset, viewLength);
+				return new BufferPolyfill(view.buffer, view.byteOffset, view.byteLength);
 			}
 			if (ArrayBuffer.isView(value)) {
 				const view = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-				return new BUFFER(view.buffer, view.byteOffset, view.byteLength);
+				return new BufferPolyfill(view.buffer, view.byteOffset, view.byteLength);
 			}
-			if (Array.isArray(value) || value && typeof value.length === "number") return new BUFFER(Uint8Array.from(value).buffer);
-			throw new TypeError("Unsupported BUFFER.from input");
+			if (isArray(value) || value && isNumber(value.length)) return new BufferPolyfill(Uint8Array.from(value).buffer);
+			throw new TypeError("Unsupported BufferPolyfill.from input");
 		}
 		static alloc(size, fill = 0) {
-			const buffer = new BUFFER(size);
+			const buffer = new BufferPolyfill(size);
 			if (fill !== 0) buffer.fill(fill);
 			return buffer;
 		}
 		static allocUnsafe(size) {
-			return new BUFFER(size);
+			return new BufferPolyfill(size);
 		}
 		/**
-		* Identifies a Buffer or BUFFER polyfill instance. Works whether or not the polyfill has been installed onto `globalThis.Buffer` — it directly checks against the `BUFFER` class and falls back to any pre-existing `globalThis.Buffer.isBuffer` (Node's native check) when present and distinct.
+		* Identifies a Buffer or BufferPolyfill instance. Works whether or not the polyfill has been installed onto `globalThis.Buffer` — it directly checks against the `BufferPolyfill` class and falls back to any pre-existing `globalThis.Buffer.isBuffer` (Node's native check) when present and distinct.
 		*
 		* @function isBuffer
 		* @category buffer
 		* @ignoreTest
 		* @param {*} value - Value to test.
-		* @returns {Boolean} - True when `value` is a Buffer/BUFFER instance.
+		* @returns {Boolean} - True when `value` is a Buffer or BufferPolyfill instance.
 		*/
 		static isBuffer(value) {
-			if (value instanceof BUFFER) return true;
+			if (value instanceof BufferPolyfill) return true;
 			const nativeBuffer = globalThis.Buffer;
-			if (nativeBuffer && nativeBuffer !== BUFFER && typeof nativeBuffer.isBuffer === "function") return nativeBuffer.isBuffer(value);
+			if (nativeBuffer && nativeBuffer !== BufferPolyfill && isFunction(nativeBuffer.isBuffer)) return nativeBuffer.isBuffer(value);
 			return false;
 		}
 		static byteLength(value, encoding = "utf-8") {
-			if (typeof value !== "string") return value?.byteLength ?? value?.length ?? 0;
+			if (!isString(value)) return value?.byteLength ?? value?.length ?? 0;
 			return encodeString(value, encoding).length;
 		}
 		static concat(buffers, totalLength) {
 			const buffersLength = buffers.length;
 			let runningTotal = totalLength;
-			if (runningTotal === void 0) {
+			if (isUndefined(runningTotal)) {
 				runningTotal = 0;
 				for (let bufferIndex = 0; bufferIndex < buffersLength; bufferIndex++) runningTotal += buffers[bufferIndex].length;
 			}
-			const target = new BUFFER(runningTotal);
+			const target = new BufferPolyfill(runningTotal);
 			let offset = 0;
 			for (let bufferIndex = 0; bufferIndex < buffersLength; bufferIndex++) {
 				const current = buffers[bufferIndex];
@@ -9633,20 +11747,20 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			let offset = 0;
 			let maxLength = this.length;
 			let encoding = "utf-8";
-			if (typeof offsetOrEncoding === "number") {
+			if (isNumber(offsetOrEncoding)) {
 				offset = offsetOrEncoding;
-				if (typeof lengthOrEncoding === "number") {
+				if (isNumber(lengthOrEncoding)) {
 					maxLength = lengthOrEncoding;
-					if (typeof finalEncoding === "string") encoding = finalEncoding;
-				} else if (typeof lengthOrEncoding === "string") encoding = lengthOrEncoding;
-			} else if (typeof offsetOrEncoding === "string") encoding = offsetOrEncoding;
+					if (isString(finalEncoding)) encoding = finalEncoding;
+				} else if (isString(lengthOrEncoding)) encoding = lengthOrEncoding;
+			} else if (isString(offsetOrEncoding)) encoding = offsetOrEncoding;
 			const bytes = encodeString(text, encoding);
 			const writeLength = Math.min(bytes.length, maxLength, this.length - offset);
 			this.set(bytes.subarray(0, writeLength), offset);
 			return writeLength;
 		}
 		equals(other) {
-			if (!(other instanceof Uint8Array)) return false;
+			if (!isU8(other)) return false;
 			if (this.length !== other.length) return false;
 			const selfLength = this.length;
 			for (let byteIndex = 0; byteIndex < selfLength; byteIndex++) if (this[byteIndex] !== other[byteIndex]) return false;
@@ -9654,7 +11768,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		}
 	};
 	/**
-	* Installs `BUFFER` as `globalThis.Buffer` when no Buffer implementation is already present. Returns the active Buffer (existing or shim).
+	* Installs `BufferPolyfill` as `globalThis.Buffer` when no Buffer implementation is already present. Returns the active Buffer (existing or shim).
 	*
 	* @function installBufferPolyfill
 	* @category buffer
@@ -9663,16 +11777,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Function} - The active Buffer constructor on `globalThis`.
 	*
 	* @example
-	* import { installBufferPolyfill } from '@universalweb/acid';
+	* import { installBufferPolyfill } from 'Acid';
 	* const ActiveBuffer = installBufferPolyfill();
 	*/
 	function installBufferPolyfill() {
-		globalThis.Buffer ||= BUFFER;
+		globalThis.Buffer ||= BufferPolyfill;
 		return globalThis.Buffer;
 	}
 	installBufferPolyfill();
 
-exports.BUFFER = BUFFER;
+exports.BUFFER = BufferPolyfill;
+exports.BufferPolyfill = BufferPolyfill;
 exports.BrowserStorage = BrowserStorage;
 exports.Chain = Chain;
 exports.Debouncer = Debouncer;
@@ -9742,7 +11857,8 @@ exports.createFragment = createFragment;
 exports.curry = curry;
 exports.curryRight = curryRight;
 exports.deduct = deduct;
-exports.defProp = defProp;
+exports.defProp = defineProperty;
+exports.defineProperty = defineProperty;
 exports.defaults = defaults;
 exports.delay = delay;
 exports.difference = difference;
@@ -9824,8 +11940,10 @@ exports.getLowest = getLowest;
 exports.getNamedImport = getNamedImport;
 exports.getNumberInsertIndex = getNumberInsertIndex;
 exports.getParent = getParent;
-exports.getPropDesc = getPropDesc;
-exports.getPropNames = getPropNames;
+exports.getPropDesc = getPropertyDescriptor;
+exports.getPropertyDescriptor = getPropertyDescriptor;
+exports.getPropNames = getPropertyNames;
+exports.getPropertyNames = getPropertyNames;
 exports.groupBy = groupBy;
 exports.has = has;
 exports.hasAnyKeys = hasAnyKeys;
@@ -9869,6 +11987,7 @@ exports.isArray = isArray;
 exports.isArrayBuffer = isArrayBuffer;
 exports.isArrayLike = isArrayLike;
 exports.isAsync = isAsync;
+exports.isAsyncGenerator = isAsyncGenerator;
 exports.isBigInt = isBigInt;
 exports.isBoolean = isBoolean;
 exports.isBuffer = isBuffer;
@@ -9940,6 +12059,7 @@ exports.isU32 = isU32;
 exports.isU8 = isU8;
 exports.isU8C = isU8C;
 exports.isUndefined = isUndefined;
+exports.isUnsafeKey = isUnsafeKey;
 exports.isWeakMap = isWeakMap;
 exports.jsonParse = jsonParse;
 exports.jsonParseNative = jsonParseNative;
@@ -10058,6 +12178,7 @@ exports.subtractReverse = subtractReverse;
 exports.sumAll = sumAll;
 exports.take = take;
 exports.takeRight = takeRight;
+exports.testPattern = testPattern;
 exports.themes = themes;
 exports.timer = timer;
 exports.timers = timers;
