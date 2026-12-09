@@ -1,4 +1,5 @@
 import { isArray } from '../types/isArray.js';
+import { isFunction } from '../types/isFunction.js';
 import { isNumber } from '../types/isNumber.js';
 /**
  * Appends/sets `value` on `source`, dispatching to the appropriate write method. Prefers `push`/`add` for collections, falls back to property assignment using `key`.
@@ -20,9 +21,9 @@ import { isNumber } from '../types/isNumber.js';
 export function setValue(source, value, key) {
 	if (isNumber(key) && isArray(source)) {
 		source[key] = value;
-	} else if (source.push) {
+	} else if (isFunction(source.push)) {
 		source.push(value);
-	} else if (source.add) {
+	} else if (isFunction(source.add)) {
 		source.add(value);
 	} else {
 		source[key] = value;

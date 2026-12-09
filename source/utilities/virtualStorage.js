@@ -1,5 +1,6 @@
 import { cloneType } from '../types/cloneType.js';
 import { hasValue } from '../types/hasValue.js';
+import { isMap } from '../types/isMap.js';
 /**
  * Virtual storage interface over a provided object. Defaults to a Map. Acts as a temporary storage shim for localStorage when not available.
  *
@@ -20,7 +21,7 @@ export class VirtualStorage {
 	}
 	constructor(initialObject = new Map()) {
 		this.items = initialObject;
-		this.isMap = initialObject instanceof Map;
+		this.isMap = isMap(initialObject);
 	}
 	/**
 	 * Get an item from the virtual storage.

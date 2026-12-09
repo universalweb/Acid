@@ -1,3 +1,4 @@
+import { isFunction } from '../types/isFunction.js';
 function fillPlaceholder(placeholder) {
 	const random = (Math.random() * 16) | 0;
 	const value = placeholder === 'x' ? random : (random & 0x3) | 0x8;
@@ -17,7 +18,7 @@ function fillPlaceholder(placeholder) {
  * assert(uuid().length, 36);
  */
 const cryptoRef = globalThis.crypto;
-const hasNativeUUID = typeof cryptoRef?.randomUUID === 'function';
+const hasNativeUUID = isFunction(cryptoRef?.randomUUID);
 export function uuid() {
 	if (hasNativeUUID) {
 		return cryptoRef.randomUUID();

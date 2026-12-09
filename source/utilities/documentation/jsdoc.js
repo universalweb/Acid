@@ -1,6 +1,8 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { escapeRegex } from '../../regexps/escapeRegex.js';
+import { isError } from '../../types/isError.js';
+import { isString } from '../../types/isString.js';
 import { isUndefined } from '../../types/isUndefined.js';
 import { EXAMPLE_IMPORT_PATTERN } from './exampleImports.js';
 import { writeDocsJSON, writeDocsModule } from './export.js';
@@ -146,7 +148,7 @@ function optionalParamFields(rest) {
  * assert(tags[6].description, 'Closing mark.');
  */
 export function parseJSDoc(source) {
-	const content = typeof source === 'string' ? source : source.toString();
+	const content = isString(source) ? source : source.toString();
 	const blocks = [];
 	for (const match of content.matchAll(BLOCK_PATTERN)) {
 		blocks.push(parseBlock(match[1]));
@@ -184,7 +186,7 @@ function parseBlock(rawComment) {
 	const tagsLength = block.tags.length;
 	for (let tagIndex = 0; tagIndex < tagsLength; tagIndex++) {
 		const tag = block.tags[tagIndex];
-		if (typeof tag.description === 'string') {
+		if (isString(tag.description)) {
 			tag.description = tag.description.replace(/^\n+|\n+$/g, '').trimEnd();
 		}
 	}
@@ -329,7 +331,7 @@ async function throwPendingAssertFailure(pendingAsserts) {
 	const outcomeCount = outcomes.length;
 	for (let outcomeIndex = 0; outcomeIndex < outcomeCount; outcomeIndex++) {
 		const outcome = outcomes[outcomeIndex];
-		if (outcome instanceof Error) {
+		if (isError(outcome)) {
 			throw outcome;
 		}
 	}
@@ -460,7 +462,7 @@ async function cliRun(filePath, flags) {
 		}
 	}
 	console.log(`\n${resultsLength - failed}/${resultsLength} examples passed`);
-	if (typeof flags.report === 'string') {
+	if (isString(flags.report)) {
 		const failures = results
 			.filter((entry) => {
 				return !entry.ok;
@@ -507,7 +509,7 @@ async function cliReport(rootDir, flags) {
 			console.log(`${failure.relPath} #${failure.exampleIndex}: ${failure.error?.message}`);
 		}
 	}
-	if (typeof flags.report === 'string') {
+	if (isString(flags.report)) {
 		await writeDocsJSON(report, flags.report);
 		console.log(`report written to ${flags.report}`);
 	}
@@ -539,7 +541,7 @@ async function cliBuild(rootDir, flags) {
 	if (flags.module || outputPath.endsWith('.js') || outputPath.endsWith('.mjs')) {
 		await writeDocsModule(view, outputPath, {
 			embedRunners: Boolean(flags['embed-runners']),
-			exportName: typeof flags['export-name'] === 'string' ? flags['export-name'] : 'docs',
+			exportName: isString(flags['export-name']) ? flags['export-name'] : 'docs',
 		});
 	} else {
 		await writeDocsJSON(view, outputPath);

@@ -1,4 +1,9 @@
 import { isArray } from '../types/isArray.js';
+import { isArrayBuffer } from '../types/isArrayBuffer.js';
+import { isFunction } from '../types/isFunction.js';
+import { isNumber } from '../types/isNumber.js';
+import { isString } from '../types/isString.js';
+import { isU8 } from '../types/isU8.js';
 import { isUndefined } from '../types/isUndefined.js';
 const textEncoder = new TextEncoder();
 function decoderFor(encoding) {
@@ -128,11 +133,11 @@ function decodeBytes(bytes, encoding = 'utf-8') {
  */
 export class BUFFER extends Uint8Array {
 	static from(value, encodingOrOffset, viewLength) {
-		if (typeof value === 'string') {
+		if (isString(value)) {
 			const bytes = encodeString(value, encodingOrOffset);
 			return new BUFFER(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 		}
-		if (value instanceof ArrayBuffer) {
+		if (isArrayBuffer(value)) {
 			const offset = encodingOrOffset ?? 0;
 			const view = isUndefined(viewLength) ? new Uint8Array(value, offset) : new Uint8Array(value, offset, viewLength);
 			return new BUFFER(view.buffer, view.byteOffset, view.byteLength);
@@ -141,7 +146,7 @@ export class BUFFER extends Uint8Array {
 			const view = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
 			return new BUFFER(view.buffer, view.byteOffset, view.byteLength);
 		}
-		if (isArray(value) || (value && typeof value.length === 'number')) {
+		if (isArray(value) || (value && isNumber(value.length))) {
 			return new BUFFER(Uint8Array.from(value).buffer);
 		}
 		throw new TypeError('Unsupported BUFFER.from input');
@@ -170,13 +175,13 @@ export class BUFFER extends Uint8Array {
 			return true;
 		}
 		const nativeBuffer = globalThis.Buffer;
-		if (nativeBuffer && nativeBuffer !== BUFFER && typeof nativeBuffer.isBuffer === 'function') {
+		if (nativeBuffer && nativeBuffer !== BUFFER && isFunction(nativeBuffer.isBuffer)) {
 			return nativeBuffer.isBuffer(value);
 		}
 		return false;
 	}
 	static byteLength(value, encoding = 'utf-8') {
-		if (typeof value !== 'string') {
+		if (!isString(value)) {
 			return value?.byteLength ?? value?.length ?? 0;
 		}
 		return encodeString(value, encoding).length;
@@ -211,17 +216,17 @@ export class BUFFER extends Uint8Array {
 		let offset = 0;
 		let maxLength = this.length;
 		let encoding = 'utf-8';
-		if (typeof offsetOrEncoding === 'number') {
+		if (isNumber(offsetOrEncoding)) {
 			offset = offsetOrEncoding;
-			if (typeof lengthOrEncoding === 'number') {
+			if (isNumber(lengthOrEncoding)) {
 				maxLength = lengthOrEncoding;
-				if (typeof finalEncoding === 'string') {
+				if (isString(finalEncoding)) {
 					encoding = finalEncoding;
 				}
-			} else if (typeof lengthOrEncoding === 'string') {
+			} else if (isString(lengthOrEncoding)) {
 				encoding = lengthOrEncoding;
 			}
-		} else if (typeof offsetOrEncoding === 'string') {
+		} else if (isString(offsetOrEncoding)) {
 			encoding = offsetOrEncoding;
 		}
 		const bytes = encodeString(text, encoding);
@@ -230,7 +235,7 @@ export class BUFFER extends Uint8Array {
 		return writeLength;
 	}
 	equals(other) {
-		if (!(other instanceof Uint8Array)) {
+		if (!isU8(other)) {
 			return false;
 		}
 		if (this.length !== other.length) {

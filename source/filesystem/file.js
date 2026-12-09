@@ -1,4 +1,5 @@
 import { readFile, stat, writeFile } from 'node:fs/promises';
+import { isNull } from '../types/isNull.js';
 async function statOrNull(path) {
 	try {
 		return await stat(path);
@@ -101,7 +102,7 @@ export function writeJSON(path, value, indent = 2) {
  * await pathExists('./package.json');
  */
 export async function pathExists(path) {
-	return (await statOrNull(path)) !== null;
+	return !isNull(await statOrNull(path));
 }
 /**
  * Returns true if the path is an existing directory.

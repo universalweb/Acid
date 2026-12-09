@@ -1,4 +1,5 @@
 import { isArray } from '../types/isArray.js';
+import { isFunction } from '../types/isFunction.js';
 import { isNumber } from '../types/isNumber.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 import { setValue } from './setValue.js';
@@ -25,7 +26,7 @@ export function setKey(source, key, value) {
 		source[key] = value;
 	} else if (isNumber(key) && isArray(source)) {
 		source[key] = value;
-	} else if (source.set) {
+	} else if (isFunction(source.set)) {
 		source.set(key, value);
 	} else {
 		return setValue(source, value, key);

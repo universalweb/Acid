@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { walkDir } from '../../filesystem/walk.js';
+import { isError } from '../../types/isError.js';
 import { parseJSDoc, runExample } from './jsdoc.js';
 import { defaultSkip, hasExtension } from './sourceFiles.js';
 import { examplesFromBlocks } from './tags.js';
@@ -48,7 +49,7 @@ async function runExamplesForFile(filePath, examples, options) {
 					code,
 				});
 			} catch (error) {
-				const normalized = error instanceof Error ? error : new Error(String(error));
+				const normalized = isError(error) ? error : new Error(String(error));
 				results.push({
 					index: exampleIndex,
 					ok: false,

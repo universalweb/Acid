@@ -1,6 +1,10 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { isArray } from '../../types/isArray.js';
+import { isBigInt } from '../../types/isBigInt.js';
+import { isBoolean } from '../../types/isBoolean.js';
+import { isNumber } from '../../types/isNumber.js';
+import { isString } from '../../types/isString.js';
 import { noValue } from '../../types/noValue.js';
 import { EXAMPLE_IMPORT_PATTERN } from './exampleImports.js';
 const RAW_MARKER = Symbol.for('acid.docs.rawCode');
@@ -70,13 +74,13 @@ function serialize(value, level, width) {
 	if (noValue(value)) {
 		return 'null';
 	}
-	if (typeof value === 'boolean' || typeof value === 'number') {
+	if (isBoolean(value) || isNumber(value)) {
 		return String(value);
 	}
-	if (typeof value === 'bigint') {
+	if (isBigInt(value)) {
 		return `${value}n`;
 	}
-	if (typeof value === 'string') {
+	if (isString(value)) {
 		return JSON.stringify(value);
 	}
 	if (typeof value === 'object' && value[RAW_MARKER]) {

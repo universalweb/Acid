@@ -1,3 +1,4 @@
+import { isUndefined } from '../types/isUndefined.js';
 import { findIndexCache } from './findIndexCache.js';
 /**
  * Finds the last object in a collection whose `propertyName` equals `id`. Walks from the end. Backed by native `Array.prototype.findLast` (ES2023 / Node 18+).
@@ -18,5 +19,5 @@ export function findLastItem(collection, id, propertyName = 'id') {
 	const result = collection.findLast((element, index) => {
 		return findIndexCache(element, index, collection, id, propertyName);
 	});
-	return result === undefined ? false : result;
+	return isUndefined(result) ? false : result;
 }

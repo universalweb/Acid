@@ -1,3 +1,4 @@
+import { noValue } from './noValue.js';
 /**
  * Checks if an object is a primitive.
  *
@@ -13,5 +14,5 @@
  */
 export function isPrimitive(source) {
 	const sourceType = typeof source;
-	return source === null || source === undefined || (sourceType !== 'object' && sourceType !== 'function');
+	return noValue(source) || (sourceType !== 'object' && sourceType !== 'function');
 }

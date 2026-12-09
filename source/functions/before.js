@@ -1,3 +1,4 @@
+import { isNull } from '../types/isNull.js';
 /**
  * Creates a function that executes callable, only before n times.
  *
@@ -17,7 +18,7 @@ export function before(amount, callable) {
 	let point = amount;
 	let value;
 	function onlyBefore(...args) {
-		if (point !== null) {
+		if (!isNull(point)) {
 			point--;
 		}
 		if (point >= 1) {

@@ -17,7 +17,7 @@ function createAssertError(source, expected, options) {
 }
 const classPattern = /^class[\s{]/;
 function isClassConstructor(target) {
-	return typeof target === 'function' && classPattern.test(Function.prototype.toString.call(target));
+	return isFunction(target) && classPattern.test(Function.prototype.toString.call(target));
 }
 function isPredicate(target) {
 	return isFunction(target) && !isClassConstructor(target);

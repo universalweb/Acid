@@ -1,3 +1,4 @@
+import { isUndefined } from '../../types/isUndefined.js';
 // Lookups over the tags and blocks that parseJSDoc returns.
 export function findTag(tags, tagName) {
 	const tagsLength = tags.length;
@@ -9,7 +10,7 @@ export function findTag(tags, tagName) {
 	}
 }
 export function hasTag(tags, tagName) {
-	return findTag(tags, tagName) !== undefined;
+	return !isUndefined(findTag(tags, tagName));
 }
 export function examplesFromBlocks(blocks, skipIgnored = true) {
 	const collected = [];

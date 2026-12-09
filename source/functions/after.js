@@ -1,3 +1,4 @@
+import { isNull } from '../types/isNull.js';
 /**
  * Creates a function that executes callable, only after being called n times.
  *
@@ -18,7 +19,7 @@ export function after(amount, callable) {
 	let point = amount;
 	let value;
 	function onlyAfter(...args) {
-		if (point !== null) {
+		if (!isNull(point)) {
 			point--;
 		}
 		if (point <= 0) {
