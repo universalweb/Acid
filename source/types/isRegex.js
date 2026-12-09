@@ -10,7 +10,13 @@
  * import { isRegex, assert } from '@universalweb/acid';
  * assert(isRegex(/test/), true);
  * assert([/test/, null].filter(isRegex).length, 1);
+ *
+ * @example
+ * import { isRegex, assert } from '@universalweb/acid';
+ * class LocalRegExp extends RegExp {}
+ * assert(isRegex(new LocalRegExp()), true);
+ * assert(isRegex({ constructor: RegExp }), false);
  */
 export function isRegex(source) {
-	return source?.constructor === RegExp;
+	return source instanceof RegExp;
 }

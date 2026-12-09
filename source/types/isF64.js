@@ -10,7 +10,13 @@
  * import { isF64, assert } from '@universalweb/acid';
  * assert(isF64(new Float64Array()), true);
  * assert([new Float64Array(), null].filter(isF64).length, 1);
+ *
+ * @example
+ * import { isF64, assert } from '@universalweb/acid';
+ * class LocalFloat64Array extends Float64Array {}
+ * assert(isF64(new LocalFloat64Array()), true);
+ * assert(isF64({ constructor: Float64Array }), false);
  */
 export function isF64(source) {
-	return source?.constructor === Float64Array;
+	return source instanceof Float64Array;
 }

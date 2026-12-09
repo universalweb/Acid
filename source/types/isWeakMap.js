@@ -10,7 +10,13 @@
  * import { isWeakMap, assert } from '@universalweb/acid';
  * assert(isWeakMap(new WeakMap()), true);
  * assert([new WeakMap(), null].filter(isWeakMap).length, 1);
+ *
+ * @example
+ * import { isWeakMap, assert } from '@universalweb/acid';
+ * class LocalWeakMap extends WeakMap {}
+ * assert(isWeakMap(new LocalWeakMap()), true);
+ * assert(isWeakMap({ constructor: WeakMap }), false);
  */
 export function isWeakMap(source) {
-	return source?.constructor === WeakMap;
+	return source instanceof WeakMap;
 }

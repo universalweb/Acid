@@ -10,7 +10,13 @@
  * import { isI8, assert } from '@universalweb/acid';
  * assert(isI8(new Int8Array()), true);
  * assert([new Int8Array(), null].filter(isI8).length, 1);
+ *
+ * @example
+ * import { isI8, assert } from '@universalweb/acid';
+ * class LocalInt8Array extends Int8Array {}
+ * assert(isI8(new LocalInt8Array()), true);
+ * assert(isI8({ constructor: Int8Array }), false);
  */
 export function isI8(source) {
-	return source?.constructor === Int8Array;
+	return source instanceof Int8Array;
 }
