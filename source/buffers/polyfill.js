@@ -122,60 +122,60 @@ function decodeBytes(bytes, encoding = 'utf-8') {
 /**
  * Minimal browser Buffer polyfill extending Uint8Array. Implements the most common Node.js Buffer surface: static `from`, `alloc`, `allocUnsafe`, `concat`, `isBuffer`, `byteLength`; instance `toString`, `write`, `slice`, `equals`. Supported encodings: utf-8 / utf8, hex, base64, base64url, ascii, binary / latin1.
  *
- * @class BUFFER
+ * @class BufferPolyfill
  * @category buffer
  * @ignoreTest
  *
  * @example
- * import { BUFFER } from '@universalweb/acid';
- * const buf = BUFFER.from('hi', 'utf-8');
+ * import { BufferPolyfill } from '@universalweb/acid';
+ * const buf = BufferPolyfill.from('hi', 'utf-8');
  * buf.toString('hex');
  */
-export class BUFFER extends Uint8Array {
+export class BufferPolyfill extends Uint8Array {
 	static from(value, encodingOrOffset, viewLength) {
 		if (isString(value)) {
 			const bytes = encodeString(value, encodingOrOffset);
-			return new BUFFER(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+			return new BufferPolyfill(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 		}
 		if (isArrayBuffer(value)) {
 			const offset = encodingOrOffset ?? 0;
 			const view = isUndefined(viewLength) ? new Uint8Array(value, offset) : new Uint8Array(value, offset, viewLength);
-			return new BUFFER(view.buffer, view.byteOffset, view.byteLength);
+			return new BufferPolyfill(view.buffer, view.byteOffset, view.byteLength);
 		}
 		if (ArrayBuffer.isView(value)) {
 			const view = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-			return new BUFFER(view.buffer, view.byteOffset, view.byteLength);
+			return new BufferPolyfill(view.buffer, view.byteOffset, view.byteLength);
 		}
 		if (isArray(value) || (value && isNumber(value.length))) {
-			return new BUFFER(Uint8Array.from(value).buffer);
+			return new BufferPolyfill(Uint8Array.from(value).buffer);
 		}
-		throw new TypeError('Unsupported BUFFER.from input');
+		throw new TypeError('Unsupported BufferPolyfill.from input');
 	}
 	static alloc(size, fill = 0) {
-		const buffer = new BUFFER(size);
+		const buffer = new BufferPolyfill(size);
 		if (fill !== 0) {
 			buffer.fill(fill);
 		}
 		return buffer;
 	}
 	static allocUnsafe(size) {
-		return new BUFFER(size);
+		return new BufferPolyfill(size);
 	}
 	/**
-	 * Identifies a Buffer or BUFFER polyfill instance. Works whether or not the polyfill has been installed onto `globalThis.Buffer` — it directly checks against the `BUFFER` class and falls back to any pre-existing `globalThis.Buffer.isBuffer` (Node's native check) when present and distinct.
+	 * Identifies a Buffer or BufferPolyfill instance. Works whether or not the polyfill has been installed onto `globalThis.Buffer` — it directly checks against the `BufferPolyfill` class and falls back to any pre-existing `globalThis.Buffer.isBuffer` (Node's native check) when present and distinct.
 	 *
 	 * @function isBuffer
 	 * @category buffer
 	 * @ignoreTest
 	 * @param {*} value - Value to test.
-	 * @returns {Boolean} - True when `value` is a Buffer/BUFFER instance.
+	 * @returns {Boolean} - True when `value` is a Buffer or BufferPolyfill instance.
 	 */
 	static isBuffer(value) {
-		if (value instanceof BUFFER) {
+		if (value instanceof BufferPolyfill) {
 			return true;
 		}
 		const nativeBuffer = globalThis.Buffer;
-		if (nativeBuffer && nativeBuffer !== BUFFER && isFunction(nativeBuffer.isBuffer)) {
+		if (nativeBuffer && nativeBuffer !== BufferPolyfill && isFunction(nativeBuffer.isBuffer)) {
 			return nativeBuffer.isBuffer(value);
 		}
 		return false;
@@ -195,7 +195,7 @@ export class BUFFER extends Uint8Array {
 				runningTotal += buffers[bufferIndex].length;
 			}
 		}
-		const target = new BUFFER(runningTotal);
+		const target = new BufferPolyfill(runningTotal);
 		let offset = 0;
 		for (let bufferIndex = 0; bufferIndex < buffersLength; bufferIndex++) {
 			const current = buffers[bufferIndex];
@@ -251,7 +251,11 @@ export class BUFFER extends Uint8Array {
 	}
 }
 /**
- * Installs `BUFFER` as `globalThis.Buffer` when no Buffer implementation is already present. Returns the active Buffer (existing or shim).
+ * @deprecated Use BufferPolyfill.
+ */
+export { BufferPolyfill as BUFFER };
+/**
+ * Installs `BufferPolyfill` as `globalThis.Buffer` when no Buffer implementation is already present. Returns the active Buffer (existing or shim).
  *
  * @function installBufferPolyfill
  * @category buffer
@@ -264,7 +268,7 @@ export class BUFFER extends Uint8Array {
  * const ActiveBuffer = installBufferPolyfill();
  */
 export function installBufferPolyfill() {
-	globalThis.Buffer ||= BUFFER;
+	globalThis.Buffer ||= BufferPolyfill;
 	return globalThis.Buffer;
 }
 installBufferPolyfill();

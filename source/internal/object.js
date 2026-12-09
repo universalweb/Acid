@@ -1,21 +1,25 @@
 /**
  * Returns an array of all properties (enumerable or not) found directly upon a given object.
  *
- * @function getPropNames
+ * @function getPropertyNames
  * @category object
  * @ignoreTest
  * @param {Object} source - The object whose enumerable and non-enumerable own properties are to be returned.
  * @returns {Object} - An array of strings that correspond to the properties found directly upon the given object.
  *
  * @example
- * import { getPropNames, assert } from '@universalweb/acid';
- * assert(getPropNames({ 0: 'a', 1: 'b', 2: 'c' }), ['0', '1', '2']);
+ * import { getPropertyNames, assert } from '@universalweb/acid';
+ * assert(getPropertyNames({ 0: 'a', 1: 'b', 2: 'c' }), ['0', '1', '2']);
  */
-export const getPropNames = Object.getOwnPropertyNames;
+export const getPropertyNames = Object.getOwnPropertyNames;
+/**
+ * @deprecated Use getPropertyNames.
+ */
+export { getPropertyNames as getPropNames };
 /**
  * Returns a property descriptor for an own property (that is, one directly present on an object and not in the object's prototype chain) of a given object.
  *
- * @function getPropDesc
+ * @function getPropertyDescriptor
  * @category object
  * @ignoreTest
  * @param {Object} target - The target object.
@@ -23,14 +27,18 @@ export const getPropNames = Object.getOwnPropertyNames;
  * @returns {Object} - A property descriptor of the given property if it exists on the object, undefined otherwise.
  *
  * @example
- * getPropDesc({ bar: 42 }, 'bar');
+ * getPropertyDescriptor({ bar: 42 }, 'bar');
  * // => { configurable: true, enumerable: true, value: 42, writable: true }
  */
-export const getPropDesc = Object.getOwnPropertyDescriptor;
+export const getPropertyDescriptor = Object.getOwnPropertyDescriptor;
+/**
+ * @deprecated Use getPropertyDescriptor.
+ */
+export { getPropertyDescriptor as getPropDesc };
 /**
  * Defines a new property directly on an object, or modifies an existing property on an object, and returns the object.
  *
- * @function defProp
+ * @function defineProperty
  * @category object
  * @ignoreTest
  * @param {Object} target - The object on which to define the property.
@@ -39,7 +47,7 @@ export const getPropDesc = Object.getOwnPropertyDescriptor;
  * @returns {Object} - The object that was passed to the function.
  *
  * @example
- * defProp({}, 'key', {
+ * defineProperty({}, 'key', {
  *  enumerable: false,
  *  configurable: false,
  *  writable: false,
@@ -47,7 +55,11 @@ export const getPropDesc = Object.getOwnPropertyDescriptor;
  * }).key;
  * // => 'static'
  */
-export const defProp = Object.defineProperty;
+export const defineProperty = Object.defineProperty;
+/**
+ * @deprecated Use defineProperty.
+ */
+export { defineProperty as defProp };
 /**
  * Returns true when `source` has its own (non-inherited) property `property`. Backed by `Object.hasOwn` — safe on null-prototype objects and on objects whose own `hasOwnProperty` has been shadowed.
  *
