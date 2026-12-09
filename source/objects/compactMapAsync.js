@@ -10,6 +10,7 @@ import { keys } from './keys.js';
  * @param {Object|Function} source - Object that will be looped through.
  * @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
  * @param {Object|Function} [results = {}] - Object that will be used to assign results.
+ * @param {*} additionalArg - An object to be given each time to the iteratee.
  * @returns {Object|Function} - An object with mapped properties that are not null or undefined.
  *
  * @example
@@ -25,8 +26,15 @@ import { keys } from './keys.js';
  * }
  * assert(await compactMapAsyncObject({ a: 1 }, describeCall), { a: '1,a,1,1,a' });
  * assert(await compactMapAsyncObject(null, describeCall), {});
+ *
+ * @example
+ * import { compactMapAsyncObject, assert } from '@universalweb/acid';
+ * async function returnExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+ * 	return additionalArg;
+ * }
+ * assert(await compactMapAsyncObject({ a: 1 }, returnExtra, {}, 'extra'), { a: 'extra' });
  */
-export async function compactMapAsyncObject(source, iteratee = returnValue, results = {}) {
+export async function compactMapAsyncObject(source, iteratee = returnValue, results = {}, additionalArg) {
 	if (!source) {
 		return results;
 	}
@@ -34,7 +42,7 @@ export async function compactMapAsyncObject(source, iteratee = returnValue, resu
 	const propertyCount = objectKeys.length;
 	for (let index = 0; index < propertyCount; index++) {
 		const key = objectKeys[index];
-		const result = await iteratee(source[key], key, results, source, propertyCount, objectKeys);
+		const result = await iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
 		if (hasValue(result)) {
 			results[key] = result;
 		}

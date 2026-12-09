@@ -8,6 +8,7 @@ import { keys } from './keys.js';
  * @param {Object|Function} source - Object that will be looped through.
  * @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
  * @param {Object|Function} [results = {}] - Object that will be used to assign results.
+ * @param {*} additionalArg - An object to be given each time to the iteratee.
  * @returns {Object|Function} - An object with properties that passed the test.
  *
  * @example
@@ -21,8 +22,15 @@ import { keys } from './keys.js';
  * }
  * assert(filterObject({ a: 1 }, matchesCall), { a: 1 });
  * assert(filterObject(null, matchesCall), {});
+ *
+ * @example
+ * import { filterObject, assert } from '@universalweb/acid';
+ * function itemMatchesExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
+ * 	return item === additionalArg;
+ * }
+ * assert(filterObject({ a: 1, b: 2 }, itemMatchesExtra, {}, 2), { b: 2 });
  */
-export function filterObject(source, iteratee, results = {}) {
+export function filterObject(source, iteratee, results = {}, additionalArg) {
 	if (!source) {
 		return results;
 	}
@@ -31,7 +39,7 @@ export function filterObject(source, iteratee, results = {}) {
 	for (let index = 0; index < propertyCount; index++) {
 		const key = objectKeys[index];
 		const item = source[key];
-		if (iteratee(item, key, results, source, propertyCount, objectKeys) === true) {
+		if (iteratee(item, key, results, source, propertyCount, objectKeys, additionalArg) === true) {
 			results[key] = item;
 		}
 	}
