@@ -1,9 +1,9 @@
 /**
- * <i0-component name="acid-docs" tag="acid-docs" version="1.1.1">
+ * <i0-component name="acid-docs" tag="acid-docs" version="1.1.2">
  *
  * NAME: acid-docs
  * TAG: acid-docs
- * VERSION: 1.1.1
+ * VERSION: 1.1.2
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
  * acid-docs — the Acid documentation site. An AppShell frame: the bar
