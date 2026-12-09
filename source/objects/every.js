@@ -7,7 +7,7 @@ import { keys } from './keys.js';
  * @type {Function}
  * @param {Object} source - Object that will be looped through.
  * @param {Function} iteratee - Transformation function which is passed item, key, calling array, and array length.
- * @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
+ * @returns {Boolean|undefined} - true when no call returns false (true for an empty object), false at the first false, undefined when source is missing.
  *
  * @example
  * import { everyObject, assert } from '@universalweb/acid';

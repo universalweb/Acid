@@ -43,6 +43,7 @@ function isEqualBinary(source, target) {
 }
 /**
  * Performs a deep comparison between two values.
+ * Arrays equal only arrays, and a typed array equals only a typed array of the same type.
  * Supports plain objects, arrays, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
  * Binary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.
  *
@@ -77,9 +78,23 @@ function isEqualBinary(source, target) {
  * assert(isEqual(Buffer.from('a'), new Uint8Array([97])), false);
  * assert(isEqual(new Uint8Array([97]), Buffer.from('a')), false);
  * assert(isEqual(Buffer.from('a'), Buffer.from('a')), true);
+ *
+ * @example
+ * import { isEqual, assert } from '@universalweb/acid';
+ * assert(isEqual(new Uint8Array([1]), new Int8Array([1])), false);
+ * assert(isEqual(new Uint8Array([1]), [1]), false);
+ * assert(isEqual([1], { 0: 1, length: 1 }), false);
+ * assert(isEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2])), true);
+ *
+ * @example
+ * import { isEqual, assert } from '@universalweb/acid';
+ * assert(isEqual(NaN, NaN), true);
+ * assert(isEqual([NaN], [NaN]), true);
+ * assert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);
+ * assert(isEqual(NaN, 0), false);
  */
 export function isEqual(source, target) {
-	if (source === target) {
+	if (source === target || (Number.isNaN(source) && Number.isNaN(target))) {
 		return true;
 	}
 	if (noValue(source) || noValue(target)) {
@@ -100,11 +115,11 @@ export function isEqual(source, target) {
 	if (isBinaryContainer(source)) {
 		return getType(source) === getType(target) && isEqualBinary(source, target);
 	}
-	if (isArray(source) || isTypedArray(source)) {
-		if (source.length !== target?.length) {
-			return false;
-		}
-		return everyArray(source, isEqualToTargetItem, target);
+	if (isTypedArray(source)) {
+		return getType(source) === getType(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
+	}
+	if (isArray(source)) {
+		return isArray(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
 	}
 	if (isPlainObject(source)) {
 		if (!isPlainObject(target)) {
