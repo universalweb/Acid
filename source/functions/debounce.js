@@ -8,7 +8,7 @@ import { timer, timers } from '../utilities/timer.js';
  * @category function
  *
  * @example
- * import { Debouncer, assert } from '@universalweb/acid';
+ * import { Debouncer, assert } from 'Acid';
  * const result = await new Promise((resolve) => {
  *   const debouncer = Debouncer.create(() => resolve('debounced'), 0);
  *   debouncer.run();
@@ -16,14 +16,14 @@ import { timer, timers } from '../utilities/timer.js';
  * assert(result, 'debounced');
  *
  * @example
- * import { Debouncer, assert } from '@universalweb/acid';
+ * import { Debouncer, assert } from 'Acid';
  * const debouncer = Debouncer.create(() => {}, 1000);
  * debouncer.run();
  * const cleared = Debouncer.clearAll();
  * assert(cleared >= 1, true);
  *
  * @example
- * import { Debouncer, assert } from '@universalweb/acid';
+ * import { Debouncer, assert } from 'Acid';
  * const calls = [];
  * function record(value) {
  * 	calls.push(value);
@@ -38,7 +38,7 @@ import { timer, timers } from '../utilities/timer.js';
  * assert(debouncer.id, false);
  *
  * @example
- * import { Debouncer, assert } from '@universalweb/acid';
+ * import { Debouncer, assert } from 'Acid';
  * const owners = [];
  * function readOwner() {
  * 	owners.push(this);
@@ -51,7 +51,7 @@ import { timer, timers } from '../utilities/timer.js';
  * assert(owners[0] === debouncer, true);
  *
  * @example
- * import { Debouncer, assert } from '@universalweb/acid';
+ * import { Debouncer, assert } from 'Acid';
  * let callCount = 0;
  * function runAgainOnce() {
  * 	callCount++;

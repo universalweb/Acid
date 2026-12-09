@@ -10,7 +10,7 @@
  * @returns {Object|undefined} - A new object with plucked properties.
  *
  * @example
- * import { pick, assert } from '@universalweb/acid';
+ * import { pick, assert } from 'Acid';
  * assert(pick({a:1, b:2, c:3}, ['a','b']), {a:1, b:2});
  */
 export function pick(source, whitelist, target = {}) {

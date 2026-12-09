@@ -12,7 +12,7 @@
  * @returns {UniqID} - Returns a new instance of UniqID.
  *
  * @example
- * import { UniqID, assert } from '@universalweb/acid';
+ * import { UniqID, assert } from 'Acid';
  * const gen = UniqID.create();
  * assert(gen.get(), 0);
  * assert(gen.get(), 1);
@@ -20,7 +20,7 @@
  * assert(gen.get(), 0);
  *
  * @example
- * import { UniqID, assert } from '@universalweb/acid';
+ * import { UniqID, assert } from 'Acid';
  * const gen = UniqID.create();
  * gen.get();
  * gen.get();
@@ -31,7 +31,7 @@
  * assert(gen.get(), 0);
  *
  * @example
- * import { UniqID, assert } from '@universalweb/acid';
+ * import { UniqID, assert } from 'Acid';
  * const other = UniqID.create();
  * other.get();
  * other.get();
@@ -41,14 +41,14 @@
  * assert(other.get(), 2);
  *
  * @example
- * import { UniqID, assert } from '@universalweb/acid';
+ * import { UniqID, assert } from 'Acid';
  * const fresh = UniqID.create();
  * fresh.free(99);
  * assert(fresh.get(), 0);
  * assert(fresh.get(), 1);
  *
  * @example
- * import { UniqID, assert } from '@universalweb/acid';
+ * import { UniqID, assert } from 'Acid';
  * const resetting = UniqID.create();
  * resetting.get();
  * resetting.get();
@@ -73,7 +73,7 @@ export class UniqID {
 	 * @returns {Number} - Returns a unique id.
 	 *
 	 * @example
-	 * import { UniqID, assert } from '@universalweb/acid';
+	 * import { UniqID, assert } from 'Acid';
 	 * const gen = UniqID.create();
 	 * assert(gen.get(), 0);
 	 */
@@ -99,7 +99,7 @@ export class UniqID {
 	 * @returns {undefined} - Nothing is returned.
 	 *
 	 * @example
-	 * import { UniqID, assert } from '@universalweb/acid';
+	 * import { UniqID, assert } from 'Acid';
 	 * const gen = UniqID.create();
 	 * assert(gen.get(), 0);
 	 * gen.free(0);
@@ -131,7 +131,7 @@ export class UniqID {
  * @category utility
  *
  * @example
- * import { uniqID, assert } from '@universalweb/acid';
+ * import { uniqID, assert } from 'Acid';
  * assert(uniqID.get(), 0);
  * assert(uniqID.get(), 1);
  * uniqID.free(0);

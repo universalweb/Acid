@@ -3,11 +3,11 @@ import { TimerRegistry } from '../internal/timerRegistry.js';
  * Registry of setTimeout ids with has, get, remove and clear. An id leaves the registry once its callback has run.
  *
  * @example
- * import { timer, hasValue, assert } from '@universalweb/acid';
+ * import { timer, hasValue, assert } from 'Acid';
  * assert(hasValue(timer(() => {}, 100)), true);
  *
  * @example
- * import { timers, assert } from '@universalweb/acid';
+ * import { timers, assert } from 'Acid';
  * timers.clear();
  * assert(timers.list.size, 0);
  */
@@ -31,7 +31,7 @@ export class Timers extends TimerRegistry {
 	 * @returns {Object} - Returns setTimeoutId ID.
 	 *
 	 * @example
-	 * import { timers, hasValue, assert } from '@universalweb/acid';
+	 * import { timers, hasValue, assert } from 'Acid';
 	 * assert(hasValue(timers.set(() => {}, 100)), true);
 	 */
 	set(callable, time, ...args) {
@@ -59,11 +59,11 @@ export const timers = Timers.create();
  * @returns {Object} - Returns setTimeoutId ID.
  *
  * @example
- * import { timer, hasValue, assert } from '@universalweb/acid';
+ * import { timer, hasValue, assert } from 'Acid';
  * assert(hasValue(timer(() => {}, 100)), true);
  *
  * @example
- * import { timer, timers, assert } from '@universalweb/acid';
+ * import { timer, timers, assert } from 'Acid';
  * const received = [];
  * function collect(first, second) {
  * 	received.push(first, second);
@@ -86,7 +86,7 @@ export function timer(callable, time, ...args) {
  * @returns {undefined} - Returns undefined.
  *
  * @example
- * import { clearTimers } from '@universalweb/acid';
+ * import { clearTimers } from 'Acid';
  * clearTimers();
  */
 export function clearTimers() {

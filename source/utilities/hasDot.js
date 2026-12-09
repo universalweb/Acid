@@ -9,7 +9,7 @@ const dotRegex = /\./;
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { hasDot, assert } from '@universalweb/acid';
+ * import { hasDot, assert } from 'Acid';
  * assert(hasDot('test.js'), true);
  */
 export function hasDot(source) {

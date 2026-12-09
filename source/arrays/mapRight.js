@@ -11,7 +11,7 @@
  * @returns {Array} - An array of the same calling array's type.
  *
  * @example
- * import { mapRightArray, assert } from '@universalweb/acid';
+ * import { mapRightArray, assert } from 'Acid';
  * assert(mapRightArray([1, 2, 3], (item) => {
  *   return item * 2;
  * }), [6, 4, 2]);

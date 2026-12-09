@@ -10,7 +10,7 @@
  * @returns {Promise<void>}
  *
  * @example
- * import { copyToClipboard } from '@universalweb/acid';
+ * import { copyToClipboard } from 'Acid';
  * await copyToClipboard('hello');
  */
 export function copyToClipboard(text) {
@@ -27,7 +27,7 @@ export function copyToClipboard(text) {
  * @returns {Promise<String>} - The clipboard text.
  *
  * @example
- * import { readFromClipboard } from '@universalweb/acid';
+ * import { readFromClipboard } from 'Acid';
  * const text = await readFromClipboard();
  */
 export function readFromClipboard() {

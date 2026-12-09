@@ -10,7 +10,7 @@ import { isFunction } from '../types/isFunction.js';
  * @returns {Buffer} - The originally given buffer, now filled with zeros.
  *
  * @example
- * import { clearBuffer, assert } from '@universalweb/acid';
+ * import { clearBuffer, assert } from 'Acid';
  * assert(clearBuffer(Buffer.from([1, 2, 3])), Buffer.from([0, 0, 0]));
  */
 export function clearBuffer(source) {

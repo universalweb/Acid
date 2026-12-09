@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isArray, assert } from '@universalweb/acid';
+ * import { isArray, assert } from 'Acid';
  * assert(isArray([]), true);
  * assert([[], null].filter(isArray).length, 1);
  * assert(isArray(2), false);
@@ -24,7 +24,7 @@ export function isArray(source) {
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isNotArray, assert } from '@universalweb/acid';
+ * import { isNotArray, assert } from 'Acid';
  * assert(isNotArray([]), false);
  * assert(isNotArray(2), true);
  * assert([[], 2].filter(isNotArray).length, 1);

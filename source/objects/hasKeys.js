@@ -28,11 +28,11 @@ function matchKeyPath(property, index, properties, propertyCount, source) {
  * @returns {Boolean|undefined} - Returns true or false.
  *
  * @example
- * import { hasKeys, assert } from '@universalweb/acid';
+ * import { hasKeys, assert } from 'Acid';
  * assert(hasKeys({a: {b: { c: 1}}}, 'a', 'a.b', 'a.b.c'), true);
  *
  * @example
- * import { hasKeys, assert } from '@universalweb/acid';
+ * import { hasKeys, assert } from 'Acid';
  * assert(hasKeys({ a: { b: 1 } }, 'a.b'), true);
  * assert(hasKeys({ a: { b: 1 } }, 'a.c'), false);
  */
@@ -53,12 +53,12 @@ export function hasKeys(source, ...properties) {
  * @returns {Boolean|undefined} - Returns true or false.
  *
  * @example
- * import { hasAnyKeys, assert } from '@universalweb/acid';
+ * import { hasAnyKeys, assert } from 'Acid';
  * assert(hasAnyKeys({a: {b: { yes : 1}}}, 'no', 'nope', 'a.b.yes'), true);
  * assert(hasAnyKeys({a: {b: { yes : 1}}}, 'no', 'nope', 'a.b.noped'), false);
  *
  * @example
- * import { hasAnyKeys, assert } from '@universalweb/acid';
+ * import { hasAnyKeys, assert } from 'Acid';
  * assert(hasAnyKeys({ a: { b: 1 } }, 'a.b'), true);
  * assert(hasAnyKeys({ a: { b: 1 } }, 'a.c'), false);
  * assert(hasAnyKeys({ '': 1 }, ''), true);

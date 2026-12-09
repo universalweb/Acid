@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isF32, assert } from '@universalweb/acid';
+ * import { isF32, assert } from 'Acid';
  * assert(isF32(new Float32Array()), true);
  * assert([new Float32Array(), null].filter(isF32).length, 1);
  *
  * @example
- * import { isF32, assert } from '@universalweb/acid';
+ * import { isF32, assert } from 'Acid';
  * class LocalFloat32Array extends Float32Array {}
  * assert(isF32(new LocalFloat32Array()), true);
  * assert(isF32({ constructor: Float32Array }), false);

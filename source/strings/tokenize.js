@@ -10,7 +10,7 @@ const wordsRegEx = /\w+/g;
  * @returns {Array} - Array of words without white space characters.
  *
  * @example
- * import { tokenize, assert } from '@universalweb/acid';
+ * import { tokenize, assert } from 'Acid';
  * assert(tokenize('I am Acid!'), ['I', 'am', 'Acid!']);
  */
 export function tokenize(string) {
@@ -25,7 +25,7 @@ export function tokenize(string) {
  * @returns {Array} - Array of words with word characters only.
  *
  * @example
- * import { words, assert } from '@universalweb/acid';
+ * import { words, assert } from 'Acid';
  * assert(words('I am Acid!'), ["I", "am", "Acid"]);
  */
 export function words(string) {

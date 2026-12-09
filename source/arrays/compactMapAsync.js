@@ -13,17 +13,17 @@ import { returnValue } from '../utilities/returnValue.js';
  * @returns {Array} - Array values after being put through an iterator.
  *
  * @example
- * import { compactMapAsyncArray, assert } from '@universalweb/acid';
+ * import { compactMapAsyncArray, assert } from 'Acid';
  * assert(await compactMapAsyncArray([1, 2, 3, null], async (item) => item), [1, 2, 3]);
  *
  * @example
- * import { compactMapAsyncArray, assert } from '@universalweb/acid';
+ * import { compactMapAsyncArray, assert } from 'Acid';
  * assert(await compactMapAsyncArray([1, 2], async (item, index, results, arrayOriginal, arrayLength) => {
  * 	return arrayOriginal[index] + arrayLength;
  * }), [3, 4]);
  *
  * @example
- * import { compactMapAsyncArray, assert } from '@universalweb/acid';
+ * import { compactMapAsyncArray, assert } from 'Acid';
  * async function returnExtra(item, index, results, source, arrayLength, additionalArg) {
  * 	return additionalArg;
  * }

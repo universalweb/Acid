@@ -10,7 +10,7 @@
  * @returns {Boolean|undefined} - Returns true when every call returns non-false (true for an empty array), false at the first false, undefined when source is missing.
  *
  * @example
- * import { everyAsyncArray, assert } from '@universalweb/acid';
+ * import { everyAsyncArray, assert } from 'Acid';
  * assert(everyAsyncArray([true, true, false], (item, index, source, sourceLength, additionalArgument) => {
  *   return item;
  * }), false);

@@ -9,11 +9,11 @@ const normalizeCase = /[ _-]+/g;
  * @returns {String} - Converted string in Camel case.
  *
  * @example
- * import { camelCase, assert } from '@universalweb/acid';
+ * import { camelCase, assert } from 'Acid';
  * assert(camelCase('camel case'), 'camelCase');
  *
  * @example
- * import { camelCase, assert } from '@universalweb/acid';
+ * import { camelCase, assert } from 'Acid';
  * assert(camelCase('  hello_world-FOO '), 'helloWorldFoo');
  * assert(camelCase(''), '');
  * assert(camelCase('-lead'), 'lead');

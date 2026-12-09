@@ -71,7 +71,7 @@ export function appendDocRecords(docs, blocks, filePath, relPath) {
  * @returns {Promise<Array<Object>>} - Flat list of `{name, category, description, tags, examples, filePath, relPath}`.
  *
  * @example
- * import { readDocs } from '@universalweb/acid';
+ * import { readDocs } from 'Acid';
  * const docs = await readDocs('./source');
  */
 export async function readDocs(rootDir, options = {}) {
@@ -120,7 +120,7 @@ function ensureContainer(container, key) {
  * @returns {Object} - Nested tree.
  *
  * @example
- * import { readDocs, buildPathTree } from '@universalweb/acid';
+ * import { readDocs, buildPathTree } from 'Acid';
  * const docs = await readDocs('./source');
  * const byPath = buildPathTree(docs, { rootDir: './source', rootKey: 'source' });
  */
@@ -157,7 +157,7 @@ export function buildPathTree(docs, options = {}) {
  * @returns {Object} - Tree of `{[category]: {[name]: doc}}`.
  *
  * @example
- * import { readDocs, buildCategoryTree } from '@universalweb/acid';
+ * import { readDocs, buildCategoryTree } from 'Acid';
  * const docs = await readDocs('./source');
  * const byCategory = buildCategoryTree(docs);
  */
@@ -184,7 +184,7 @@ export function buildCategoryTree(docs) {
  * @returns {Promise<Object>} - `{flat, path, category}`.
  *
  * @example
- * import { generateDocs } from '@universalweb/acid';
+ * import { generateDocs } from 'Acid';
  * const docs = await generateDocs('./source');
  * docs.path.source.utilities.assert.assert; // → assert doc
  * docs.category.utility.assert;             // → same doc

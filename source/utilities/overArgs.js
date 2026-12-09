@@ -9,7 +9,7 @@
  * @returns {Function} - Returns the new wrapped function.
  *
  * @example
- * import { overArgs, assert } from '@universalweb/acid';
+ * import { overArgs, assert } from 'Acid';
  * const sum = (a, b) => a + b;
  * const wrapped = overArgs(sum, [(n) => n * 2, (n) => n * 10]);
  * assert(wrapped(1, 2), 22);

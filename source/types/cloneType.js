@@ -24,11 +24,11 @@ const emptyByConstructor = new Map([
  * @returns {*} - The empty value of the same type.
  *
  * @example
- * import { cloneType, assert } from '@universalweb/acid';
+ * import { cloneType, assert } from 'Acid';
  * assert(cloneType([1]), []);
  *
  * @example
- * import { cloneType, assert } from '@universalweb/acid';
+ * import { cloneType, assert } from 'Acid';
  * assert(cloneType(function payload() {}).name, 'emptyFunction');
  * assert(cloneType(async () => {}).name, 'emptyAsyncFunction');
  * assert(cloneType(function* () {}).name, 'emptyGeneratorFunction');

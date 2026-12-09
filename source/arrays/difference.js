@@ -8,11 +8,11 @@
  * @returns {Array} - An array which contains the differences between the source and compare array.
  *
  * @example
- * import { difference, assert } from '@universalweb/acid';
+ * import { difference, assert } from 'Acid';
  * assert(difference([1, 2, 3], [1, 2]), [3]);
  *
  * @example
- * import { difference, assert } from '@universalweb/acid';
+ * import { difference, assert } from 'Acid';
  * assert(difference([3, 1, 3, 2, 1], [2, 2]), [3, 1]);
  * assert(difference(), []);
  */

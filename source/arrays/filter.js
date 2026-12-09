@@ -12,13 +12,13 @@
  * @returns {Array} - An array with properties that passed the test.
  *
  * @example
- * import { filterArray, assert } from '@universalweb/acid';
+ * import { filterArray, assert } from 'Acid';
  * assert(filterArray([false, true, true], (item) => {
  *   return item;
  * }), [true, true]);
  *
  * @example
- * import { filterArray, assert } from '@universalweb/acid';
+ * import { filterArray, assert } from 'Acid';
  * function matchesExtra(item, index, results, source, arrayLength, additionalArgument) {
  * 	return source[index] === item && arrayLength === 2 && item === additionalArgument;
  * }

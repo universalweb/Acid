@@ -14,19 +14,19 @@ import { returnValue } from '../utilities/returnValue.js';
  * @returns {Array} - An array with mapped properties that are not null or undefined.
  *
  * @example
- * import { compactMapArray, assert } from '@universalweb/acid';
+ * import { compactMapArray, assert } from 'Acid';
  * assert(compactMapArray([null, 2, 3], (item) => {
  *   return item;
  * }), [2, 3]);
  *
  * @example
- * import { compactMapArray, assert } from '@universalweb/acid';
+ * import { compactMapArray, assert } from 'Acid';
  * assert(compactMapArray([1], (item, index, results, arrayOriginal, arrayLength, additionalArg) => {
  * 	return additionalArg;
  * }, [], undefined, 'extra'), ['extra']);
  *
  * @example
- * import { compactMapArray, assert } from '@universalweb/acid';
+ * import { compactMapArray, assert } from 'Acid';
  * function addBase(item) {
  * 	return item + this.base;
  * }

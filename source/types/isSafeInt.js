@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isSafeInt, assert } from '@universalweb/acid';
+ * import { isSafeInt, assert } from 'Acid';
  * assert(isSafeInt(1), true);
  * assert(isSafeInt(Number.MAX_SAFE_INTEGER + 1), false);
  */

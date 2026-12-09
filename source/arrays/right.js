@@ -9,7 +9,7 @@
  * @returns {*} - Returns the object at the evaluated position.
  *
  * @example
- * import { right, assert } from '@universalweb/acid';
+ * import { right, assert } from 'Acid';
  * assert(right([1, 2, 3, 4, 5], 1), 4);
  */
 export function right(source, amount) {

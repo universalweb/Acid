@@ -11,7 +11,7 @@ const applyNative = Reflect.apply;
  * @returns {*} - The result of calling the given target function with the specified this value and arguments.
  *
  * @example
- * import { apply, assert } from '@universalweb/acid';
+ * import { apply, assert } from 'Acid';
  * assert(apply(function (a) {return a;}, undefined, [2]), 2);
  */
 export function apply(target, thisArgument, argumentsList) {

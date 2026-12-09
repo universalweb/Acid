@@ -9,7 +9,7 @@ import { get } from '../utilities/get.js';
  * @returns {Function} - Function that takes an object and returns the value at path.
  *
  * @example
- * import { property, assert } from '@universalweb/acid';
+ * import { property, assert } from 'Acid';
  * assert(property('a.b')({a: {b: 5}}), 5);
  */
 export function property(path) {
@@ -27,7 +27,7 @@ export function property(path) {
  * @returns {Function} - Function that takes a path and returns the value at that path.
  *
  * @example
- * import { propertyOf, assert } from '@universalweb/acid';
+ * import { propertyOf, assert } from 'Acid';
  * assert(propertyOf({a: {b: 5}})('a.b'), 5);
  */
 export function propertyOf(object) {

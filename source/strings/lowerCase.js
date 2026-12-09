@@ -9,11 +9,11 @@ import { spaceWords } from '../internal/spaceWords.js';
  * @returns {String} - Converted string in lower case.
  *
  * @example
- * import { lowerCase, assert } from '@universalweb/acid';
+ * import { lowerCase, assert } from 'Acid';
  * assert(lowerCase('lower-CASE'), 'lower case');
  *
  * @example
- * import { lowerCase, assert } from '@universalweb/acid';
+ * import { lowerCase, assert } from 'Acid';
  * assert(lowerCase('Hello World_fooBar-baz'), 'hello world foo bar baz');
  */
 export function lowerCase(source) {

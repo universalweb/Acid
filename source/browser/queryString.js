@@ -12,7 +12,7 @@ import { noValue } from '../types/noValue.js';
  * @returns {Object} - Plain object of query parameters.
  *
  * @example
- * import { parseQuery, assert } from '@universalweb/acid';
+ * import { parseQuery, assert } from 'Acid';
  * assert(parseQuery('?a=1&b=2'), {a: '1', b: '2'});
  */
 export function parseQuery(source) {
@@ -44,7 +44,7 @@ export function parseQuery(source) {
  * @returns {String} - URL-encoded query string.
  *
  * @example
- * import { stringifyQuery, assert } from '@universalweb/acid';
+ * import { stringifyQuery, assert } from 'Acid';
  * assert(stringifyQuery({a: 1, b: [2, 3]}), 'a=1&b=2&b=3');
  */
 export function stringifyQuery(source) {

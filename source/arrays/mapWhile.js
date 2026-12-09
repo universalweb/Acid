@@ -11,7 +11,7 @@
  * @returns {Array} - An array with properties that passed the test.
  *
  * @example
- * import { mapWhile, assert } from '@universalweb/acid';
+ * import { mapWhile, assert } from 'Acid';
  * assert(mapWhile([1, 2, 0], (item) => {
  *   return Boolean(item);
  * }), [1, 2]);

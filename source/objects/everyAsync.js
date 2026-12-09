@@ -11,14 +11,14 @@ import { keys } from './keys.js';
  * @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
  *
  * @example
- * import { everyAsyncObject, assert } from '@universalweb/acid';
+ * import { everyAsyncObject, assert } from 'Acid';
  * const result =  await everyAsyncObject({a: true, b: true, c: true}, (item) => {
  *   return item;
  * });
  * assert(result, true);
  *
  * @example
- * import { everyAsyncObject, assert } from '@universalweb/acid';
+ * import { everyAsyncObject, assert } from 'Acid';
  * async function isPositiveItem(item) {
  * 	return item > 0;
  * }
@@ -27,7 +27,7 @@ import { keys } from './keys.js';
  * assert(await everyAsyncObject(null, isPositiveItem), undefined);
  *
  * @example
- * import { everyAsyncObject, assert } from '@universalweb/acid';
+ * import { everyAsyncObject, assert } from 'Acid';
  * async function itemMatchesExtra(item, key, source, propertyCount, objectKeys, additionalArg) {
  * 	return item === additionalArg;
  * }

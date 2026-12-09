@@ -28,11 +28,11 @@ async function runOverAsync(iteratees, args) {
  * @returns {Function} - Returns the new over wrapped function.
  *
  * @example
- * import { overAsync, assert } from '@universalweb/acid';
+ * import { overAsync, assert } from 'Acid';
  * assert(await overAsync([async (...items) => Math.max(...items)])(1, 2, 3, 4), [4]);
  *
  * @example
- * import { overAsync, assert } from '@universalweb/acid';
+ * import { overAsync, assert } from 'Acid';
  * async function highest(...items) {
  * 	return Math.max(...items);
  * }

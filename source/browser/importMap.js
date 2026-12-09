@@ -19,7 +19,7 @@ function registerNamedSource(url, importName) {
  * @returns {Promise<Object>} - The imported module namespace.
  *
  * @example
- * import { importNamed, getNamedImport, resolveNamedImport, assert } from '@universalweb/acid';
+ * import { importNamed, getNamedImport, resolveNamedImport, assert } from 'Acid';
  * const dataUrl = `data:text/javascript;base64,${btoa('export const value = 42;')}`;
  * await importNamed('answer', dataUrl);
  * assert(getNamedImport('answer').value, 42);
@@ -42,7 +42,7 @@ export async function importNamed(importName, url) {
  * @returns {Object|undefined} - The cached module namespace or undefined.
  *
  * @example
- * import { importNamed, getNamedImport, assert } from '@universalweb/acid';
+ * import { importNamed, getNamedImport, assert } from 'Acid';
  * const dataUrl = `data:text/javascript;base64,${btoa('export const value = 7;')}`;
  * await importNamed('seven', dataUrl);
  * assert(getNamedImport('seven').value, 7);
@@ -61,7 +61,7 @@ export function getNamedImport(importName) {
  * @returns {String} - The aliased URL or the original input.
  *
  * @example
- * import { resolveNamedImport, assert } from '@universalweb/acid';
+ * import { resolveNamedImport, assert } from 'Acid';
  * assert(resolveNamedImport('unregistered'), 'unregistered');
  */
 export function resolveNamedImport(importName) {
@@ -82,7 +82,7 @@ export function resolveNamedImport(importName) {
  * @returns {HTMLScriptElement|null} - The injected script element when `append` is true, otherwise null.
  *
  * @example
- * import { importMap, resolveNamedImport, assert } from '@universalweb/acid';
+ * import { importMap, resolveNamedImport, assert } from 'Acid';
  * importMap({ imports: { uuid: 'https://esm.sh/uuid' } });
  * assert(resolveNamedImport('uuid'), 'https://esm.sh/uuid');
  */

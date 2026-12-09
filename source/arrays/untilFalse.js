@@ -11,7 +11,7 @@
  * @returns {Array} - Returns true if all returns are true or false if one value returns false.
  *
  * @example
- * import { untilFalseArray, assert } from '@universalweb/acid';
+ * import { untilFalseArray, assert } from 'Acid';
  * assert(untilFalseArray([true, true, false], (item) => {
  *   return item;
  * }), false);
@@ -20,7 +20,7 @@
  * }), true);
  *
  * @example
- * import { untilFalseArray, assert } from '@universalweb/acid';
+ * import { untilFalseArray, assert } from 'Acid';
  * function keepUntilExtra(item, index, additionalArg) {
  * 	return item !== additionalArg;
  * }

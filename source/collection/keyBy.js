@@ -11,7 +11,7 @@ import { isFunction } from '../types/isFunction.js';
  * @returns {Object} - Object indexed by the resolved key.
  *
  * @example
- * import { keyBy, assert } from '@universalweb/acid';
+ * import { keyBy, assert } from 'Acid';
  * const result = keyBy([{id: 'a'}, {id: 'b'}], 'id');
  * assert(result, {a: {id: 'a'}, b: {id: 'b'}});
  */

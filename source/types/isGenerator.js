@@ -8,7 +8,7 @@ import { getTypeName } from './getTypeName.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isGenerator, assert } from '@universalweb/acid';
+ * import { isGenerator, assert } from 'Acid';
  * assert(isGenerator(function* (){}), true);
  * assert([function* (){}, null].filter(isGenerator).length, 1);
  */

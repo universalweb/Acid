@@ -8,7 +8,7 @@ import { getTypeName } from './getTypeName.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isAsyncGenerator, assert } from '@universalweb/acid';
+ * import { isAsyncGenerator, assert } from 'Acid';
  * assert(isAsyncGenerator(async function* () {}), true);
  * assert(isAsyncGenerator(function* () {}), false);
  * assert([async function* () {}, null].filter(isAsyncGenerator).length, 1);

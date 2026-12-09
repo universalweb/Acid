@@ -27,13 +27,13 @@ const compactMapLoops = Object.freeze({
  * @returns {Array | object | Function} - A new object of the same calling object's type.
  *
  * @example
- * import { compactMap, assert } from '@universalweb/acid';
+ * import { compactMap, assert } from 'Acid';
  * assert(compactMap({a: null, b: 2, c: 3}, (item) => {
  *   return item;
  * }), {b: 2, c: 3});
  *
  * @example
- * import { compactMap, assert } from '@universalweb/acid';
+ * import { compactMap, assert } from 'Acid';
  * function keepAboveOne(item) {
  * 	if (item > 1) {
  * 		return item;

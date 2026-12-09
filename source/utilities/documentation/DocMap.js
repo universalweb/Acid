@@ -121,7 +121,7 @@ function addTestableCount(total, doc) {
  * @ignoreTest
  *
  * @example
- * import { DocMap } from '@universalweb/acid';
+ * import { DocMap } from 'Acid';
  * const docMap = await DocMap.create('./source');
  * docMap.byName.get('assert');
  * [...docMap.categories()];

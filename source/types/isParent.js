@@ -9,7 +9,7 @@ import { isFunction } from './isFunction.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isParent, construct, assert } from '@universalweb/acid';
+ * import { isParent, construct, assert } from 'Acid';
  * class ParentClass {}
  * class OtherClass {}
  * const child1 = construct(ParentClass);

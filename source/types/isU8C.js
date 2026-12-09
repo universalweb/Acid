@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isU8C, assert } from '@universalweb/acid';
+ * import { isU8C, assert } from 'Acid';
  * assert(isU8C(new Uint8ClampedArray()), true);
  * assert([new Uint8ClampedArray(), null].filter(isU8C).length, 1);
  *
  * @example
- * import { isU8C, assert } from '@universalweb/acid';
+ * import { isU8C, assert } from 'Acid';
  * class LocalUint8ClampedArray extends Uint8ClampedArray {}
  * assert(isU8C(new LocalUint8ClampedArray()), true);
  * assert(isU8C({ constructor: Uint8ClampedArray }), false);

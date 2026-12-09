@@ -19,11 +19,11 @@ import { returnValue } from './returnValue.js';
  * @returns {Map|Set|Array|TypedArray} - An object with the mapped values.
  *
  * @example
- * import { forOfMapAsync, assert } from '@universalweb/acid';
+ * import { forOfMapAsync, assert } from 'Acid';
  * assert(await forOfMapAsync([1, 2, 3], async (item) => item * 2), [2, 4, 6]);
  *
  * @example
- * import { forOfMapAsync, assert } from '@universalweb/acid';
+ * import { forOfMapAsync, assert } from 'Acid';
  * function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -31,7 +31,7 @@ import { returnValue } from './returnValue.js';
  * assert(await forOfMapAsync(numbers, async (item) => item * 2), [2, 4]);
  *
  * @example
- * import { forOfMapAsync, assert } from '@universalweb/acid';
+ * import { forOfMapAsync, assert } from 'Acid';
  * async function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -42,7 +42,7 @@ import { returnValue } from './returnValue.js';
  * assert(await forOfMapAsync(numbers, double), [2, 4]);
  *
  * @example
- * import { forOfMapAsync, assert } from '@universalweb/acid';
+ * import { forOfMapAsync, assert } from 'Acid';
  * async function double(item) {
  * 	return item * 2;
  * }

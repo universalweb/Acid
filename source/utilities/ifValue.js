@@ -14,7 +14,7 @@ import { isPlainObject } from '../types/isPlainObject.js';
  * @returns {source|undefined} The source object if it passes the hasValue check.
  *
  * @example
- * import { ifValue, assert } from '@universalweb/acid';
+ * import { ifValue, assert } from 'Acid';
  * assert(ifValue(1, {}, 'a'), {a:1});
  */
 export function ifValue(source, target, optional, args) {

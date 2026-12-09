@@ -8,7 +8,7 @@
  * @returns {Array} - Returns the aggregated array.
  *
  * @example
- * import { rest, assert } from '@universalweb/acid';
+ * import { rest, assert } from 'Acid';
  * assert(rest([1, 2, 3, 4, 5]), [2, 3, 4, 5]);
  */
 export function rest(array) {

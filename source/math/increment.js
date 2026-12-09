@@ -8,7 +8,7 @@
  * @returns {Number} - Returns an incremented version of the number.
  *
  * @example
- * import { increment, assert } from '@universalweb/acid';
+ * import { increment, assert } from 'Acid';
  * assert(increment(10), 11);
  */
 export function increment(source) {

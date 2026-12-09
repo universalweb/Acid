@@ -8,13 +8,13 @@
  * @returns {Function} - Returns the new pass-thru function.
  *
  * @example
- * import { once, assert } from '@universalweb/acid';
+ * import { once, assert } from 'Acid';
  * const onceOnly = once((item) => item);
  * onceOnly(5);
  * assert(onceOnly(3), 5);
  *
  * @example
- * import { once, assert } from '@universalweb/acid';
+ * import { once, assert } from 'Acid';
  * let runs = 0;
  * const returnsNothing = once(() => {
  * 	runs++;
@@ -25,7 +25,7 @@
  * assert(runs, 1);
  *
  * @example
- * import { once, assert } from '@universalweb/acid';
+ * import { once, assert } from 'Acid';
  * function readBase(offset) {
  * 	return this.base + offset;
  * }

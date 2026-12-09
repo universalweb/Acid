@@ -10,7 +10,7 @@
  * @returns {Array} - The originally given array.
  *
  * @example
- * import { whileEachArray, assert } from '@universalweb/acid';
+ * import { whileEachArray, assert } from 'Acid';
  * const list = [];
  * whileEachArray([1, 2, 3], (item, index) => {
  *   list[index] = item;

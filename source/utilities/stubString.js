@@ -7,7 +7,7 @@
  * @returns {String} - Returns the new empty string.
  *
  * @example
- * import { stubString, assert } from '@universalweb/acid';
+ * import { stubString, assert } from 'Acid';
  * assert(stubString(), '');
  */
 export function stubString() {

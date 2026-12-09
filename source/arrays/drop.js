@@ -10,12 +10,12 @@
  * @returns {Array} - An array with all values removed after a user defined index.
  *
  * @example
- * import { drop, assert } from '@universalweb/acid';
+ * import { drop, assert } from 'Acid';
  * assert(drop([1, 2, 3]), [2, 3]);
  * assert(drop([1, 2, 3], 2), [3]);
  *
  * @example
- * import { drop, assert } from '@universalweb/acid';
+ * import { drop, assert } from 'Acid';
  * const source = [1, 2, 3];
  * assert(drop(source), [2, 3]);
  * assert(source, [1]);

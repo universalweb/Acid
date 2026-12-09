@@ -11,7 +11,7 @@
  * @returns {undefined} - Nothing.
  *
  * @example
- * import { timesAsync, assert } from '@universalweb/acid';
+ * import { timesAsync, assert } from 'Acid';
  * const collected = [];
  * await timesAsync(3, async (item) => { collected.push(item); });
  * assert(collected, [0, 1, 2]);
@@ -40,7 +40,7 @@ export async function timesAsync(amount, iteratee, contextThis) {
  * @returns {Array} - An array with iteratee's returned values.
  *
  * @example
- * import { timesMapAsync, assert } from '@universalweb/acid';
+ * import { timesMapAsync, assert } from 'Acid';
  * assert(await timesMapAsync(3, async (item) => item), [0, 1, 2]);
  */
 export async function timesMapAsync(amount, iteratee, results = []) {

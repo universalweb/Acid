@@ -29,11 +29,11 @@ function runOverEvery(predicates, args) {
  * @returns {Function} - Returns the new overEvery wrapped function.
  *
  * @example
- * import { overEvery, assert } from '@universalweb/acid';
+ * import { overEvery, assert } from 'Acid';
  * assert(overEvery([Boolean, isFinite])('1'), true);
  *
  * @example
- * import { overEvery, assert } from '@universalweb/acid';
+ * import { overEvery, assert } from 'Acid';
  * function isPositive(value) {
  * 	return value > 0;
  * }

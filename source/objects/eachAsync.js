@@ -13,7 +13,7 @@ import { keys } from './keys.js';
  * @returns {Object|Function|undefined} - Returns source.
  *
  * @example
- * import { eachAsyncObject, assert } from '@universalweb/acid';
+ * import { eachAsyncObject, assert } from 'Acid';
  * const collected = {};
  * await eachAsyncObject({a: 1, b: 2, c: 3}, async (item, key) => {
  *   collected[key] = item;
@@ -21,7 +21,7 @@ import { keys } from './keys.js';
  * assert(collected, {a: 1, b: 2, c: 3});
  *
  * @example
- * import { eachAsyncObject, assert } from '@universalweb/acid';
+ * import { eachAsyncObject, assert } from 'Acid';
  * const calls = [];
  * async function recordCall(item, key, source, propertyCount, objectKeys, additionalArg) {
  * 	calls.push([item, key, source[key], propertyCount, objectKeys.join(), additionalArg].join());

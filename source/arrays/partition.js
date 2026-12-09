@@ -10,7 +10,7 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Array} - One array split into two arrays.
  *
  * @example
- * import { partition, assert } from '@universalweb/acid';
+ * import { partition, assert } from 'Acid';
  * const result = partition([
  *  {user: 'barney', age: 36, active: false},
  *  {user: 'fred', age: 40, active: true},
@@ -22,7 +22,7 @@ import { hasValue } from '../types/hasValue.js';
  * ]);
  *
  * @example
- * import { partition, assert } from '@universalweb/acid';
+ * import { partition, assert } from 'Acid';
  * function isFirstIndex(item, index) {
  * 	return index === 0;
  * }

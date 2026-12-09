@@ -13,7 +13,7 @@ import { isNumber } from '../types/isNumber.js';
  * @returns {Array|Set|Object} - The source after assignment.
  *
  * @example
- * import { setValue, assert } from '@universalweb/acid';
+ * import { setValue, assert } from 'Acid';
  * const arr = [];
  * setValue(arr, 'x');
  * assert(arr, ['x']);

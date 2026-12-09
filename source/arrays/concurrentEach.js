@@ -12,14 +12,14 @@
  * @returns {Promise|Array|undefined} - An array of the same calling array's type.
  *
  * @example
- * import { concurrentEachArray, has, assert } from '@universalweb/acid';
+ * import { concurrentEachArray, has, assert } from 'Acid';
  * const results = await concurrentEachArray([1, 2, 3], async (item) => {
  *   return item * 2;
  * });
  * assert(has(results, [2, 4, 6]), true);
  *
  * @example
- * import { concurrentEachArray, assert } from '@universalweb/acid';
+ * import { concurrentEachArray, assert } from 'Acid';
  * async function returnExtra(item, index, pending, arrayLength, additionalArg) {
  * 	return additionalArg;
  * }

@@ -9,7 +9,7 @@ import { getType } from './getType.js';
  * @returns {Boolean} - True when both share the same type.
  *
  * @example
- * import { isSameType, assert } from '@universalweb/acid';
+ * import { isSameType, assert } from 'Acid';
  * assert(isSameType(1, 2), true);
  * assert(isSameType(1, 'a'), false);
  */

@@ -12,13 +12,13 @@
  * @returns {Array} - An array with properties that passed the test.
  *
  * @example
- * import { filterAsyncArray, assert } from '@universalweb/acid';
+ * import { filterAsyncArray, assert } from 'Acid';
  * assert(await filterAsyncArray([false, true, true], (item) => {
  *   return item;
  * }), [true, true]);
  *
  * @example
- * import { filterAsyncArray, assert } from '@universalweb/acid';
+ * import { filterAsyncArray, assert } from 'Acid';
  * async function matchesExtra(item, index, results, source, arrayLength, additionalArgument) {
  * 	return source[index] === item && arrayLength === 2 && item === additionalArgument;
  * }

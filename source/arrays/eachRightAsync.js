@@ -11,7 +11,7 @@
  * @returns {Object|undefined} - The originally given array.
  *
  * @example
- * import { eachRightAsync, assert } from '@universalweb/acid';
+ * import { eachRightAsync, assert } from 'Acid';
  * const tempList = [];
  * await eachRightAsync([1, 2, 3], async (item) => {
  *   tempList.push(item);
@@ -19,7 +19,7 @@
  * assert(tempList, [3, 2, 1]);
  *
  * @example
- * import { eachRightAsync, assert } from '@universalweb/acid';
+ * import { eachRightAsync, assert } from 'Acid';
  * const seen = [];
  * async function recordExtra(item, index, source, arrayLength, additionalArg) {
  * 	seen.push(additionalArg);

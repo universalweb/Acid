@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isNull, assert } from '@universalweb/acid';
+ * import { isNull, assert } from 'Acid';
  * assert(isNull(null), true);
  */
 export function isNull(source) {

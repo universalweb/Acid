@@ -14,13 +14,13 @@ import { keys } from './keys.js';
  * @returns {Object|Function} - An object with mapped properties that are not null or undefined.
  *
  * @example
- * import { compactMapAsyncObject, assert } from '@universalweb/acid';
+ * import { compactMapAsyncObject, assert } from 'Acid';
  * assert(await compactMapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
  *   return item;
  * }), {a: 1, c: 3});
  *
  * @example
- * import { compactMapAsyncObject, assert } from '@universalweb/acid';
+ * import { compactMapAsyncObject, assert } from 'Acid';
  * async function describeCall(item, key, results, source, propertyCount, objectKeys) {
  * 	return [item, key, source[key], propertyCount, objectKeys.join()].join();
  * }
@@ -28,7 +28,7 @@ import { keys } from './keys.js';
  * assert(await compactMapAsyncObject(null, describeCall), {});
  *
  * @example
- * import { compactMapAsyncObject, assert } from '@universalweb/acid';
+ * import { compactMapAsyncObject, assert } from 'Acid';
  * async function returnExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
  * 	return additionalArg;
  * }

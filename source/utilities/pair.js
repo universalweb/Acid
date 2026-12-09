@@ -8,7 +8,7 @@
  * @returns {Array} The array which holds the pair.
  *
  * @example
- * import { pair, assert } from '@universalweb/acid';
+ * import { pair, assert } from 'Acid';
  * assert(pair(1, 2), [1, 2]);
  */
 export function pair(argument1, argument2) {

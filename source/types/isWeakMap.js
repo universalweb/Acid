@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isWeakMap, assert } from '@universalweb/acid';
+ * import { isWeakMap, assert } from 'Acid';
  * assert(isWeakMap(new WeakMap()), true);
  * assert([new WeakMap(), null].filter(isWeakMap).length, 1);
  *
  * @example
- * import { isWeakMap, assert } from '@universalweb/acid';
+ * import { isWeakMap, assert } from 'Acid';
  * class LocalWeakMap extends WeakMap {}
  * assert(isWeakMap(new LocalWeakMap()), true);
  * assert(isWeakMap({ constructor: WeakMap }), false);

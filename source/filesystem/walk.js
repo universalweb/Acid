@@ -32,7 +32,7 @@ async function walkInto(directory, skip, collected) {
  * @returns {Promise<String[]>} - Flat array of absolute file paths.
  *
  * @example
- * import { walkDir } from '@universalweb/acid';
+ * import { walkDir } from 'Acid';
  * const files = await walkDir('./source', { skip: (name) => name === 'node_modules' });
  */
 export async function walkDir(root, { skip } = {}) {

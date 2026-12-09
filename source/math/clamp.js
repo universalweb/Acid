@@ -10,7 +10,7 @@
  * @returns {Number} - Returns the clamped value.
  *
  * @example
- * import { clamp, assert } from '@universalweb/acid';
+ * import { clamp, assert } from 'Acid';
  * assert(clamp(15, 0, 10), 10);
  * assert(clamp(-5, 0, 10), 0);
  * assert(clamp(5, 0, 10), 5);

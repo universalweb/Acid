@@ -10,11 +10,11 @@ import { keys } from './keys.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { assert, isMatchObject } from '@universalweb/acid';
+ * import { assert, isMatchObject } from 'Acid';
  * assert(isMatchObject({a: 1}, {a: 1}), true);
  *
  * @example
- * import { isMatchObject, assert } from '@universalweb/acid';
+ * import { isMatchObject, assert } from 'Acid';
  * assert(isMatchObject({}, {}), true);
  */
 export function isMatchObject(source, target) {

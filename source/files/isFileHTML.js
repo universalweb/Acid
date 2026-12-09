@@ -9,7 +9,7 @@ const htmlRegex = /\.html$/;
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isFileHTML, assert } from '@universalweb/acid';
+ * import { isFileHTML, assert } from 'Acid';
  * assert(isFileHTML('test.html'), true);
  */
 export function isFileHTML(source) {

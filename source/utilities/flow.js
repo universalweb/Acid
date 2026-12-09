@@ -8,11 +8,11 @@
  * @returns {Function} - Returns the new composite function.
  *
  * @example
- * import { flow, increment, deduct, assert } from '@universalweb/acid';
+ * import { flow, increment, deduct, assert } from 'Acid';
  * assert(flow(increment, increment, deduct)(0), 1);
  *
  * @example
- * import { flow, assert } from '@universalweb/acid';
+ * import { flow, assert } from 'Acid';
  * function addOne(item) {
  * 	return item + 1;
  * }
@@ -42,11 +42,11 @@ export function flow(...methods) {
  * @returns {Function} - Returns the new composite function.
  *
  * @example
- * import { flowRight, increment, deduct, assert } from '@universalweb/acid';
+ * import { flowRight, increment, deduct, assert } from 'Acid';
  * assert(flowRight(increment, increment, deduct)(0), 1);
  *
  * @example
- * import { flowRight, assert } from '@universalweb/acid';
+ * import { flowRight, assert } from 'Acid';
  * function addOne(item) {
  * 	return item + 1;
  * }

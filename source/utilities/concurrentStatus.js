@@ -10,7 +10,7 @@
  * @returns {Array} - The array from Promise.allSettled.
  *
  * @example
- * import { concurrentStatus, assert } from '@universalweb/acid';
+ * import { concurrentStatus, assert } from 'Acid';
  * const results = await concurrentStatus([1, 2], async (item) => item);
  * assert(results, [{status: 'fulfilled', value: 1}, {status: 'fulfilled', value: 2}]);
  */

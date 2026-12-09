@@ -11,7 +11,7 @@
  * @returns {undefined}
  *
  * @example
- * import { download } from '@universalweb/acid';
+ * import { download } from 'Acid';
  * download('hello world', 'hello.txt', 'text/plain');
  */
 export function download(source, filename, mime = 'application/octet-stream') {

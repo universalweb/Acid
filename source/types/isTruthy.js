@@ -9,7 +9,7 @@
  * @returns {Boolean|*} - Returns true if the item is isTruthy or returnIfTrue if provided otherwise returns false.
  *
  * @example
- * import { isTruthy, assert } from '@universalweb/acid';
+ * import { isTruthy, assert } from 'Acid';
  * assert(isTruthy(1), true);
  * assert(isTruthy(0), false);
  */

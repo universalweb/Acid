@@ -9,7 +9,7 @@ export const escapeRegexRegex = /[()[\]{}*+?^$|#.,/\\\s-]/g;
  * @returns {String} - Regex-safe version of the string.
  *
  * @example
- * import { escapeRegex, assert } from '@universalweb/acid';
+ * import { escapeRegex, assert } from 'Acid';
  * assert(escapeRegex('.+'), '\\.\\+');
  */
 export function escapeRegex(source) {

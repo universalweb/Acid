@@ -7,7 +7,9 @@ import { isUndefined } from '../../types/isUndefined.js';
 import { EXAMPLE_IMPORT_PATTERN } from './exampleImports.js';
 import { writeDocsJSON, writeDocsModule } from './export.js';
 import { examplesFromBlocks } from './tags.js';
-const DEFAULT_PACKAGE = '@universalweb/acid';
+const DEFAULT_PACKAGE = 'Acid';
+// Examples that still name the scoped package resolve to the same bundle.
+const LEGACY_PACKAGE = '@universalweb/acid';
 const NAMED_TAGS = new Set([
 	'param',
 	'property',
@@ -112,7 +114,7 @@ function optionalParamFields(rest) {
  * @example
  * import path from 'node:path';
  * import { pathToFileURL } from 'node:url';
- * import { assert } from '@universalweb/acid';
+ * import { assert } from 'Acid';
  * const parser = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);
  * const close = '*' + '/';
  * const source = [
@@ -249,7 +251,7 @@ function parseTagOpener(line) {
  * @returns {String[]} - Example code strings, in document order.
  *
  * @example
- * import { extractExamples } from '@universalweb/acid';
+ * import { extractExamples } from 'Acid';
  * const examples = extractExamples(sourceText);
  */
 export function extractExamples(source, options = {}) {
@@ -264,7 +266,7 @@ function resolveTargetUrl(to, baseDir) {
 }
 /**
  * Rewrites bare import specifiers in code so examples can run against a local source bundle.
- * The default swap is `@universalweb/acid` → resolved file URL of `./source/index.js`.
+ * The default swap is `Acid` → resolved file URL of `./source/index.js`.
  *
  * @function remapImports
  * @category utility
@@ -272,14 +274,14 @@ function resolveTargetUrl(to, baseDir) {
  * @type {Function}
  * @param {String} code - The code to transform.
  * @param {Object} [options] - Remap options.
- * @param {String} [options.from='@universalweb/acid'] - Specifier to replace.
+ * @param {String} [options.from='Acid'] - Specifier to replace.
  * @param {String} [options.to='./source/index.js'] - Replacement path or URL. Relative paths are resolved against `baseDir`.
  * @param {String} [options.baseDir=process.cwd()] - Base directory used to resolve a relative `to`.
  * @returns {String} - Transformed code.
  *
  * @example
- * import { remapImports } from '@universalweb/acid';
- * const out = remapImports("import { add } from '@universalweb/acid'");
+ * import { remapImports } from 'Acid';
+ * const out = remapImports("import { add } from 'Acid'");
  */
 export function remapImports(code, options = {}) {
 	const {
@@ -288,9 +290,16 @@ export function remapImports(code, options = {}) {
 		baseDir = process.cwd(),
 	} = options;
 	const targetUrl = resolveTargetUrl(to, baseDir);
+	const rewritten = replaceSpecifier(code, from, targetUrl);
+	if (from === DEFAULT_PACKAGE) {
+		return replaceSpecifier(rewritten, LEGACY_PACKAGE, targetUrl);
+	}
+	return rewritten;
+}
+function replaceSpecifier(code, from, targetUrl) {
 	const escapedFrom = escapeRegex(from);
-	const specifierPattern = new RegExp(`(['"])${escapedFrom}\\1`, 'g');
-	return code.replace(specifierPattern, `'${targetUrl}'`);
+	const specifierPattern = new RegExp(`(\\bfrom\\s*)(['"])${escapedFrom}\\2`, 'g');
+	return code.replace(specifierPattern, `$1'${targetUrl}'`);
 }
 const STRICT_ASSERT_GUARD = `
 export const __acidPendingAsserts = [];
@@ -356,13 +365,13 @@ async function throwPendingAssertFailure(pendingAsserts) {
  * @example
  * import path from 'node:path';
  * import { pathToFileURL } from 'node:url';
- * import { assert, stubFalse, stubTrue } from '@universalweb/acid';
+ * import { assert, stubFalse, stubTrue } from 'Acid';
  * const runner = await import(pathToFileURL(path.resolve('source/utilities/documentation/jsdoc.js')).href);
- * const syncPassed = await runner.runExample("import { add, assert } from '@universalweb/acid'; assert(add(1, 2), 3);").then(stubTrue, stubFalse);
+ * const syncPassed = await runner.runExample("import { add, assert } from 'Acid'; assert(add(1, 2), 3);").then(stubTrue, stubFalse);
  * assert(syncPassed, true);
- * const asyncFailed = await runner.runExample("import { assert } from '@universalweb/acid'; assert(Promise.resolve(1), 2);").then(stubFalse, stubTrue);
+ * const asyncFailed = await runner.runExample("import { assert } from 'Acid'; assert(Promise.resolve(1), 2);").then(stubFalse, stubTrue);
  * assert(asyncFailed, true);
- * const asyncPassed = await runner.runExample("import { assert } from '@universalweb/acid'; assert(Promise.resolve(2), 2);").then(stubTrue, stubFalse);
+ * const asyncPassed = await runner.runExample("import { assert } from 'Acid'; assert(Promise.resolve(2), 2);").then(stubTrue, stubFalse);
  * assert(asyncPassed, true);
  */
 export async function runExample(code, options = {}) {
@@ -387,7 +396,7 @@ export async function runExample(code, options = {}) {
  * @returns {Promise<Array<Object>>} - One result per example: `{index, code, ok, error?}`.
  *
  * @example
- * import { runExamples } from '@universalweb/acid';
+ * import { runExamples } from 'Acid';
  * const results = await runExamples(sourceText);
  */
 export async function runExamples(source, options = {}) {

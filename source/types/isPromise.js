@@ -7,7 +7,7 @@
  * @returns {Boolean} - True or false.
  *
  * @example
- * import { isPromise, assert } from '@universalweb/acid';
+ * import { isPromise, assert } from 'Acid';
  * assert(isPromise(new Promise(() => {})), true);
  * assert(isPromise(null), false);
  * assert(isPromise(undefined), false);

@@ -11,7 +11,7 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Array|undefined} - The originally given array.
  *
  * @example
- * import { invokeArray, assert } from '@universalweb/acid';
+ * import { invokeArray, assert } from 'Acid';
  * const collected = [];
  * function test(arg) { collected.push([this, arg]); }
  * invokeArray([test], 1, 'thisValue');

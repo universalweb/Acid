@@ -9,11 +9,11 @@ const mathNativeMin = Math.min;
  * @returns {Number} - The smallest number.
  *
  * @example
- * import { smallest, assert } from '@universalweb/acid';
+ * import { smallest, assert } from 'Acid';
  * assert(smallest([1, 2, 3]), 1);
  *
  * @example
- * import { smallest, assert } from '@universalweb/acid';
+ * import { smallest, assert } from 'Acid';
  * function buildValues(count) {
  * 	const values = [];
  * 	for (let index = 0; index < count; index++) {
@@ -24,7 +24,7 @@ const mathNativeMin = Math.min;
  * assert(smallest(buildValues(300000)), 0);
  *
  * @example
- * import { smallest, assert } from '@universalweb/acid';
+ * import { smallest, assert } from 'Acid';
  * assert(Number.isNaN(smallest([1, NaN, 3])), true);
  * assert(smallest([]), Infinity);
  * assert(Object.is(smallest([0, -0]), -0), true);

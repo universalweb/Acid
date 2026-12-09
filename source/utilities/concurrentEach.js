@@ -13,14 +13,14 @@ import { isArray } from '../types/isArray.js';
  * @returns {Promise|Array|undefined} - The array from Promise.all.
  *
  * @example
- * import { concurrentEach, has, assert } from '@universalweb/acid';
+ * import { concurrentEach, has, assert } from 'Acid';
  * const results = await concurrentEach([1, 2, 3], async (item) => {
  *   return item * 2;
  * });
  * assert(has(results, [2, 4, 6]), true);
  *
  * @example
- * import { concurrentEach, assert } from '@universalweb/acid';
+ * import { concurrentEach, assert } from 'Acid';
  * async function returnExtra(item, index, pending, arrayLength, additionalArg) {
  * 	return additionalArg;
  * }

@@ -15,7 +15,7 @@ function isSafeCookieAttribute(value) {
  * @returns {String|undefined} - Decoded cookie value.
  *
  * @example
- * import { getCookie } from '@universalweb/acid';
+ * import { getCookie } from 'Acid';
  * getCookie('session');
  */
 export function getCookie(cookieName) {
@@ -50,7 +50,7 @@ export function getCookie(cookieName) {
  * @example
  * import path from 'node:path';
  * import { pathToFileURL } from 'node:url';
- * import { assert } from '@universalweb/acid';
+ * import { assert } from 'Acid';
  * const { setCookie } = await import(pathToFileURL(path.resolve('source/browser/cookie.js')).href);
  * globalThis.document = { cookie: '' };
  * setCookie('na;me', 'va;lue', { maxAge: 3600, sameSite: 'Lax', secure: true });
@@ -61,7 +61,7 @@ export function getCookie(cookieName) {
  * @example
  * import path from 'node:path';
  * import { pathToFileURL } from 'node:url';
- * import { assert } from '@universalweb/acid';
+ * import { assert } from 'Acid';
  * const { setCookie } = await import(pathToFileURL(path.resolve('source/browser/cookie.js')).href);
  * globalThis.document = { cookie: '' };
  * setCookie('lang', 'en', { path: '/; Domain=evil.com' });
@@ -134,7 +134,7 @@ export function setCookie(cookieName, cookieValue, options = {}) {
  * @returns {undefined}
  *
  * @example
- * import { removeCookie } from '@universalweb/acid';
+ * import { removeCookie } from 'Acid';
  * removeCookie('session');
  */
 export function removeCookie(cookieName, options = {}) {

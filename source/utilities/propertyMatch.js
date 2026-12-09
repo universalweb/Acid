@@ -12,7 +12,7 @@ import { isEqual } from './isEqual.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { propertyMatch, assert } from '@universalweb/acid';
+ * import { propertyMatch, assert } from 'Acid';
  * assert(propertyMatch({
  *   a: 1,
  *   b: 2
@@ -22,7 +22,7 @@ import { isEqual } from './isEqual.js';
  * }, ['a', 'b']), true);
  *
  * @example
- * import { propertyMatch, assert } from '@universalweb/acid';
+ * import { propertyMatch, assert } from 'Acid';
  * assert(propertyMatch({}, {}), true);
  */
 export function propertyMatch(source, compared, properties = keys(source)) {

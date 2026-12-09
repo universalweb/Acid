@@ -24,11 +24,11 @@ function compareRecords(left, right) {
  * @returns {Array} - New sorted array.
  *
  * @example
- * import { sortBy, assert } from '@universalweb/acid';
+ * import { sortBy, assert } from 'Acid';
  * assert(sortBy([{n: 3}, {n: 1}, {n: 2}], 'n'), [{n: 1}, {n: 2}, {n: 3}]);
  *
  * @example
- * import { sortBy, assert } from '@universalweb/acid';
+ * import { sortBy, assert } from 'Acid';
  * const values = [];
  * for (let index = 0; index < 1000; index++) {
  * 	values.push((index * 7919) % 1000);

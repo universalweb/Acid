@@ -9,7 +9,7 @@ import { noValue } from './noValue.js';
  * @returns {Function|null} - Returns the constructor function (the "child" type) or null when none exists.
  *
  * @example
- * import { getChild, assert } from '@universalweb/acid';
+ * import { getChild, assert } from 'Acid';
  * class Parent {}
  * class Child extends Parent {}
  * const child = new Child();

@@ -10,7 +10,7 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Boolean} - Returns true when source has a value that matches.
  *
  * @example
- * import { testPattern, assert } from '@universalweb/acid';
+ * import { testPattern, assert } from 'Acid';
  * const pattern = /null|undefined|test/;
  * assert(testPattern(pattern, null), false);
  * assert(testPattern(pattern, undefined), false);

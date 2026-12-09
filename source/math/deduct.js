@@ -8,7 +8,7 @@
  * @returns {Number} - Returns a decremented version of the number.
  *
  * @example
- * import { deduct, assert } from '@universalweb/acid';
+ * import { deduct, assert } from 'Acid';
  * assert(deduct(10), 9);
  */
 export function deduct(source) {

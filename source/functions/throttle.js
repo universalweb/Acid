@@ -8,21 +8,21 @@ import { timer, timers } from '../utilities/timer.js';
  * @category function
  *
  * @example
- * import { Throttler, assert } from '@universalweb/acid';
+ * import { Throttler, assert } from 'Acid';
  * let calls = 0;
  * const throttler = Throttler.create(() => { calls++; }, 50);
  * throttler.run(); throttler.run(); throttler.run();
  * assert(calls, 1);
  *
  * @example
- * import { Throttler, assert } from '@universalweb/acid';
+ * import { Throttler, assert } from 'Acid';
  * const throttler = Throttler.create(() => {}, 1000);
  * throttler.run();
  * const cleared = Throttler.clearAll();
  * assert(cleared >= 1, true);
  *
  * @example
- * import { Throttler, assert } from '@universalweb/acid';
+ * import { Throttler, assert } from 'Acid';
  * const calls = [];
  * function record(value) {
  * 	calls.push(value);
@@ -38,7 +38,7 @@ import { timer, timers } from '../utilities/timer.js';
  * assert(throttler.id, false);
  *
  * @example
- * import { Throttler, assert } from '@universalweb/acid';
+ * import { Throttler, assert } from 'Acid';
  * const calls = [];
  * function record(value) {
  * 	calls.push(value);
@@ -60,7 +60,7 @@ import { timer, timers } from '../utilities/timer.js';
  * assert(throttler.id, false);
  *
  * @example
- * import { Throttler, assert } from '@universalweb/acid';
+ * import { Throttler, assert } from 'Acid';
  * const calls = [];
  * function record(value) {
  * 	calls.push(value);

@@ -8,7 +8,7 @@
  * @returns {Function} - Returns the new pass-thru function.
  *
  * @example
- * import { nthArg, assert } from '@universalweb/acid';
+ * import { nthArg, assert } from 'Acid';
  * assert(nthArg(1)('a', 'b'), 'b');
  */
 export function nthArg(index = 0) {

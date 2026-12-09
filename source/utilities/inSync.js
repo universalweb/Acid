@@ -10,7 +10,7 @@
  * @returns {Array} - An array of the results in source order.
  *
  * @example
- * import { inSync, assert } from '@universalweb/acid';
+ * import { inSync, assert } from 'Acid';
  * const collected = [];
  * inSync([() => collected.push(1), () => collected.push(2)]);
  * assert(collected, [1, 2]);

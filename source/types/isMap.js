@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isMap, assert } from '@universalweb/acid';
+ * import { isMap, assert } from 'Acid';
  * assert(isMap(new Map()), true);
  * assert([new Map(), null].filter(isMap).length, 1);
  *
  * @example
- * import { isMap, assert } from '@universalweb/acid';
+ * import { isMap, assert } from 'Acid';
  * class TagMap extends Map {}
  * assert(isMap(new TagMap()), true);
  * assert(isMap({ constructor: Map }), false);

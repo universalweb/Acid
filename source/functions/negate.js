@@ -8,7 +8,7 @@
  * @returns {*} - Returns the given methods result.
  *
  * @example
- * import { negate, assert } from '@universalweb/acid';
+ * import { negate, assert } from 'Acid';
  * assert(negate(() => false)(), true);
  */
 export function negate(callable) {

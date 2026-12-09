@@ -9,7 +9,7 @@
  * @returns {Object} - Returns the new capped function.
  *
  * @example
- * import { ary, assert } from '@universalweb/acid';
+ * import { ary, assert } from 'Acid';
  * assert(ary((...args) => { return args;}, 2)(1, 2, 3), [1, 2]);
  */
 export function ary(callable, amount) {

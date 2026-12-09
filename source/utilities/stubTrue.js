@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true.
  *
  * @example
- * import { stubTrue, assert } from '@universalweb/acid';
+ * import { stubTrue, assert } from 'Acid';
  * assert(stubTrue(), true);
  */
 export function stubTrue() {

@@ -11,7 +11,7 @@ const typedArrayTagGetter = Object.getOwnPropertyDescriptor(Object.getPrototypeO
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isTypedArray, assert } from '@universalweb/acid';
+ * import { isTypedArray, assert } from 'Acid';
  * assert(isTypedArray([]), false);
  * assert(isTypedArray(new Int8Array()), true);
  * assert(isTypedArray(new DataView(new ArrayBuffer(1))), false);

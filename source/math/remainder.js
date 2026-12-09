@@ -9,7 +9,7 @@
  * @returns {Number} - Returns the remainder of the arguments.
  *
  * @example
- * import { remainder, assert } from '@universalweb/acid';
+ * import { remainder, assert } from 'Acid';
  * assert(remainder(10, 6), 4);
  */
 export function remainder(source, value) {

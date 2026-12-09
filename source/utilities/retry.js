@@ -33,7 +33,7 @@ function raceTimeout(accept, reject, targetPromise, ms, message) {
  * @returns {Promise} - Resolves with the method's value or rejects with the last error.
  *
  * @example
- * import { retry, assert } from '@universalweb/acid';
+ * import { retry, assert } from 'Acid';
  * let attempts = 0;
  * const result = await retry(async () => {
  *   attempts++;
@@ -75,7 +75,7 @@ export async function retry(method, {
  * @returns {Promise} - Resolves with the target's value or rejects on timeout.
  *
  * @example
- * import { withTimeout, delay, assert } from '@universalweb/acid';
+ * import { withTimeout, delay, assert } from 'Acid';
  * assert(await withTimeout(delay(10, 'fast'), 100), 'fast');
  */
 export function withTimeout(target, ms, message = 'Timed out') {

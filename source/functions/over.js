@@ -26,11 +26,11 @@ function runOver(iteratees, args) {
  * @returns {Function} - Returns the new over wrapped function.
  *
  * @example
- * import { over, assert } from '@universalweb/acid';
+ * import { over, assert } from 'Acid';
  * assert(over([Math.max, Math.min])(1, 2, 3, 4), [4, 1]);
  *
  * @example
- * import { over, assert } from '@universalweb/acid';
+ * import { over, assert } from 'Acid';
  * function highest(...items) {
  * 	return Math.max(...items);
  * }

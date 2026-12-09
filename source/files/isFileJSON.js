@@ -9,7 +9,7 @@ const jsonRegex = /\.json$/;
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isFileJSON, assert } from '@universalweb/acid';
+ * import { isFileJSON, assert } from 'Acid';
  * assert(isFileJSON('test.json'), true);
  */
 export function isFileJSON(source) {

@@ -11,7 +11,7 @@ import { findIndexCache } from './findIndexCache.js';
  * @returns {Number|false} - The index, or false when none match.
  *
  * @example
- * import { findLastIndex, assert } from '@universalweb/acid';
+ * import { findLastIndex, assert } from 'Acid';
  * assert(findLastIndex([{id: 1}, {id: 2}, {id: 1}], 1), 2);
  */
 export function findLastIndex(collection, id, propertyName = 'id') {

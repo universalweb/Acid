@@ -12,11 +12,11 @@ import { keys } from './keys.js';
  * @returns {Object|Function} - An object with properties that passed the test.
  *
  * @example
- * import { filterObject, assert } from '@universalweb/acid';
+ * import { filterObject, assert } from 'Acid';
  * assert(filterObject({a: false, b: true, c: true}, (item) => item), {b: true, c: true});
  *
  * @example
- * import { filterObject, assert } from '@universalweb/acid';
+ * import { filterObject, assert } from 'Acid';
  * function matchesCall(item, key, results, source, propertyCount, objectKeys) {
  * 	return source[key] === item && propertyCount === 1 && objectKeys[0] === key;
  * }
@@ -24,7 +24,7 @@ import { keys } from './keys.js';
  * assert(filterObject(null, matchesCall), {});
  *
  * @example
- * import { filterObject, assert } from '@universalweb/acid';
+ * import { filterObject, assert } from 'Acid';
  * function itemMatchesExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
  * 	return item === additionalArg;
  * }

@@ -11,7 +11,7 @@
  * @returns {Array} - An array of the awaited results in source order.
  *
  * @example
- * import { inAsync, assert } from '@universalweb/acid';
+ * import { inAsync, assert } from 'Acid';
  * const list = [];
  * await inAsync([
  *   async (firstArgument, index) => { list.push(index + firstArgument.a); },

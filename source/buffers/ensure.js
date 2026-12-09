@@ -10,7 +10,7 @@ import { isBuffer } from '../types/isBuffer.js';
  * @returns {Array} - Returns an array.
  *
  * @example
- * import { isBuffer, ensureBuffer, assert } from '@universalweb/acid';
+ * import { isBuffer, ensureBuffer, assert } from 'Acid';
  * assert(isBuffer(ensureBuffer('test')), true);
  */
 export function ensureBuffer(source) {

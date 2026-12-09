@@ -10,7 +10,7 @@ const getWords = /\w+/g;
  * @returns {String} - An upper case letter.
  *
  * @example
- * import { upperFirstLetter, assert } from '@universalweb/acid';
+ * import { upperFirstLetter, assert } from 'Acid';
  * assert(upperFirstLetter('upper'), 'U');
  */
 export function upperFirstLetter(string) {
@@ -26,7 +26,7 @@ export function upperFirstLetter(string) {
  * @returns {String} - String with first letter capitalized.
  *
  * @example
- * import { upperFirst, assert } from '@universalweb/acid';
+ * import { upperFirst, assert } from 'Acid';
  * assert(upperFirst('upper'), 'Upper');
  */
 export function upperFirst(string) {
@@ -42,7 +42,7 @@ export function upperFirst(string) {
  * @returns {String} - String with first letter capitalized.
  *
  * @example
- * import { upperFirstOnly, assert } from '@universalweb/acid';
+ * import { upperFirstOnly, assert } from 'Acid';
  * assert(upperFirstOnly('upper'), 'Upper');
  */
 export function upperFirstOnly(string) {
@@ -58,7 +58,7 @@ export function upperFirstOnly(string) {
  * @returns {String} - String with all first letters capitalized.
  *
  * @example
- * import { upperFirstAll, assert } from '@universalweb/acid';
+ * import { upperFirstAll, assert } from 'Acid';
  * assert(upperFirstAll('uPPer'), 'UPPer');
  */
 export function upperFirstAll(string) {
@@ -74,7 +74,7 @@ export function upperFirstAll(string) {
  * @returns {String} - String with all first letters capitalized.
  *
  * @example
- * import { upperFirstOnlyAll, assert } from '@universalweb/acid';
+ * import { upperFirstOnlyAll, assert } from 'Acid';
  * assert(upperFirstOnlyAll('this is'), 'This Is');
  */
 export function upperFirstOnlyAll(string) {

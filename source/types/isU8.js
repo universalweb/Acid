@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isU8, assert } from '@universalweb/acid';
+ * import { isU8, assert } from 'Acid';
  * assert(isU8(new Uint8Array()), true);
  * assert([new Uint8Array(), null].filter(isU8).length, 1);
  *
  * @example
- * import { isU8, assert } from '@universalweb/acid';
+ * import { isU8, assert } from 'Acid';
  * class LocalUint8Array extends Uint8Array {}
  * assert(isU8(new LocalUint8Array()), true);
  * assert(isU8({ constructor: Uint8Array }), false);

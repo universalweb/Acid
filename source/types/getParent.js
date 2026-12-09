@@ -8,7 +8,7 @@ import { noValue } from './noValue.js';
  * @returns {*} - Returns the parent prototype or null when none exists.
  *
  * @example
- * import { getParent, assert } from '@universalweb/acid';
+ * import { getParent, assert } from 'Acid';
  * class Parent {}
  * class Child extends Parent {}
  * assert(getParent(Child.prototype), Parent.prototype);

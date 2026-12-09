@@ -7,7 +7,7 @@
  * @category class
  *
  * @example
- * import { LRUCache, assert } from '@universalweb/acid';
+ * import { LRUCache, assert } from 'Acid';
  * const cache = LRUCache.create(2);
  * cache.set('a', 1);
  * cache.set('b', 2);

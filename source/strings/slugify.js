@@ -14,11 +14,11 @@ const trimDashRegex = /^-+|-+$/g;
  * @returns {String} - Slugified string.
  *
  * @example
- * import { slugify, assert } from '@universalweb/acid';
+ * import { slugify, assert } from 'Acid';
  * assert(slugify('Héllo World!'), 'hello-world');
  *
  * @example
- * import { slugify, assert } from '@universalweb/acid';
+ * import { slugify, assert } from 'Acid';
  * assert(slugify('Hello World', '.'), 'hello.world');
  * assert(slugify('..Hello World..', '.'), 'hello.world');
  * assert(slugify('a b', '+'), 'a+b');

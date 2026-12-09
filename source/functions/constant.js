@@ -8,7 +8,7 @@
  * @returns {Function} - Function that returns the value.
  *
  * @example
- * import { constant, assert } from '@universalweb/acid';
+ * import { constant, assert } from 'Acid';
  * const always7 = constant(7);
  * assert(always7(), 7);
  */

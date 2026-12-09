@@ -10,14 +10,14 @@ import { createPartial } from '../internal/curryStep.js';
  * @returns {*} - Returns the new curried function.
  *
  * @example
- * import { curry, assert } from '@universalweb/acid';
+ * import { curry, assert } from 'Acid';
  * const result = curry((a, b, c) => {
  *   return [a, b, c];
  * })(1)(2)(3);
  * assert(result, [1, 2, 3]);
  *
  * @example
- * import { curry, assert } from '@universalweb/acid';
+ * import { curry, assert } from 'Acid';
  * const first = curry((a, b, c) => {
  * 	return [a, b, c];
  * })(1);

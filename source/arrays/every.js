@@ -13,7 +13,7 @@ function returnBoolean(value) {
  * @returns {Boolean|undefined} - Returns true when every call returns non-false (true for an empty array), false at the first false, undefined when source is missing.
  *
  * @example
- * import { everyArray, assert } from '@universalweb/acid';
+ * import { everyArray, assert } from 'Acid';
  * assert(everyArray([true, true, false], (item, index, source, sourceLength, additionalArgument) => {
  *   return item;
  * }), false);
@@ -22,7 +22,7 @@ function returnBoolean(value) {
  * }), true);
  *
  * @example
- * import { everyArray, assert } from '@universalweb/acid';
+ * import { everyArray, assert } from 'Acid';
  * assert(everyArray([]), true);
  * assert(everyArray(null), undefined);
  */

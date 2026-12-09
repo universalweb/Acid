@@ -8,7 +8,7 @@
  * @returns {Array} - The aggregated array.
  *
  * @example
- * import { union, assert } from '@universalweb/acid';
+ * import { union, assert } from 'Acid';
  * assert(union([1, 2, 4], [1, 2, 3]), [1, 2, 4, 3]);
  */
 export function union(...arrays) {

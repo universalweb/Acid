@@ -9,7 +9,7 @@ const cssRegex = /\.css$/;
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isFileCSS, assert } from '@universalweb/acid';
+ * import { isFileCSS, assert } from 'Acid';
  * assert(isFileCSS('test.css'), true);
  */
 export function isFileCSS(source) {

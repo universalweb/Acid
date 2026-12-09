@@ -13,13 +13,13 @@ import { keys } from './keys.js';
  * @returns {Object|Function|undefined} - Returns the calling object.
  *
  * @example
- * import { eachObject, assert } from '@universalweb/acid';
+ * import { eachObject, assert } from 'Acid';
  * assert(eachObject({a: 1, b: 2, c: 3}, (item) => {
  *   console.log(item);
  * }), {a: 1, b: 2, c: 3});
  *
  * @example
- * import { eachObject, assert } from '@universalweb/acid';
+ * import { eachObject, assert } from 'Acid';
  * const calls = [];
  * function recordCall(item, key, source, propertyCount, objectKeys, additionalArg) {
  * 	calls.push([item, key, source[key], propertyCount, objectKeys.join(), additionalArg, this.tag].join());

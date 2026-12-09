@@ -7,7 +7,7 @@
  * @returns {Object} - Returns the new empty object.
  *
  * @example
- * import { stubObject, assert } from '@universalweb/acid';
+ * import { stubObject, assert } from 'Acid';
  * assert(stubObject(), {});
  */
 export function stubObject() {

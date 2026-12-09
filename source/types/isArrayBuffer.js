@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isArrayBuffer, assert } from '@universalweb/acid';
+ * import { isArrayBuffer, assert } from 'Acid';
  * assert(isArrayBuffer(new ArrayBuffer()), true);
  * assert([new ArrayBuffer(), null].filter(isArrayBuffer).length, 1);
  *
  * @example
- * import { isArrayBuffer, assert } from '@universalweb/acid';
+ * import { isArrayBuffer, assert } from 'Acid';
  * class LocalArrayBuffer extends ArrayBuffer {}
  * assert(isArrayBuffer(new LocalArrayBuffer()), true);
  * assert(isArrayBuffer({ constructor: ArrayBuffer }), false);

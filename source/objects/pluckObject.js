@@ -14,7 +14,7 @@ function pluckProperty(item, index, results, source, arrayLength, additionalArg)
  * @returns {Array|undefined} - An array of plucked sources.
  *
  * @example
- * import { pluckObject, assert } from '@universalweb/acid';
+ * import { pluckObject, assert } from 'Acid';
  * assert(pluckObject({a: 1, b:3}, ['a','b']), [1, 3]);
  */
 export function pluckObject(source, targets) {

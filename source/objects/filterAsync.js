@@ -12,11 +12,11 @@ import { keys } from './keys.js';
  * @returns {Object|Function} - An object with properties that passed the test.
  *
  * @example
- * import { filterAsyncObject, assert } from '@universalweb/acid';
+ * import { filterAsyncObject, assert } from 'Acid';
  * assert(await filterAsyncObject({a: false, b: true, c: true}, async (item) => item), {b: true, c: true});
  *
  * @example
- * import { filterAsyncObject, assert } from '@universalweb/acid';
+ * import { filterAsyncObject, assert } from 'Acid';
  * async function matchesCall(item, key, results, source, propertyCount, objectKeys) {
  * 	return source[key] === item && propertyCount === 1 && objectKeys[0] === key;
  * }
@@ -24,7 +24,7 @@ import { keys } from './keys.js';
  * assert(await filterAsyncObject(null, matchesCall), {});
  *
  * @example
- * import { filterAsyncObject, assert } from '@universalweb/acid';
+ * import { filterAsyncObject, assert } from 'Acid';
  * async function itemMatchesExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
  * 	return item === additionalArg;
  * }

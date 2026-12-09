@@ -14,12 +14,12 @@ import { returnValue } from './returnValue.js';
  * @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false; undefined when source is null or undefined.
  *
  * @example
- * import { forOfEveryAsync, assert } from '@universalweb/acid';
+ * import { forOfEveryAsync, assert } from 'Acid';
  * assert(await forOfEveryAsync([true, true, true], async (item) => item), true);
  * assert(await forOfEveryAsync([true, false, true], async (item) => item), false);
  *
  * @example
- * import { forOfEveryAsync, assert } from '@universalweb/acid';
+ * import { forOfEveryAsync, assert } from 'Acid';
  * function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -27,7 +27,7 @@ import { returnValue } from './returnValue.js';
  * assert(await forOfEveryAsync(numbers, async (item) => item > 0), true);
  *
  * @example
- * import { forOfEveryAsync, assert } from '@universalweb/acid';
+ * import { forOfEveryAsync, assert } from 'Acid';
  * async function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -38,7 +38,7 @@ import { returnValue } from './returnValue.js';
  * assert(await forOfEveryAsync(numbers, isPositiveItem), true);
  *
  * @example
- * import { forOfEveryAsync, assert } from '@universalweb/acid';
+ * import { forOfEveryAsync, assert } from 'Acid';
  * async function isPositive(item) {
  * 	return item > 0;
  * }

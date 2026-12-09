@@ -11,7 +11,7 @@ import { pluckObject } from '../objects/pluckObject.js';
  * @returns {Array} - An array of plucked values.
  *
  * @example
- * import { pluck, assert } from '@universalweb/acid';
+ * import { pluck, assert } from 'Acid';
  * assert(pluck([{a: 1}, {a: 2}], 'a'), [1, 2]);
  * assert(pluck([{a: 1, b:3}, {a: 1, b:3}], ['a','b']), [[1, 3], [1, 3]]);
  */

@@ -21,7 +21,7 @@ function withPrecision(method, value, decimals) {
  * @returns {Number} - Returns the rounded number.
  *
  * @example
- * import { roundTo, assert } from '@universalweb/acid';
+ * import { roundTo, assert } from 'Acid';
  * assert(roundTo(1.2345, 2), 1.23);
  */
 export function roundTo(value, decimals = 0) {
@@ -38,7 +38,7 @@ export function roundTo(value, decimals = 0) {
  * @returns {Number} - Returns the floored number.
  *
  * @example
- * import { floorTo, assert } from '@universalweb/acid';
+ * import { floorTo, assert } from 'Acid';
  * assert(floorTo(1.99, 1), 1.9);
  */
 export function floorTo(value, decimals = 0) {
@@ -55,7 +55,7 @@ export function floorTo(value, decimals = 0) {
  * @returns {Number} - Returns the ceiled number.
  *
  * @example
- * import { ceilTo, assert } from '@universalweb/acid';
+ * import { ceilTo, assert } from 'Acid';
  * assert(ceilTo(1.21, 1), 1.3);
  */
 export function ceilTo(value, decimals = 0) {

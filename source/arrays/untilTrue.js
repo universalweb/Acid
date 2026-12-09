@@ -11,12 +11,12 @@
  * @returns {Array} - Returns true if all returns are false or false if one value returns true.
  *
  * @example
- * import { untilTrueArray, assert } from '@universalweb/acid';
+ * import { untilTrueArray, assert } from 'Acid';
  * assert(untilTrueArray([true], (item) => item), false);
  * assert(untilTrueArray([false, false, false], (item) => item), true);
  *
  * @example
- * import { untilTrueArray, assert } from '@universalweb/acid';
+ * import { untilTrueArray, assert } from 'Acid';
  * function hitsExtra(item, index, additionalArg) {
  * 	return item === additionalArg;
  * }

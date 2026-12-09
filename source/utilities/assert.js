@@ -38,13 +38,13 @@ function isPredicate(target) {
  * @returns {Promise<true|Error>} - `true` on pass, Error on fail.
  *
  * @example
- * import { assertAsync } from '@universalweb/acid';
+ * import { assertAsync } from 'Acid';
  * await assertAsync(Promise.resolve(2), 2);
  * await assertAsync(Promise.resolve(2), Promise.resolve(2));
  * await assertAsync(Promise.resolve(3), async (value) => value === 3);
  *
  * @example
- * import { assert, assertAsync } from '@universalweb/acid';
+ * import { assert, assertAsync } from 'Acid';
  * const untitled = await assertAsync(1, 2, { file: 'math.js' });
  * assert(untitled.message.includes('undefined -> math.js'), true);
  * const titled = await assertAsync(1, 2, { title: 'passed', file: 'math.js' });
@@ -81,7 +81,7 @@ export async function assertAsync(sourceArg, expected, options) {
  * @returns {true|Error|Promise<true|Error>} - `true` on pass, Error on fail, or a Promise of the same when async.
  *
  * @example
- * import { assert } from '@universalweb/acid';
+ * import { assert } from 'Acid';
  * if (!assert(1, 1)) {
  *   throw new Error('Assert Method Failed');
  * }

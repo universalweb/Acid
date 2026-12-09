@@ -8,7 +8,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isOdd, assert } from '@universalweb/acid';
+ * import { isOdd, assert } from 'Acid';
  * assert(isOdd(1), true);
  * assert(isOdd(2), false);
  * assert(isOdd(1.5), false);

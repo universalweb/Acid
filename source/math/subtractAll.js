@@ -9,7 +9,7 @@ import { subtract } from './subtract.js';
  * @returns {Number} - Returns the final difference.
  *
  * @example
- * import { subtractAll, assert } from '@universalweb/acid';
+ * import { subtractAll, assert } from 'Acid';
  * assert(subtractAll([10, 1, 2, 3]), 4);
  */
 export function subtractAll(source) {

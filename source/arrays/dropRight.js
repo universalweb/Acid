@@ -11,12 +11,12 @@ import { drop } from './drop.js';
  * @returns {Array} - An array with all values removed before a user defined index.
  *
  * @example
- * import { dropRight, assert } from '@universalweb/acid';
+ * import { dropRight, assert } from 'Acid';
  * assert(dropRight([1, 2, 3]), [1, 2]);
  * assert(dropRight([1, 2, 3], 2), [1]);
  *
  * @example
- * import { dropRight, assert } from '@universalweb/acid';
+ * import { dropRight, assert } from 'Acid';
  * const source = [1, 2, 3];
  * assert(dropRight(source), [1, 2]);
  * assert(source, [3]);

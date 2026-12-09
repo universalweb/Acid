@@ -10,11 +10,11 @@ import { keys } from './keys.js';
  * @returns {Number|undefined} - The amount of keys.
  *
  * @example
- * import { objectSize, assert } from '@universalweb/acid';
+ * import { objectSize, assert } from 'Acid';
  * assert(objectSize({ 0: 'a', 1: 'b', 2: 'c' }), 3);
  *
  * @example
- * import { objectSize, assert } from '@universalweb/acid';
+ * import { objectSize, assert } from 'Acid';
  * assert(objectSize(new Map([[1, 1], [2, 2]])), 2);
  * assert(objectSize(new Set([1, 2, 3])), 3);
  */

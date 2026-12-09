@@ -10,7 +10,7 @@ import { pickByProperty } from '../internal/pickByProperty.js';
  * @returns {Object|undefined} - The item with the highest value, or undefined when no item has one.
  *
  * @example
- * import { getHighest, assert } from '@universalweb/acid';
+ * import { getHighest, assert } from 'Acid';
  * const collection = [{id: 1}, {id: 3}, {id: 2}];
  * assert(getHighest(collection), {id: 3});
  * assert(collection, [{id: 1}, {id: 3}, {id: 2}]);

@@ -17,7 +17,7 @@ function followLink(item, index, pathArray, pathLength, cursor) {
  * @returns {Object} - Returns property from the given object.
  *
  * @example
- * import { get, assert } from '@universalweb/acid';
+ * import { get, assert } from 'Acid';
  * const objectTarget = {
  *   post: {
  *     like: ['a','b','c']

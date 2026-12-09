@@ -27,13 +27,13 @@ const mapLoops = Object.freeze({
  * @returns {Array | object | Function} - A new object of the same calling object's type.
  *
  * @example
- * import { map, assert } from '@universalweb/acid';
+ * import { map, assert } from 'Acid';
  * assert(map({a: 1, b: 2, c: 3}, (item) => {
  *   return item * 2;
  * }), {a: 2, b: 4, c: 6});
  *
  * @example
- * import { map, assert } from '@universalweb/acid';
+ * import { map, assert } from 'Acid';
  * function double(item) {
  * 	return item * 2;
  * }

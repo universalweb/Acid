@@ -9,7 +9,7 @@ import { getType } from './getType.js';
  * @returns {Boolean} - Returns true when both values' constructors strictly equal one another.
  *
  * @example
- * import { sameClass, assert } from '@universalweb/acid';
+ * import { sameClass, assert } from 'Acid';
  * assert(sameClass([], []), true);
  * assert(sameClass({}, []), false);
  */

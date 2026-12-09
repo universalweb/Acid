@@ -11,14 +11,14 @@ import { keys } from './keys.js';
  * @returns {Boolean|undefined} - true when no call returns false (true for an empty object), false at the first false, undefined when source is missing.
  *
  * @example
- * import { everyObject, assert } from '@universalweb/acid';
+ * import { everyObject, assert } from 'Acid';
  * const result =  everyObject({a: true, b: true, c: true}, (item) => {
  *   return item;
  * });
  * assert(result, true);
  *
  * @example
- * import { everyObject, assert } from '@universalweb/acid';
+ * import { everyObject, assert } from 'Acid';
  * function isPositiveItem(item) {
  * 	return item > 0;
  * }
@@ -27,7 +27,7 @@ import { keys } from './keys.js';
  * assert(everyObject(null, isPositiveItem), undefined);
  *
  * @example
- * import { everyObject, assert } from '@universalweb/acid';
+ * import { everyObject, assert } from 'Acid';
  * function itemMatchesExtra(item, key, source, propertyCount, objectKeys, additionalArg) {
  * 	return item === additionalArg;
  * }

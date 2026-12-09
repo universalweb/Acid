@@ -8,7 +8,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isNegative, assert } from '@universalweb/acid';
+ * import { isNegative, assert } from 'Acid';
  * assert(isNegative(-1), true);
  */
 const { sign } = Math;

@@ -18,11 +18,11 @@ import { returnValue } from './returnValue.js';
  * @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties that are not null or undefined.
  *
  * @example
- * import { forOfCompactMap, assert } from '@universalweb/acid';
+ * import { forOfCompactMap, assert } from 'Acid';
  * assert(forOfCompactMap([1, null, 2, undefined, 3], (item) => item), [1, 2, 3]);
  *
  * @example
- * import { forOfCompactMap, assert } from '@universalweb/acid';
+ * import { forOfCompactMap, assert } from 'Acid';
  * function keepAboveOne(item) {
  * 	if (item > 1) {
  * 		return item;

@@ -10,11 +10,11 @@ const spacePattern = /[ ]+/g;
  * @returns {String} - Converted string in Snake case.
  *
  * @example
- * import { snakeCase, assert } from '@universalweb/acid';
+ * import { snakeCase, assert } from 'Acid';
  * assert(snakeCase('snake case'), 'snake_case');
  *
  * @example
- * import { snakeCase, assert } from '@universalweb/acid';
+ * import { snakeCase, assert } from 'Acid';
  * assert(snakeCase('Hello World_fooBar-baz'), 'hello_world_foo_bar_baz');
  */
 export function snakeCase(source) {

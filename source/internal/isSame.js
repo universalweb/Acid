@@ -8,7 +8,7 @@
  * @returns {Boolean} - A Boolean indicating whether or not the two arguments are the same value.
  *
  * @example
- * import { isSame, assert } from '@universalweb/acid';
+ * import { isSame, assert } from 'Acid';
  * assert(isSame('foo', 'foo'), true);
  */
 export const isSame = Object.is;

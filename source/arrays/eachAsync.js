@@ -13,7 +13,7 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Array|undefined} - Returns source the originally given array.
  *
  * @example
- * import { eachAsyncArray, assert } from '@universalweb/acid';
+ * import { eachAsyncArray, assert } from 'Acid';
  * const tempList = [];
  * await eachAsyncArray([1, 2, 3], async (item) => {
  *   tempList.push(item);

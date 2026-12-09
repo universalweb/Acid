@@ -10,7 +10,7 @@
  * @returns {Promise} - Promise that resolves with the given value.
  *
  * @example
- * import { delay } from '@universalweb/acid';
+ * import { delay } from 'Acid';
  * await delay(100);
  */
 export function delay(ms, value) {
@@ -28,7 +28,7 @@ export function delay(ms, value) {
  * @returns {Promise} - Promise resolving when the next frame fires.
  *
  * @example
- * import { nextFrame } from '@universalweb/acid';
+ * import { nextFrame } from 'Acid';
  * await nextFrame();
  */
 const raf = globalThis.requestAnimationFrame;

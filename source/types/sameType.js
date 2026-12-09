@@ -8,7 +8,7 @@
  * @returns {Boolean} - Returns true when typeof source equals typeof target.
  *
  * @example
- * import { sameType, assert } from '@universalweb/acid';
+ * import { sameType, assert } from 'Acid';
  * assert(sameType(1, 2), true);
  * assert(sameType(1, '2'), false);
  */

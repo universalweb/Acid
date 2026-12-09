@@ -7,7 +7,7 @@
  * @returns {Function|undefined} - Returns the constructor or undefined for null/undefined.
  *
  * @example
- * import { getType, assert } from '@universalweb/acid';
+ * import { getType, assert } from 'Acid';
  * assert(getType(1), Number);
  */
 export function getType(source) {

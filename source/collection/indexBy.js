@@ -10,7 +10,7 @@ import { keyBy } from './keyBy.js';
  * @returns {Object} - Returns the composed aggregate object.
  *
  * @example
- * import { indexBy, assert } from '@universalweb/acid';
+ * import { indexBy, assert } from 'Acid';
  * const result = { "0": {name: 'test', id: 0}, "1": {name: 'test2', id: 1}};
  * const indexed = indexBy([{name: 'test', id: 0}, {name: 'test2', id: 1}], 'id');
  * assert(indexed, result);

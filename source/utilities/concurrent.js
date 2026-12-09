@@ -11,7 +11,7 @@
  * @returns {Object} - The originally given array.
  *
  * @example
- * import { concurrent, assert } from '@universalweb/acid';
+ * import { concurrent, assert } from 'Acid';
  * const results = await concurrent([
  *   async (item) => item,
  *   async (item) => item,

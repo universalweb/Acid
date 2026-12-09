@@ -3,12 +3,12 @@ import { TimerRegistry } from '../internal/timerRegistry.js';
  * Registry of setInterval ids with has, get, remove and clear.
  *
  * @example
- * import { intervals } from '@universalweb/acid';
+ * import { intervals } from 'Acid';
  * const id = intervals.set(() => {}, 100);
  * intervals.remove(id);
  *
  * @example
- * import { intervals } from '@universalweb/acid';
+ * import { intervals } from 'Acid';
  * intervals.clear();
  */
 export class Intervals extends TimerRegistry {
@@ -25,7 +25,7 @@ export class Intervals extends TimerRegistry {
 	 * @returns {Object} - Returns setTimeoutId ID.
 	 *
 	 * @example
-	 * import { intervals } from '@universalweb/acid';
+	 * import { intervals } from 'Acid';
 	 * const id = intervals.set(() => {}, 100);
 	 * intervals.remove(id);
 	 */
@@ -48,7 +48,7 @@ export const intervals = Intervals.create();
  * @returns {Object} - Returns setInterval ID.
  *
  * @example
- * import { interval, clearIntervals } from '@universalweb/acid';
+ * import { interval, clearIntervals } from 'Acid';
  * const id = interval(() => {}, 100);
  * clearIntervals();
  */
@@ -63,7 +63,7 @@ export function interval(callable, time, ...args) {
  * @returns {undefined} - Returns undefined.
  *
  * @example
- * import { clearIntervals } from '@universalweb/acid';
+ * import { clearIntervals } from 'Acid';
  * clearIntervals();
  */
 export function clearIntervals() {

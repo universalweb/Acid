@@ -33,7 +33,7 @@ export function assignToClass(target, source) {
  * @returns {Class} - The provided target class.
  *
  * @example
- * import { extendClass, assert } from '@universalweb/acid';
+ * import { extendClass, assert } from 'Acid';
  * class Test {}
  * function a(){return 1;}
  * extendClass(Test, a);

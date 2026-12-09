@@ -55,18 +55,18 @@ function isEqualBinary(source, target) {
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isEqual, assert } from '@universalweb/acid';
+ * import { isEqual, assert } from 'Acid';
  * assert(isEqual({a: [1, 2, 3]}, {a: [1, 2, 3]}), true);
  * assert(isEqual([1, 2], [1, 2, 3]), false);
  *
  * @example
- * import { isEqual, assert } from '@universalweb/acid';
+ * import { isEqual, assert } from 'Acid';
  * assert(isEqual([], []), true);
  * assert(isEqual({}, {}), true);
  * assert(isEqual({ a: [] }, { a: [] }), true);
  *
  * @example
- * import { isEqual, assert } from '@universalweb/acid';
+ * import { isEqual, assert } from 'Acid';
  * assert(isEqual(new ArrayBuffer(2), new ArrayBuffer(2)), true);
  * assert(isEqual(new Uint8Array([1, 2]).buffer, new Uint8Array([1, 3]).buffer), false);
  * assert(isEqual(new ArrayBuffer(2), new ArrayBuffer(3)), false);
@@ -74,20 +74,20 @@ function isEqualBinary(source, target) {
  * assert(isEqual(new ArrayBuffer(1), new DataView(new ArrayBuffer(1))), false);
  *
  * @example
- * import { isEqual, assert } from '@universalweb/acid';
+ * import { isEqual, assert } from 'Acid';
  * assert(isEqual(Buffer.from('a'), new Uint8Array([97])), false);
  * assert(isEqual(new Uint8Array([97]), Buffer.from('a')), false);
  * assert(isEqual(Buffer.from('a'), Buffer.from('a')), true);
  *
  * @example
- * import { isEqual, assert } from '@universalweb/acid';
+ * import { isEqual, assert } from 'Acid';
  * assert(isEqual(new Uint8Array([1]), new Int8Array([1])), false);
  * assert(isEqual(new Uint8Array([1]), [1]), false);
  * assert(isEqual([1], { 0: 1, length: 1 }), false);
  * assert(isEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2])), true);
  *
  * @example
- * import { isEqual, assert } from '@universalweb/acid';
+ * import { isEqual, assert } from 'Acid';
  * assert(isEqual(NaN, NaN), true);
  * assert(isEqual([NaN], [NaN]), true);
  * assert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);

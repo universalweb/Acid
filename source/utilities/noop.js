@@ -7,7 +7,7 @@
  * @returns {undefined} - Returns undefined.
  *
  * @example
- * import { noop, assert } from '@universalweb/acid';
+ * import { noop, assert } from 'Acid';
  * assert(noop(), undefined);
  */
 export function noop() {

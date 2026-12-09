@@ -19,13 +19,13 @@ const numericKeyPattern = /^\d+$/;
  * @returns {Object} - Returns the original target.
  *
  * @example
- * import { set, assert } from '@universalweb/acid';
+ * import { set, assert } from 'Acid';
  * const objectTarget = { post: { like: ['a', 'b', 'c'] } };
  * set(objectTarget, 'post.like[2]', 'g');
  * assert(objectTarget.post.like[2], 'g');
  *
  * @example
- * import { set, assert } from '@universalweb/acid';
+ * import { set, assert } from 'Acid';
  * const guarded = { safe: 1 };
  * set(guarded, '__proto__.pollutedBySetProto', 1);
  * set(guarded, 'constructor.prototype.pollutedBySetCtor', 1);
@@ -36,7 +36,7 @@ const numericKeyPattern = /^\d+$/;
  * assert(guarded, { safe: 1 });
  *
  * @example
- * import { set, assert } from '@universalweb/acid';
+ * import { set, assert } from 'Acid';
  * const shadowedBySet = set({}, 'toString.pollutedBySetBuiltin', 1);
  * set(shadowedBySet, 'hasOwnProperty.pollutedBySetBuiltin', 1);
  * assert(Object.prototype.toString.pollutedBySetBuiltin, undefined);
@@ -45,7 +45,7 @@ const numericKeyPattern = /^\d+$/;
  * assert(shadowedBySet.toString.pollutedBySetBuiltin, 1);
  *
  * @example
- * import { set, assert } from '@universalweb/acid';
+ * import { set, assert } from 'Acid';
  * class SetHolder {
  * 	constructor() {
  * 		this.store = { level: 1 };

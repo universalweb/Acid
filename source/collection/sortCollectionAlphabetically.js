@@ -18,7 +18,7 @@ export function sortObjectsAlphabetically(previous, next, propertyName, ifMatch)
  * @returns {Array} - The sorted array.
  *
  * @example
- * import { sortCollectionAlphabetically, assert } from '@universalweb/acid';
+ * import { sortCollectionAlphabetically, assert } from 'Acid';
  * const result = [{"letter":"a"},{"letter":"c", g: 0},{"letter":"c", g: 2}, {letter:'f'}];
  * const collect = [{letter:'a'}, {letter:'f'}, {"letter":"c", g: 2}, {letter:'c', g: 0}];
  * const prop = 'letter';

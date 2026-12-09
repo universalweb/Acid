@@ -8,7 +8,7 @@
  * @returns {Array} - The originally given array.
  *
  * @example
- * import { clearArray, assert } from '@universalweb/acid';
+ * import { clearArray, assert } from 'Acid';
  * assert(clearArray([1,'B', 'Cat']), []);
  */
 export function clearArray(source) {

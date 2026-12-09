@@ -8,7 +8,7 @@
  * @returns {Promise} - A constructor with a callback function.).
  *
  * @example
- * import { promise, assert } from '@universalweb/acid';
+ * import { promise, assert } from 'Acid';
  * assert(await promise((resolve) => resolve(42)), 42);
  */
 export function promise(callback) {

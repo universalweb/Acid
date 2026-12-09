@@ -26,7 +26,7 @@ const eachLoops = Object.freeze({
  * @returns {Array | object | Function} - The originally given object.
  *
  * @example
- * import { each, assert } from '@universalweb/acid';
+ * import { each, assert } from 'Acid';
  * const list = {};
  * each({a: 1, b: 2, c: 3}, (item, key) => {
  *   list[key] = item;
@@ -34,7 +34,7 @@ const eachLoops = Object.freeze({
  * assert(list, {a: 1, b: 2, c: 3});
  *
  * @example
- * import { each, assert } from '@universalweb/acid';
+ * import { each, assert } from 'Acid';
  * const collected = [];
  * function* letters() {
  * 	yield 'a';
@@ -46,7 +46,7 @@ const eachLoops = Object.freeze({
  * assert(collected, ['a', 'b']);
  *
  * @example
- * import { each, assert } from '@universalweb/acid';
+ * import { each, assert } from 'Acid';
  * const collected = [];
  * function collect(item) {
  * 	collected.push(item);

@@ -11,19 +11,19 @@
  * @returns {Array} - An array of the same calling array's type.
  *
  * @example
- * import { mapAsyncArray, assert } from '@universalweb/acid';
+ * import { mapAsyncArray, assert } from 'Acid';
  * assert(await mapAsyncArray([1, 2, 3], async (item) => {
  *   return item * 2;
  * }), [2, 4, 6]);
  *
  * @example
- * import { mapAsyncArray, assert } from '@universalweb/acid';
+ * import { mapAsyncArray, assert } from 'Acid';
  * assert(await mapAsyncArray([1, 2], async (item, index, results, arrayOriginal, arrayLength) => {
  * 	return arrayOriginal[index] + arrayLength;
  * }), [3, 4]);
  *
  * @example
- * import { mapAsyncArray, assert } from '@universalweb/acid';
+ * import { mapAsyncArray, assert } from 'Acid';
  * async function returnExtra(item, index, results, source, arrayLength, additionalArg) {
  * 	return additionalArg;
  * }

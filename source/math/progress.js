@@ -9,7 +9,7 @@
  * @returns {Number} - The progress as a percentage.
  *
  * @example
- * import { calcProgress, assert } from '@universalweb/acid';
+ * import { calcProgress, assert } from 'Acid';
  * assert(calcProgress(100, 1), 1);
  */
 export function calcProgress(total, currentAmount) {

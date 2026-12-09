@@ -9,11 +9,11 @@
  * @returns {Function} - Returns the new composite function.
  *
  * @example
- * import { flowAsync, increment, assert } from '@universalweb/acid';
+ * import { flowAsync, increment, assert } from 'Acid';
  * assert(await flowAsync(async (item) => increment(item), async (item) => increment(item))(0), 2);
  *
  * @example
- * import { flowAsync, assert } from '@universalweb/acid';
+ * import { flowAsync, assert } from 'Acid';
  * function addOne(item) {
  * 	return item + 1;
  * }
@@ -44,11 +44,11 @@ export function flowAsync(...methods) {
  * @returns {Function} - Returns the new composite function.
  *
  * @example
- * import { flowAsyncRight, increment, assert } from '@universalweb/acid';
+ * import { flowAsyncRight, increment, assert } from 'Acid';
  * assert(await flowAsyncRight(async (item) => increment(item), async (item) => increment(item))(0), 2);
  *
  * @example
- * import { flowAsyncRight, assert } from '@universalweb/acid';
+ * import { flowAsyncRight, assert } from 'Acid';
  * function addOne(item) {
  * 	return item + 1;
  * }

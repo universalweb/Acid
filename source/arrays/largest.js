@@ -9,11 +9,11 @@ const mathNativeMax = Math.max;
  * @returns {Number} - The largest number.
  *
  * @example
- * import { largest, assert } from '@universalweb/acid';
+ * import { largest, assert } from 'Acid';
  * assert(largest([1,2,3]), 3);
  *
  * @example
- * import { largest, assert } from '@universalweb/acid';
+ * import { largest, assert } from 'Acid';
  * function buildValues(count) {
  * 	const values = [];
  * 	for (let index = 0; index < count; index++) {
@@ -24,7 +24,7 @@ const mathNativeMax = Math.max;
  * assert(largest(buildValues(300000)), 299999);
  *
  * @example
- * import { largest, assert } from '@universalweb/acid';
+ * import { largest, assert } from 'Acid';
  * assert(Number.isNaN(largest([1, NaN, 3])), true);
  * assert(largest([]), -Infinity);
  * assert(Object.is(largest([-0, 0]), 0), true);

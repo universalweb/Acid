@@ -9,7 +9,7 @@
  * @returns {Object} - The grouped buckets, keyed by iteratee output.
  *
  * @example
- * import { groupBy, assert } from '@universalweb/acid';
+ * import { groupBy, assert } from 'Acid';
  * assert(groupBy([6.1, 4.2, 6.3], Math.floor), { '4': [4.2], '6': [6.1, 6.3] });
  */
 export function groupBy(collection, iteratee) {

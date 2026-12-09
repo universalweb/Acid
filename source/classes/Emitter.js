@@ -5,13 +5,13 @@
  * @category class
  *
  * @example
- * import { Emitter } from '@universalweb/acid';
+ * import { Emitter } from 'Acid';
  * const bus = Emitter.create();
  * bus.on('greet', (recipient) => console.log(`hello ${recipient}`));
  * bus.emit('greet', 'world');
  *
  * @example
- * import { Emitter, assert } from '@universalweb/acid';
+ * import { Emitter, assert } from 'Acid';
  * const emitter = Emitter.create();
  * let calls = 0;
  * function countCall() {

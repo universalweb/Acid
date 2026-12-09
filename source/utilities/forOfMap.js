@@ -18,11 +18,11 @@ import { returnValue } from './returnValue.js';
  * @returns {Map|Set|Array|TypedArray} - An object with mapped values.
  *
  * @example
- * import { forOfMap, assert } from '@universalweb/acid';
+ * import { forOfMap, assert } from 'Acid';
  * assert(forOfMap([1, 2, 3], (item) => item * 2), [2, 4, 6]);
  *
  * @example
- * import { forOfMap, assert } from '@universalweb/acid';
+ * import { forOfMap, assert } from 'Acid';
  * function double(item) {
  * 	return item * 2;
  * }
@@ -33,7 +33,7 @@ import { returnValue } from './returnValue.js';
  * assert(forOfMap(new Uint8Array([1, 2]), double, []), [2, 4]);
  *
  * @example
- * import { forOfMap, assert } from '@universalweb/acid';
+ * import { forOfMap, assert } from 'Acid';
  * function double(item) {
  * 	return item * 2;
  * }

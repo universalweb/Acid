@@ -127,7 +127,7 @@ function decodeBytes(bytes, encoding = 'utf-8') {
  * @ignoreTest
  *
  * @example
- * import { BufferPolyfill } from '@universalweb/acid';
+ * import { BufferPolyfill } from 'Acid';
  * const buf = BufferPolyfill.from('hi', 'utf-8');
  * buf.toString('hex');
  */
@@ -264,7 +264,7 @@ export { BufferPolyfill as BUFFER };
  * @returns {Function} - The active Buffer constructor on `globalThis`.
  *
  * @example
- * import { installBufferPolyfill } from '@universalweb/acid';
+ * import { installBufferPolyfill } from 'Acid';
  * const ActiveBuffer = installBufferPolyfill();
  */
 export function installBufferPolyfill() {

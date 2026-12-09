@@ -19,7 +19,7 @@ async function statOrNull(path) {
  * @returns {Promise<String>} - File contents.
  *
  * @example
- * import { readText } from '@universalweb/acid';
+ * import { readText } from 'Acid';
  * const text = await readText('./README.md');
  */
 export function readText(path) {
@@ -36,7 +36,7 @@ export function readText(path) {
  * @returns {Promise<*>} - Parsed JSON value.
  *
  * @example
- * import { readJSON } from '@universalweb/acid';
+ * import { readJSON } from 'Acid';
  * const pkg = await readJSON('./package.json');
  */
 export async function readJSON(path) {
@@ -56,7 +56,7 @@ export async function readJSON(path) {
  * @example
  * import { tmpdir } from 'node:os';
  * import { join } from 'node:path';
- * import { assert, readText, writeText } from '@universalweb/acid';
+ * import { assert, readText, writeText } from 'Acid';
  * const filePath = join(tmpdir(), 'acid-writeText.txt');
  * await writeText(filePath, 'hi');
  * assert(await readText(filePath), 'hi');
@@ -79,7 +79,7 @@ export function writeText(path, contents) {
  * @example
  * import { tmpdir } from 'node:os';
  * import { join } from 'node:path';
- * import { assert, readJSON, writeJSON } from '@universalweb/acid';
+ * import { assert, readJSON, writeJSON } from 'Acid';
  * const filePath = join(tmpdir(), 'acid-writeJSON.json');
  * await writeJSON(filePath, {ok: true});
  * assert(await readJSON(filePath), {ok: true});
@@ -98,7 +98,7 @@ export function writeJSON(path, value, indent = 2) {
  * @returns {Promise<Boolean>} - True when the path exists.
  *
  * @example
- * import { pathExists } from '@universalweb/acid';
+ * import { pathExists } from 'Acid';
  * await pathExists('./package.json');
  */
 export async function pathExists(path) {
@@ -115,7 +115,7 @@ export async function pathExists(path) {
  * @returns {Promise<Boolean>} - True when the path is a directory.
  *
  * @example
- * import { isDirectoryPath } from '@universalweb/acid';
+ * import { isDirectoryPath } from 'Acid';
  * await isDirectoryPath('./source');
  */
 export async function isDirectoryPath(path) {
@@ -132,7 +132,7 @@ export async function isDirectoryPath(path) {
  * @returns {Promise<Boolean>} - True when the path is a regular file.
  *
  * @example
- * import { isFilePath } from '@universalweb/acid';
+ * import { isFilePath } from 'Acid';
  * await isFilePath('./package.json');
  */
 export async function isFilePath(path) {

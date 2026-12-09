@@ -7,7 +7,7 @@
  * @returns {Object|undefined} - Returns the copied object.
  *
  * @example
- * import { copy, assert } from '@universalweb/acid';
+ * import { copy, assert } from 'Acid';
  * assert(copy({a: 1, b: 2}), {a: 1, b: 2});
  */
 export function copy(target) {

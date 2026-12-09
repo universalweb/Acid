@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
  * @returns {String} - Absolute file path.
  *
  * @example
- * import { currentFile } from '@universalweb/acid';
+ * import { currentFile } from 'Acid';
  * const filePath = currentFile(import.meta);
  */
 export function currentFile(importMeta) {
@@ -28,7 +28,7 @@ export function currentFile(importMeta) {
  * @example
  * import path from 'node:path';
  * import { pathToFileURL } from 'node:url';
- * import { currentPath, assert } from '@universalweb/acid';
+ * import { currentPath, assert } from 'Acid';
  * // A calling module passes its own import.meta.
  * const importMeta = { url: pathToFileURL(path.resolve('module.js')).href };
  * assert(currentPath(importMeta, 'assets', 'icons').endsWith(path.join('assets', 'icons')), true);

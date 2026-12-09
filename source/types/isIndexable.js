@@ -11,7 +11,7 @@ import { isTypedArray } from './isTypedArray.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isIndexable, assert } from '@universalweb/acid';
+ * import { isIndexable, assert } from 'Acid';
  * assert(isIndexable([1, 2]), true);
  * assert(isIndexable('abc'), true);
  * assert(isIndexable({}), false);

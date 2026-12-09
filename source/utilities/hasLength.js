@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { hasLength, assert } from '@universalweb/acid';
+ * import { hasLength, assert } from 'Acid';
  * assert(hasLength([1]), true);
  */
 export function hasLength(source) {

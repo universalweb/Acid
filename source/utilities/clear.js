@@ -13,7 +13,7 @@ import { isFunction } from '../types/isFunction.js';
  * @returns {Array} - The originally given array.
  *
  * @example
- * import { clear, assert } from '@universalweb/acid';
+ * import { clear, assert } from 'Acid';
  * assert(clear([1, 2, 3]), []);
  */
 export function clear(source) {

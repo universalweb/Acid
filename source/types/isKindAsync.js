@@ -10,7 +10,7 @@ import { isPromise } from './isPromise.js';
  * @returns {Boolean} - True or false.
  *
  * @example
- * import { isKindAsync, assert } from '@universalweb/acid';
+ * import { isKindAsync, assert } from 'Acid';
  * assert(isKindAsync(async() => {}), true);
  */
 export function isKindAsync(source) {

@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isFloat, assert } from '@universalweb/acid';
+ * import { isFloat, assert } from 'Acid';
  * assert(isFloat(1.01), true);
  * assert(isFloat(1), false);
  */

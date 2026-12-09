@@ -10,7 +10,7 @@ import { keys } from './keys.js';
  * @returns {Array} - Returns an array of key values.
  *
  * @example
- * import { compactKeys, assert } from '@universalweb/acid';
+ * import { compactKeys, assert } from 'Acid';
  * assert(compactKeys({a: 1, b: 0, c: undefined, d: false, e: null}), ['a', 'b', 'd']);
  */
 export function compactKeys(object) {

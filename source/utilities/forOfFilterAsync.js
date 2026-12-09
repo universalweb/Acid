@@ -19,11 +19,11 @@ import { returnValue } from './returnValue.js';
  * @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties.
  *
  * @example
- * import { forOfFilterAsync, assert } from '@universalweb/acid';
+ * import { forOfFilterAsync, assert } from 'Acid';
  * assert(await forOfFilterAsync([1, 2, 3, 4], async (item) => item % 2 === 0), [2, 4]);
  *
  * @example
- * import { forOfFilterAsync, assert } from '@universalweb/acid';
+ * import { forOfFilterAsync, assert } from 'Acid';
  * function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -31,7 +31,7 @@ import { returnValue } from './returnValue.js';
  * assert(await forOfFilterAsync(numbers, async (item) => item > 1), [2]);
  *
  * @example
- * import { forOfFilterAsync, assert } from '@universalweb/acid';
+ * import { forOfFilterAsync, assert } from 'Acid';
  * async function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -42,7 +42,7 @@ import { returnValue } from './returnValue.js';
  * assert(await forOfFilterAsync(numbers, isAboveOne), [2]);
  *
  * @example
- * import { forOfFilterAsync, assert } from '@universalweb/acid';
+ * import { forOfFilterAsync, assert } from 'Acid';
  * async function isEven(item) {
  * 	return item % 2 === 0;
  * }

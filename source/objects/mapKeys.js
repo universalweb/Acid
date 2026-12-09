@@ -10,7 +10,7 @@ import { keys } from './keys.js';
  * @returns {Object} - New object with transformed keys.
  *
  * @example
- * import { mapKeys, assert } from '@universalweb/acid';
+ * import { mapKeys, assert } from 'Acid';
  * assert(mapKeys({a: 1}, (value, key) => key.toUpperCase()), {A: 1});
  */
 export function mapKeys(source, iteratee) {

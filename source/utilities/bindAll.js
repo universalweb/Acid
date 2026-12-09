@@ -37,7 +37,7 @@ function bindCollection(collection, bindThis) {
  * @returns {Object|Function|Array} - Returns the collection of bound functions or the assign target provided.
  *
  * @example
- * import { assert, bindAll } from '@universalweb/acid';
+ * import { assert, bindAll } from 'Acid';
  * const bounded = bindAll([function () { return this;}], 'Bounded');
  * assert(bounded[0](), 'Bounded');
  */

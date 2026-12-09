@@ -13,7 +13,7 @@ import { isString } from './isString.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isEmpty, assert } from '@universalweb/acid';
+ * import { isEmpty, assert } from 'Acid';
  * assert(isEmpty([]), true);
  */
 export function isEmpty(source) {

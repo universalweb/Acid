@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isBigInt, assert } from '@universalweb/acid';
+ * import { isBigInt, assert } from 'Acid';
  * assert(isBigInt(BigInt(123)), true);
  * assert([BigInt(123), null].filter(isBigInt).length, 1);
  */

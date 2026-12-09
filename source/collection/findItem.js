@@ -12,11 +12,11 @@ import { findIndexCache } from './findIndexCache.js';
  * @returns {Object|Boolean} - The found object, or false when none matches.
  *
  * @example
- * import { findItem, assert } from '@universalweb/acid';
+ * import { findItem, assert } from 'Acid';
  * assert(findItem([{id: 1}, {id: 2}], 1), {id: 1});
  *
  * @example
- * import { findItem, assert } from '@universalweb/acid';
+ * import { findItem, assert } from 'Acid';
  * assert(findItem([{id: 1}, {id: 2}], 9), false);
  */
 export function findItem(collection, id, propertyName = 'id') {

@@ -14,11 +14,11 @@ function matchesCompareItem(item, index, source, sourceLength, compareArray) {
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isMatchArray, assert } from '@universalweb/acid';
+ * import { isMatchArray, assert } from 'Acid';
  * assert(isMatchArray([1, 2, 3], [1, 2, 3]), true);
  *
  * @example
- * import { isMatchArray, assert } from '@universalweb/acid';
+ * import { isMatchArray, assert } from 'Acid';
  * assert(isMatchArray([], []), true);
  */
 export function isMatchArray(source, compareArray) {

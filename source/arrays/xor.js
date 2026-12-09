@@ -10,15 +10,15 @@ const SHARED_OWNER = -1;
  * @returns {Array} - The filtered array.
  *
  * @example
- * import { xor, assert } from '@universalweb/acid';
+ * import { xor, assert } from 'Acid';
  * assert(xor([2, 1], [2, 3, 5], [6]), [1, 3, 5, 6]);
  *
  * @example
- * import { xor, assert } from '@universalweb/acid';
+ * import { xor, assert } from 'Acid';
  * assert(xor([1, 2], [2, 3]), [1, 3]);
  *
  * @example
- * import { xor, assert } from '@universalweb/acid';
+ * import { xor, assert } from 'Acid';
  * assert(xor([1, 1, 2], [2, 3, 3]), [1, 3]);
  * assert(xor(), []);
  */

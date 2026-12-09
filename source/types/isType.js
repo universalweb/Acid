@@ -10,7 +10,7 @@ import { getTypeName } from './getTypeName.js';
  * @returns {Object} - Returns the target object.
  *
  * @example
- * import { isType, assert } from '@universalweb/acid';
+ * import { isType, assert } from 'Acid';
  * assert(isType(2, Number), true);
  */
 export function isType(target, source) {

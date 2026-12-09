@@ -15,12 +15,12 @@ const canonicalIndexRegex = /^(?:0|[1-9]\d*)$/;
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isArrayLike, assert } from '@universalweb/acid';
+ * import { isArrayLike, assert } from 'Acid';
  * assert(isArrayLike([]), true);
  * assert(isArrayLike(2), false);
  *
  * @example
- * import { isArrayLike, assert } from '@universalweb/acid';
+ * import { isArrayLike, assert } from 'Acid';
  * assert(isArrayLike({ length: 2, foo: 1, bar: 2 }, true), false);
  * assert(isArrayLike({ 0: 'a', length: 1 }, true), true);
  * assert(isArrayLike({ 1: 'b', length: 1 }, true), false);

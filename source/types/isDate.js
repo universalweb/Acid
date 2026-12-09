@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isDate, assert } from '@universalweb/acid';
+ * import { isDate, assert } from 'Acid';
  * assert(isDate(new Date()), true);
  * assert([new Date(), null].filter(isDate).length, 1);
  *
  * @example
- * import { isDate, assert } from '@universalweb/acid';
+ * import { isDate, assert } from 'Acid';
  * class LocalDate extends Date {}
  * assert(isDate(new LocalDate()), true);
  * assert(isDate({ constructor: Date }), false);

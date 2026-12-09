@@ -9,11 +9,11 @@
  * @returns {Number} - The index at which to insert.
  *
  * @example
- * import { getNumberInsertIndex, assert } from '@universalweb/acid';
+ * import { getNumberInsertIndex, assert } from 'Acid';
  * assert(getNumberInsertIndex([30, 39, 50], 40), 2);
  *
  * @example
- * import { getNumberInsertIndex, assert } from '@universalweb/acid';
+ * import { getNumberInsertIndex, assert } from 'Acid';
  * assert(getNumberInsertIndex([], 4), 0);
  * assert(getNumberInsertIndex([5, 6], 1), 0);
  * assert(getNumberInsertIndex([5, 6], 9), 2);

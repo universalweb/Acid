@@ -7,7 +7,7 @@
  * @returns {String|undefined} - Returns the extension.
  *
  * @example
- * import { getFileExtension, assert } from '@universalweb/acid';
+ * import { getFileExtension, assert } from 'Acid';
  * assert(getFileExtension('test.js'),'js');
  */
 export function getFileExtension(source) {

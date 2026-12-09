@@ -27,7 +27,7 @@ export function sortCollectionDescendingFilter(previous, next, propertyName, ifM
  * @returns {Array} - The sorted array and or a clone of the array sorted.
  *
  * @example
- * import { sortCollectionDescending, assert } from '@universalweb/acid';
+ * import { sortCollectionDescending, assert } from 'Acid';
  * const result = [{id: 1}, {id: 0}];
  * const collect = [{id: 0}, {id: 1}];
  * const prop = 'id';

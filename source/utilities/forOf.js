@@ -12,7 +12,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * @returns {Set|Map|Array|TypedArray} - The source.
  *
  * @example
- * import { forOf, assert } from '@universalweb/acid';
+ * import { forOf, assert } from 'Acid';
  * const seen = [];
  * function collect(value) {
  * 	seen.push(value);
@@ -26,7 +26,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(seen, [1, 2, 3, 4]);
  *
  * @example
- * import { forOf, assert } from '@universalweb/acid';
+ * import { forOf, assert } from 'Acid';
  * const seen = [];
  * function collect(value, key) {
  * 	seen.push([key, value]);

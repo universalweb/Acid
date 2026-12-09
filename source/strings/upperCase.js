@@ -9,12 +9,12 @@ import { spaceWords } from '../internal/spaceWords.js';
  * @returns {String} - Converted string in upper case.
  *
  * @example
- * import { upperCase, assert } from '@universalweb/acid';
+ * import { upperCase, assert } from 'Acid';
  * assert(upperCase('upper-case'), 'UPPER CASE');
  * assert(upperCase('upper_case'), 'UPPER CASE');
  *
  * @example
- * import { upperCase, assert } from '@universalweb/acid';
+ * import { upperCase, assert } from 'Acid';
  * assert(upperCase('Hello World_fooBar-baz'), 'HELLO WORLD FOO BAR BAZ');
  */
 export function upperCase(source) {

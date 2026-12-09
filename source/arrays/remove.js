@@ -8,14 +8,14 @@
  * @returns {Array} - The array this method was called on.
  *
  * @example
- * import { remove, assert } from '@universalweb/acid';
+ * import { remove, assert } from 'Acid';
  * assert(remove([1, 2, 3, 3, 4, 3, 5], [1]), [2, 3, 3, 4, 3, 5]);
  * @example
- * import { remove, assert } from '@universalweb/acid';
+ * import { remove, assert } from 'Acid';
  * assert(remove([3, 3, 4, 5], [3, 4]), [5]);
  *
  * @example
- * import { remove, assert } from '@universalweb/acid';
+ * import { remove, assert } from 'Acid';
  * const kept = [1, 2, 3];
  * assert(remove(kept, [9]) === kept, true);
  * assert(remove([1, 2, 3], [1]), [2, 3]);
@@ -48,11 +48,11 @@ export function remove(array, removeThese) {
  * @returns {Array} - The array this method was called on.
  *
  * @example
- * import { removeBy, assert } from '@universalweb/acid';
+ * import { removeBy, assert } from 'Acid';
  * assert(removeBy([1, 2, 3, 3, 4, 3, 5], (item) => { return Boolean(item % 2); }), [2, 4]);
  *
  * @example
- * import { removeBy, assert } from '@universalweb/acid';
+ * import { removeBy, assert } from 'Acid';
  * const isOne = (item) => { return item === 1; };
  * const isThree = (item) => { return item === 3; };
  * const dropAll = () => { return true; };

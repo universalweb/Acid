@@ -10,7 +10,7 @@ import { countByPresence } from './countByPresence.js';
  * @returns {Number} - The count.
  *
  * @example
- * import { countWithoutKey, assert } from '@universalweb/acid';
+ * import { countWithoutKey, assert } from 'Acid';
  * assert(countWithoutKey([{a:1}, {a:3}], 'b'), 2);
  */
 export function countWithoutKey(collection, propertyName) {

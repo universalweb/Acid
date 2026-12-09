@@ -10,7 +10,7 @@
  * @returns {String} - The string with the text inserted at the given point.
  *
  * @example
- * import { insertInRange, assert } from '@universalweb/acid';
+ * import { insertInRange, assert } from 'Acid';
  * assert(insertInRange('A from Lucy.', 1, ' tab'), 'A tab from Lucy.');
  */
 export function insertInRange(string, index, text) {
@@ -27,7 +27,7 @@ export function insertInRange(string, index, text) {
  * @returns {String} - A letter at the given index.
  *
  * @example
- * import { rightString, assert } from '@universalweb/acid';
+ * import { rightString, assert } from 'Acid';
  * assert(rightString('rightString'), 'g');
  * assert(rightString('rightString', 2), 'n');
  */
@@ -45,7 +45,7 @@ export function rightString(string, index = 1) {
  * @returns {Array} - An array with strings that are <= size parameter.
  *
  * @example
- * import { chunkString, assert } from '@universalweb/acid';
+ * import { chunkString, assert } from 'Acid';
  * assert(chunkString('chunk', 2), ['ch', 'un', 'k']);
  */
 export function chunkString(string, size) {
@@ -62,7 +62,7 @@ export function chunkString(string, size) {
  * @returns {String} - A string with the characters before the index starting from the right.
  *
  * @example
- * import { initialString, assert } from '@universalweb/acid';
+ * import { initialString, assert } from 'Acid';
  * assert(initialString('initialString', 2), 'initialStri');
  */
 export function initialString(string, index = 1) {
@@ -79,7 +79,7 @@ export function initialString(string, index = 1) {
  * @returns {String} - A string without the characters up-to to the index.
  *
  * @example
- * import { restString, assert } from '@universalweb/acid';
+ * import { restString, assert } from 'Acid';
  * assert(restString('restString', 2), 'stString');
  */
 export function restString(string, index = 1) {

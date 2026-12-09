@@ -14,7 +14,7 @@ import { dispatchLoop } from '../internal/dispatchLoop.js';
  * @returns {Function} - The dispatching loop.
  *
  * @example
- * import { generateLoop, eachArray, eachObject, assert } from '@universalweb/acid';
+ * import { generateLoop, eachArray, eachObject, assert } from 'Acid';
  * const walk = generateLoop(eachArray, undefined, eachObject);
  * const seen = [];
  * function collect(item) {

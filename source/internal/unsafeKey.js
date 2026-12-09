@@ -13,7 +13,7 @@ const unsafeKeys = new Set([
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isUnsafeKey, assert } from '@universalweb/acid';
+ * import { isUnsafeKey, assert } from 'Acid';
  * assert(isUnsafeKey('__proto__'), true);
  * assert(isUnsafeKey('constructor'), true);
  * assert(isUnsafeKey('prototype'), true);

@@ -11,7 +11,7 @@ import { isArray } from '../types/isArray.js';
  * @returns {*} - A new instance of target (or newTarget, if present), initialized by target as a constructor with the given argumentsList.
  *
  * @example
- * import { construct, assert } from '@universalweb/acid';
+ * import { construct, assert } from 'Acid';
  * class Greeter {
  *   constructor(name) {
  *     this.name = name;

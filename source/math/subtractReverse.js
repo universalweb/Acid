@@ -9,7 +9,7 @@
  * @returns {Number} - Returns the difference.
  *
  * @example
- * import { subtractReverse, assert } from '@universalweb/acid';
+ * import { subtractReverse, assert } from 'Acid';
  * assert(subtractReverse(1, 3), 2);
  */
 export function subtractReverse(subtrahend, minuend) {

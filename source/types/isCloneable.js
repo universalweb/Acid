@@ -31,7 +31,7 @@ const cloneableTypeNames = new Set([
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isCloneable, assert } from '@universalweb/acid';
+ * import { isCloneable, assert } from 'Acid';
  * assert(isCloneable(function (){}), false);
  * assert(isCloneable(new Map()), true);
  * assert(isCloneable(new WeakMap()), false);

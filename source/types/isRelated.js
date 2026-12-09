@@ -10,7 +10,7 @@ import { noValue } from './noValue.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isRelated, construct, assert } from '@universalweb/acid';
+ * import { isRelated, construct, assert } from 'Acid';
  * class parentClass{}
  * class otherClass{}
  * const child1 = construct(parentClass);

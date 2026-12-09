@@ -11,7 +11,7 @@ import { subtract } from './subtract.js';
  * @returns {Number|undefined} - Smallest number or undefined when empty.
  *
  * @example
- * import { min, assert } from '@universalweb/acid';
+ * import { min, assert } from 'Acid';
  * assert(min([3, 1, 2]), 1);
  */
 export function min(numbers) {
@@ -30,7 +30,7 @@ export function min(numbers) {
  * @returns {Number|undefined} - Largest number or undefined when empty.
  *
  * @example
- * import { max, assert } from '@universalweb/acid';
+ * import { max, assert } from 'Acid';
  * assert(max([3, 1, 2]), 3);
  */
 export function max(numbers) {
@@ -49,7 +49,7 @@ export function max(numbers) {
  * @returns {Number|undefined} - Mean or undefined when empty.
  *
  * @example
- * import { mean, assert } from '@universalweb/acid';
+ * import { mean, assert } from 'Acid';
  * assert(mean([1, 2, 3, 4]), 2.5);
  */
 export function mean(numbers) {
@@ -73,7 +73,7 @@ export function mean(numbers) {
  * @returns {Number|undefined} - Median or undefined when empty.
  *
  * @example
- * import { median, assert } from '@universalweb/acid';
+ * import { median, assert } from 'Acid';
  * assert(median([3, 1, 2]), 2);
  */
 export function median(numbers) {

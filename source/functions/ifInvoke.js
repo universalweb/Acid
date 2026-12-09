@@ -11,7 +11,7 @@ import { isFunction } from '../types/isFunction.js';
  * @returns {*} - Returns the method invoked or undefined.
  *
  * @example
- * import { ifInvoke, assert } from '@universalweb/acid';
+ * import { ifInvoke, assert } from 'Acid';
  * assert(ifInvoke((...args) => args, null, 1, 2), [1, 2]);
  */
 export function ifInvoke(callable, thisBind, ...args) {

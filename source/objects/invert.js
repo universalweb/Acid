@@ -10,7 +10,7 @@ import { keys } from './keys.js';
  * @returns {Object|undefined} - Returns object with keys and values switched.
  *
  * @example
- * import { invert, assert } from '@universalweb/acid';
+ * import { invert, assert } from 'Acid';
  * assert(invert({a:1}), {1:'a'});
  */
 export function invert(source, target = {}) {

@@ -13,13 +13,13 @@ import { returnValue } from './returnValue.js';
  * @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false; undefined when source is null or undefined.
  *
  * @example
- * import { forOfEvery, assert } from '@universalweb/acid';
+ * import { forOfEvery, assert } from 'Acid';
  * assert(forOfEvery([true, true, true], (item) => item), true);
  * assert(forOfEvery([true, false, true], (item) => item), false);
  * assert(forOfEvery(null), undefined);
  *
  * @example
- * import { forOfEvery, assert } from '@universalweb/acid';
+ * import { forOfEvery, assert } from 'Acid';
  * function isPositive(item) {
  * 	return item > 0;
  * }

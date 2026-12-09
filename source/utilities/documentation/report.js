@@ -107,7 +107,7 @@ function indexResultsByCode(results) {
  * @returns {Promise<Object>} - `{summary, files, failures, path, category}`.
  *
  * @example
- * import { runReport } from '@universalweb/acid';
+ * import { runReport } from 'Acid';
  * const report = await runReport('./source');
  */
 export async function runReport(rootDir, options = {}) {

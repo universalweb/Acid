@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isBoolean, assert } from '@universalweb/acid';
+ * import { isBoolean, assert } from 'Acid';
  * assert(isBoolean(true), true);
  * assert([true, null].filter(isBoolean).length, 1);
  */

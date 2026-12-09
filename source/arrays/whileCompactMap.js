@@ -14,7 +14,7 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Array} - The originally given array.
  *
  * @example
- * import { whileCompactMap, assert } from '@universalweb/acid';
+ * import { whileCompactMap, assert } from 'Acid';
  * assert(whileCompactMap([1, 2, 3, false, undefined, null], (item) => {
  *   return item;
  * }), [1, 2, 3, false]);

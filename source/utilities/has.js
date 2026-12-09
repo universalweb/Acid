@@ -25,12 +25,12 @@ function propertyMatches(item, key, searchObject, propertyCount, objectKeys, add
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { has, assert } from '@universalweb/acid';
+ * import { has, assert } from 'Acid';
  * assert(has('Hello World', 'Hello'), true);
  * assert(has(['Hello', 'World'], 'Hello'), true);
  *
  * @example
- * import { has, assert } from '@universalweb/acid';
+ * import { has, assert } from 'Acid';
  * assert(has('abc', []), true);
  * assert(has({ a: 1, b: 2 }, { a: 1 }), true);
  * assert(has({ a: 1 }, { a: 2 }), false);

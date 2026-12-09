@@ -8,7 +8,7 @@
  * @returns {Object} - An array of strings that correspond to the properties found directly upon the given object.
  *
  * @example
- * import { getPropertyNames, assert } from '@universalweb/acid';
+ * import { getPropertyNames, assert } from 'Acid';
  * assert(getPropertyNames({ 0: 'a', 1: 'b', 2: 'c' }), ['0', '1', '2']);
  */
 export const getPropertyNames = Object.getOwnPropertyNames;

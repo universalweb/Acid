@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isBuffer, assert } from '@universalweb/acid';
+ * import { isBuffer, assert } from 'Acid';
  * assert(isBuffer(Buffer.from('test')), true);
  * assert([Buffer.from('test'), null].filter(isBuffer).length, 1);
  */

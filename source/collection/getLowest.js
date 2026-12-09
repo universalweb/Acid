@@ -10,7 +10,7 @@ import { pickByProperty } from '../internal/pickByProperty.js';
  * @returns {Object|undefined} - The item with the lowest value, or undefined when no item has one.
  *
  * @example
- * import { getLowest, assert } from '@universalweb/acid';
+ * import { getLowest, assert } from 'Acid';
  * const collection = [{id: 2}, {id: 1}, {id: 3}];
  * assert(getLowest(collection), {id: 1});
  * assert(collection, [{id: 2}, {id: 1}, {id: 3}]);

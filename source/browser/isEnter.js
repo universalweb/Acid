@@ -9,7 +9,7 @@
  * @returns {Boolean} - Returns true if the key property of the event is 'Enter'.
  *
  * @example
- * import { isEnter, assert } from '@universalweb/acid';
+ * import { isEnter, assert } from 'Acid';
  * assert(isEnter({ key: 'Enter' }), true);
  * assert(isEnter({ key: 'Escape' }), false);
  */

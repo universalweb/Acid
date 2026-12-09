@@ -10,7 +10,7 @@ import { keys } from './keys.js';
  * @returns {Object} - Returns the new object.
  *
  * @example
- * import { zipObject, assert } from '@universalweb/acid';
+ * import { zipObject, assert } from 'Acid';
  * assert(zipObject(['a', 'b'], [1, 2]), { a: 1, b: 2 });
  */
 export function zipObject(properties, values) {
@@ -31,7 +31,7 @@ export function zipObject(properties, values) {
  * @returns {Array} - Returns two arrays one of keys and the other of values inside a single array.
  *
  * @example
- * import { unZipObject, assert } from '@universalweb/acid';
+ * import { unZipObject, assert } from 'Acid';
  * assert(unZipObject({ a: 1, b: 2 }), [['a', 'b'], [1, 2]]);
  */
 export function unZipObject(object) {

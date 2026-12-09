@@ -15,7 +15,7 @@ const agentFlags = {};
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isAgent, assert } from '@universalweb/acid';
+ * import { isAgent, assert } from 'Acid';
  * assert(isAgent('NotThere'), false);
  */
 export function isAgent(source) {

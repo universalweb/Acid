@@ -7,7 +7,7 @@
  * @returns {Array} - Array of keys.
  *
  * @example
- * import { keys, assert } from '@universalweb/acid';
+ * import { keys, assert } from 'Acid';
  * assert(keys({a: 1, b: 2}), ['a', 'b']);
  */
 const objectKeys = Object.keys;

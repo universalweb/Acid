@@ -10,7 +10,7 @@ import { isNumber } from '../types/isNumber.js';
  * @example
  * import path from 'node:path';
  * import { pathToFileURL } from 'node:url';
- * import { assert } from '@universalweb/acid';
+ * import { assert } from 'Acid';
  * const { isDom } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);
  * assert(isDom({ nodeType: 1 }), true);
  * assert(isDom({ nodeType: 9 }), true);
@@ -32,7 +32,7 @@ export function isDom(source) {
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isHTMLCollection, assert } from '@universalweb/acid';
+ * import { isHTMLCollection, assert } from 'Acid';
  * document.body.innerHTML = '<div class="test"></div>';
  * assert(isHTMLCollection(document.getElementsByClassName('test')), true);
  */
@@ -49,7 +49,7 @@ export function isHTMLCollection(source) {
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isNodeList, assert } from '@universalweb/acid';
+ * import { isNodeList, assert } from 'Acid';
  * document.body.innerHTML = '<div class="test"></div>';
  * assert(isNodeList(document.querySelectorAll('.test')), true);
  */

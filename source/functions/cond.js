@@ -9,7 +9,7 @@
  * @returns {Function} - The new wrapped function.
  *
  * @example
- * import { cond, assert } from '@universalweb/acid';
+ * import { cond, assert } from 'Acid';
  * const fn = cond([
  *   [(n) => n < 0, () => 'neg'],
  *   [(n) => n === 0, () => 'zero'],

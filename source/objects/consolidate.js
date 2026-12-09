@@ -8,7 +8,7 @@ import { objectAssign } from './assign.js';
  * @returns {Object} - Returns the target object.
  *
  * @example
- * import { consolidate, assert } from '@universalweb/acid';
+ * import { consolidate, assert } from 'Acid';
  * assert(consolidate({b: 2}, {a: 1}), {b: 2, a: 1});
  */
 export function consolidate(...sources) {

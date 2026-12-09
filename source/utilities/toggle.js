@@ -11,7 +11,7 @@ import { isEqual } from './isEqual.js';
  * @returns {(string|number|Object|Array)} - The opposing value to the current.
  *
  * @example
- * import { toggle, assert } from '@universalweb/acid';
+ * import { toggle, assert } from 'Acid';
  * assert(toggle(true, true, false), false);
  * assert(toggle(false, true, false), true);
  */

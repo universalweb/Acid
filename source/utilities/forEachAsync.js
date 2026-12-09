@@ -16,7 +16,7 @@ function collectEntry(collector, item, key) {
  * @returns {Promise<Array|Object>} - Awaited results positioned by original index or keyed by original key.
  *
  * @example
- * import { forEachAsync, assert } from '@universalweb/acid';
+ * import { forEachAsync, assert } from 'Acid';
  * const doubled = await forEachAsync([1, 2, 3], async (item) => item * 2);
  * assert(doubled, [2, 4, 6]);
  * const keyed = await forEachAsync({a: 1, b: 2}, async (item) => item + 10);

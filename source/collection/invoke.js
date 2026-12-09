@@ -12,7 +12,7 @@ import { mapArray } from '../arrays/map.js';
  * @returns {Array} - Returns the results of the invoked method.
  *
  * @example
- * import { invokeCollection, assert } from '@universalweb/acid';
+ * import { invokeCollection, assert } from 'Acid';
  * const results = invokeCollection([{
  *   test(arg) { return [arg]; }
  * }], 'test', 'EXAMPLE');

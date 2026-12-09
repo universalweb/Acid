@@ -9,7 +9,7 @@ const jsRegex = /\.js$/;
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isFileJS, assert } from '@universalweb/acid';
+ * import { isFileJS, assert } from 'Acid';
  * assert(isFileJS('test.js'), true);
  */
 export function isFileJS(source) {

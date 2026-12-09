@@ -10,7 +10,7 @@ import { isNull } from '../types/isNull.js';
  * @returns {Function} - Returns the new pass-thru function.
  *
  * @example
- * import { before, assert } from '@universalweb/acid';
+ * import { before, assert } from 'Acid';
  * const onlyBefore = before(3, () => { return 1;});
  * assert(onlyBefore(1), 1);
  */

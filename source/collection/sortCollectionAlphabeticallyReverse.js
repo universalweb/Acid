@@ -18,7 +18,7 @@ export function sortObjectsAlphabeticallyReverse(previous, next, propertyName, i
  * @returns {Array} - The sorted array.
  *
  * @example
- * import { sortCollectionAlphabeticallyReverse, assert } from '@universalweb/acid';
+ * import { sortCollectionAlphabeticallyReverse, assert } from 'Acid';
  * const result = [{letter:'f'},{"letter":"c"}, {"letter":"a"}];
  * const collect = [{letter:'a'}, {letter:'f'}, {"letter":"c"}];
  * const prop = 'letter';

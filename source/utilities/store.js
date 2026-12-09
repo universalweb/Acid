@@ -7,7 +7,7 @@ import { isPlainObject } from '../types/isPlainObject.js';
  * @category utility
  *
  * @example
- * import { Store, assert } from '@universalweb/acid';
+ * import { Store, assert } from 'Acid';
  * const store = Store.create({a: 1});
  * store.data.a = 2;
  * assert(store.source.a, 2);

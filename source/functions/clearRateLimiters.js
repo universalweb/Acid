@@ -9,7 +9,7 @@ import { Throttler } from './throttle.js';
  * @returns {Object} - `{debouncers, throttlers}` with the count cleared in each registry.
  *
  * @example
- * import { Debouncer, Throttler, clearAllRateLimiters, assert } from '@universalweb/acid';
+ * import { Debouncer, Throttler, clearAllRateLimiters, assert } from 'Acid';
  * Debouncer.create(() => {}, 1000).run();
  * Throttler.create(() => {}, 1000).run();
  * const cleared = clearAllRateLimiters();

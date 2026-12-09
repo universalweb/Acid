@@ -10,11 +10,11 @@ const spacePattern = /[ ]+/g;
  * @returns {String} - Converted string in Kebab case.
  *
  * @example
- * import { kebabCase, assert } from '@universalweb/acid';
+ * import { kebabCase, assert } from 'Acid';
  * assert(kebabCase('kebab case'), 'kebab-case');
  *
  * @example
- * import { kebabCase, assert } from '@universalweb/acid';
+ * import { kebabCase, assert } from 'Acid';
  * assert(kebabCase('Hello World_fooBar-baz'), 'hello-world-foo-bar-baz');
  * assert(kebabCase('XMLHttp request'), 'xmlhttp-request');
  */

@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isPlainObject, assert } from '@universalweb/acid';
+ * import { isPlainObject, assert } from 'Acid';
  * assert(isPlainObject({}), true);
  * assert(isPlainObject(Object.create(null)), true);
  * assert(isPlainObject([]), false);

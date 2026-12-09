@@ -10,7 +10,7 @@ import { isMap } from '../types/isMap.js';
  * @returns {VirtualStorage} - Returns a new VirtualStorage instance.
  *
  * @example
- * import { VirtualStorage, assert } from '@universalweb/acid';
+ * import { VirtualStorage, assert } from 'Acid';
  * const store = VirtualStorage.create();
  * store.setItem('key', 'value');
  * assert(store.getItem('key'), 'value');
@@ -30,7 +30,7 @@ export class VirtualStorage {
 	 * @returns {*} - Stored value or undefined.
 	 *
 	 * @example
-	 * import { VirtualStorage, assert } from '@universalweb/acid';
+	 * import { VirtualStorage, assert } from 'Acid';
 	 * const store = VirtualStorage.create();
 	 * store.setItem('key', 'value');
 	 * assert(store.getItem('key'), 'value');
@@ -61,7 +61,7 @@ export class VirtualStorage {
 	 * @returns {VirtualStorage} - Returns this instance.
 	 *
 	 * @example
-	 * import { VirtualStorage, assert } from '@universalweb/acid';
+	 * import { VirtualStorage, assert } from 'Acid';
 	 * const store = VirtualStorage.create();
 	 * store.setItem('title', 'value');
 	 * assert(store.getItem('title'), 'value');
@@ -83,7 +83,7 @@ export class VirtualStorage {
 	 * @returns {VirtualStorage} - Returns this instance.
 	 *
 	 * @example
-	 * import { VirtualStorage, assert } from '@universalweb/acid';
+	 * import { VirtualStorage, assert } from 'Acid';
 	 * const store = VirtualStorage.create();
 	 * store.setItem('key', 'value');
 	 * store.clear();
@@ -104,7 +104,7 @@ export class VirtualStorage {
 	 * @returns {VirtualStorage} - Returns this instance.
 	 *
 	 * @example
-	 * import { VirtualStorage, assert } from '@universalweb/acid';
+	 * import { VirtualStorage, assert } from 'Acid';
 	 * const store = VirtualStorage.create();
 	 * store.setItem('key', 'value');
 	 * store.removeItem('key');

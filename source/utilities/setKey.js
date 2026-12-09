@@ -15,7 +15,7 @@ import { setValue } from './setValue.js';
  * @returns {Object|Array|Map|Set} - The source after assignment.
  *
  * @example
- * import { setKey, assert } from '@universalweb/acid';
+ * import { setKey, assert } from 'Acid';
  * assert(setKey({}, 'a', 1).a, 1);
  * const map = new Map();
  * setKey(map, 'k', 2);

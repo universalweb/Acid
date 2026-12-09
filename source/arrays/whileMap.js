@@ -12,7 +12,7 @@
  * @returns {Array} - The originally given array.
  *
  * @example
- * import { whileMapArray, assert } from '@universalweb/acid';
+ * import { whileMapArray, assert } from 'Acid';
  * assert(whileMapArray([1, 2, 3], (item, index, source) => {
  *   if (index === 0) {
  *     source.push(4);

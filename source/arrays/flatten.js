@@ -9,7 +9,7 @@
  * @returns {Array|undefined} - Flattened array, or undefined when `source` is falsy.
  *
  * @example
- * import { flatten, assert } from '@universalweb/acid';
+ * import { flatten, assert } from 'Acid';
  * assert(flatten([1, [2, [3, [4]], 5]]), [1, 2, [3, [4]], 5]);
  */
 export function flatten(source, level = 1) {

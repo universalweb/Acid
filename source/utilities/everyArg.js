@@ -30,13 +30,13 @@ function runEveryArgAsync(methods, args) {
  * @returns {Function} - The combined predicate.
  *
  * @example
- * import { everyArg, isNumber, assert } from '@universalweb/acid';
+ * import { everyArg, isNumber, assert } from 'Acid';
  * const allNumbers = everyArg(isNumber);
  * assert(allNumbers(1, 2, 3), true);
  * assert(allNumbers(1, 'a'), false);
  *
  * @example
- * import { everyArg, assert } from '@universalweb/acid';
+ * import { everyArg, assert } from 'Acid';
  * async function isPositive(value) {
  * 	return value > 0;
  * }

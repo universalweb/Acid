@@ -10,7 +10,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isNumberNotInRange, assert } from '@universalweb/acid';
+ * import { isNumberNotInRange, assert } from 'Acid';
  * assert(isNumberNotInRange(1, 0, 2), false);
  * assert(isNumberNotInRange(1, 2, 5), true);
  */

@@ -25,13 +25,13 @@ const everyLoops = Object.freeze({
  * @returns {Boolean|undefined} - Returns true if all values returned are true or false if one value returns false.
  *
  * @example
- * import { every, assert } from '@universalweb/acid';
+ * import { every, assert } from 'Acid';
  * assert(every({a: false, b: true, c: true}, (item) => {
  *  return item;
  * }), false);
  *
  * @example
- * import { every, assert } from '@universalweb/acid';
+ * import { every, assert } from 'Acid';
  * function isPositiveItem(item) {
  * 	return item > 0;
  * }

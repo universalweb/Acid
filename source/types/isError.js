@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isError, assert } from '@universalweb/acid';
+ * import { isError, assert } from 'Acid';
  * assert(isError(new Error()), true);
  * assert([new Error(), null].filter(isError).length, 1);
  * assert(isError(new TypeError('x')), true);

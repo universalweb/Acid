@@ -10,7 +10,7 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Model} - The model with the given name.
  *
  * @example
- * import { Model, model, assert } from '@universalweb/acid';
+ * import { Model, model, assert } from 'Acid';
  * Model.create('test', {a: 1});
  * assert(model('test'), {a: 1});
  */
@@ -55,7 +55,7 @@ export class Model {
  * @returns {*} - The model source or the existing registration.
  *
  * @example
- * import { model, assert } from '@universalweb/acid';
+ * import { model, assert } from 'Acid';
  * model('test', {a: 1});
  * assert(model('test'), {a: 1});
  */

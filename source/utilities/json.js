@@ -13,7 +13,7 @@ export const jsonParseNative = jsonNative.parse;
  * @returns {Object|undefined} - Returns the parsed object.
  *
  * @example
- * import { jsonParse, assert } from '@universalweb/acid';
+ * import { jsonParse, assert } from 'Acid';
  * assert(jsonParse('{"a":1}'), {a: 1});
  */
 export function jsonParse(source, reviver) {
@@ -33,7 +33,7 @@ export function jsonParse(source, reviver) {
  * @returns {Object|undefined} - Returns the parsed object.
  *
  * @example
- * import { jsonParseTry, assert } from '@universalweb/acid';
+ * import { jsonParseTry, assert } from 'Acid';
  * assert(jsonParseTry('not json'), undefined);
  * assert(jsonParseTry('{"a":1}'), {a: 1});
  */
@@ -56,7 +56,7 @@ export function jsonParseTry(source, reviver) {
  * @returns {String} - Returns the object as a valid JSON string.
  *
  * @example
- * import { stringify, assert } from '@universalweb/acid';
+ * import { stringify, assert } from 'Acid';
  * assert(stringify({a: 1}), '{"a":1}');
  */
 export const stringify = jsonNative.stringify;

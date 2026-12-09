@@ -26,7 +26,7 @@ function chainStepFor(method) {
  * @category function
  *
  * @example
- * import { Chain, assert } from '@universalweb/acid';
+ * import { Chain, assert } from 'Acid';
  * const chained = Chain.create({
  * 	a(value, c) {
  * 		return value + c;

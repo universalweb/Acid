@@ -8,7 +8,7 @@ import { getType } from './getType.js';
  * @returns {String|undefined} - Returns the constructor name or undefined for null/undefined.
  *
  * @example
- * import { getTypeName, assert } from '@universalweb/acid';
+ * import { getTypeName, assert } from 'Acid';
  * assert(getTypeName(1), 'Number');
  */
 export function getTypeName(source) {

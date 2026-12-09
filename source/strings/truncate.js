@@ -27,7 +27,7 @@ function truncateUp(string, maxLength, stringLength) {
  * @returns {String} - The mutated string.
  *
  * @example
- * import { truncate, assert } from '@universalweb/acid';
+ * import { truncate, assert } from 'Acid';
  * assert(truncate('Where is Lucy?', 2), 'Where is');
  */
 export function truncate(string, maxLength) {
@@ -45,7 +45,7 @@ export function truncate(string, maxLength) {
  * @returns {String} - The mutated string.
  *
  * @example
- * import { truncateRight, assert } from '@universalweb/acid';
+ * import { truncateRight, assert } from 'Acid';
  * assert(truncateRight('Where is Lucy?', 6), 'Lucy?');
  */
 export function truncateRight(string, maxLength) {

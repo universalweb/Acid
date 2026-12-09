@@ -11,7 +11,7 @@ import { findIndexCache } from './findIndexCache.js';
  * @returns {Number} - The index of the object.
  *
  * @example
- * import { findIndex, assert } from '@universalweb/acid';
+ * import { findIndex, assert } from 'Acid';
  * assert(findIndex([{id: 1}, {id: 2}], 1), 0);
  */
 export function findIndex(collection, id, propertyName = 'id') {

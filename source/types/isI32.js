@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isI32, assert } from '@universalweb/acid';
+ * import { isI32, assert } from 'Acid';
  * assert(isI32(new Int32Array()), true);
  * assert([new Int32Array(), null].filter(isI32).length, 1);
  *
  * @example
- * import { isI32, assert } from '@universalweb/acid';
+ * import { isI32, assert } from 'Acid';
  * class LocalInt32Array extends Int32Array {}
  * assert(isI32(new LocalInt32Array()), true);
  * assert(isI32({ constructor: Int32Array }), false);

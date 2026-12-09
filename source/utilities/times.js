@@ -10,7 +10,7 @@
  * @returns {undefined} - Nothing.
  *
  * @example
- * import { times, assert } from '@universalweb/acid';
+ * import { times, assert } from 'Acid';
  * const collected = [];
  * times(3, (item) => { collected.push(item); });
  * assert(collected, [0, 1, 2]);
@@ -38,7 +38,7 @@ export function times(amount, iteratee, contextThis) {
  * @returns {Array} - An array with iteratee's returned values.
  *
  * @example
- * import { timesMap, assert } from '@universalweb/acid';
+ * import { timesMap, assert } from 'Acid';
  * assert(timesMap(3, (item) => item), [0, 1, 2]);
  */
 export function timesMap(amount, iteratee, results = []) {

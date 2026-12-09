@@ -15,7 +15,7 @@ export function sortUnique(item, index, array) {
  * @returns {Array} - The filtered array.
  *
  * @example
- * import { unique, assert } from '@universalweb/acid';
+ * import { unique, assert } from 'Acid';
  * assert(unique([1, 2, 2, 4]), [1, 2, 4]);
  */
 export function unique(source, isSorted) {

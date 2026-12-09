@@ -11,7 +11,7 @@ import { escapeRegex } from './escapeRegex.js';
  * @returns {Object} - Returns a regex safe version of the string.
  *
  * @example
- * import { arrayToRegex, assert } from '@universalweb/acid';
+ * import { arrayToRegex, assert } from 'Acid';
  * assert(String(arrayToRegex(['a','b'])), String(/a|b/));
  */
 export function arrayToRegex(source, makeSafe) {

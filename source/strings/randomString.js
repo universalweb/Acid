@@ -10,7 +10,7 @@ const defaultAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012
  * @returns {String} - Random string of the given length.
  *
  * @example
- * import { randomString, assert } from '@universalweb/acid';
+ * import { randomString, assert } from 'Acid';
  * assert(randomString(8).length, 8);
  */
 export function randomString(stringLength, alphabet = defaultAlphabet) {

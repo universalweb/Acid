@@ -10,11 +10,11 @@
  * @returns {Number} - The index at which to insert.
  *
  * @example
- * import { getCollectionInsertIndex, assert } from '@universalweb/acid';
+ * import { getCollectionInsertIndex, assert } from 'Acid';
  * assert(getCollectionInsertIndex([{a:1},{a:3},{a:4}], {a:2}, 'a'), 1);
  *
  * @example
- * import { getCollectionInsertIndex, assert } from '@universalweb/acid';
+ * import { getCollectionInsertIndex, assert } from 'Acid';
  * assert(getCollectionInsertIndex([], { a: 2 }, 'a'), 0);
  * assert(getCollectionInsertIndex([{ a: 1 }], { a: 9 }, 'a'), 1);
  */

@@ -33,7 +33,7 @@ hasStorage(readLocalStorage);
  * @returns {BrowserStorage} - Returns a new instance of BrowserStorage.
  *
  * @example
- * import { BrowserStorage, assert } from '@universalweb/acid';
+ * import { BrowserStorage, assert } from 'Acid';
  * const storageBrowserStorage = BrowserStorage.create();
  * storageBrowserStorage.setItem('key', 'value');
  * assert(storageBrowserStorage.getItem('key'), 'value');
@@ -61,7 +61,7 @@ export class BrowserStorage {
 	 * @returns {undefined} - Returns undefined.
 	 *
 	 * @example
-	 * import { BrowserStorage, assert } from '@universalweb/acid';
+	 * import { BrowserStorage, assert } from 'Acid';
 	 * const storageBrowserStorage = BrowserStorage.create();
 	 * storageBrowserStorage.setItem('key', 'value');
 	 * assert(storageBrowserStorage.getItem('key'), 'value');
@@ -83,7 +83,7 @@ export class BrowserStorage {
 	 * @returns {undefined} - Returns undefined.
 	 *
 	 * @example
-	 * import { BrowserStorage, assert } from '@universalweb/acid';
+	 * import { BrowserStorage, assert } from 'Acid';
 	 * const storageBrowserStorage = BrowserStorage.create();
 	 * storageBrowserStorage.setItem('key', 'value');
 	 * assert(storageBrowserStorage.getItem('key'), 'value');
@@ -107,7 +107,7 @@ export class BrowserStorage {
 	 * @returns {undefined} - Returns undefined.
 	 *
 	 * @example
-	 * import { BrowserStorage, assert } from '@universalweb/acid';
+	 * import { BrowserStorage, assert } from 'Acid';
 	 * const storageBrowserStorage = BrowserStorage.create();
 	 * storageBrowserStorage.setItem('key', 'value');
 	 * assert(storageBrowserStorage.getItem('key'), 'value');
@@ -131,7 +131,7 @@ export class BrowserStorage {
 	 * @returns {undefined} - Returns undefined.
 	 *
 	 * @example
-	 * import { BrowserStorage, assert } from '@universalweb/acid';
+	 * import { BrowserStorage, assert } from 'Acid';
 	 * const storageBrowserStorage = BrowserStorage.create();
 	 * storageBrowserStorage.setItem('key', 'value');
 	 * assert(storageBrowserStorage.getItem('key'), 'value');

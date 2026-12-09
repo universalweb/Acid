@@ -12,7 +12,7 @@ function isNotInSet(item) {
  * @returns {Array} - The target array filtered.
  *
  * @example
- * import { without, assert } from '@universalweb/acid';
+ * import { without, assert } from 'Acid';
  * assert(without([1, 2, 2, 4], [4]), [1, 2, 2]);
  */
 export function without(target, sources) {

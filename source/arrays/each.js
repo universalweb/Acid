@@ -12,7 +12,7 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Array|undefined} - The originally given array.
  *
  * @example
- * import { eachArray, assert } from '@universalweb/acid';
+ * import { eachArray, assert } from 'Acid';
  * const list = [];
  * eachArray([1, 2, 3], (item, index) => {
  *   list[index] = item;

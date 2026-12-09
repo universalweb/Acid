@@ -13,13 +13,13 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Array} - An array of the same calling array's type.
  *
  * @example
- * import { mapArray, assert } from '@universalweb/acid';
+ * import { mapArray, assert } from 'Acid';
  * assert(mapArray([1, 2, 3], (item) => {
  *   return item * 2;
  * }), [2, 4, 6]);
  *
  * @example
- * import { mapArray, assert } from '@universalweb/acid';
+ * import { mapArray, assert } from 'Acid';
  * function describeCall(item, index, results, source, arrayLength, additionalArg) {
  * 	return [item, index, source.length, arrayLength, additionalArg, this.tag].join();
  * }

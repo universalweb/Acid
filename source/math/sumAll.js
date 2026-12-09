@@ -9,7 +9,7 @@ import { add } from './add.js';
  * @returns {Number} - Returns a single number.
  *
  * @example
- * import { sumAll, assert } from '@universalweb/acid';
+ * import { sumAll, assert } from 'Acid';
  * assert(sumAll([10, 1, 2, 3]), 16);
  */
 export function sumAll(source) {

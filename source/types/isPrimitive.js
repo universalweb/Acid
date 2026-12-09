@@ -8,7 +8,7 @@ import { noValue } from './noValue.js';
  * @returns {Boolean} - True or false.
  *
  * @example
- * import { isPrimitive, assert } from '@universalweb/acid';
+ * import { isPrimitive, assert } from 'Acid';
  * assert(isPrimitive(1), true);
  * assert(isPrimitive(() => {}), false);
  */

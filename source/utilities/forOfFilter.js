@@ -18,11 +18,11 @@ import { returnValue } from './returnValue.js';
  * @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties.
  *
  * @example
- * import { forOfFilter, assert } from '@universalweb/acid';
+ * import { forOfFilter, assert } from 'Acid';
  * assert(forOfFilter([1, 2, 3, 4], (item) => item % 2 === 0), [2, 4]);
  *
  * @example
- * import { forOfFilter, assert } from '@universalweb/acid';
+ * import { forOfFilter, assert } from 'Acid';
  * function isEven(item) {
  * 	return item % 2 === 0;
  * }

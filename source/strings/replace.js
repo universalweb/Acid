@@ -11,11 +11,11 @@ import { escapeRegex } from '../regexps/escapeRegex.js';
  * @returns {String} - The string with the replacement.
  *
  * @example
- * import { replaceList, assert } from '@universalweb/acid';
+ * import { replaceList, assert } from 'Acid';
  * assert(replaceList('user name was user.', ['user'], 'this'), 'this name was this.');
  *
  * @example
- * import { replaceList, assert } from '@universalweb/acid';
+ * import { replaceList, assert } from 'Acid';
  * assert(replaceList('catx xdog', ['cat', 'dog'], 'X'), 'catx xdog');
  * assert(replaceList('axb a.b', ['a.b'], 'X'), 'axb X');
  */

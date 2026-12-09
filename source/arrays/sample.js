@@ -11,14 +11,14 @@ import { shuffle } from './shuffle.js';
  * @returns {*|Array|undefined} - The single element or an array of samples.
  *
  * @example
- * import { sample, assert } from '@universalweb/acid';
+ * import { sample, assert } from 'Acid';
  * const one = sample([1, 2, 3, 4]);
  * assert([1, 2, 3, 4].includes(one), true);
  * const two = sample([1, 2, 3, 4], 2);
  * assert(two.length, 2);
  *
  * @example
- * import { sample, assert } from '@universalweb/acid';
+ * import { sample, assert } from 'Acid';
  * function countDrawn(source, amount, draws) {
  * 	const seen = new Set();
  * 	for (let draw = 0; draw < draws; draw++) {

@@ -5,7 +5,7 @@
  * @category utility
  *
  * @example
- * import { Memoizer, assert } from '@universalweb/acid';
+ * import { Memoizer, assert } from 'Acid';
  * let count = 0;
  * function slow(n) { count++; return n * 2; }
  * const memo = Memoizer.create(slow);

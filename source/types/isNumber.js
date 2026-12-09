@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isNumber, assert } from '@universalweb/acid';
+ * import { isNumber, assert } from 'Acid';
  * assert(isNumber(1), true);
  * assert([1, null].filter(isNumber).length, 1);
  */
@@ -23,7 +23,7 @@ export function isNumber(source) {
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isNotNumber, assert } from '@universalweb/acid';
+ * import { isNotNumber, assert } from 'Acid';
  * assert(isNotNumber(1), false);
  */
 export function isNotNumber(source) {

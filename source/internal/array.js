@@ -11,7 +11,7 @@ const arrayFrom = Array.from;
  * @returns {Array|undefined} - New array.
  *
  * @example
- * import { toArray, assert } from '@universalweb/acid';
+ * import { toArray, assert } from 'Acid';
  * assert(toArray(new Map([[1, 2]])), [[1, 2]]);
  */
 export function toArray(arrayLike, mapFn, thisArg) {

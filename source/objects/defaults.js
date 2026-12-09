@@ -12,7 +12,7 @@ import { keys } from './keys.js';
  * @returns {Object} - A new object combining target with defaults.
  *
  * @example
- * import { defaults, assert } from '@universalweb/acid';
+ * import { defaults, assert } from 'Acid';
  * assert(defaults({a: 1}, {a: 2, b: 2}), {a: 1, b: 2});
  */
 export function defaults(target, ...sources) {

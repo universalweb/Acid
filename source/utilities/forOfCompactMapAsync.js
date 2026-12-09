@@ -20,11 +20,11 @@ import { returnValue } from './returnValue.js';
  * @returns {Object|Function|Class|Map|Set|Array|TypedArray} - An object with mapped properties that are not null or undefined.
  *
  * @example
- * import { forOfCompactMapAsync, assert } from '@universalweb/acid';
+ * import { forOfCompactMapAsync, assert } from 'Acid';
  * assert(await forOfCompactMapAsync([1, null, 2, undefined, 3], async (item) => item), [1, 2, 3]);
  *
  * @example
- * import { forOfCompactMapAsync, assert } from '@universalweb/acid';
+ * import { forOfCompactMapAsync, assert } from 'Acid';
  * function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -32,7 +32,7 @@ import { returnValue } from './returnValue.js';
  * assert(await forOfCompactMapAsync(numbers, async (item) => item), [1, 2]);
  *
  * @example
- * import { forOfCompactMapAsync, assert } from '@universalweb/acid';
+ * import { forOfCompactMapAsync, assert } from 'Acid';
  * async function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -43,7 +43,7 @@ import { returnValue } from './returnValue.js';
  * assert(await forOfCompactMapAsync(numbers, keepItem), [1, 2]);
  *
  * @example
- * import { forOfCompactMapAsync, assert } from '@universalweb/acid';
+ * import { forOfCompactMapAsync, assert } from 'Acid';
  * async function keepAboveOne(item) {
  * 	if (item > 1) {
  * 		return item;

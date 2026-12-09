@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isRegex, assert } from '@universalweb/acid';
+ * import { isRegex, assert } from 'Acid';
  * assert(isRegex(/test/), true);
  * assert([/test/, null].filter(isRegex).length, 1);
  *
  * @example
- * import { isRegex, assert } from '@universalweb/acid';
+ * import { isRegex, assert } from 'Acid';
  * class LocalRegExp extends RegExp {}
  * assert(isRegex(new LocalRegExp()), true);
  * assert(isRegex({ constructor: RegExp }), false);

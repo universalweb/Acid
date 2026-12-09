@@ -11,7 +11,7 @@ import { hasValue } from '../types/hasValue.js';
  * @returns {Object} - Returns the provided rootObject.
  *
  * @example
- * import { ifNotAssign, assert } from '@universalweb/acid';
+ * import { ifNotAssign, assert } from 'Acid';
  * assert(ifNotAssign({}, 'a', 1), {a:1});
  */
 export function ifNotAssign(rootObject, property, equalThis) {

@@ -10,11 +10,11 @@ import { randomInt } from '../math/randomInt.js';
  * @returns {Array} - An array with the shuffled results.
  *
  * @example
- * import { shuffle, assert } from '@universalweb/acid';
+ * import { shuffle, assert } from 'Acid';
  * assert(shuffle([1, 2, 3, 4]), (result) => result.length === 4 && result.every((n) => [1, 2, 3, 4].includes(n)));
  *
  * @example
- * import { shuffle, assert } from '@universalweb/acid';
+ * import { shuffle, assert } from 'Acid';
  * function countPermutations(draws) {
  * 	const seen = new Set();
  * 	for (let draw = 0; draw < draws; draw++) {

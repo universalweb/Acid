@@ -14,7 +14,7 @@ function fillPlaceholder(placeholder) {
  * @returns {String} - A 36-character UUID v4 string.
  *
  * @example
- * import { uuid, assert } from '@universalweb/acid';
+ * import { uuid, assert } from 'Acid';
  * assert(uuid().length, 36);
  */
 const cryptoRef = globalThis.crypto;

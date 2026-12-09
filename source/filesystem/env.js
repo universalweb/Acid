@@ -9,7 +9,7 @@
  * @returns {String|undefined} - The environment variable value or fallback.
  *
  * @example
- * import { env } from '@universalweb/acid';
+ * import { env } from 'Acid';
  * const port = env('PORT', '3000');
  */
 export function env(variableName, fallback) {

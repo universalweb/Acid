@@ -15,7 +15,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * @returns {Set|Map|Array|TypedArray|Function} - The source.
  *
  * @example
- * import { forOfAsync, assert } from '@universalweb/acid';
+ * import { forOfAsync, assert } from 'Acid';
  * const seen = [];
  * function* numbers() {
  * 	yield 1;
@@ -27,7 +27,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(seen, [1, 2]);
  *
  * @example
- * import { forOfAsync, assert } from '@universalweb/acid';
+ * import { forOfAsync, assert } from 'Acid';
  * async function* numbers() {
  * 	yield 1;
  * 	yield 2;
@@ -40,7 +40,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(seen, [1, 2]);
  *
  * @example
- * import { forOfAsync, assert } from '@universalweb/acid';
+ * import { forOfAsync, assert } from 'Acid';
  * const seen = [];
  * async function collect(value) {
  * 	seen.push(value);

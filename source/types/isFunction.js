@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isFunction, assert } from '@universalweb/acid';
+ * import { isFunction, assert } from 'Acid';
  * assert(isFunction(() => {}), true);
  * assert(isFunction(class {}), true);
  * assert(isFunction(Object.create(Function.prototype)), false);

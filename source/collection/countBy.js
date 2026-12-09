@@ -15,7 +15,7 @@ function tallyItem(counts, iteratee, item) {
  * @returns {Object} - Returns the composed aggregate object.
  *
  * @example
- * import { countBy, assert } from '@universalweb/acid';
+ * import { countBy, assert } from 'Acid';
  * assert(countBy([{a:1}, {a:3}], (item) => { return 'a';}), {a: 2});
  */
 export function countBy(collection, iteratee) {

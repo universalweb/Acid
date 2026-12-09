@@ -32,11 +32,11 @@ function mergeSource(target, currentSource) {
  * @returns {Object} - Returns target.
  *
  * @example
- * import { merge, assert } from '@universalweb/acid';
+ * import { merge, assert } from 'Acid';
  * assert(merge([1,2,4],[3]), [3, 2, 4]);
  *
  * @example
- * import { merge, assert } from '@universalweb/acid';
+ * import { merge, assert } from 'Acid';
  * const merged = merge({}, JSON.parse('{"__proto__":{"pollutedByMergeProto":1},"safe":2}'));
  * merge({}, JSON.parse('{"constructor":{"prototype":{"pollutedByMergeCtor":1}}}'));
  * assert(({}).pollutedByMergeProto, undefined);
@@ -44,13 +44,13 @@ function mergeSource(target, currentSource) {
  * assert(merged, { safe: 2 });
  *
  * @example
- * import { merge, assert } from '@universalweb/acid';
+ * import { merge, assert } from 'Acid';
  * const shadowedByMerge = merge({}, { toString: { pollutedByMergeBuiltin: 1 } });
  * assert(Object.prototype.toString.pollutedByMergeBuiltin, undefined);
  * assert(Object.hasOwn(shadowedByMerge, 'toString'), true);
  *
  * @example
- * import { merge, assert } from '@universalweb/acid';
+ * import { merge, assert } from 'Acid';
  * class MergeHolder {
  * 	constructor() {
  * 		this.store = { level: 1 };

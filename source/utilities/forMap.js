@@ -18,7 +18,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * @returns {Array|TypedArray|Object|Map|Set} - A new collection of the same type containing the mapped values.
  *
  * @example
- * import { forMap, assert } from '@universalweb/acid';
+ * import { forMap, assert } from 'Acid';
  * function double(item) {
  * 	return item * 2;
  * }
@@ -29,7 +29,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(forMap({ a: 1 }, double), { a: 2 });
  *
  * @example
- * import { forMap, assert } from '@universalweb/acid';
+ * import { forMap, assert } from 'Acid';
  * function double(item) {
  * 	return item * 2;
  * }
@@ -54,7 +54,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(forMap(bag, double).store, [2, 4]);
  *
  * @example
- * import { forMap, assert } from '@universalweb/acid';
+ * import { forMap, assert } from 'Acid';
  * function double(item) {
  * 	return item * 2;
  * }
@@ -63,7 +63,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(forMap(Buffer.from([1, 2]), double).constructor.name, 'Buffer');
  *
  * @example
- * import { forMap, assert } from '@universalweb/acid';
+ * import { forMap, assert } from 'Acid';
  * function double(item) {
  * 	return item * 2;
  * }
@@ -73,7 +73,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert([...mapped], [2, 4]);
  *
  * @example
- * import { forMap, assert } from '@universalweb/acid';
+ * import { forMap, assert } from 'Acid';
  * function double(item) {
  * 	return item * 2;
  * }

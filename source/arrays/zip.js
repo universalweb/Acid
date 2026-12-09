@@ -21,7 +21,7 @@ function transpose(arrays) {
  * @returns {Array} - Returns the new array of regrouped elements.
  *
  * @example
- * import { zip, assert } from '@universalweb/acid';
+ * import { zip, assert } from 'Acid';
  * assert(zip(['a', 'b'], [1, 2], [true, false]), [['a', 1, true], ['b', 2, false]]);
  */
 export function zip(...arrays) {
@@ -37,11 +37,11 @@ export function zip(...arrays) {
  * @returns {Array} - Returns the new array of regrouped elements.
  *
  * @example
- * import { unZip, assert } from '@universalweb/acid';
+ * import { unZip, assert } from 'Acid';
  * assert(unZip([['a', 1, true], ['b', 2, false]]), [['a', 'b'], [1, 2], [true, false]]);
  *
  * @example
- * import { zip, unZip, assert } from '@universalweb/acid';
+ * import { zip, unZip, assert } from 'Acid';
  * const letters = ['a', 'b'];
  * const counts = [1, 2];
  * assert(unZip(zip(letters, counts)), [letters, counts]);

@@ -9,7 +9,7 @@
  * @returns {Function} - The new function.
  *
  * @example
- * import { wrap, assert } from '@universalweb/acid';
+ * import { wrap, assert } from 'Acid';
  * const greet = wrap('Lucy', (firstName, lastName) => `My name is ${firstName} ${lastName}.`);
  * assert(greet('Diamonds'), 'My name is Lucy Diamonds.');
  */

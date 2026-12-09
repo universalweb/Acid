@@ -12,7 +12,7 @@ import { findIndexCache } from './findIndexCache.js';
  * @returns {Object|false} - The found object, or false when none match.
  *
  * @example
- * import { findLastItem, assert } from '@universalweb/acid';
+ * import { findLastItem, assert } from 'Acid';
  * assert(findLastItem([{id: 1, tag: 'a'}, {id: 1, tag: 'b'}], 1), {id: 1, tag: 'b'});
  */
 export function findLastItem(collection, id, propertyName = 'id') {

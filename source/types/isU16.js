@@ -7,12 +7,12 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isU16, assert } from '@universalweb/acid';
+ * import { isU16, assert } from 'Acid';
  * assert(isU16(new Uint16Array()), true);
  * assert([new Uint16Array(), null].filter(isU16).length, 1);
  *
  * @example
- * import { isU16, assert } from '@universalweb/acid';
+ * import { isU16, assert } from 'Acid';
  * class LocalUint16Array extends Uint16Array {}
  * assert(isU16(new LocalUint16Array()), true);
  * assert(isU16({ constructor: Uint16Array }), false);

@@ -134,7 +134,7 @@ async function ensureDir(filePath) {
  * @returns {Promise<void>}
  *
  * @example
- * import { generateDocs, writeDocsJSON } from '@universalweb/acid';
+ * import { generateDocs, writeDocsJSON } from 'Acid';
  * const docs = await generateDocs('./source');
  * await writeDocsJSON(docs, './docs/data.json');
  */
@@ -219,7 +219,7 @@ function decorateRunners(tree, level = 0) {
  * @returns {Promise<void>}
  *
  * @example
- * import { generateDocs, writeDocsModule } from '@universalweb/acid';
+ * import { generateDocs, writeDocsModule } from 'Acid';
  * const docs = await generateDocs('./source');
  * await writeDocsModule(docs.category, './docs/category.js', { embedRunners: true });
  */

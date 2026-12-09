@@ -28,7 +28,7 @@ export function assignToObject(target, source) {
  * @returns {Object} - Returns the target object.
  *
  * @example
- * import { assign, assert } from '@universalweb/acid';
+ * import { assign, assert } from 'Acid';
  * function c() { return 3; }
  * assert(assign({a: 1}, {b: 2}, c, 'd', 5), {a: 1, b: 2, c, d: 'd', 5: 5});
  */

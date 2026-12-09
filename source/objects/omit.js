@@ -28,7 +28,7 @@ function omitRejectedKey(item, key, results, source, propertyCount, objectKeys, 
  * @returns {Object|undefined} - A new object with the removed.
  *
  * @example
- * import { omit, assert } from '@universalweb/acid';
+ * import { omit, assert } from 'Acid';
  * assert(omit({a:1, b:2}, ['a']), {b:2});
  * assert(omit({a:1, b:2}, 'a'), {b:2});
  * assert(omit({1:'test', b:2}, 1), {b:2});

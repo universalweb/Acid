@@ -10,7 +10,7 @@ import { isArray } from '../types/isArray.js';
  * @returns {Array} - Returns an array.
  *
  * @example
- * import { ensureArray, assert } from '@universalweb/acid';
+ * import { ensureArray, assert } from 'Acid';
  * assert(ensureArray('test'), ['test']);
  */
 export function ensureArray(source) {

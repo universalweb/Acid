@@ -8,7 +8,7 @@ import { getTypeName } from './getTypeName.js';
  * @returns {Boolean} - True or false.
  *
  * @example
- * import { isAsync, assert } from '@universalweb/acid';
+ * import { isAsync, assert } from 'Acid';
  * assert(isAsync(async() => {}), true);
  * assert([async() => {}, null].filter(isAsync).length, 1);
  */

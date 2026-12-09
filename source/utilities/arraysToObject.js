@@ -10,11 +10,11 @@ import { zipObject } from '../objects/zip.js';
  * @returns {Object} - Returns the new object.
  *
  * @example
- * import { arraysToObject, assert } from '@universalweb/acid';
+ * import { arraysToObject, assert } from 'Acid';
  * assert(arraysToObject([1, 2, 3], ['a', 'b', 'c']), {a:1, b:2, c: 3});
  *
  * @example
- * import { arraysToObject, assert } from '@universalweb/acid';
+ * import { arraysToObject, assert } from 'Acid';
  * assert(arraysToObject([1, 2, 3], ['a', 'b']), { a: 1, b: 2 });
  * assert(arraysToObject([1], ['a', 'b']), { a: 1, b: undefined });
  */

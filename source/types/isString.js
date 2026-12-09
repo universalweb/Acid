@@ -7,7 +7,7 @@
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isString, assert } from '@universalweb/acid';
+ * import { isString, assert } from 'Acid';
  * assert(isString('hello'), true);
  * assert(['hello', 1].filter(isString).length, 1);
  * assert(isString(1), false);
@@ -24,7 +24,7 @@ export function isString(source) {
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isNotString, assert } from '@universalweb/acid';
+ * import { isNotString, assert } from 'Acid';
  * assert(isNotString(1), true);
  * assert(isNotString('hello'), false);
  */

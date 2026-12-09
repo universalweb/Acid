@@ -9,7 +9,7 @@ export const objectEntries = Object.entries;
  * @returns {Array|undefined} - Returns the Object.entries of the source object.
  *
  * @example
- * import { getEntries, assert } from '@universalweb/acid';
+ * import { getEntries, assert } from 'Acid';
  * assert(getEntries({b: 2, a: 1}), [['b', 2],['a', 1]]);
  */
 export function getEntries(source) {

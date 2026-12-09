@@ -19,11 +19,11 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * @returns {Array|TypedArray|Object|Map|Set} - A new collection of the same type containing the mapped values.
  *
  * @example
- * import { forCompactMap, assert } from '@universalweb/acid';
+ * import { forCompactMap, assert } from 'Acid';
  * assert(forCompactMap([1, 2, null, 3], (item) => item), [1, 2, 3]);
  *
  * @example
- * import { forCompactMap, assert } from '@universalweb/acid';
+ * import { forCompactMap, assert } from 'Acid';
  * function keepAboveOne(item) {
  * 	if (item > 1) {
  * 		return item;
@@ -34,7 +34,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(forCompactMap({ a: 1, b: 2 }, keepAboveOne), { b: 2 });
  *
  * @example
- * import { forCompactMap, assert } from '@universalweb/acid';
+ * import { forCompactMap, assert } from 'Acid';
  * function keepAboveOne(item) {
  * 	if (item > 1) {
  * 		return item;
@@ -51,7 +51,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(result.a, undefined);
  *
  * @example
- * import { forCompactMap, assert } from '@universalweb/acid';
+ * import { forCompactMap, assert } from 'Acid';
  * function keepAboveOne(item) {
  * 	if (item > 1) {
  * 		return item;
@@ -63,7 +63,7 @@ import { isTypedArray } from '../types/isTypedArray.js';
  * assert(forCompactMap(Buffer.from([1, 2]), keepAboveOne).constructor.name, 'Buffer');
  *
  * @example
- * import { forCompactMap, assert } from '@universalweb/acid';
+ * import { forCompactMap, assert } from 'Acid';
  * function keepAboveOne(item) {
  * 	if (item > 1) {
  * 		return item;

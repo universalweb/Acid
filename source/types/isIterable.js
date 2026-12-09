@@ -9,7 +9,7 @@ import { isFunction } from './isFunction.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { isIterable, assert } from '@universalweb/acid';
+ * import { isIterable, assert } from 'Acid';
  * assert(isIterable([]), true);
  * assert(isIterable(new Int8Array()), true);
  * assert(isIterable('test'), true);

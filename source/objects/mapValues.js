@@ -10,7 +10,7 @@ import { keys } from './keys.js';
  * @returns {Object} - New object with transformed values.
  *
  * @example
- * import { mapValues, assert } from '@universalweb/acid';
+ * import { mapValues, assert } from 'Acid';
  * assert(mapValues({a: 1, b: 2}, (value) => value * 10), {a: 10, b: 20});
  */
 export function mapValues(source, iteratee) {

@@ -11,7 +11,7 @@
  * @returns {Array} - The sourceArray.
  *
  * @example
- * import { rangeUp, rangeDown, assert } from '@universalweb/acid';
+ * import { rangeUp, rangeDown, assert } from 'Acid';
  * assert(rangeUp(0, 3, 0, []), []);
  * assert(rangeDown(3, 0, 0, []), []);
  */
@@ -49,11 +49,11 @@ export function rangeDown(start, end, step, sourceArray) {
  * @returns {Array} - An array of integers.
  *
  * @example
- * import { range, assert } from '@universalweb/acid';
+ * import { range, assert } from 'Acid';
  * assert(range(0, 30, 5), [0, 5, 10, 15, 20, 25]);
  *
  * @example
- * import { range, assert } from '@universalweb/acid';
+ * import { range, assert } from 'Acid';
  * assert(range(0, 5, 0), []);
  * assert(range(0, 5, Number.NaN), []);
  */

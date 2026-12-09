@@ -13,7 +13,7 @@ import { mapAsyncArray } from '../arrays/mapAsync.js';
  * @returns {Array} - Returns the results of the invoked method.
  *
  * @example
- * import { invokeCollectionAsync, assert } from '@universalweb/acid';
+ * import { invokeCollectionAsync, assert } from 'Acid';
  * const results = await invokeCollectionAsync([{
  *   async test(arg) { return [arg]; }
  * }], 'test', 'EXAMPLE');

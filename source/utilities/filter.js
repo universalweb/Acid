@@ -26,13 +26,13 @@ const filterLoops = Object.freeze({
  * @returns {Array | object | Function} - A new object of the same calling object's type.
  *
  * @example
- * import { filter, assert } from '@universalweb/acid';
+ * import { filter, assert } from 'Acid';
  * assert(filter({a: false, b: true, c: true}, (item) => {
  *   return item;
  * }), {b: true, c: true});
  *
  * @example
- * import { filter, assert } from '@universalweb/acid';
+ * import { filter, assert } from 'Acid';
  * function isTwo(item) {
  * 	return item === 2;
  * }

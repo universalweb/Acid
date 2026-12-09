@@ -10,7 +10,7 @@ const { random } = Math;
  * @returns {Number} - Returns random integer between the max and min range.
  *
  * @example
- * import { randomFloat, assert } from '@universalweb/acid';
+ * import { randomFloat, assert } from 'Acid';
  * const value = randomFloat(10, 0);
  * assert(value >= 0 && value < 10, true);
  */

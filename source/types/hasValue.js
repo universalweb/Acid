@@ -9,7 +9,7 @@ import { isUndefined } from './isUndefined.js';
  * @returns {Boolean} - Returns true or false.
  *
  * @example
- * import { hasValue, assert } from '@universalweb/acid';
+ * import { hasValue, assert } from 'Acid';
  * assert(hasValue(1), true);
  */
 export function hasValue(source) {
