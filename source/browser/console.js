@@ -1,7 +1,7 @@
 import { isString } from '../types/isString.js';
 import { stringify } from '../utilities/json.js';
-function generateTheme(color, bg) {
-	return `color:${color};background:${bg};`;
+function generateTheme(color, background) {
+	return `color:${color};background:${background};`;
 }
 export const themes = {
 	alert: generateTheme('#fff', '#f44336'),

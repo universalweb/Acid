@@ -1,3 +1,4 @@
+import { keys } from '../objects/keys.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 function collectEntry(collector, item, key) {
 	collector.values.push(item);
@@ -24,19 +25,19 @@ function collectEntry(collector, item, key) {
 export async function forEachAsync(source, callback) {
 	const sourceIsPlainObject = isPlainObject(source);
 	const values = [];
-	const keys = [];
+	const collectedKeys = [];
 	if (sourceIsPlainObject) {
-		const sourceKeys = Object.keys(source);
-		const sourceKeysLength = sourceKeys.length;
-		for (let index = 0; index < sourceKeysLength; index++) {
+		const sourceKeys = keys(source);
+		const sourceKeyCount = sourceKeys.length;
+		for (let index = 0; index < sourceKeyCount; index++) {
 			const key = sourceKeys[index];
 			values.push(source[key]);
-			keys.push(key);
+			collectedKeys.push(key);
 		}
 	} else {
 		const collector = {
 			values,
-			keys,
+			keys: collectedKeys,
 		};
 		source.forEach((item, key) => {
 			return collectEntry(collector, item, key);
@@ -46,13 +47,13 @@ export async function forEachAsync(source, callback) {
 	if (sourceIsPlainObject) {
 		const keyedResults = {};
 		for (let index = 0; index < collectedCount; index++) {
-			keyedResults[keys[index]] = await callback(values[index], keys[index], source);
+			keyedResults[collectedKeys[index]] = await callback(values[index], collectedKeys[index], source);
 		}
 		return keyedResults;
 	}
 	const results = new Array(collectedCount);
 	for (let index = 0; index < collectedCount; index++) {
-		results[index] = await callback(values[index], keys[index], source);
+		results[index] = await callback(values[index], collectedKeys[index], source);
 	}
 	return results;
 }

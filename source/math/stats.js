@@ -81,9 +81,9 @@ export function median(numbers) {
 		return;
 	}
 	const sorted = [...numbers].sort(subtract);
-	const mid = sorted.length >> 1;
+	const middleIndex = sorted.length >> 1;
 	if (sorted.length % 2) {
-		return sorted[mid];
+		return sorted[middleIndex];
 	}
-	return (sorted[mid - 1] + sorted[mid]) / 2;
+	return (sorted[middleIndex - 1] + sorted[middleIndex]) / 2;
 }

@@ -20,7 +20,7 @@
  * assert(fn(2), 'pos');
  */
 export function cond(pairs) {
-	return function(...args) {
+	return function condStep(...args) {
 		for (const [
 			predicate,
 			handler,

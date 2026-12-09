@@ -1,5 +1,6 @@
 import { everyArray } from '../arrays/every.js';
 import { everyObject } from '../objects/every.js';
+import { keys } from '../objects/keys.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
 import { isPlainObject } from '../types/isPlainObject.js';
@@ -68,19 +69,19 @@ export function has(source, search, position) {
 		return source.includes(search, position);
 	}
 	if (isPlainObject(source)) {
-		const keys = Object.keys(source);
-		const keysLength = keys.length;
+		const sourceKeys = keys(source);
+		const sourceKeyCount = sourceKeys.length;
 		if (isRegex(search)) {
-			for (let index = 0; index < keysLength; index++) {
-				if (search.test(source[keys[index]])) {
+			for (let index = 0; index < sourceKeyCount; index++) {
+				if (search.test(source[sourceKeys[index]])) {
 					return true;
 				}
 			}
 			return false;
 		}
 		if (isFunction(search)) {
-			for (let index = 0; index < keysLength; index++) {
-				const key = keys[index];
+			for (let index = 0; index < sourceKeyCount; index++) {
+				const key = sourceKeys[index];
 				if (search(source[key], key, source)) {
 					return true;
 				}
@@ -92,8 +93,8 @@ export function has(source, search, position) {
 				return source[key] === item;
 			});
 		}
-		for (let index = 0; index < keysLength; index++) {
-			if (source[keys[index]] === search) {
+		for (let index = 0; index < sourceKeyCount; index++) {
+			if (source[sourceKeys[index]] === search) {
 				return true;
 			}
 		}
