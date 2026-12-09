@@ -16,7 +16,9 @@ import { isUndefined } from '../types/isUndefined.js';
 export function getCookie(cookieName) {
 	const prefix = `${cookieName}=`;
 	const cookieEntries = document.cookie.split('; ');
-	for (const cookieEntry of cookieEntries) {
+	const cookieCount = cookieEntries.length;
+	for (let index = 0; index < cookieCount; index++) {
+		const cookieEntry = cookieEntries[index];
 		if (cookieEntry.startsWith(prefix)) {
 			return decodeURIComponent(cookieEntry.slice(prefix.length));
 		}

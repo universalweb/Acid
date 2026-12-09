@@ -4,7 +4,9 @@ async function walkInto(directory, skip, collected) {
 	const entries = await readdir(directory, {
 		withFileTypes: true,
 	});
-	for (const entry of entries) {
+	const entryCount = entries.length;
+	for (let index = 0; index < entryCount; index++) {
+		const entry = entries[index];
 		const fullPath = path.join(directory, entry.name);
 		if (skip?.(entry.name, fullPath)) {
 			continue;

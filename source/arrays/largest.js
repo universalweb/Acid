@@ -31,9 +31,10 @@ const mathNativeMax = Math.max;
  */
 export function largest(array) {
 	let result = -Infinity;
+	const itemCount = array.length;
 	// Pairwise Math.max acts like spreading (BigInt throws, NaN sticks, +0 beats -0) without the argument limit.
-	for (const item of array) {
-		result = mathNativeMax(result, item);
+	for (let index = 0; index < itemCount; index++) {
+		result = mathNativeMax(result, array[index]);
 	}
 	return result;
 }

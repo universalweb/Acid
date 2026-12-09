@@ -31,9 +31,10 @@ const mathNativeMin = Math.min;
  */
 export function smallest(array) {
 	let result = Infinity;
+	const itemCount = array.length;
 	// Pairwise Math.min acts like spreading (BigInt throws, NaN sticks, -0 beats +0) without the argument limit.
-	for (const item of array) {
-		result = mathNativeMin(result, item);
+	for (let index = 0; index < itemCount; index++) {
+		result = mathNativeMin(result, array[index]);
 	}
 	return result;
 }
