@@ -12,7 +12,7 @@ async function runOverAsync(iteratees, args) {
 		return;
 	}
 	if (isArray(iteratees)) {
-		return mapAsyncArray(iteratees, invokeOverArray, args);
+		return mapAsyncArray(iteratees, invokeOverArray, [], undefined, args);
 	}
 	const results = {};
 	await eachAsyncObject(iteratees, invokeOverAsyncObject, results, args);

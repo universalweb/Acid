@@ -10,6 +10,7 @@ import { keys } from './keys.js';
  * @param {Object|Function} source - Object that will be looped through.
  * @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
  * @param {Object|Function} [results = {}] - Object that will be used to assign results.
+ * @param {*} thisCall - An object to be given each time to the iteratee.
  * @param {*} additionalArg - An object to be given each time to the iteratee.
  * @returns {Object|Function} - An object with mapped properties that are not null or undefined.
  *
@@ -30,21 +31,34 @@ import { keys } from './keys.js';
  * @example
  * import { compactMapAsyncObject, assert } from 'Acid';
  * async function returnExtra(item, key, results, source, propertyCount, objectKeys, additionalArg) {
- * 	return additionalArg;
+ * 	return additionalArg + this.tag;
  * }
- * assert(await compactMapAsyncObject({ a: 1 }, returnExtra, {}, 'extra'), { a: 'extra' });
+ * const target = {};
+ * const mapped = await compactMapAsyncObject({ a: 1 }, returnExtra, target, { tag: '!' }, 'extra');
+ * assert(mapped === target, true);
+ * assert(mapped, { a: 'extra!' });
  */
-export async function compactMapAsyncObject(source, iteratee = returnValue, results = {}, additionalArg) {
+export async function compactMapAsyncObject(source, iteratee = returnValue, results = {}, thisCall, additionalArg) {
 	if (!source) {
 		return results;
 	}
 	const objectKeys = keys(source);
 	const propertyCount = objectKeys.length;
-	for (let index = 0; index < propertyCount; index++) {
-		const key = objectKeys[index];
-		const result = await iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
-		if (hasValue(result)) {
-			results[key] = result;
+	if (hasValue(thisCall)) {
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			const result = await iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+			if (hasValue(result)) {
+				results[key] = result;
+			}
+		}
+	} else {
+		for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			const result = await iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+			if (hasValue(result)) {
+				results[key] = result;
+			}
 		}
 	}
 	return results;

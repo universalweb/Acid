@@ -9,6 +9,8 @@ import { returnValue } from '../utilities/returnValue.js';
  * @async
  * @param {Array} source - Array to be compacted.
  * @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
+ * @param {Array = []} results - Array that will be used to assign results. Default value is a new empty array.
+ * @param {*} thisCall - An object to be given each time to the iteratee.
  * @param {*} additionalArg - An object to be given each time to the iteratee.
  * @returns {Array} - Array values after being put through an iterator.
  *
@@ -25,20 +27,31 @@ import { returnValue } from '../utilities/returnValue.js';
  * @example
  * import { compactMapAsyncArray, assert } from 'Acid';
  * async function returnExtra(item, index, results, source, arrayLength, additionalArg) {
- * 	return additionalArg;
+ * 	return additionalArg + this.tag;
  * }
- * assert(await compactMapAsyncArray([1], returnExtra, 'extra'), ['extra']);
+ * const target = [];
+ * const mapped = await compactMapAsyncArray([1], returnExtra, target, { tag: '!' }, 'extra');
+ * assert(mapped === target, true);
+ * assert(mapped, ['extra!']);
  */
-export async function compactMapAsyncArray(source, iteratee = returnValue, additionalArg) {
-	const results = [];
+export async function compactMapAsyncArray(source, iteratee = returnValue, results = [], thisCall, additionalArg) {
 	if (!source) {
 		return results;
 	}
 	const arrayLength = source.length;
-	for (let index = 0; index < arrayLength; index++) {
-		const result = await iteratee(source[index], index, results, source, arrayLength, additionalArg);
-		if (hasValue(result)) {
-			results.push(result);
+	if (hasValue(thisCall)) {
+		for (let index = 0; index < arrayLength; index++) {
+			const returned = await iteratee.call(thisCall, source[index], index, results, source, arrayLength, additionalArg);
+			if (hasValue(returned)) {
+				results.push(returned);
+			}
+		}
+	} else {
+		for (let index = 0; index < arrayLength; index++) {
+			const returned = await iteratee(source[index], index, results, source, arrayLength, additionalArg);
+			if (hasValue(returned)) {
+				results.push(returned);
+			}
 		}
 	}
 	return results;
