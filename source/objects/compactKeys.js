@@ -1,5 +1,5 @@
 import { hasValue } from '../types/hasValue.js';
-import { eachObject } from './each.js';
+import { keys } from './keys.js';
 /**
  * Extracts all keys from an object whose values are not null or undefined.
  *
@@ -15,11 +15,17 @@ import { eachObject } from './each.js';
  */
 export function compactKeys(object) {
 	const compactedKeys = [];
-	eachObject(object, (item, key) => {
-		if (hasValue(item)) {
+	if (!object) {
+		return compactedKeys;
+	}
+	const sourceKeys = keys(object);
+	const keyCount = sourceKeys.length;
+	for (let index = 0; index < keyCount; index++) {
+		const key = sourceKeys[index];
+		if (hasValue(object[key])) {
 			compactedKeys.push(key);
 		}
-	});
+	}
 	return compactedKeys;
 }
 

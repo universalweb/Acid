@@ -1,4 +1,4 @@
-import { eachObject } from './each.js';
+import { keys } from './keys.js';
 /**
  * Creates an inverted version of a given object by switching it's keys and values.
  *
@@ -17,9 +17,12 @@ export function invert(source, target = {}) {
 	if (!source) {
 		return;
 	}
-	eachObject(source, (item, key) => {
-		target[item] = key;
-	});
+	const sourceKeys = keys(source);
+	const keyCount = sourceKeys.length;
+	for (let index = 0; index < keyCount; index++) {
+		const key = sourceKeys[index];
+		target[source[key]] = key;
+	}
 	return target;
 }
 

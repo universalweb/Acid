@@ -3,6 +3,9 @@ import { isUndefined } from '../types/isUndefined.js';
 import { stringify } from '../utilities/json.js';
 const namedModules = new Map();
 const namedSources = new Map();
+function registerNamedSource(url, importName) {
+	namedSources.set(importName, url);
+}
 /**
  * Dynamically imports `url` and registers the resulting module namespace under `importName`. Acts like a single import map alias entry, but installed at runtime. Later calls to `getNamedImport(importName)` return the cached module, and `resolveNamedImport(importName)` returns the URL.
  *
@@ -87,9 +90,7 @@ export function importMap(mapSpec, options = {}) {
 	if (!mapSpec?.imports) {
 		return null;
 	}
-	eachObject(mapSpec.imports, (url, importName) => {
-		namedSources.set(importName, url);
-	});
+	eachObject(mapSpec.imports, registerNamedSource);
 	const { append = false } = options;
 	if (!append || isUndefined(globalThis.document)) {
 		return null;

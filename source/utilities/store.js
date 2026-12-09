@@ -27,11 +27,12 @@ export class Store {
 		if (!isPlainObject(source)) {
 			return;
 		}
-		eachObject(source, (value, key) => {
-			if (isPlainObject(value)) {
-				source[key] = Store.create(value);
-			}
-		});
+		eachObject(source, wrapNestedStore);
 		this.data = new Proxy(source, Store.proxyHandler);
+	}
+}
+function wrapNestedStore(value, key, source) {
+	if (isPlainObject(value)) {
+		source[key] = Store.create(value);
 	}
 }

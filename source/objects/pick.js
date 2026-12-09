@@ -1,4 +1,3 @@
-import { eachArray } from '../arrays/each.js';
 /**
  * Returns a clone of the source object with the plucked properties.
  *
@@ -18,9 +17,14 @@ export function pick(source, whitelist, target = {}) {
 	if (!source) {
 		return;
 	}
-	eachArray(whitelist, (item) => {
-		target[item] = source[item];
-	});
+	if (!whitelist) {
+		return target;
+	}
+	const propertyCount = whitelist.length;
+	for (let index = 0; index < propertyCount; index++) {
+		const propertyName = whitelist[index];
+		target[propertyName] = source[propertyName];
+	}
 	return target;
 }
 

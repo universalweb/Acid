@@ -107,6 +107,12 @@ function categoryToObject(categoryMap) {
 	}
 	return out;
 }
+function addExampleCount(total, doc) {
+	return total + doc.examples.length;
+}
+function addTestableCount(total, doc) {
+	return total + (doc.isIgnoredTest ? 0 : doc.examples.length);
+}
 /**
  * Robust documentation map built from parsed JSDoc. Indexed by name, category, and path; ready to drive a docs site. Use `DocMap.create(rootDir)` to crawl a source tree, or pass a pre-parsed flat list of doc records.
  *
@@ -157,12 +163,8 @@ export class DocMap {
 		return entries ? entries.size : 0;
 	}
 	summary() {
-		const exampleCount = this.flat.reduce((total, doc) => {
-			return total + doc.examples.length;
-		}, 0);
-		const testableCount = this.flat.reduce((total, doc) => {
-			return total + (doc.isIgnoredTest ? 0 : doc.examples.length);
-		}, 0);
+		const exampleCount = this.flat.reduce(addExampleCount, 0);
+		const testableCount = this.flat.reduce(addTestableCount, 0);
 		return {
 			generatedAt: this.generatedAt,
 			totalDocs: this.flat.length,

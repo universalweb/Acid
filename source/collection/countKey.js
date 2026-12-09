@@ -1,4 +1,4 @@
-import { eachArray } from '../arrays/each.js';
+import { countByPresence } from './countByPresence.js';
 /**
  * Count the amount of times a key is present in a collection.
  *
@@ -14,11 +14,5 @@ import { eachArray } from '../arrays/each.js';
  * assert(countKey([{a:1}, {a:3}], 'a'), 2);
  */
 export function countKey(collection, propertyName) {
-	let count = 0;
-	eachArray(collection, (item) => {
-		if (item[propertyName]) {
-			count++;
-		}
-	});
-	return count;
+	return countByPresence(collection, propertyName, true);
 }

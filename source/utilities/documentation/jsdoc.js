@@ -445,6 +445,20 @@ function pickRunnerOptions(flags) {
 	}
 	return options;
 }
+function isFailedResult(entry) {
+	return !entry.ok;
+}
+function toFailureRecord(entry) {
+	return {
+		index: entry.index,
+		code: entry.code,
+		error: entry.error ? {
+			name: entry.error.name,
+			message: entry.error.message,
+			stack: entry.error.stack,
+		} : null,
+	};
+}
 async function cliRun(filePath, flags) {
 	const { readFile } = await import('node:fs/promises');
 	const text = await readFile(filePath, 'utf8');
@@ -466,21 +480,7 @@ async function cliRun(filePath, flags) {
 	}
 	console.log(`\n${resultsLength - failed}/${resultsLength} examples passed`);
 	if (isString(flags.report)) {
-		const failures = results
-			.filter((entry) => {
-				return !entry.ok;
-			})
-			.map((entry) => {
-				return {
-					index: entry.index,
-					code: entry.code,
-					error: entry.error ? {
-						name: entry.error.name,
-						message: entry.error.message,
-						stack: entry.error.stack,
-					} : null,
-				};
-			});
+		const failures = results.filter(isFailedResult).map(toFailureRecord);
 		const payload = {
 			filePath,
 			summary: {
