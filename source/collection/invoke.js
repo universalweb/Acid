@@ -8,6 +8,7 @@ import { mapArray } from '../arrays/map.js';
  * @param {Array} collection - Collection from which method will be taken.
  * @param {String} property - Value used to pluck method from object.
  * @param {*} value - Value to be passed to callable property.
+ * @param {*} [thisBind] - `this` value for the invoked method.
  * @returns {Array} - Returns the results of the invoked method.
  *
  * @example

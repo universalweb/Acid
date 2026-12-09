@@ -11,6 +11,8 @@ const regexSpace = /\s/;
  * @category browser
  * @ignoreTest
  * @type {Function}
+ * @param {String} className - Class name to find.
+ * @param {Document|Element} [context = document] - Root to query.
  */
 export function getByClass(className, context = document) {
 	return context.getElementsByClassName(className);
@@ -22,6 +24,8 @@ export function getByClass(className, context = document) {
  * @category browser
  * @ignoreTest
  * @type {Function}
+ * @param {String} tagName - Tag name to find.
+ * @param {Document|Element} [context = document] - Root to query.
  */
 export function getByTag(tagName, context = document) {
 	return context.getElementsByTagName(tagName);
@@ -33,6 +37,8 @@ export function getByTag(tagName, context = document) {
  * @category browser
  * @ignoreTest
  * @type {Function}
+ * @param {String} id - Element id to find.
+ * @param {Document} [context = document] - Document to query.
  */
 export function getById(id, context = document) {
 	return context.getElementById(id);
@@ -44,6 +50,8 @@ export function getById(id, context = document) {
  * @category browser
  * @ignoreTest
  * @type {Function}
+ * @param {String} selectors - Selector string.
+ * @param {Document|Element} [context = document] - Root to query.
  */
 export function querySelector(selectors, context = document) {
 	return context.querySelector(selectors);
@@ -55,6 +63,8 @@ export function querySelector(selectors, context = document) {
  * @category browser
  * @ignoreTest
  * @type {Function}
+ * @param {String} selectors - Selector string.
+ * @param {Document|Element} [context = document] - Root to query.
  */
 export function querySelectorAll(selectors, context = document) {
 	return context.querySelectorAll(selectors);
@@ -66,6 +76,7 @@ export function querySelectorAll(selectors, context = document) {
  * @category browser
  * @ignoreTest
  * @param {String} select - String to be evaluated.
+ * @param {Document|Element} [context = document] - Root to query.
  * @type {Function}
  * @returns {Node} - Returns a DOM node.
  *

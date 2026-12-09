@@ -7,6 +7,7 @@ import { escapeRegex } from './escapeRegex.js';
  * @category regex
  * @type {Function}
  * @param {Object} source - Array of strings.
+ * @param {Boolean} [makeSafe] - Escape each entry before joining.
  * @returns {Object} - Returns a regex safe version of the string.
  *
  * @example

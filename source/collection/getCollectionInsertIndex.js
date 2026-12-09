@@ -6,6 +6,7 @@
  * @type {Function}
  * @param {Array} source - Array to be checked.
  * @param {Number} target - Object to check where to be inserted.
+ * @param {String} propertyName - Property whose value is compared.
  * @returns {Number} - The index at which to insert.
  *
  * @example
