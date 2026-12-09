@@ -6,9 +6,9 @@
  * VERSION: 1.0.0
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
- * acid-home — the Acid overview: the hero, the install routes (npm Acid
- * and GitHub Packages @universalweb/acid), usage, and a card for each
- * function category.
+ * acid-home — the Acid overview: the hero, the install routes (pnpm
+ * @universalweb/acid from npm and the GitHub @universalweb/utilitylib
+ * build), usage, and a card for each function category.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -64,10 +64,10 @@ export class UIAcidHome extends WebComponent {
 		tagline: 'A robust, modern, modular and async-focused JavaScript utility library for browsers, Node.js, Deno, Web Workers and Electron.',
 		installSources: [
 			{
-				id: 'npm',
-				label: 'npm',
+				id: 'pnpm',
+				label: 'pnpm',
 				language: 'sh',
-				code: 'npm install Acid',
+				code: 'pnpm add @universalweb/acid',
 			},
 			{
 				id: 'github',
@@ -78,16 +78,16 @@ export class UIAcidHome extends WebComponent {
 		],
 		usageSources: [
 			{
-				id: 'acid',
-				label: 'Acid',
-				language: 'js',
-				code: `import { chunk, isArray } from 'Acid';\n\n${USAGE_BODY}`,
-			},
-			{
 				id: 'scoped',
 				label: '@universalweb/acid',
 				language: 'js',
 				code: `import { chunk, isArray } from '@universalweb/acid';\n\n${USAGE_BODY}`,
+			},
+			{
+				id: 'utilitylib',
+				label: '@universalweb/utilitylib',
+				language: 'js',
+				code: `import { chunk, isArray } from '@universalweb/utilitylib';\n\n${USAGE_BODY}`,
 			},
 		],
 	};
@@ -130,7 +130,7 @@ export class UIAcidHome extends WebComponent {
 				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="install">
 					<h2 class="home-heading" id="install"><ui-text .state.variant=${'h2'}>Install</ui-text></h2>
 					<ui-code-block .state.sources=${this.state.installSources}></ui-code-block>
-					<p class="home-note">The npm package is <code>Acid</code>. The GitHub Packages package is <code>@universalweb/acid</code>, which needs the registry line in your <code>.npmrc</code>.</p>
+					<p class="home-note">The pnpm tab installs <code>@universalweb/acid</code> from npm. The GitHub tab installs the <code>@universalweb/utilitylib</code> build straight from its repository.</p>
 				</section>
 				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="usage">
 					<h2 class="home-heading" id="usage"><ui-text .state.variant=${'h2'}>Usage</ui-text></h2>
