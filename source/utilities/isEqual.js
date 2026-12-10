@@ -5,10 +5,13 @@ import { hasValue } from '../types/hasValue.js';
 import { isArray } from '../types/isArray.js';
 import { isBuffer } from '../types/isBuffer.js';
 import { isDate } from '../types/isDate.js';
+import { isMap } from '../types/isMap.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 import { isRegex } from '../types/isRegex.js';
+import { isSet } from '../types/isSet.js';
 import { isTypedArray } from '../types/isTypedArray.js';
 import { noValue } from '../types/noValue.js';
+import { equalLeaf } from './equalLeaf.js';
 import { propertyMatch } from './propertyMatch.js';
 function isEqualToTargetItem(item, index, source, sourceLength, target) {
 	return isEqual(item, target[index]);
@@ -41,10 +44,49 @@ function isEqualBinary(source, target) {
 	}
 	return everyArray(getByteWindow(source), isEqualToTargetItem, getByteWindow(target));
 }
+function isEqualMap(source, target) {
+	if (isMap(target) === false || source.size !== target.size) {
+		return false;
+	}
+	for (const [
+		key,
+		value,
+	] of source) {
+		if (target.has(key) === false || isEqual(value, target.get(key)) === false) {
+			return false;
+		}
+	}
+	return true;
+}
+function isEqualSet(source, target) {
+	if (isSet(target) === false || source.size !== target.size) {
+		return false;
+	}
+	const pending = Array.from(target);
+	const pendingCount = pending.length;
+	const used = new Array(pendingCount);
+	for (const item of source) {
+		let matched = false;
+		for (let index = 0; index < pendingCount; index++) {
+			if (used[index]) {
+				continue;
+			}
+			if (isEqual(item, pending[index])) {
+				used[index] = true;
+				matched = true;
+				break;
+			}
+		}
+		if (matched === false) {
+			return false;
+		}
+	}
+	return true;
+}
 /**
  * Performs a deep comparison between two values.
  * Arrays equal only arrays, and a typed array equals only a typed array of the same type.
- * Supports plain objects, arrays, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
+ * Supports plain objects, arrays, maps, sets, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
  * Binary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.
  *
  * @function isEqual
@@ -92,9 +134,12 @@ function isEqualBinary(source, target) {
  * assert(isEqual([NaN], [NaN]), true);
  * assert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);
  * assert(isEqual(NaN, 0), false);
+ * assert(isEqual(new Set([1]), new Set([1])), true);
+ * assert(isEqual(new Set([1]), new Set([1, 2])), false);
+ * assert(isEqual(new Map([['a', 1]]), new Map([['a', 1]])), true);
  */
 export function isEqual(source, target) {
-	if (source === target || (Number.isNaN(source) && Number.isNaN(target))) {
+	if (equalLeaf(source, target)) {
 		return true;
 	}
 	if (noValue(source) || noValue(target)) {
@@ -130,6 +175,12 @@ export function isEqual(source, target) {
 			return false;
 		}
 		return propertyMatch(source, target, sourceKeys);
+	}
+	if (isMap(source)) {
+		return isEqualMap(source, target);
+	}
+	if (isSet(source)) {
+		return isEqualSet(source, target);
 	}
 	return false;
 }
