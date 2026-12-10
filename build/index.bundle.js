@@ -5958,24 +5958,6 @@ node_path = __toESM(node_path, 1);
 		if (hasValue(source)) return objectEntries(source);
 	}
 
-// source/objects/getProto.js
-/**
-	* The prototype of `source`.
-	*
-	* @function getProto
-	* @category object
-	* @param {*} source - Object whose prototype is read.
-	* @returns {Object|null} - The prototype, or null for a null-prototype object.
-	*
-	* @example
-	* import { getProto, assert } from 'Acid';
-	* assert(getProto({}), Object.prototype);
-	* assert(getProto(Object.create(null)), null);
-	*/
-	function getProto(source) {
-		return Object.getPrototypeOf(source);
-	}
-
 // source/objects/hasAnyKey.js
 /**
 	* True when `source` has at least one own enumerable key.
@@ -11736,7 +11718,6 @@ exports.getPropDesc = getPropertyDescriptor;
 exports.getPropertyDescriptor = getPropertyDescriptor;
 exports.getPropNames = getPropertyNames;
 exports.getPropertyNames = getPropertyNames;
-exports.getProto = getProto;
 exports.groupBy = groupBy;
 exports.has = has;
 exports.hasAnyKey = hasAnyKey;

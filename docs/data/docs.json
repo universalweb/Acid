@@ -10419,40 +10419,6 @@
     "path": "objects/getEntries.js"
   },
   {
-    "name": "getProto",
-    "category": "object",
-    "description": "The prototype of `source`.",
-    "tags": [
-      {
-        "tag": "function",
-        "description": "getProto"
-      },
-      {
-        "tag": "category",
-        "description": "object"
-      },
-      {
-        "tag": "param",
-        "type": "*",
-        "name": "source",
-        "description": "Object whose prototype is read."
-      },
-      {
-        "tag": "returns",
-        "type": "Object|null",
-        "description": "- The prototype, or null for a null-prototype object."
-      },
-      {
-        "tag": "example",
-        "description": "import { getProto, assert } from 'Acid';\nassert(getProto({}), Object.prototype);\nassert(getProto(Object.create(null)), null);"
-      }
-    ],
-    "examples": [
-      "import { getProto, assert } from 'Acid';\nassert(getProto({}), Object.prototype);\nassert(getProto(Object.create(null)), null);"
-    ],
-    "path": "objects/getProto.js"
-  },
-  {
     "name": "hasAnyKey",
     "category": "object",
     "description": "True when `source` has at least one own enumerable key.\nNull, undefined, a symbol, and a bigint are false.",
