@@ -7,6 +7,16 @@
 		<meta name="description" content="Acid is a modern, modular, async-focused JavaScript utility library for browsers, Node.js, Deno and workers." />
 		<link rel="icon" type="image/svg+xml" href="images/brand/acid-mark.svg" />
 		<link rel="stylesheet" href="assets/app.min.css" />
+		<script type="importmap">
+			{
+				"imports": {
+					"$": "./browser.es.js",
+					"acid": "./browser.es.js",
+					"Acid": "./browser.es.js",
+					"@universalweb/acid": "./browser.es.js"
+				}
+			}
+		</script>
 		<script type="module" src="assets/app.min.js"></script>
 	</head>
 	<body>

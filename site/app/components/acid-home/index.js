@@ -1,15 +1,16 @@
 /**
- * <i0-component name="acid-home" tag="acid-home" version="1.0.0">
+ * <i0-component name="acid-home" tag="acid-home" version="1.0.1">
  *
  * NAME: acid-home
  * TAG: acid-home
- * VERSION: 1.0.0
+ * VERSION: 1.0.1
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
  * acid-home — the Acid overview: the hero, the install routes (pnpm
  * installs @universalweb/acid from npm, Acid is the original
- * case-sensitive npm package, and GitHub installs @universalweb/utilitylib
- * straight from its repository), usage, and a card for each function category.
+ * case-sensitive npm package, and GitHub installs
+ * @universalweb/utilitylib straight from its repository), usage, and a
+ * card for each function category.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -28,7 +29,7 @@
  *
  * ── META ─────────────────────────────────────────────────────────────
  * Author: Universal Web
- * Date: 2026-12-07
+ * Date: 2026-12-10
  * ─────────────────────────────────────────────────────────────────────
  * </i0-component>
  */
@@ -149,6 +150,7 @@ export class UIAcidHome extends WebComponent {
 					<h2 class="home-heading" id="usage"><ui-text .state.variant=${'h2'}>Usage</ui-text></h2>
 					<ui-code-block .state.sources=${this.state.usageSources} .state.highlight=${true}></ui-code-block>
 					<p class="home-note">Import functions by name. The package entry carries the core and Node.js filesystem functions; the browser build adds the Browser helpers. Each category page lists signatures, parameters, return values and an example.</p>
+					<p class="home-note">This page loads Acid, so you can open the console and try it as <code>$</code>, <code>acid</code> or <code>Acid</code>, or with <code>import('Acid')</code>.</p>
 				</section>
 				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="categories">
 					<h2 class="home-heading" id="categories"><ui-text .state.variant=${'h2'}>Categories</ui-text></h2>

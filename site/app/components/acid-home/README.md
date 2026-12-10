@@ -1,4 +1,4 @@
-<i0-component-readme name="acid-home" tag="acid-home" version="1.0.0">
+<i0-component-readme name="acid-home" tag="acid-home" version="1.0.1">
 
 # acid-home — `acid-home`
 
@@ -6,11 +6,11 @@
 | --- | --- |
 | **Tag** | `acid-home` |
 | **Class** | `UIAcidHome` |
-| **Version** | 1.0.0 |
+| **Version** | 1.0.1 |
 | **Author** | Universal Web |
-| **Date** | 2026-12-07 |
+| **Date** | 2026-12-10 |
 
-acid-home — the Acid overview: the hero, the install routes (npm Acid and GitHub Packages @universalweb/acid), usage, and a card for each function category.
+acid-home — the Acid overview: the hero, the install routes (pnpm installs @universalweb/acid from npm, Acid is the original case-sensitive npm package, and GitHub installs @universalweb/utilitylib straight from its repository), usage, and a card for each function category.
 
 ## Installation / Usage
 
