@@ -1317,6 +1317,40 @@
     "path": "arrays/invoke.js"
   },
   {
+    "name": "isArrayEmpty",
+    "category": "array",
+    "description": "True for an empty array. A typed array, a plain object, and null are false.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isArrayEmpty"
+      },
+      {
+        "tag": "category",
+        "description": "array"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Value to check."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is an array of length 0."
+      },
+      {
+        "tag": "example",
+        "description": "import { isArrayEmpty, assert } from 'Acid';\nassert(isArrayEmpty([]), true);\nassert(isArrayEmpty(null), false);\nassert(isArrayEmpty({}), false);\nassert(isArrayEmpty(new Uint8Array()), false);"
+      }
+    ],
+    "examples": [
+      "import { isArrayEmpty, assert } from 'Acid';\nassert(isArrayEmpty([]), true);\nassert(isArrayEmpty(null), false);\nassert(isArrayEmpty({}), false);\nassert(isArrayEmpty(new Uint8Array()), false);"
+    ],
+    "path": "arrays/isArrayEmpty.js"
+  },
+  {
     "name": "isMatchArray",
     "category": "array",
     "description": "Performs a shallow strict comparison between two objects.",
@@ -3444,6 +3478,40 @@
     "path": "browser/cookie.js"
   },
   {
+    "name": "createElementFromHTML",
+    "category": "browser",
+    "description": "The first element of an HTML string, parsed through a template.\nRequires `document`. Where the DOM is absent, calling it throws.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "createElementFromHTML"
+      },
+      {
+        "tag": "category",
+        "description": "browser"
+      },
+      {
+        "tag": "param",
+        "type": "String",
+        "name": "htmlString",
+        "description": "HTML markup."
+      },
+      {
+        "tag": "returns",
+        "type": "Element|null",
+        "description": "- The first element child, or null when the markup has none."
+      },
+      {
+        "tag": "example",
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { createElementFromHTML } = await import(pathToFileURL(path.resolve('source/browser/createElementFromHTML.js')).href);\nlet failed = false;\ntry {\n\tcreateElementFromHTML('<p>a</p>');\n} catch (error) {\n\tfailed = error.name === 'ReferenceError';\n}\nassert(failed, true);"
+      }
+    ],
+    "examples": [
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { createElementFromHTML } = await import(pathToFileURL(path.resolve('source/browser/createElementFromHTML.js')).href);\nlet failed = false;\ntry {\n\tcreateElementFromHTML('<p>a</p>');\n} catch (error) {\n\tfailed = error.name === 'ReferenceError';\n}\nassert(failed, true);"
+    ],
+    "path": "browser/createElementFromHTML.js"
+  },
+  {
     "name": "updateDimensions",
     "category": "browser",
     "description": "Save current document & window dimensions to the info property.",
@@ -3938,7 +4006,7 @@
   {
     "name": "isDom",
     "category": "browser",
-    "description": "Checks whether `source` has a numeric nodeType.",
+    "description": "True for a DOM node, a NodeList, or an HTMLCollection.\nA numeric nodeType alone is not enough, and this does not throw where the DOM is absent.",
     "tags": [
       {
         "tag": "function",
@@ -3957,22 +4025,22 @@
       {
         "tag": "returns",
         "type": "Boolean",
-        "description": "- True when nodeType is a number."
+        "description": "- True for a node or a node collection."
       },
       {
         "tag": "example",
-        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isDom } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);\nassert(isDom({ nodeType: 1 }), true);\nassert(isDom({ nodeType: 9 }), true);\nassert(isDom({ length: 0 }), false);\nassert(isDom({}), false);\nassert(isDom(1), false);\nassert(isDom('a'), false);"
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isDom } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);\nassert(isDom({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), true);\nassert(isDom({ nodeType: 3, nodeName: '#text' }), true);\nassert(isDom({ nodeType: 9, nodeName: '#document' }), true);\nassert(isDom({ nodeType: 11, nodeName: '#document-fragment' }), true);\nassert(isDom({ nodeType: 1 }), false);\nassert(isDom({ nodeType: 9 }), false);\nassert(isDom({ nodeType: NaN, nodeName: 'X' }), false);\nassert(isDom({ nodeType: 0, nodeName: 'X' }), false);\nassert(isDom({ nodeType: 99, nodeName: 'X' }), false);\nassert(isDom({ nodeType: 1.5, nodeName: 'X' }), false);\nassert(isDom({ nodeType: '1', nodeName: 'DIV', tagName: 'DIV' }), false);\nassert(isDom({ length: 0 }), false);\nassert(isDom({}), false);\nassert(isDom(null), false);\nassert(isDom(1), false);\nassert(isDom('a'), false);\nassert(isDom({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n\t[Symbol.toStringTag]: 'NodeList',\n}), true);\nassert(isDom({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n\tnamedItem() {\n\t\treturn null;\n\t},\n\t[Symbol.toStringTag]: 'HTMLCollection',\n}), true);\nassert(isDom({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n}), false);"
       }
     ],
     "examples": [
-      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isDom } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);\nassert(isDom({ nodeType: 1 }), true);\nassert(isDom({ nodeType: 9 }), true);\nassert(isDom({ length: 0 }), false);\nassert(isDom({}), false);\nassert(isDom(1), false);\nassert(isDom('a'), false);"
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isDom } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);\nassert(isDom({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), true);\nassert(isDom({ nodeType: 3, nodeName: '#text' }), true);\nassert(isDom({ nodeType: 9, nodeName: '#document' }), true);\nassert(isDom({ nodeType: 11, nodeName: '#document-fragment' }), true);\nassert(isDom({ nodeType: 1 }), false);\nassert(isDom({ nodeType: 9 }), false);\nassert(isDom({ nodeType: NaN, nodeName: 'X' }), false);\nassert(isDom({ nodeType: 0, nodeName: 'X' }), false);\nassert(isDom({ nodeType: 99, nodeName: 'X' }), false);\nassert(isDom({ nodeType: 1.5, nodeName: 'X' }), false);\nassert(isDom({ nodeType: '1', nodeName: 'DIV', tagName: 'DIV' }), false);\nassert(isDom({ length: 0 }), false);\nassert(isDom({}), false);\nassert(isDom(null), false);\nassert(isDom(1), false);\nassert(isDom('a'), false);\nassert(isDom({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n\t[Symbol.toStringTag]: 'NodeList',\n}), true);\nassert(isDom({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n\tnamedItem() {\n\t\treturn null;\n\t},\n\t[Symbol.toStringTag]: 'HTMLCollection',\n}), true);\nassert(isDom({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n}), false);"
     ],
     "path": "browser/is.js"
   },
   {
     "name": "isHTMLCollection",
     "category": "browser",
-    "description": "Checks if the value is a HTMLCollection.",
+    "description": "True for an HTMLCollection, including one from another realm.\nA missing HTMLCollection global returns false.",
     "tags": [
       {
         "tag": "function",
@@ -3983,10 +4051,6 @@
         "description": "browser"
       },
       {
-        "tag": "ignoreTest",
-        "description": ""
-      },
-      {
         "tag": "param",
         "type": "*",
         "name": "source",
@@ -3995,22 +4059,22 @@
       {
         "tag": "returns",
         "type": "Boolean",
-        "description": "- Returns true or false."
+        "description": "- True when `source` is an HTMLCollection."
       },
       {
         "tag": "example",
-        "description": "import { isHTMLCollection, assert } from 'Acid';\ndocument.body.innerHTML = '<div class=\"test\"></div>';\nassert(isHTMLCollection(document.getElementsByClassName('test')), true);"
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isHTMLCollection } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);\nassert(isHTMLCollection(null), false);\nassert(isHTMLCollection({ length: 0 }), false);\nassert(isHTMLCollection({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n\tnamedItem() {\n\t\treturn null;\n\t},\n}), false);\nassert(isHTMLCollection({\n\tlength: 1,\n\titem() {\n\t\treturn null;\n\t},\n\tnamedItem() {\n\t\treturn null;\n\t},\n\t[Symbol.toStringTag]: 'HTMLCollection',\n}), true);\nassert(isHTMLCollection({\n\tlength: 0,\n\t[Symbol.toStringTag]: 'NodeList',\n}), false);"
       }
     ],
     "examples": [
-      "import { isHTMLCollection, assert } from 'Acid';\ndocument.body.innerHTML = '<div class=\"test\"></div>';\nassert(isHTMLCollection(document.getElementsByClassName('test')), true);"
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isHTMLCollection } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);\nassert(isHTMLCollection(null), false);\nassert(isHTMLCollection({ length: 0 }), false);\nassert(isHTMLCollection({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n\tnamedItem() {\n\t\treturn null;\n\t},\n}), false);\nassert(isHTMLCollection({\n\tlength: 1,\n\titem() {\n\t\treturn null;\n\t},\n\tnamedItem() {\n\t\treturn null;\n\t},\n\t[Symbol.toStringTag]: 'HTMLCollection',\n}), true);\nassert(isHTMLCollection({\n\tlength: 0,\n\t[Symbol.toStringTag]: 'NodeList',\n}), false);"
     ],
     "path": "browser/is.js"
   },
   {
     "name": "isNodeList",
     "category": "browser",
-    "description": "Checks if the value is a NodeList.",
+    "description": "True for a NodeList, including one from another realm.\nA missing NodeList global returns false.",
     "tags": [
       {
         "tag": "function",
@@ -4021,8 +4085,38 @@
         "description": "browser"
       },
       {
-        "tag": "ignoreTest",
-        "description": ""
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is a NodeList."
+      },
+      {
+        "tag": "example",
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isNodeList } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);\nassert(isNodeList(null), false);\nassert(isNodeList({ length: 0 }), false);\nassert(isNodeList({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n}), false);\nassert(isNodeList({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n\t[Symbol.toStringTag]: 'NodeList',\n}), true);\nassert(isNodeList({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), false);"
+      }
+    ],
+    "examples": [
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isNodeList } = await import(pathToFileURL(path.resolve('source/browser/is.js')).href);\nassert(isNodeList(null), false);\nassert(isNodeList({ length: 0 }), false);\nassert(isNodeList({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n}), false);\nassert(isNodeList({\n\tlength: 0,\n\titem() {\n\t\treturn null;\n\t},\n\t[Symbol.toStringTag]: 'NodeList',\n}), true);\nassert(isNodeList({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), false);"
+    ],
+    "path": "browser/is.js"
+  },
+  {
+    "name": "isCSSStyleSheet",
+    "category": "browser",
+    "description": "True for a CSSStyleSheet. A missing CSSStyleSheet global does not throw.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isCSSStyleSheet"
+      },
+      {
+        "tag": "category",
+        "description": "browser"
       },
       {
         "tag": "param",
@@ -4033,17 +4127,123 @@
       {
         "tag": "returns",
         "type": "Boolean",
-        "description": "- Returns true or false."
+        "description": "- True when `source` is a CSS style sheet."
       },
       {
         "tag": "example",
-        "description": "import { isNodeList, assert } from 'Acid';\ndocument.body.innerHTML = '<div class=\"test\"></div>';\nassert(isNodeList(document.querySelectorAll('.test')), true);"
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isCSSStyleSheet } = await import(pathToFileURL(path.resolve('source/browser/isCSSStyleSheet.js')).href);\nassert(isCSSStyleSheet({ [Symbol.toStringTag]: 'CSSStyleSheet' }), true);\nassert(isCSSStyleSheet({}), false);\nassert(isCSSStyleSheet(null), false);\nassert(isCSSStyleSheet({ nodeType: 1, nodeName: 'STYLE', tagName: 'STYLE' }), false);"
       }
     ],
     "examples": [
-      "import { isNodeList, assert } from 'Acid';\ndocument.body.innerHTML = '<div class=\"test\"></div>';\nassert(isNodeList(document.querySelectorAll('.test')), true);"
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isCSSStyleSheet } = await import(pathToFileURL(path.resolve('source/browser/isCSSStyleSheet.js')).href);\nassert(isCSSStyleSheet({ [Symbol.toStringTag]: 'CSSStyleSheet' }), true);\nassert(isCSSStyleSheet({}), false);\nassert(isCSSStyleSheet(null), false);\nassert(isCSSStyleSheet({ nodeType: 1, nodeName: 'STYLE', tagName: 'STYLE' }), false);"
     ],
-    "path": "browser/is.js"
+    "path": "browser/isCSSStyleSheet.js"
+  },
+  {
+    "name": "isDomElement",
+    "category": "browser",
+    "description": "True for an Element, including SVG and MathML.\nText, documents, fragments, and collections are not elements.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isDomElement"
+      },
+      {
+        "tag": "category",
+        "description": "browser"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is an element."
+      },
+      {
+        "tag": "example",
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isDomElement } = await import(pathToFileURL(path.resolve('source/browser/isDomElement.js')).href);\nconst { isDomNode } = await import(pathToFileURL(path.resolve('source/browser/isDomNode.js')).href);\nassert(isDomElement({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), true);\nassert(isDomElement({ nodeType: 1, nodeName: 'svg', localName: 'svg' }), true);\nconst missingName = { nodeType: 1, tagName: 'DIV' };\nassert(isDomNode(missingName), false);\nassert(isDomElement(missingName), false);\nassert(isDomElement({ nodeType: 1, localName: 'div' }), false);\nassert(isDomElement({ nodeType: 3, nodeName: '#text' }), false);\nassert(isDomElement({ nodeType: 9, nodeName: '#document' }), false);\nassert(isDomElement({ nodeType: 11, nodeName: '#document-fragment' }), false);\nassert(isDomElement({ nodeType: 1 }), false);\nassert(isDomElement({ nodeType: '1', tagName: 'DIV' }), false);\nassert(isDomElement(null), false);"
+      }
+    ],
+    "examples": [
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isDomElement } = await import(pathToFileURL(path.resolve('source/browser/isDomElement.js')).href);\nconst { isDomNode } = await import(pathToFileURL(path.resolve('source/browser/isDomNode.js')).href);\nassert(isDomElement({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), true);\nassert(isDomElement({ nodeType: 1, nodeName: 'svg', localName: 'svg' }), true);\nconst missingName = { nodeType: 1, tagName: 'DIV' };\nassert(isDomNode(missingName), false);\nassert(isDomElement(missingName), false);\nassert(isDomElement({ nodeType: 1, localName: 'div' }), false);\nassert(isDomElement({ nodeType: 3, nodeName: '#text' }), false);\nassert(isDomElement({ nodeType: 9, nodeName: '#document' }), false);\nassert(isDomElement({ nodeType: 11, nodeName: '#document-fragment' }), false);\nassert(isDomElement({ nodeType: 1 }), false);\nassert(isDomElement({ nodeType: '1', tagName: 'DIV' }), false);\nassert(isDomElement(null), false);"
+    ],
+    "path": "browser/isDomElement.js"
+  },
+  {
+    "name": "isDomNode",
+    "category": "browser",
+    "description": "True for any DOM Node: element, text, comment, document, fragment, or attribute.\nA collection is not a node. A numeric nodeType without a string nodeName is not a node.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isDomNode"
+      },
+      {
+        "tag": "category",
+        "description": "browser"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is a node."
+      },
+      {
+        "tag": "example",
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isDomNode } = await import(pathToFileURL(path.resolve('source/browser/isDomNode.js')).href);\nassert(isDomNode({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), true);\nassert(isDomNode({ nodeType: 3, nodeName: '#text' }), true);\nassert(isDomNode({ nodeType: 9, nodeName: '#document' }), true);\nassert(isDomNode({ nodeType: 11, nodeName: '#document-fragment' }), true);\nassert(isDomNode({ nodeType: 1 }), false);\nassert(isDomNode({ nodeType: NaN, nodeName: 'X' }), false);\nassert(isDomNode({ nodeType: 0, nodeName: 'X' }), false);\nassert(isDomNode({ nodeType: 99, nodeName: 'X' }), false);\nassert(isDomNode({ nodeType: 1.5, nodeName: 'X' }), false);\nassert(isDomNode({ nodeType: '1', nodeName: 'DIV' }), false);\nassert(isDomNode({\n\tnodeType: 1,\n\tnodeName: { constructor: String },\n\ttagName: 'DIV',\n}), false);\nassert(isDomNode({\n\tlength: 0,\n\t[Symbol.toStringTag]: 'NodeList',\n}), false);\nassert(isDomNode(null), false);\nassert(isDomNode(1), false);"
+      }
+    ],
+    "examples": [
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isDomNode } = await import(pathToFileURL(path.resolve('source/browser/isDomNode.js')).href);\nassert(isDomNode({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), true);\nassert(isDomNode({ nodeType: 3, nodeName: '#text' }), true);\nassert(isDomNode({ nodeType: 9, nodeName: '#document' }), true);\nassert(isDomNode({ nodeType: 11, nodeName: '#document-fragment' }), true);\nassert(isDomNode({ nodeType: 1 }), false);\nassert(isDomNode({ nodeType: NaN, nodeName: 'X' }), false);\nassert(isDomNode({ nodeType: 0, nodeName: 'X' }), false);\nassert(isDomNode({ nodeType: 99, nodeName: 'X' }), false);\nassert(isDomNode({ nodeType: 1.5, nodeName: 'X' }), false);\nassert(isDomNode({ nodeType: '1', nodeName: 'DIV' }), false);\nassert(isDomNode({\n\tnodeType: 1,\n\tnodeName: { constructor: String },\n\ttagName: 'DIV',\n}), false);\nassert(isDomNode({\n\tlength: 0,\n\t[Symbol.toStringTag]: 'NodeList',\n}), false);\nassert(isDomNode(null), false);\nassert(isDomNode(1), false);"
+    ],
+    "path": "browser/isDomNode.js"
+  },
+  {
+    "name": "isElement",
+    "category": "browser",
+    "description": "Deprecated name for `isDomElement`.",
+    "tags": [
+      {
+        "tag": "deprecated",
+        "description": "Use isDomElement."
+      },
+      {
+        "tag": "function",
+        "description": "isElement"
+      },
+      {
+        "tag": "category",
+        "description": "browser"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is an element."
+      },
+      {
+        "tag": "example",
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isElement } = await import(pathToFileURL(path.resolve('source/browser/isElement.js')).href);\nassert(isElement({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), true);\nassert(isElement({ nodeType: 3, nodeName: '#text' }), false);\nassert(isElement(null), false);"
+      }
+    ],
+    "examples": [
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isElement } = await import(pathToFileURL(path.resolve('source/browser/isElement.js')).href);\nassert(isElement({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), true);\nassert(isElement({ nodeType: 3, nodeName: '#text' }), false);\nassert(isElement(null), false);"
+    ],
+    "path": "browser/isElement.js"
   },
   {
     "name": "isEnter",
@@ -4087,6 +4287,74 @@
       "import { isEnter, assert } from 'Acid';\nassert(isEnter({ key: 'Enter' }), true);\nassert(isEnter({ key: 'Escape' }), false);"
     ],
     "path": "browser/isEnter.js"
+  },
+  {
+    "name": "isHTMLElement",
+    "category": "browser",
+    "description": "True for an HTML element. SVG and MathML elements are not HTML elements.\nA missing HTMLElement global does not throw.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isHTMLElement"
+      },
+      {
+        "tag": "category",
+        "description": "browser"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is an HTML element."
+      },
+      {
+        "tag": "example",
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isHTMLElement } = await import(pathToFileURL(path.resolve('source/browser/isHTMLElement.js')).href);\nassert(isHTMLElement({\n\tnodeType: 1,\n\tnodeName: 'DIV',\n\ttagName: 'DIV',\n\tnamespaceURI: 'http://www.w3.org/1999/xhtml',\n}), true);\nassert(isHTMLElement({\n\tnodeType: 1,\n\tnodeName: 'svg',\n\ttagName: 'svg',\n\tnamespaceURI: 'http://www.w3.org/2000/svg',\n}), false);\nassert(isHTMLElement({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), false);\nassert(isHTMLElement(null), false);"
+      }
+    ],
+    "examples": [
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isHTMLElement } = await import(pathToFileURL(path.resolve('source/browser/isHTMLElement.js')).href);\nassert(isHTMLElement({\n\tnodeType: 1,\n\tnodeName: 'DIV',\n\ttagName: 'DIV',\n\tnamespaceURI: 'http://www.w3.org/1999/xhtml',\n}), true);\nassert(isHTMLElement({\n\tnodeType: 1,\n\tnodeName: 'svg',\n\ttagName: 'svg',\n\tnamespaceURI: 'http://www.w3.org/2000/svg',\n}), false);\nassert(isHTMLElement({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV' }), false);\nassert(isHTMLElement(null), false);"
+    ],
+    "path": "browser/isHTMLElement.js"
+  },
+  {
+    "name": "isShadowRoot",
+    "category": "browser",
+    "description": "True for a ShadowRoot. A plain document fragment has no element host, so it is not one.\nA missing ShadowRoot global does not throw.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isShadowRoot"
+      },
+      {
+        "tag": "category",
+        "description": "browser"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is a shadow root."
+      },
+      {
+        "tag": "example",
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isShadowRoot } = await import(pathToFileURL(path.resolve('source/browser/isShadowRoot.js')).href);\nconst element = { nodeType: 1, nodeName: 'DIV', tagName: 'DIV' };\nassert(isShadowRoot({\n\tnodeType: 11,\n\tnodeName: '#document-fragment',\n\thost: element,\n}), true);\nassert(isShadowRoot({ nodeType: 11, nodeName: '#document-fragment' }), false);\nassert(isShadowRoot({ [Symbol.toStringTag]: 'ShadowRoot' }), true);\nassert(isShadowRoot(element), false);\nassert(isShadowRoot(null), false);"
+      }
+    ],
+    "examples": [
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { isShadowRoot } = await import(pathToFileURL(path.resolve('source/browser/isShadowRoot.js')).href);\nconst element = { nodeType: 1, nodeName: 'DIV', tagName: 'DIV' };\nassert(isShadowRoot({\n\tnodeType: 11,\n\tnodeName: '#document-fragment',\n\thost: element,\n}), true);\nassert(isShadowRoot({ nodeType: 11, nodeName: '#document-fragment' }), false);\nassert(isShadowRoot({ [Symbol.toStringTag]: 'ShadowRoot' }), true);\nassert(isShadowRoot(element), false);\nassert(isShadowRoot(null), false);"
+    ],
+    "path": "browser/isShadowRoot.js"
   },
   {
     "name": "parseQuery",
@@ -4218,6 +4486,40 @@
       "isDocumentReady(() => {return 1});"
     ],
     "path": "browser/ready.js"
+  },
+  {
+    "name": "resolveTarget",
+    "category": "browser",
+    "description": "A string is queried against the document. Any other value is returned as it is.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "resolveTarget"
+      },
+      {
+        "tag": "category",
+        "description": "browser"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "target",
+        "description": "A selector, or a value that passes through."
+      },
+      {
+        "tag": "returns",
+        "type": "*",
+        "description": "- The queried element, null when a selector matches nothing, or `target` when it is not a string."
+      },
+      {
+        "tag": "example",
+        "description": "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { resolveTarget } = await import(pathToFileURL(path.resolve('source/browser/resolveTarget.js')).href);\nconst passed = { tagName: 'DIV' };\nassert(resolveTarget(null), null);\nassert(resolveTarget(1), 1);\nassert(resolveTarget(passed), passed);\nlet failed = false;\ntry {\n\tresolveTarget('body');\n} catch (error) {\n\tfailed = error.name === 'ReferenceError';\n}\nassert(failed, true);"
+      }
+    ],
+    "examples": [
+      "import path from 'node:path';\nimport { pathToFileURL } from 'node:url';\nimport { assert } from 'Acid';\nconst { resolveTarget } = await import(pathToFileURL(path.resolve('source/browser/resolveTarget.js')).href);\nconst passed = { tagName: 'DIV' };\nassert(resolveTarget(null), null);\nassert(resolveTarget(1), 1);\nassert(resolveTarget(passed), passed);\nlet failed = false;\ntry {\n\tresolveTarget('body');\n} catch (error) {\n\tfailed = error.name === 'ReferenceError';\n}\nassert(failed, true);"
+    ],
+    "path": "browser/resolveTarget.js"
   },
   {
     "name": "getByClass",
@@ -4843,6 +5145,40 @@
       "import { installBufferPolyfill } from 'Acid';\nconst ActiveBuffer = installBufferPolyfill();"
     ],
     "path": "buffers/polyfill.js"
+  },
+  {
+    "name": "toBase64Url",
+    "category": "buffer",
+    "description": "URL-safe base64 of the bytes, with the padding removed.\nA typed array or DataView is read from its underlying bytes, not its element values.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "toBase64Url"
+      },
+      {
+        "tag": "category",
+        "description": "buffer"
+      },
+      {
+        "tag": "param",
+        "type": "Uint8Array|ArrayBuffer|ArrayBufferView",
+        "name": "source",
+        "description": "The bytes to encode."
+      },
+      {
+        "tag": "returns",
+        "type": "String",
+        "description": "- Unpadded base64url."
+      },
+      {
+        "tag": "example",
+        "description": "import { toBase64Url, assert } from 'Acid';\nconst bytes = new Uint8Array([104, 105]);\nassert(toBase64Url(bytes), 'aGk');\nassert(toBase64Url(bytes.buffer), 'aGk');\nassert(toBase64Url(new Uint16Array([1])), 'AQA');"
+      }
+    ],
+    "examples": [
+      "import { toBase64Url, assert } from 'Acid';\nconst bytes = new Uint8Array([104, 105]);\nassert(toBase64Url(bytes), 'aGk');\nassert(toBase64Url(bytes.buffer), 'aGk');\nassert(toBase64Url(new Uint16Array([1])), 'AQA');"
+    ],
+    "path": "buffers/toBase64Url.js"
   },
   {
     "name": "Emitter",
@@ -7968,10 +8304,6 @@
         "description": "object"
       },
       {
-        "tag": "ignoreTest",
-        "description": ""
-      },
-      {
         "tag": "param",
         "type": "Object",
         "name": "source",
@@ -7987,9 +8319,15 @@
         "tag": "returns",
         "type": "Boolean",
         "description": "- True when `property` exists as an own key."
+      },
+      {
+        "tag": "example",
+        "description": "import { hasProp, assert } from 'Acid';\nassert(hasProp(null, 'a'), false);\nassert(hasProp({ a: 1 }, 'a'), true);\nassert(hasProp(1n, 'a'), false);"
       }
     ],
-    "examples": [],
+    "examples": [
+      "import { hasProp, assert } from 'Acid';\nassert(hasProp(null, 'a'), false);\nassert(hasProp({ a: 1 }, 'a'), true);\nassert(hasProp(1n, 'a'), false);"
+    ],
     "path": "internal/object.js"
   },
   {
@@ -8079,7 +8417,7 @@
   {
     "name": "clamp",
     "category": "math",
-    "description": "Constrains a number to lie within an inclusive range.",
+    "description": "Constrains a number to lie within an inclusive range.\nA non-number or NaN returns NaN. Infinity moves to the nearer bound.",
     "tags": [
       {
         "tag": "function",
@@ -8119,11 +8457,11 @@
       },
       {
         "tag": "example",
-        "description": "import { clamp, assert } from 'Acid';\nassert(clamp(15, 0, 10), 10);\nassert(clamp(-5, 0, 10), 0);\nassert(clamp(5, 0, 10), 5);"
+        "description": "import { clamp, assert } from 'Acid';\nassert(clamp(15, 0, 10), 10);\nassert(clamp(-5, 0, 10), 0);\nassert(clamp(5, 0, 10), 5);\nassert(clamp(12, 0, 10), 10);\nassert(clamp(NaN, 0, 10), NaN);\nassert(clamp('5', 0, 10), NaN);\nassert(clamp('12', 0, 10), NaN);\nassert(clamp(Infinity, 0, 10), 10);"
       }
     ],
     "examples": [
-      "import { clamp, assert } from 'Acid';\nassert(clamp(15, 0, 10), 10);\nassert(clamp(-5, 0, 10), 0);\nassert(clamp(5, 0, 10), 5);"
+      "import { clamp, assert } from 'Acid';\nassert(clamp(15, 0, 10), 10);\nassert(clamp(-5, 0, 10), 0);\nassert(clamp(5, 0, 10), 5);\nassert(clamp(12, 0, 10), 10);\nassert(clamp(NaN, 0, 10), NaN);\nassert(clamp('5', 0, 10), NaN);\nassert(clamp('12', 0, 10), NaN);\nassert(clamp(Infinity, 0, 10), 10);"
     ],
     "path": "math/clamp.js"
   },
@@ -8943,6 +9281,40 @@
       "import { sumAll, assert } from 'Acid';\nassert(sumAll([10, 1, 2, 3]), 16);"
     ],
     "path": "math/sumAll.js"
+  },
+  {
+    "name": "finiteOrNull",
+    "category": "number",
+    "description": "A finite number, or null. Null, undefined, and '' stay null so they do not become 0.\nA numeric string reads as its number. A space reads as 0.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "finiteOrNull"
+      },
+      {
+        "tag": "category",
+        "description": "number"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Candidate number."
+      },
+      {
+        "tag": "returns",
+        "type": "Number|null",
+        "description": "- The finite number, or null."
+      },
+      {
+        "tag": "example",
+        "description": "import { finiteOrNull, assert } from 'Acid';\nassert(finiteOrNull(''), null);\nassert(finiteOrNull(null), null);\nassert(finiteOrNull(undefined), null);\nassert(finiteOrNull('12'), 12);\nassert(finiteOrNull(NaN), null);\nassert(finiteOrNull(Infinity), null);\nassert(finiteOrNull(0), 0);\nassert(finiteOrNull(' '), 0);"
+      }
+    ],
+    "examples": [
+      "import { finiteOrNull, assert } from 'Acid';\nassert(finiteOrNull(''), null);\nassert(finiteOrNull(null), null);\nassert(finiteOrNull(undefined), null);\nassert(finiteOrNull('12'), 12);\nassert(finiteOrNull(NaN), null);\nassert(finiteOrNull(Infinity), null);\nassert(finiteOrNull(0), 0);\nassert(finiteOrNull(' '), 0);"
+    ],
+    "path": "numbers/finiteOrNull.js"
   },
   {
     "name": "isEven",
@@ -10047,6 +10419,74 @@
     "path": "objects/getEntries.js"
   },
   {
+    "name": "getProto",
+    "category": "object",
+    "description": "The prototype of `source`.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "getProto"
+      },
+      {
+        "tag": "category",
+        "description": "object"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object whose prototype is read."
+      },
+      {
+        "tag": "returns",
+        "type": "Object|null",
+        "description": "- The prototype, or null for a null-prototype object."
+      },
+      {
+        "tag": "example",
+        "description": "import { getProto, assert } from 'Acid';\nassert(getProto({}), Object.prototype);\nassert(getProto(Object.create(null)), null);"
+      }
+    ],
+    "examples": [
+      "import { getProto, assert } from 'Acid';\nassert(getProto({}), Object.prototype);\nassert(getProto(Object.create(null)), null);"
+    ],
+    "path": "objects/getProto.js"
+  },
+  {
+    "name": "hasAnyKey",
+    "category": "object",
+    "description": "True when `source` has at least one own enumerable key.\nNull, undefined, a symbol, and a bigint are false.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "hasAnyKey"
+      },
+      {
+        "tag": "category",
+        "description": "object"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `Object.keys(source)` is not empty."
+      },
+      {
+        "tag": "example",
+        "description": "import { hasAnyKey, assert } from 'Acid';\nassert(hasAnyKey({}), false);\nassert(hasAnyKey({ a: 1 }), true);\nassert(hasAnyKey(null), false);\nassert(hasAnyKey(undefined), false);\nassert(hasAnyKey(Object.create(null)), false);\nconst holder = Object.create(null);\nholder.a = 1;\nassert(hasAnyKey(holder), true);\nassert(hasAnyKey(1n), false);"
+      }
+    ],
+    "examples": [
+      "import { hasAnyKey, assert } from 'Acid';\nassert(hasAnyKey({}), false);\nassert(hasAnyKey({ a: 1 }), true);\nassert(hasAnyKey(null), false);\nassert(hasAnyKey(undefined), false);\nassert(hasAnyKey(Object.create(null)), false);\nconst holder = Object.create(null);\nholder.a = 1;\nassert(hasAnyKey(holder), true);\nassert(hasAnyKey(1n), false);"
+    ],
+    "path": "objects/hasAnyKey.js"
+  },
+  {
     "name": "hasKeys",
     "category": "object",
     "description": "Checks to see if an object has all of the given property names.",
@@ -10087,12 +10527,12 @@
       },
       {
         "tag": "example",
-        "description": "import { hasKeys, assert } from 'Acid';\nassert(hasKeys({ a: { b: 1 } }, 'a.b'), true);\nassert(hasKeys({ a: { b: 1 } }, 'a.c'), false);"
+        "description": "import { hasKeys, assert } from 'Acid';\nassert(hasKeys({ a: { b: 1 } }, 'a.b'), true);\nassert(hasKeys({ a: { b: 1 } }, 'a.c'), false);\nassert(hasKeys(null, 'a'), false);\nassert(hasKeys({}), true);\nassert(hasKeys({ a: 1 }, 'a'), true);"
       }
     ],
     "examples": [
       "import { hasKeys, assert } from 'Acid';\nassert(hasKeys({a: {b: { c: 1}}}, 'a', 'a.b', 'a.b.c'), true);",
-      "import { hasKeys, assert } from 'Acid';\nassert(hasKeys({ a: { b: 1 } }, 'a.b'), true);\nassert(hasKeys({ a: { b: 1 } }, 'a.c'), false);"
+      "import { hasKeys, assert } from 'Acid';\nassert(hasKeys({ a: { b: 1 } }, 'a.b'), true);\nassert(hasKeys({ a: { b: 1 } }, 'a.c'), false);\nassert(hasKeys(null, 'a'), false);\nassert(hasKeys({}), true);\nassert(hasKeys({ a: 1 }, 'a'), true);"
     ],
     "path": "objects/hasKeys.js"
   },
@@ -10246,7 +10686,7 @@
   {
     "name": "keys",
     "category": "object",
-    "description": "Get object's keys.",
+    "description": "Get object's keys.\nNull, undefined, a symbol, and a bigint return an empty array.",
     "tags": [
       {
         "tag": "function",
@@ -10269,11 +10709,11 @@
       },
       {
         "tag": "example",
-        "description": "import { keys, assert } from 'Acid';\nassert(keys({a: 1, b: 2}), ['a', 'b']);"
+        "description": "import { keys, assert } from 'Acid';\nassert(keys({a: 1, b: 2}), ['a', 'b']);\nassert(keys(null), []);\nassert(keys(0), []);\nassert(keys(1n), []);\nassert(keys('ab'), ['0', '1']);"
       }
     ],
     "examples": [
-      "import { keys, assert } from 'Acid';\nassert(keys({a: 1, b: 2}), ['a', 'b']);"
+      "import { keys, assert } from 'Acid';\nassert(keys({a: 1, b: 2}), ['a', 'b']);\nassert(keys(null), []);\nassert(keys(0), []);\nassert(keys(1n), []);\nassert(keys('ab'), ['0', '1']);"
     ],
     "path": "objects/keys.js"
   },
@@ -10804,6 +11244,40 @@
     "path": "regexps/arrayToRegex.js"
   },
   {
+    "name": "characterSetTest",
+    "category": "regex",
+    "description": "The one-character test for a named set: numeric, alphabetic, or alphanumeric.\nAn unknown name returns null.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "characterSetTest"
+      },
+      {
+        "tag": "category",
+        "description": "regex"
+      },
+      {
+        "tag": "param",
+        "type": "String",
+        "name": "characterSet",
+        "description": "The set's name."
+      },
+      {
+        "tag": "returns",
+        "type": "RegExp|null",
+        "description": "- The test, or null when the name is unknown."
+      },
+      {
+        "tag": "example",
+        "description": "import { characterSetTest, assert } from 'Acid';\nassert(characterSetTest('numeric').test('5'), true);\nassert(characterSetTest('numeric').test('a'), false);\nassert(characterSetTest('alphabetic').test('Z'), true);\nassert(characterSetTest('alphabetic').test('4'), false);\nassert(characterSetTest('alphanumeric').test('9'), true);\nassert(characterSetTest('other'), null);"
+      }
+    ],
+    "examples": [
+      "import { characterSetTest, assert } from 'Acid';\nassert(characterSetTest('numeric').test('5'), true);\nassert(characterSetTest('numeric').test('a'), false);\nassert(characterSetTest('alphabetic').test('Z'), true);\nassert(characterSetTest('alphabetic').test('4'), false);\nassert(characterSetTest('alphanumeric').test('9'), true);\nassert(characterSetTest('other'), null);"
+    ],
+    "path": "regexps/characterSetTest.js"
+  },
+  {
     "name": "escapeRegex",
     "category": "regex",
     "description": "Returns a regex-safe version of a string with special characters escaped.",
@@ -10930,6 +11404,40 @@
       "import { camelCase, assert } from 'Acid';\nassert(camelCase('  hello_world-FOO '), 'helloWorldFoo');\nassert(camelCase(''), '');\nassert(camelCase('-lead'), 'lead');"
     ],
     "path": "strings/camelCase.js"
+  },
+  {
+    "name": "isStringEmpty",
+    "category": "string",
+    "description": "True when `source` is a string whose trimmed value is empty.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isStringEmpty"
+      },
+      {
+        "tag": "category",
+        "description": "string"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True for '' or a whitespace-only string."
+      },
+      {
+        "tag": "example",
+        "description": "import { isStringEmpty, assert } from 'Acid';\nassert(isStringEmpty(''), true);\nassert(isStringEmpty(' '), true);\nassert(isStringEmpty(' \\n '), true);\nassert(isStringEmpty('a'), false);\nassert(isStringEmpty(null), false);\nassert(isStringEmpty(1), false);"
+      }
+    ],
+    "examples": [
+      "import { isStringEmpty, assert } from 'Acid';\nassert(isStringEmpty(''), true);\nassert(isStringEmpty(' '), true);\nassert(isStringEmpty(' \\n '), true);\nassert(isStringEmpty('a'), false);\nassert(isStringEmpty(null), false);\nassert(isStringEmpty(1), false);"
+    ],
+    "path": "strings/isStringEmpty.js"
   },
   {
     "name": "kebabCase",
@@ -11778,11 +12286,11 @@
       },
       {
         "tag": "example",
-        "description": "import { upperFirstLetter, assert } from 'Acid';\nassert(upperFirstLetter('upper'), 'U');\nassert(upperFirstLetter(''), '');"
+        "description": "import { upperFirstLetter, assert } from 'Acid';\nassert(upperFirstLetter('upper'), 'U');\nassert(upperFirstLetter(''), '');\nassert(upperFirstLetter(null), '');\nassert(upperFirstLetter(1), '');"
       }
     ],
     "examples": [
-      "import { upperFirstLetter, assert } from 'Acid';\nassert(upperFirstLetter('upper'), 'U');\nassert(upperFirstLetter(''), '');"
+      "import { upperFirstLetter, assert } from 'Acid';\nassert(upperFirstLetter('upper'), 'U');\nassert(upperFirstLetter(''), '');\nassert(upperFirstLetter(null), '');\nassert(upperFirstLetter(1), '');"
     ],
     "path": "strings/typography.js"
   },
@@ -11817,11 +12325,11 @@
       },
       {
         "tag": "example",
-        "description": "import { upperFirst, assert } from 'Acid';\nassert(upperFirst('upper'), 'Upper');\nassert(upperFirst(''), '');"
+        "description": "import { upperFirst, assert } from 'Acid';\nassert(upperFirst('upper'), 'Upper');\nassert(upperFirst(''), '');\nassert(upperFirst(null), '');\nassert(upperFirst(1), '');"
       }
     ],
     "examples": [
-      "import { upperFirst, assert } from 'Acid';\nassert(upperFirst('upper'), 'Upper');\nassert(upperFirst(''), '');"
+      "import { upperFirst, assert } from 'Acid';\nassert(upperFirst('upper'), 'Upper');\nassert(upperFirst(''), '');\nassert(upperFirst(null), '');\nassert(upperFirst(1), '');"
     ],
     "path": "strings/typography.js"
   },
@@ -11856,11 +12364,11 @@
       },
       {
         "tag": "example",
-        "description": "import { upperFirstOnly, assert } from 'Acid';\nassert(upperFirstOnly('upper'), 'Upper');\nassert(upperFirstOnly(''), '');"
+        "description": "import { upperFirstOnly, assert } from 'Acid';\nassert(upperFirstOnly('upper'), 'Upper');\nassert(upperFirstOnly(''), '');\nassert(upperFirstOnly(null), '');\nassert(upperFirstOnly(1), '');"
       }
     ],
     "examples": [
-      "import { upperFirstOnly, assert } from 'Acid';\nassert(upperFirstOnly('upper'), 'Upper');\nassert(upperFirstOnly(''), '');"
+      "import { upperFirstOnly, assert } from 'Acid';\nassert(upperFirstOnly('upper'), 'Upper');\nassert(upperFirstOnly(''), '');\nassert(upperFirstOnly(null), '');\nassert(upperFirstOnly(1), '');"
     ],
     "path": "strings/typography.js"
   },
@@ -11895,11 +12403,11 @@
       },
       {
         "tag": "example",
-        "description": "import { upperFirstAll, assert } from 'Acid';\nassert(upperFirstAll('uPPer'), 'UPPer');\nassert(upperFirstAll(''), '');"
+        "description": "import { upperFirstAll, assert } from 'Acid';\nassert(upperFirstAll('uPPer'), 'UPPer');\nassert(upperFirstAll(''), '');\nassert(upperFirstAll(null), '');\nassert(upperFirstAll(1), '');"
       }
     ],
     "examples": [
-      "import { upperFirstAll, assert } from 'Acid';\nassert(upperFirstAll('uPPer'), 'UPPer');\nassert(upperFirstAll(''), '');"
+      "import { upperFirstAll, assert } from 'Acid';\nassert(upperFirstAll('uPPer'), 'UPPer');\nassert(upperFirstAll(''), '');\nassert(upperFirstAll(null), '');\nassert(upperFirstAll(1), '');"
     ],
     "path": "strings/typography.js"
   },
@@ -11934,11 +12442,11 @@
       },
       {
         "tag": "example",
-        "description": "import { upperFirstOnlyAll, assert } from 'Acid';\nassert(upperFirstOnlyAll('this is'), 'This Is');\nassert(upperFirstOnlyAll(''), '');"
+        "description": "import { upperFirstOnlyAll, assert } from 'Acid';\nassert(upperFirstOnlyAll('this is'), 'This Is');\nassert(upperFirstOnlyAll(''), '');\nassert(upperFirstOnlyAll(null), '');\nassert(upperFirstOnlyAll(1), '');"
       }
     ],
     "examples": [
-      "import { upperFirstOnlyAll, assert } from 'Acid';\nassert(upperFirstOnlyAll('this is'), 'This Is');\nassert(upperFirstOnlyAll(''), '');"
+      "import { upperFirstOnlyAll, assert } from 'Acid';\nassert(upperFirstOnlyAll('this is'), 'This Is');\nassert(upperFirstOnlyAll(''), '');\nassert(upperFirstOnlyAll(null), '');\nassert(upperFirstOnlyAll(1), '');"
     ],
     "path": "strings/typography.js"
   },
@@ -12483,11 +12991,11 @@
       },
       {
         "tag": "example",
-        "description": "import { isBigInt, assert } from 'Acid';\nassert(isBigInt(BigInt(123)), true);\nassert([BigInt(123), null].filter(isBigInt).length, 1);"
+        "description": "import { isBigInt, assert } from 'Acid';\nassert(isBigInt(BigInt(123)), true);\nassert(isBigInt(1n), true);\nassert(isBigInt(Object(1n)), false);\nassert([BigInt(123), null].filter(isBigInt).length, 1);"
       }
     ],
     "examples": [
-      "import { isBigInt, assert } from 'Acid';\nassert(isBigInt(BigInt(123)), true);\nassert([BigInt(123), null].filter(isBigInt).length, 1);"
+      "import { isBigInt, assert } from 'Acid';\nassert(isBigInt(BigInt(123)), true);\nassert(isBigInt(1n), true);\nassert(isBigInt(Object(1n)), false);\nassert([BigInt(123), null].filter(isBigInt).length, 1);"
     ],
     "path": "types/isBigInt.js"
   },
@@ -12517,11 +13025,11 @@
       },
       {
         "tag": "example",
-        "description": "import { isBoolean, assert } from 'Acid';\nassert(isBoolean(true), true);\nassert([true, null].filter(isBoolean).length, 1);"
+        "description": "import { isBoolean, assert } from 'Acid';\nassert(isBoolean(true), true);\nassert(isBoolean(false), true);\nassert(isBoolean(new Boolean(false)), false);\nassert(isBoolean({ constructor: Boolean }), false);\nassert([true, null].filter(isBoolean).length, 1);"
       }
     ],
     "examples": [
-      "import { isBoolean, assert } from 'Acid';\nassert(isBoolean(true), true);\nassert([true, null].filter(isBoolean).length, 1);"
+      "import { isBoolean, assert } from 'Acid';\nassert(isBoolean(true), true);\nassert(isBoolean(false), true);\nassert(isBoolean(new Boolean(false)), false);\nassert(isBoolean({ constructor: Boolean }), false);\nassert([true, null].filter(isBoolean).length, 1);"
     ],
     "path": "types/isBoolean.js"
   },
@@ -12598,6 +13106,40 @@
       "import { isChild, construct, assert } from 'Acid';\nclass Grandparent {}\nclass Parent extends Grandparent {}\nclass Child extends Parent {}\nconst child = construct(Child);\nassert(isChild(child, Grandparent), true);\nassert(isChild(child, Parent), true);\nassert(isChild(child, Child), true);\nassert(isChild(child, Map), false);"
     ],
     "path": "types/isChild.js"
+  },
+  {
+    "name": "isClass",
+    "category": "type",
+    "description": "True for a class constructor, including built-ins such as Map.\nAn arrow, a plain function, an async function, a generator, and a bound function are false.\nA class prototype cannot be rewritten.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isClass"
+      },
+      {
+        "tag": "category",
+        "description": "type"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is a class."
+      },
+      {
+        "tag": "example",
+        "description": "import { isClass, assert } from 'Acid';\nassert(isClass(class Sample {}), true);\nassert(isClass(Map), true);\nassert(isClass(function plain() {}), false);\nassert(isClass(async function asyncFn() {}), false);\nassert(isClass(function* generatorFn() {}), false);\nassert(isClass(() => {\n\treturn null;\n}), false);\nassert(isClass(null), false);"
+      }
+    ],
+    "examples": [
+      "import { isClass, assert } from 'Acid';\nassert(isClass(class Sample {}), true);\nassert(isClass(Map), true);\nassert(isClass(function plain() {}), false);\nassert(isClass(async function asyncFn() {}), false);\nassert(isClass(function* generatorFn() {}), false);\nassert(isClass(() => {\n\treturn null;\n}), false);\nassert(isClass(null), false);"
+    ],
+    "path": "types/isClass.js"
   },
   {
     "name": "isCloneable",
@@ -12903,6 +13445,74 @@
       "import { isFalsy, assert } from 'Acid';\nassert(isFalsy(0), true);\nassert(isFalsy(1), false);"
     ],
     "path": "types/isFalsy.js"
+  },
+  {
+    "name": "isFile",
+    "category": "type",
+    "description": "True for a browser File. False where the platform has no File.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isFile"
+      },
+      {
+        "tag": "category",
+        "description": "type"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is a File."
+      },
+      {
+        "tag": "example",
+        "description": "import { isFile, assert } from 'Acid';\nassert(isFile(null), false);\nassert(isFile({}), false);\nassert(isFile('a'), false);"
+      }
+    ],
+    "examples": [
+      "import { isFile, assert } from 'Acid';\nassert(isFile(null), false);\nassert(isFile({}), false);\nassert(isFile('a'), false);"
+    ],
+    "path": "types/isFile.js"
+  },
+  {
+    "name": "isFiniteNumber",
+    "category": "type",
+    "description": "True for a finite number. A numeric string is false. NaN and Infinity are false.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isFiniteNumber"
+      },
+      {
+        "tag": "category",
+        "description": "type"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `Number.isFinite(source)` is true."
+      },
+      {
+        "tag": "example",
+        "description": "import { isFiniteNumber, assert } from 'Acid';\nassert(isFiniteNumber(1), true);\nassert(isFiniteNumber(NaN), false);\nassert(isFiniteNumber(Infinity), false);\nassert(isFiniteNumber('1'), false);\nassert(isFiniteNumber(new Number(1)), false);"
+      }
+    ],
+    "examples": [
+      "import { isFiniteNumber, assert } from 'Acid';\nassert(isFiniteNumber(1), true);\nassert(isFiniteNumber(NaN), false);\nassert(isFiniteNumber(Infinity), false);\nassert(isFiniteNumber('1'), false);\nassert(isFiniteNumber(new Number(1)), false);"
+    ],
+    "path": "types/isFiniteNumber.js"
   },
   {
     "name": "isFloat",
@@ -13324,11 +13934,11 @@
       },
       {
         "tag": "example",
-        "description": "import { isNumber, assert } from 'Acid';\nassert(isNumber(1), true);\nassert([1, null].filter(isNumber).length, 1);"
+        "description": "import { isNumber, assert } from 'Acid';\nassert(isNumber(1), true);\nassert(isNumber(NaN), true);\nassert(isNumber(new Number(1)), false);\nassert(isNumber({ constructor: Number }), false);\nassert(isNumber('1'), false);\nassert([1, null].filter(isNumber).length, 1);"
       }
     ],
     "examples": [
-      "import { isNumber, assert } from 'Acid';\nassert(isNumber(1), true);\nassert([1, null].filter(isNumber).length, 1);"
+      "import { isNumber, assert } from 'Acid';\nassert(isNumber(1), true);\nassert(isNumber(NaN), true);\nassert(isNumber(new Number(1)), false);\nassert(isNumber({ constructor: Number }), false);\nassert(isNumber('1'), false);\nassert([1, null].filter(isNumber).length, 1);"
     ],
     "path": "types/isNumber.js"
   },
@@ -13365,6 +13975,40 @@
       "import { isNotNumber, assert } from 'Acid';\nassert(isNotNumber(1), false);"
     ],
     "path": "types/isNumber.js"
+  },
+  {
+    "name": "isObject",
+    "category": "type",
+    "description": "True for any non-null object, including arrays, dates, and maps.\nA function is not an object.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isObject"
+      },
+      {
+        "tag": "category",
+        "description": "type"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is a non-null object."
+      },
+      {
+        "tag": "example",
+        "description": "import { isObject, assert } from 'Acid';\nassert(isObject(null), false);\nassert(isObject(undefined), false);\nassert(isObject([]), true);\nassert(isObject({}), true);\nassert(isObject(new Date(0)), true);\nassert(isObject(new Map()), true);\nassert(isObject(function objectFn() {}), false);\nassert(isObject('a'), false);"
+      }
+    ],
+    "examples": [
+      "import { isObject, assert } from 'Acid';\nassert(isObject(null), false);\nassert(isObject(undefined), false);\nassert(isObject([]), true);\nassert(isObject({}), true);\nassert(isObject(new Date(0)), true);\nassert(isObject(new Map()), true);\nassert(isObject(function objectFn() {}), false);\nassert(isObject('a'), false);"
+    ],
+    "path": "types/isObject.js"
   },
   {
     "name": "isParent",
@@ -13507,6 +14151,40 @@
       "import { isPromise, assert } from 'Acid';\nassert(isPromise(new Promise(() => {})), true);\nassert(isPromise(null), false);\nassert(isPromise(undefined), false);"
     ],
     "path": "types/isPromise.js"
+  },
+  {
+    "name": "isPromiseLike",
+    "category": "type",
+    "description": "True for a non-null object with a function `then`. A function is not thenable.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isPromiseLike"
+      },
+      {
+        "tag": "category",
+        "description": "type"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `source` is promise-like."
+      },
+      {
+        "tag": "example",
+        "description": "import { isPromiseLike, assert } from 'Acid';\nassert(isPromiseLike({\n\tthen() {\n\t\treturn null;\n\t},\n}), true);\nassert(isPromiseLike(Promise.resolve(1)), true);\nassert(isPromiseLike(function thenableFn() {}), false);\nassert(isPromiseLike(null), false);\nassert(isPromiseLike({ then: 1 }), false);"
+      }
+    ],
+    "examples": [
+      "import { isPromiseLike, assert } from 'Acid';\nassert(isPromiseLike({\n\tthen() {\n\t\treturn null;\n\t},\n}), true);\nassert(isPromiseLike(Promise.resolve(1)), true);\nassert(isPromiseLike(function thenableFn() {}), false);\nassert(isPromiseLike(null), false);\nassert(isPromiseLike({ then: 1 }), false);"
+    ],
+    "path": "types/isPromiseLike.js"
   },
   {
     "name": "isRegex",
@@ -13726,11 +14404,11 @@
       },
       {
         "tag": "example",
-        "description": "import { isString, assert } from 'Acid';\nassert(isString('hello'), true);\nassert(['hello', 1].filter(isString).length, 1);\nassert(isString(1), false);"
+        "description": "import { isString, assert } from 'Acid';\nassert(isString('hello'), true);\nassert(isString('a'), true);\nassert(isString(new String('a')), false);\nassert(isString({ constructor: String }), false);\nassert(isString(Object.create(String.prototype)), false);\nassert(['hello', 1].filter(isString).length, 1);\nassert(isString(1), false);"
       }
     ],
     "examples": [
-      "import { isString, assert } from 'Acid';\nassert(isString('hello'), true);\nassert(['hello', 1].filter(isString).length, 1);\nassert(isString(1), false);"
+      "import { isString, assert } from 'Acid';\nassert(isString('hello'), true);\nassert(isString('a'), true);\nassert(isString(new String('a')), false);\nassert(isString({ constructor: String }), false);\nassert(isString(Object.create(String.prototype)), false);\nassert(['hello', 1].filter(isString).length, 1);\nassert(isString(1), false);"
     ],
     "path": "types/isString.js"
   },
@@ -13767,6 +14445,40 @@
       "import { isNotString, assert } from 'Acid';\nassert(isNotString(1), true);\nassert(isNotString('hello'), false);"
     ],
     "path": "types/isString.js"
+  },
+  {
+    "name": "isSymbol",
+    "category": "type",
+    "description": "True when `source` is a symbol.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isSymbol"
+      },
+      {
+        "tag": "category",
+        "description": "type"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when `typeof source` is `symbol`."
+      },
+      {
+        "tag": "example",
+        "description": "import { isSymbol, assert } from 'Acid';\nassert(isSymbol(Symbol('k')), true);\nassert(isSymbol('a'), false);\nassert(isSymbol(null), false);"
+      }
+    ],
+    "examples": [
+      "import { isSymbol, assert } from 'Acid';\nassert(isSymbol(Symbol('k')), true);\nassert(isSymbol('a'), false);\nassert(isSymbol(null), false);"
+    ],
+    "path": "types/isSymbol.js"
   },
   {
     "name": "isTrue",
@@ -14637,6 +15349,40 @@
       "import { clone, assert } from 'Acid';\nassert(clone({a:{b:[2]}}), {a:{b:[2]}});"
     ],
     "path": "utilities/clone.js"
+  },
+  {
+    "name": "cloneContainers",
+    "category": "utility",
+    "description": "Clone arrays and plain objects. A new Map or Set keeps the same entries.\nFunctions, dates, regexes, typed arrays, and class instances are returned as themselves.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "cloneContainers"
+      },
+      {
+        "tag": "category",
+        "description": "utility"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "value",
+        "description": "Value to clone."
+      },
+      {
+        "tag": "returns",
+        "type": "*",
+        "description": "- A container the caller owns, or `value` when it is not one."
+      },
+      {
+        "tag": "example",
+        "description": "import { cloneContainers, assert } from 'Acid';\nfunction readValue() {\n\treturn 1;\n}\nassert(cloneContainers(readValue) === readValue, true);\nclass Box {\n\tconstructor() {\n\t\tthis.n = 1;\n\t}\n}\nconst box = new Box();\nassert(cloneContainers(box) === box, true);\nconst source = [1, { a: 2 }];\nconst cloned = cloneContainers(source);\nassert(cloned, [1, { a: 2 }]);\nassert(cloned === source, false);\nassert(cloned[1] === source[1], false);\nconst entry = { a: 1 };\nconst sourceMap = new Map([['k', entry]]);\nconst clonedMap = cloneContainers(sourceMap);\nassert(clonedMap === sourceMap, false);\nassert(clonedMap.get('k') === entry, true);"
+      }
+    ],
+    "examples": [
+      "import { cloneContainers, assert } from 'Acid';\nfunction readValue() {\n\treturn 1;\n}\nassert(cloneContainers(readValue) === readValue, true);\nclass Box {\n\tconstructor() {\n\t\tthis.n = 1;\n\t}\n}\nconst box = new Box();\nassert(cloneContainers(box) === box, true);\nconst source = [1, { a: 2 }];\nconst cloned = cloneContainers(source);\nassert(cloned, [1, { a: 2 }]);\nassert(cloned === source, false);\nassert(cloned[1] === source[1], false);\nconst entry = { a: 1 };\nconst sourceMap = new Map([['k', entry]]);\nconst clonedMap = cloneContainers(sourceMap);\nassert(clonedMap === sourceMap, false);\nassert(clonedMap.get('k') === entry, true);"
+    ],
+    "path": "utilities/cloneContainers.js"
   },
   {
     "name": "compact",
@@ -17076,13 +17822,59 @@
       },
       {
         "tag": "example",
-        "description": "import { get, assert } from 'Acid';\nconst objectTarget = {\n  post: {\n    like: ['a','b','c']\n  }\n};\nassert(get('post.like[2]', objectTarget), 'c');"
+        "description": "import { get, assert } from 'Acid';\nconst objectTarget = {\n  post: {\n    like: ['a','b','c']\n  }\n};\nassert(get('post.like[2]', objectTarget), 'c');\nconst nested = { a: { b: 2 } };\nassert(get('a.b', nested), 2);\nassert(get('a', null), undefined);\nassert(get('a', 0), undefined);\nassert(get('', nested) === nested, true);\nassert(get([], nested) === nested, true);\nassert(get('a', new Map([['a', 1]])), 1);"
       }
     ],
     "examples": [
-      "import { get, assert } from 'Acid';\nconst objectTarget = {\n  post: {\n    like: ['a','b','c']\n  }\n};\nassert(get('post.like[2]', objectTarget), 'c');"
+      "import { get, assert } from 'Acid';\nconst objectTarget = {\n  post: {\n    like: ['a','b','c']\n  }\n};\nassert(get('post.like[2]', objectTarget), 'c');\nconst nested = { a: { b: 2 } };\nassert(get('a.b', nested), 2);\nassert(get('a', null), undefined);\nassert(get('a', 0), undefined);\nassert(get('', nested) === nested, true);\nassert(get([], nested) === nested, true);\nassert(get('a', new Map([['a', 1]])), 1);"
     ],
     "path": "utilities/get.js"
+  },
+  {
+    "name": "getOrInit",
+    "category": "utility",
+    "description": "The value stored at `key`, or the value `factory` returns and stores when the key is missing.\nA stored undefined is treated as missing.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "getOrInit"
+      },
+      {
+        "tag": "category",
+        "description": "utility"
+      },
+      {
+        "tag": "param",
+        "type": "Map",
+        "name": "map",
+        "description": "The map to read and write."
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "key",
+        "description": "The key to look up."
+      },
+      {
+        "tag": "param",
+        "type": "Function",
+        "name": "factory",
+        "description": "Called with no arguments when the key is missing."
+      },
+      {
+        "tag": "returns",
+        "type": "*",
+        "description": "- The stored or newly built value."
+      },
+      {
+        "tag": "example",
+        "description": "import { getOrInit, assert } from 'Acid';\nconst store = new Map();\nlet built = 0;\nfunction buildEntry() {\n\tbuilt += 1;\n\treturn built;\n}\nassert(getOrInit(store, 'a', buildEntry), 1);\nassert(getOrInit(store, 'a', buildEntry), 1);\nassert(built, 1);\nassert(getOrInit(store, 'b', buildEntry), 2);"
+      }
+    ],
+    "examples": [
+      "import { getOrInit, assert } from 'Acid';\nconst store = new Map();\nlet built = 0;\nfunction buildEntry() {\n\tbuilt += 1;\n\treturn built;\n}\nassert(getOrInit(store, 'a', buildEntry), 1);\nassert(getOrInit(store, 'a', buildEntry), 1);\nassert(built, 1);\nassert(getOrInit(store, 'b', buildEntry), 2);"
+    ],
+    "path": "utilities/getOrInit.js"
   },
   {
     "name": "has",
@@ -17172,7 +17964,7 @@
   {
     "name": "hasLength",
     "category": "utility",
-    "description": "Checks if the value has length greater than 0.",
+    "description": "Checks if the value has length greater than 0.\nNull, undefined, a symbol, and a bigint are false.",
     "tags": [
       {
         "tag": "function",
@@ -17195,11 +17987,11 @@
       },
       {
         "tag": "example",
-        "description": "import { hasLength, assert } from 'Acid';\nassert(hasLength([1]), true);"
+        "description": "import { hasLength, assert } from 'Acid';\nassert(hasLength([1]), true);\nassert(hasLength(null), false);\nassert(hasLength('a'), true);\nassert(hasLength(''), false);\nassert(hasLength(1n), false);"
       }
     ],
     "examples": [
-      "import { hasLength, assert } from 'Acid';\nassert(hasLength([1]), true);"
+      "import { hasLength, assert } from 'Acid';\nassert(hasLength([1]), true);\nassert(hasLength(null), false);\nassert(hasLength('a'), true);\nassert(hasLength(''), false);\nassert(hasLength(1n), false);"
     ],
     "path": "utilities/hasLength.js"
   },
@@ -17494,7 +18286,7 @@
   {
     "name": "isEqual",
     "category": "utility",
-    "description": "Performs a deep comparison between two values.\nArrays equal only arrays, and a typed array equals only a typed array of the same type.\nSupports plain objects, arrays, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.\nBinary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.",
+    "description": "Performs a deep comparison between two values.\nArrays equal only arrays, and a typed array equals only a typed array of the same type.\nSupports plain objects, arrays, maps, sets, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.\nBinary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.",
     "tags": [
       {
         "tag": "function",
@@ -17548,7 +18340,7 @@
       },
       {
         "tag": "example",
-        "description": "import { isEqual, assert } from 'Acid';\nassert(isEqual(NaN, NaN), true);\nassert(isEqual([NaN], [NaN]), true);\nassert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);\nassert(isEqual(NaN, 0), false);"
+        "description": "import { isEqual, assert } from 'Acid';\nassert(isEqual(NaN, NaN), true);\nassert(isEqual([NaN], [NaN]), true);\nassert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);\nassert(isEqual(NaN, 0), false);\nassert(isEqual(new Set([1]), new Set([1])), true);\nassert(isEqual(new Set([1]), new Set([1, 2])), false);\nassert(isEqual(new Map([['a', 1]]), new Map([['a', 1]])), true);"
       }
     ],
     "examples": [
@@ -17557,9 +18349,89 @@
       "import { isEqual, assert } from 'Acid';\nassert(isEqual(new ArrayBuffer(2), new ArrayBuffer(2)), true);\nassert(isEqual(new Uint8Array([1, 2]).buffer, new Uint8Array([1, 3]).buffer), false);\nassert(isEqual(new ArrayBuffer(2), new ArrayBuffer(3)), false);\nassert(isEqual(new DataView(new Uint8Array([9, 1, 2]).buffer, 1), new DataView(new Uint8Array([1, 2]).buffer)), true);\nassert(isEqual(new ArrayBuffer(1), new DataView(new ArrayBuffer(1))), false);",
       "import { isEqual, assert } from 'Acid';\nassert(isEqual(Buffer.from('a'), new Uint8Array([97])), false);\nassert(isEqual(new Uint8Array([97]), Buffer.from('a')), false);\nassert(isEqual(Buffer.from('a'), Buffer.from('a')), true);",
       "import { isEqual, assert } from 'Acid';\nassert(isEqual(new Uint8Array([1]), new Int8Array([1])), false);\nassert(isEqual(new Uint8Array([1]), [1]), false);\nassert(isEqual([1], { 0: 1, length: 1 }), false);\nassert(isEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2])), true);",
-      "import { isEqual, assert } from 'Acid';\nassert(isEqual(NaN, NaN), true);\nassert(isEqual([NaN], [NaN]), true);\nassert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);\nassert(isEqual(NaN, 0), false);"
+      "import { isEqual, assert } from 'Acid';\nassert(isEqual(NaN, NaN), true);\nassert(isEqual([NaN], [NaN]), true);\nassert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);\nassert(isEqual(NaN, 0), false);\nassert(isEqual(new Set([1]), new Set([1])), true);\nassert(isEqual(new Set([1]), new Set([1, 2])), false);\nassert(isEqual(new Map([['a', 1]]), new Map([['a', 1]])), true);"
     ],
     "path": "utilities/isEqual.js"
+  },
+  {
+    "name": "isEqualPlain",
+    "category": "utility",
+    "description": "Deep-compare arrays and plain objects with the `isEqual` leaf.\nDates, maps, sets, and class instances match only by `===`.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isEqualPlain"
+      },
+      {
+        "tag": "category",
+        "description": "utility"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Source value."
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "target",
+        "description": "Value to be compared."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True when the two values match."
+      },
+      {
+        "tag": "example",
+        "description": "import { isEqualPlain, assert } from 'Acid';\nassert(isEqualPlain(NaN, NaN), true);\nassert(isEqualPlain([NaN], [NaN]), true);\nassert(isEqualPlain({ a: NaN }, { a: NaN }), true);\nassert(isEqualPlain(0, -0), true);\nassert(isEqualPlain({ a: [1] }, { a: [1] }), true);\nassert(isEqualPlain(new Date(0), new Date(0)), false);\nassert(isEqualPlain(new Set([1]), new Set([1])), false);\nconst sameDate = new Date(0);\nassert(isEqualPlain(sameDate, sameDate), true);"
+      }
+    ],
+    "examples": [
+      "import { isEqualPlain, assert } from 'Acid';\nassert(isEqualPlain(NaN, NaN), true);\nassert(isEqualPlain([NaN], [NaN]), true);\nassert(isEqualPlain({ a: NaN }, { a: NaN }), true);\nassert(isEqualPlain(0, -0), true);\nassert(isEqualPlain({ a: [1] }, { a: [1] }), true);\nassert(isEqualPlain(new Date(0), new Date(0)), false);\nassert(isEqualPlain(new Set([1]), new Set([1])), false);\nconst sameDate = new Date(0);\nassert(isEqualPlain(sameDate, sameDate), true);"
+    ],
+    "path": "utilities/isEqualPlain.js"
+  },
+  {
+    "name": "joinPath",
+    "category": "utility",
+    "description": "Joins a parent path and a key with a dot. A falsy parent returns the key alone.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "joinPath"
+      },
+      {
+        "tag": "category",
+        "description": "utility"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "parentPath",
+        "description": "The path already built. Falsy means there is no parent."
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "key",
+        "description": "The next segment."
+      },
+      {
+        "tag": "returns",
+        "type": "String",
+        "description": "- The joined path."
+      },
+      {
+        "tag": "example",
+        "description": "import { joinPath, assert } from 'Acid';\nassert(joinPath('a', 'b'), 'a.b');\nassert(joinPath('', 'a'), 'a');\nassert(joinPath('a', 0), 'a.0');"
+      }
+    ],
+    "examples": [
+      "import { joinPath, assert } from 'Acid';\nassert(joinPath('a', 'b'), 'a.b');\nassert(joinPath('', 'a'), 'a');\nassert(joinPath('a', 0), 'a.0');"
+    ],
+    "path": "utilities/joinPath.js"
   },
   {
     "name": "jsonParse",
@@ -17842,6 +18714,46 @@
       "import { merge, assert } from 'Acid';\nclass MergeHolder {\n\tconstructor() {\n\t\tthis.store = { level: 1 };\n\t}\n\tget config() {\n\t\treturn this.store;\n\t}\n}\nconst mergeHolder = merge(new MergeHolder(), { config: { extra: 2 } });\nassert(mergeHolder.store, { level: 1, extra: 2 });"
     ],
     "path": "utilities/merge.js"
+  },
+  {
+    "name": "mergeFresh",
+    "category": "utility",
+    "description": "Merge two values into a new tree. Plain objects recurse and incoming wins.\nArrays concatenate, sets union, and maps merge. Unsafe keys are skipped.\nA mismatched pair returns the incoming value.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "mergeFresh"
+      },
+      {
+        "tag": "category",
+        "description": "utility"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "existing",
+        "description": "Value already held."
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "incoming",
+        "description": "Value being folded in."
+      },
+      {
+        "tag": "returns",
+        "type": "*",
+        "description": "- A fresh container, or `incoming` when the kinds differ."
+      },
+      {
+        "tag": "example",
+        "description": "import { mergeFresh, assert } from 'Acid';\nconst original = [1, 2, 4];\nconst merged = mergeFresh(original, [3]);\nassert(merged, [1, 2, 4, 3]);\nassert(merged === original, false);\nassert(original, [1, 2, 4]);\nconst parsed = JSON.parse('{\"__proto__\":{\"marker\":1},\"safe\":2}');\nconst fresh = mergeFresh({}, parsed);\nassert(Object.getPrototypeOf(fresh) === Object.prototype, true);\nassert(fresh.marker, undefined);\nassert(fresh, { safe: 2 });\nassert(mergeFresh(new Set([1]), new Set([1, 2])), new Set([1, 2]));\nassert(mergeFresh(new Map([['a', 1]]), new Map([['a', 2], ['b', 3]])), new Map([['a', 2], ['b', 3]]));"
+      }
+    ],
+    "examples": [
+      "import { mergeFresh, assert } from 'Acid';\nconst original = [1, 2, 4];\nconst merged = mergeFresh(original, [3]);\nassert(merged, [1, 2, 4, 3]);\nassert(merged === original, false);\nassert(original, [1, 2, 4]);\nconst parsed = JSON.parse('{\"__proto__\":{\"marker\":1},\"safe\":2}');\nconst fresh = mergeFresh({}, parsed);\nassert(Object.getPrototypeOf(fresh) === Object.prototype, true);\nassert(fresh.marker, undefined);\nassert(fresh, { safe: 2 });\nassert(mergeFresh(new Set([1]), new Set([1, 2])), new Set([1, 2]));\nassert(mergeFresh(new Map([['a', 1]]), new Map([['a', 2], ['b', 3]])), new Map([['a', 2], ['b', 3]]));"
+    ],
+    "path": "utilities/mergeFresh.js"
   },
   {
     "name": "Model",
@@ -18402,13 +19314,18 @@
       {
         "tag": "example",
         "description": "import { set, assert } from 'Acid';\nclass SetHolder {\n\tconstructor() {\n\t\tthis.store = { level: 1 };\n\t}\n\tget config() {\n\t\treturn this.store;\n\t}\n}\nconst setHolder = set(new SetHolder(), 'config.extra', 2);\nassert(setHolder.store, { level: 1, extra: 2 });"
+      },
+      {
+        "tag": "example",
+        "description": "import { set, assert } from 'Acid';\nassert(set({ a: 'x' }, 'a.b', 1), { a: { b: 1 } });\nassert(set({}, 'a.0.b', 1), { a: [{ b: 1 }] });\nconst protoTarget = {};\nset(protoTarget, '__proto__.x', 1);\nassert(protoTarget, {});\nassert(Object.prototype.x, undefined);"
       }
     ],
     "examples": [
       "import { set, assert } from 'Acid';\nconst objectTarget = { post: { like: ['a', 'b', 'c'] } };\nset(objectTarget, 'post.like[2]', 'g');\nassert(objectTarget.post.like[2], 'g');",
       "import { set, assert } from 'Acid';\nconst guarded = { safe: 1 };\nset(guarded, '__proto__.pollutedBySetProto', 1);\nset(guarded, 'constructor.prototype.pollutedBySetCtor', 1);\nset(guarded, [['__proto__'], 'pollutedBySetArray'], 1);\nassert(({}).pollutedBySetProto, undefined);\nassert(({}).pollutedBySetCtor, undefined);\nassert(({}).pollutedBySetArray, undefined);\nassert(guarded, { safe: 1 });",
       "import { set, assert } from 'Acid';\nconst shadowedBySet = set({}, 'toString.pollutedBySetBuiltin', 1);\nset(shadowedBySet, 'hasOwnProperty.pollutedBySetBuiltin', 1);\nassert(Object.prototype.toString.pollutedBySetBuiltin, undefined);\nassert(Object.prototype.hasOwnProperty.pollutedBySetBuiltin, undefined);\nassert(Object.hasOwn(shadowedBySet, 'toString'), true);\nassert(shadowedBySet.toString.pollutedBySetBuiltin, 1);",
-      "import { set, assert } from 'Acid';\nclass SetHolder {\n\tconstructor() {\n\t\tthis.store = { level: 1 };\n\t}\n\tget config() {\n\t\treturn this.store;\n\t}\n}\nconst setHolder = set(new SetHolder(), 'config.extra', 2);\nassert(setHolder.store, { level: 1, extra: 2 });"
+      "import { set, assert } from 'Acid';\nclass SetHolder {\n\tconstructor() {\n\t\tthis.store = { level: 1 };\n\t}\n\tget config() {\n\t\treturn this.store;\n\t}\n}\nconst setHolder = set(new SetHolder(), 'config.extra', 2);\nassert(setHolder.store, { level: 1, extra: 2 });",
+      "import { set, assert } from 'Acid';\nassert(set({ a: 'x' }, 'a.b', 1), { a: { b: 1 } });\nassert(set({}, 'a.0.b', 1), { a: [{ b: 1 }] });\nconst protoTarget = {};\nset(protoTarget, '__proto__.x', 1);\nassert(protoTarget, {});\nassert(Object.prototype.x, undefined);"
     ],
     "path": "utilities/set.js"
   },

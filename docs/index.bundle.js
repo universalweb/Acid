@@ -872,9 +872,94 @@ node_path = __toESM(node_path, 1);
 		return source;
 	}
 
+// source/arrays/isArrayEmpty.js
+/**
+	* True for an empty array. A typed array, a plain object, and null are false.
+	*
+	* @function isArrayEmpty
+	* @category array
+	* @param {*} source - Value to check.
+	* @returns {Boolean} - True when `source` is an array of length 0.
+	*
+	* @example
+	* import { isArrayEmpty, assert } from 'Acid';
+	* assert(isArrayEmpty([]), true);
+	* assert(isArrayEmpty(null), false);
+	* assert(isArrayEmpty({}), false);
+	* assert(isArrayEmpty(new Uint8Array()), false);
+	*/
+	function isArrayEmpty(source) {
+		return isArray(source) && source.length === 0;
+	}
+
+// source/types/isBigInt.js
+/**
+	* Checks if the value is a BigInt.
+	*
+	* @function isBigInt
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isBigInt, assert } from 'Acid';
+	* assert(isBigInt(BigInt(123)), true);
+	* assert(isBigInt(1n), true);
+	* assert(isBigInt(Object(1n)), false);
+	* assert([BigInt(123), null].filter(isBigInt).length, 1);
+	*/
+	function isBigInt(source) {
+		return typeof source === "bigint";
+	}
+
+// source/types/isSymbol.js
+/**
+	* True when `source` is a symbol.
+	*
+	* @function isSymbol
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True when `typeof source` is `symbol`.
+	*
+	* @example
+	* import { isSymbol, assert } from 'Acid';
+	* assert(isSymbol(Symbol('k')), true);
+	* assert(isSymbol('a'), false);
+	* assert(isSymbol(null), false);
+	*/
+	function isSymbol(source) {
+		return typeof source === "symbol";
+	}
+
+// source/types/noValue.js
+/**
+	* Checks if an object is null or undefined.
+	*
+	* @function noValue
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { noValue, assert } from 'Acid';
+	* assert(noValue(null), true);
+	* assert(noValue(undefined), true);
+	* assert(noValue(1), false);
+	* assert(noValue(0), false);
+	*/
+	function noValue(source) {
+		return !hasValue(source);
+	}
+
+// source/internal/isUnkeyed.js
+	function isUnkeyed(source) {
+		return noValue(source) || isSymbol(source) || isBigInt(source);
+	}
+
 // source/objects/keys.js
 /**
 	* Get object's keys.
+	* Null, undefined, a symbol, and a bigint return an empty array.
 	*
 	* @function keys
 	* @category object
@@ -884,10 +969,15 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { keys, assert } from 'Acid';
 	* assert(keys({a: 1, b: 2}), ['a', 'b']);
+	* assert(keys(null), []);
+	* assert(keys(0), []);
+	* assert(keys(1n), []);
+	* assert(keys('ab'), ['0', '1']);
 	*/
 	const objectKeys = Object.keys;
 	function keys(source) {
-		if (source) return objectKeys(source);
+		if (isUnkeyed(source)) return [];
+		return objectKeys(source);
 	}
 
 // source/types/getType.js
@@ -951,6 +1041,30 @@ node_path = __toESM(node_path, 1);
 		return source instanceof Date;
 	}
 
+// source/types/isMap.js
+/**
+	* Checks if the value is a Map. Subclasses of Map are included.
+	*
+	* @function isMap
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isMap, assert } from 'Acid';
+	* assert(isMap(new Map()), true);
+	* assert([new Map(), null].filter(isMap).length, 1);
+	*
+	* @example
+	* import { isMap, assert } from 'Acid';
+	* class TagMap extends Map {}
+	* assert(isMap(new TagMap()), true);
+	* assert(isMap({ constructor: Map }), false);
+	*/
+	function isMap(source) {
+		return source instanceof Map;
+	}
+
 // source/types/isPlainObject.js
 /**
 	* Checks if the value is a plain object — either `{}` (Object.prototype-backed) or a null-prototype object (e.g. from `Object.create(null)`, `Object.groupBy`, `Map.groupBy`). Class instances, arrays, dates, etc. all return false.
@@ -996,6 +1110,30 @@ node_path = __toESM(node_path, 1);
 		return source instanceof RegExp;
 	}
 
+// source/types/isSet.js
+/**
+	* Checks if the value is a Set. Subclasses of Set are included.
+	*
+	* @function isSet
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isSet, assert } from 'Acid';
+	* assert(isSet(new Set()), true);
+	* assert([new Set(), null].filter(isSet).length, 1);
+	*
+	* @example
+	* import { isSet, assert } from 'Acid';
+	* class TagSet extends Set {}
+	* assert(isSet(new TagSet()), true);
+	* assert(isSet({ constructor: Set }), false);
+	*/
+	function isSet(source) {
+		return source instanceof Set;
+	}
+
 // source/types/isTypedArray.js
 	const typedArrayTagGetter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Int8Array.prototype), Symbol.toStringTag).get;
 	/**
@@ -1020,24 +1158,9 @@ node_path = __toESM(node_path, 1);
 		return !isUndefined(typedArrayTagGetter.call(source));
 	}
 
-// source/types/noValue.js
-/**
-	* Checks if an object is null or undefined.
-	*
-	* @function noValue
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { noValue, assert } from 'Acid';
-	* assert(noValue(null), true);
-	* assert(noValue(undefined), true);
-	* assert(noValue(1), false);
-	* assert(noValue(0), false);
-	*/
-	function noValue(source) {
-		return !hasValue(source);
+// source/utilities/equalLeaf.js
+	function equalLeaf(source, target) {
+		return source === target || Number.isNaN(source) && Number.isNaN(target);
 	}
 
 // source/utilities/propertyMatch.js
@@ -1096,10 +1219,34 @@ node_path = __toESM(node_path, 1);
 		if (!byteLength) return true;
 		return everyArray(getByteWindow(source), isEqualToTargetItem, getByteWindow(target));
 	}
+	function isEqualMap(source, target) {
+		if (isMap(target) === false || source.size !== target.size) return false;
+		for (const [key, value] of source) if (target.has(key) === false || isEqual(value, target.get(key)) === false) return false;
+		return true;
+	}
+	function isEqualSet(source, target) {
+		if (isSet(target) === false || source.size !== target.size) return false;
+		const pending = Array.from(target);
+		const pendingCount = pending.length;
+		const used = new Array(pendingCount);
+		for (const item of source) {
+			let matched = false;
+			for (let index = 0; index < pendingCount; index++) {
+				if (used[index]) continue;
+				if (isEqual(item, pending[index])) {
+					used[index] = true;
+					matched = true;
+					break;
+				}
+			}
+			if (matched === false) return false;
+		}
+		return true;
+	}
 	/**
 	* Performs a deep comparison between two values.
 	* Arrays equal only arrays, and a typed array equals only a typed array of the same type.
-	* Supports plain objects, arrays, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
+	* Supports plain objects, arrays, maps, sets, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
 	* Binary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.
 	*
 	* @function isEqual
@@ -1147,9 +1294,12 @@ node_path = __toESM(node_path, 1);
 	* assert(isEqual([NaN], [NaN]), true);
 	* assert(isEqual(new Float64Array([NaN]), new Float64Array([NaN])), true);
 	* assert(isEqual(NaN, 0), false);
+	* assert(isEqual(new Set([1]), new Set([1])), true);
+	* assert(isEqual(new Set([1]), new Set([1, 2])), false);
+	* assert(isEqual(new Map([['a', 1]]), new Map([['a', 1]])), true);
 	*/
 	function isEqual(source, target) {
-		if (source === target || Number.isNaN(source) && Number.isNaN(target)) return true;
+		if (equalLeaf(source, target)) return true;
 		if (noValue(source) || noValue(target)) return false;
 		if (typeof source !== typeof target) return false;
 		if (isBuffer(source) || isBuffer(target)) return isBuffer(source) && isBuffer(target) && source.equals(target);
@@ -1164,6 +1314,8 @@ node_path = __toESM(node_path, 1);
 			if (sourceKeys.length !== keys(target).length) return false;
 			return propertyMatch(source, target, sourceKeys);
 		}
+		if (isMap(source)) return isEqualMap(source, target);
+		if (isSet(source)) return isEqualSet(source, target);
 		return false;
 	}
 
@@ -2265,6 +2417,89 @@ node_path = __toESM(node_path, 1);
 		return isBuffer(source) && source || hasValue(source) && Buffer.from(source) || Buffer.alloc(0);
 	}
 
+// source/types/isArrayBuffer.js
+/**
+	* Checks if the value is an ArrayBuffer.
+	*
+	* @function isArrayBuffer
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isArrayBuffer, assert } from 'Acid';
+	* assert(isArrayBuffer(new ArrayBuffer()), true);
+	* assert([new ArrayBuffer(), null].filter(isArrayBuffer).length, 1);
+	*
+	* @example
+	* import { isArrayBuffer, assert } from 'Acid';
+	* class LocalArrayBuffer extends ArrayBuffer {}
+	* assert(isArrayBuffer(new LocalArrayBuffer()), true);
+	* assert(isArrayBuffer({ constructor: ArrayBuffer }), false);
+	*/
+	function isArrayBuffer(source) {
+		return source instanceof ArrayBuffer;
+	}
+
+// source/types/isU8.js
+/**
+	* Checks if the value is a Uint8Array.
+	*
+	* @function isU8
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isU8, assert } from 'Acid';
+	* assert(isU8(new Uint8Array()), true);
+	* assert([new Uint8Array(), null].filter(isU8).length, 1);
+	*
+	* @example
+	* import { isU8, assert } from 'Acid';
+	* class LocalUint8Array extends Uint8Array {}
+	* assert(isU8(new LocalUint8Array()), true);
+	* assert(isU8({ constructor: Uint8Array }), false);
+	* assert(isU8(Buffer.from('a')), true);
+	*/
+	function isU8(source) {
+		return source instanceof Uint8Array;
+	}
+
+// source/buffers/toBase64Url.js
+/**
+	* URL-safe base64 of the bytes, with the padding removed.
+	* A typed array or DataView is read from its underlying bytes, not its element values.
+	*
+	* @function toBase64Url
+	* @category buffer
+	* @param {Uint8Array|ArrayBuffer|ArrayBufferView} source - The bytes to encode.
+	* @returns {String} - Unpadded base64url.
+	*
+	* @example
+	* import { toBase64Url, assert } from 'Acid';
+	* const bytes = new Uint8Array([104, 105]);
+	* assert(toBase64Url(bytes), 'aGk');
+	* assert(toBase64Url(bytes.buffer), 'aGk');
+	* assert(toBase64Url(new Uint16Array([1])), 'AQA');
+	*/
+	function toBase64Url(source) {
+		let bytes;
+		if (isU8(source)) bytes = source;
+		else if (isArrayBuffer(source)) bytes = new Uint8Array(source);
+		else bytes = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+		if (isFunction(bytes.toBase64)) return bytes.toBase64({
+			alphabet: "base64url",
+			omitPadding: true
+		});
+		const platformBuffer = globalThis.Buffer;
+		if (platformBuffer) return platformBuffer.from(bytes).toString("base64url");
+		let binary = "";
+		const byteCount = bytes.length;
+		for (let index = 0; index < byteCount; index += 1) binary += String.fromCharCode(bytes[index]);
+		return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+	}
+
 // source/classes/construct.js
 /**
 	* A function which acts like the "new" operator and can pass arguments. This is a safe version of the original which will error if given undefined
@@ -2400,10 +2635,14 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { isNumber, assert } from 'Acid';
 	* assert(isNumber(1), true);
+	* assert(isNumber(NaN), true);
+	* assert(isNumber(new Number(1)), false);
+	* assert(isNumber({ constructor: Number }), false);
+	* assert(isNumber('1'), false);
 	* assert([1, null].filter(isNumber).length, 1);
 	*/
 	function isNumber(source) {
-		return source?.constructor === Number;
+		return typeof source === "number";
 	}
 	/**
 	* Checks if the value is not a number.
@@ -2433,11 +2672,15 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { isString, assert } from 'Acid';
 	* assert(isString('hello'), true);
+	* assert(isString('a'), true);
+	* assert(isString(new String('a')), false);
+	* assert(isString({ constructor: String }), false);
+	* assert(isString(Object.create(String.prototype)), false);
 	* assert(['hello', 1].filter(isString).length, 1);
 	* assert(isString(1), false);
 	*/
 	function isString(source) {
-		return source?.constructor === String;
+		return typeof source === "string";
 	}
 	/**
 	* Checks if the value is not a string.
@@ -4442,6 +4685,25 @@ node_path = __toESM(node_path, 1);
 		};
 	}
 
+// source/types/isPrimitive.js
+/**
+	* Checks if an object is a primitive.
+	*
+	* @function isPrimitive
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True or false.
+	*
+	* @example
+	* import { isPrimitive, assert } from 'Acid';
+	* assert(isPrimitive(1), true);
+	* assert(isPrimitive(() => {}), false);
+	*/
+	function isPrimitive(source) {
+		const sourceType = typeof source;
+		return noValue(source) || sourceType !== "object" && sourceType !== "function";
+	}
+
 // source/utilities/toPath.js
 	const regexToPath = /\.|\[/;
 	/**
@@ -4463,7 +4725,9 @@ node_path = __toESM(node_path, 1);
 
 // source/utilities/get.js
 	function followLink(item, index, pathArray, pathLength, cursor) {
-		cursor.link = cursor.link[item];
+		if (isSet(cursor.link)) return false;
+		if (isMap(cursor.link)) cursor.link = cursor.link.get(item);
+		else cursor.link = cursor.link[item];
 		return hasValue(cursor.link);
 	}
 	/**
@@ -4484,9 +4748,17 @@ node_path = __toESM(node_path, 1);
 	*   }
 	* };
 	* assert(get('post.like[2]', objectTarget), 'c');
+	* const nested = { a: { b: 2 } };
+	* assert(get('a.b', nested), 2);
+	* assert(get('a', null), undefined);
+	* assert(get('a', 0), undefined);
+	* assert(get('', nested) === nested, true);
+	* assert(get([], nested) === nested, true);
+	* assert(get('a', new Map([['a', 1]])), 1);
 	*/
 	function get(propertyString, target) {
-		if (!target) return false;
+		if (propertyString === "" || isArray(propertyString) && propertyString.length === 0) return target;
+		if (isPrimitive(target)) return;
 		const cursor = { link: target };
 		const pathArray = isArray(propertyString) ? propertyString : toPath(propertyString);
 		everyArray(pathArray, followLink, cursor);
@@ -4673,12 +4945,18 @@ node_path = __toESM(node_path, 1);
 	*
 	* @function hasProp
 	* @category object
-	* @ignoreTest
 	* @param {Object} source - The target object.
 	* @param {String|Symbol} property - The property key to check.
 	* @returns {Boolean} - True when `property` exists as an own key.
+	*
+	* @example
+	* import { hasProp, assert } from 'Acid';
+	* assert(hasProp(null, 'a'), false);
+	* assert(hasProp({ a: 1 }, 'a'), true);
+	* assert(hasProp(1n, 'a'), false);
 	*/
 	function hasProp(source, property) {
+		if (isUnkeyed(source)) return false;
 		return Object.hasOwn(source, property);
 	}
 
@@ -4738,6 +5016,7 @@ node_path = __toESM(node_path, 1);
 // source/math/clamp.js
 /**
 	* Constrains a number to lie within an inclusive range.
+	* A non-number or NaN returns NaN. Infinity moves to the nearer bound.
 	*
 	* @function clamp
 	* @category math
@@ -4752,8 +5031,17 @@ node_path = __toESM(node_path, 1);
 	* assert(clamp(15, 0, 10), 10);
 	* assert(clamp(-5, 0, 10), 0);
 	* assert(clamp(5, 0, 10), 5);
+	* assert(clamp(12, 0, 10), 10);
+	* assert(clamp(NaN, 0, 10), NaN);
+	* assert(clamp('5', 0, 10), NaN);
+	* assert(clamp('12', 0, 10), NaN);
+	* assert(clamp(Infinity, 0, 10), 10);
 	*/
 	function clamp(value, lower, upper) {
+		const valueIsNumber = isNumber(value) && Number.isNaN(value) === false;
+		const lowerIsNumber = isNumber(lower) && Number.isNaN(lower) === false;
+		const upperIsNumber = isNumber(upper) && Number.isNaN(upper) === false;
+		if (valueIsNumber === false || lowerIsNumber === false || upperIsNumber === false) return NaN;
 		if (value < lower) return lower;
 		if (value > upper) return upper;
 		return value;
@@ -5063,6 +5351,55 @@ node_path = __toESM(node_path, 1);
 	*/
 	function sumAll(source) {
 		return source.reduce(add, 0);
+	}
+
+// source/types/isFiniteNumber.js
+/**
+	* True for a finite number. A numeric string is false. NaN and Infinity are false.
+	*
+	* @function isFiniteNumber
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True when `Number.isFinite(source)` is true.
+	*
+	* @example
+	* import { isFiniteNumber, assert } from 'Acid';
+	* assert(isFiniteNumber(1), true);
+	* assert(isFiniteNumber(NaN), false);
+	* assert(isFiniteNumber(Infinity), false);
+	* assert(isFiniteNumber('1'), false);
+	* assert(isFiniteNumber(new Number(1)), false);
+	*/
+	function isFiniteNumber(source) {
+		return Number.isFinite(source);
+	}
+
+// source/numbers/finiteOrNull.js
+/**
+	* A finite number, or null. Null, undefined, and '' stay null so they do not become 0.
+	* A numeric string reads as its number. A space reads as 0.
+	*
+	* @function finiteOrNull
+	* @category number
+	* @param {*} source - Candidate number.
+	* @returns {Number|null} - The finite number, or null.
+	*
+	* @example
+	* import { finiteOrNull, assert } from 'Acid';
+	* assert(finiteOrNull(''), null);
+	* assert(finiteOrNull(null), null);
+	* assert(finiteOrNull(undefined), null);
+	* assert(finiteOrNull('12'), 12);
+	* assert(finiteOrNull(NaN), null);
+	* assert(finiteOrNull(Infinity), null);
+	* assert(finiteOrNull(0), 0);
+	* assert(finiteOrNull(' '), 0);
+	*/
+	function finiteOrNull(source) {
+		if (noValue(source) || source === "") return null;
+		const number = Number(source);
+		if (isFiniteNumber(number) === false) return null;
+		return number;
 	}
 
 // source/numbers/isEven.js
@@ -5621,6 +5958,51 @@ node_path = __toESM(node_path, 1);
 		if (hasValue(source)) return objectEntries(source);
 	}
 
+// source/objects/getProto.js
+/**
+	* The prototype of `source`.
+	*
+	* @function getProto
+	* @category object
+	* @param {*} source - Object whose prototype is read.
+	* @returns {Object|null} - The prototype, or null for a null-prototype object.
+	*
+	* @example
+	* import { getProto, assert } from 'Acid';
+	* assert(getProto({}), Object.prototype);
+	* assert(getProto(Object.create(null)), null);
+	*/
+	function getProto(source) {
+		return Object.getPrototypeOf(source);
+	}
+
+// source/objects/hasAnyKey.js
+/**
+	* True when `source` has at least one own enumerable key.
+	* Null, undefined, a symbol, and a bigint are false.
+	*
+	* @function hasAnyKey
+	* @category object
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True when `Object.keys(source)` is not empty.
+	*
+	* @example
+	* import { hasAnyKey, assert } from 'Acid';
+	* assert(hasAnyKey({}), false);
+	* assert(hasAnyKey({ a: 1 }), true);
+	* assert(hasAnyKey(null), false);
+	* assert(hasAnyKey(undefined), false);
+	* assert(hasAnyKey(Object.create(null)), false);
+	* const holder = Object.create(null);
+	* holder.a = 1;
+	* assert(hasAnyKey(holder), true);
+	* assert(hasAnyKey(1n), false);
+	*/
+	function hasAnyKey(source) {
+		if (isUnkeyed(source)) return false;
+		return Object.keys(source).length > 0;
+	}
+
 // source/objects/hasKeys.js
 	const hasOwn = Object.hasOwn;
 	function hasKeyPath(source, property) {
@@ -5652,9 +6034,12 @@ node_path = __toESM(node_path, 1);
 	* import { hasKeys, assert } from 'Acid';
 	* assert(hasKeys({ a: { b: 1 } }, 'a.b'), true);
 	* assert(hasKeys({ a: { b: 1 } }, 'a.c'), false);
+	* assert(hasKeys(null, 'a'), false);
+	* assert(hasKeys({}), true);
+	* assert(hasKeys({ a: 1 }, 'a'), true);
 	*/
 	function hasKeys(source, ...properties) {
-		if (!source) return;
+		if (isUnkeyed(source)) return false;
 		return everyArray(properties, matchKeyPath, source);
 	}
 	/**
@@ -6006,6 +6391,34 @@ node_path = __toESM(node_path, 1);
 		return RegExp(source.join("|"));
 	}
 
+// source/regexps/characterSetTest.js
+	const CHARACTER_SET_TESTS = /* @__PURE__ */ new Map([
+		["numeric", /[0-9]/],
+		["alphabetic", /[A-Za-z]/],
+		["alphanumeric", /[A-Za-z0-9]/]
+	]);
+	/**
+	* The one-character test for a named set: numeric, alphabetic, or alphanumeric.
+	* An unknown name returns null.
+	*
+	* @function characterSetTest
+	* @category regex
+	* @param {String} characterSet - The set's name.
+	* @returns {RegExp|null} - The test, or null when the name is unknown.
+	*
+	* @example
+	* import { characterSetTest, assert } from 'Acid';
+	* assert(characterSetTest('numeric').test('5'), true);
+	* assert(characterSetTest('numeric').test('a'), false);
+	* assert(characterSetTest('alphabetic').test('Z'), true);
+	* assert(characterSetTest('alphabetic').test('4'), false);
+	* assert(characterSetTest('alphanumeric').test('9'), true);
+	* assert(characterSetTest('other'), null);
+	*/
+	function characterSetTest(characterSet) {
+		return CHARACTER_SET_TESTS.get(characterSet) ?? null;
+	}
+
 // source/strings/camelCase.js
 	const normalizeCase = /[ _-]+/g;
 	/**
@@ -6135,6 +6548,28 @@ node_path = __toESM(node_path, 1);
 	*/
 	function upperCase(source) {
 		return spaceWords(source).toUpperCase();
+	}
+
+// source/strings/isStringEmpty.js
+/**
+	* True when `source` is a string whose trimmed value is empty.
+	*
+	* @function isStringEmpty
+	* @category string
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True for '' or a whitespace-only string.
+	*
+	* @example
+	* import { isStringEmpty, assert } from 'Acid';
+	* assert(isStringEmpty(''), true);
+	* assert(isStringEmpty(' '), true);
+	* assert(isStringEmpty(' \n '), true);
+	* assert(isStringEmpty('a'), false);
+	* assert(isStringEmpty(null), false);
+	* assert(isStringEmpty(1), false);
+	*/
+	function isStringEmpty(source) {
+		return isString(source) && source.trim() === "";
 	}
 
 // source/strings/randomString.js
@@ -6466,8 +6901,11 @@ node_path = __toESM(node_path, 1);
 	* import { upperFirstLetter, assert } from 'Acid';
 	* assert(upperFirstLetter('upper'), 'U');
 	* assert(upperFirstLetter(''), '');
+	* assert(upperFirstLetter(null), '');
+	* assert(upperFirstLetter(1), '');
 	*/
 	function upperFirstLetter(string) {
+		if (!isString(string)) return "";
 		return string[0]?.toUpperCase() ?? "";
 	}
 	/**
@@ -6483,8 +6921,11 @@ node_path = __toESM(node_path, 1);
 	* import { upperFirst, assert } from 'Acid';
 	* assert(upperFirst('upper'), 'Upper');
 	* assert(upperFirst(''), '');
+	* assert(upperFirst(null), '');
+	* assert(upperFirst(1), '');
 	*/
 	function upperFirst(string) {
+		if (!isString(string)) return "";
 		return upperFirstLetter(string) + restString(string);
 	}
 	/**
@@ -6500,8 +6941,11 @@ node_path = __toESM(node_path, 1);
 	* import { upperFirstOnly, assert } from 'Acid';
 	* assert(upperFirstOnly('upper'), 'Upper');
 	* assert(upperFirstOnly(''), '');
+	* assert(upperFirstOnly(null), '');
+	* assert(upperFirstOnly(1), '');
 	*/
 	function upperFirstOnly(string) {
+		if (!isString(string)) return "";
 		return upperFirstLetter(string) + restString(string).toLowerCase();
 	}
 	/**
@@ -6517,8 +6961,11 @@ node_path = __toESM(node_path, 1);
 	* import { upperFirstAll, assert } from 'Acid';
 	* assert(upperFirstAll('uPPer'), 'UPPer');
 	* assert(upperFirstAll(''), '');
+	* assert(upperFirstAll(null), '');
+	* assert(upperFirstAll(1), '');
 	*/
 	function upperFirstAll(string) {
+		if (!isString(string)) return "";
 		return string.replaceAll(getWords, upperFirst);
 	}
 	/**
@@ -6534,8 +6981,11 @@ node_path = __toESM(node_path, 1);
 	* import { upperFirstOnlyAll, assert } from 'Acid';
 	* assert(upperFirstOnlyAll('this is'), 'This Is');
 	* assert(upperFirstOnlyAll(''), '');
+	* assert(upperFirstOnlyAll(null), '');
+	* assert(upperFirstOnlyAll(1), '');
 	*/
 	function upperFirstOnlyAll(string) {
+		if (!isString(string)) return "";
 		return string.replaceAll(getWords, upperFirstOnly);
 	}
 
@@ -6646,30 +7096,6 @@ node_path = __toESM(node_path, 1);
 		return hasValue(source) ? objectToString.call(source) === objectArguments : false;
 	}
 
-// source/types/isArrayBuffer.js
-/**
-	* Checks if the value is an ArrayBuffer.
-	*
-	* @function isArrayBuffer
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isArrayBuffer, assert } from 'Acid';
-	* assert(isArrayBuffer(new ArrayBuffer()), true);
-	* assert([new ArrayBuffer(), null].filter(isArrayBuffer).length, 1);
-	*
-	* @example
-	* import { isArrayBuffer, assert } from 'Acid';
-	* class LocalArrayBuffer extends ArrayBuffer {}
-	* assert(isArrayBuffer(new LocalArrayBuffer()), true);
-	* assert(isArrayBuffer({ constructor: ArrayBuffer }), false);
-	*/
-	function isArrayBuffer(source) {
-		return source instanceof ArrayBuffer;
-	}
-
 // source/types/isArrayLike.js
 	const canonicalIndexRegex = /^(?:0|[1-9]\d*)$/;
 	/**
@@ -6750,24 +7176,6 @@ node_path = __toESM(node_path, 1);
 		return getTypeName(source) === "AsyncGeneratorFunction";
 	}
 
-// source/types/isBigInt.js
-/**
-	* Checks if the value is a BigInt.
-	*
-	* @function isBigInt
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isBigInt, assert } from 'Acid';
-	* assert(isBigInt(BigInt(123)), true);
-	* assert([BigInt(123), null].filter(isBigInt).length, 1);
-	*/
-	function isBigInt(source) {
-		return source?.constructor === BigInt;
-	}
-
 // source/types/isBoolean.js
 /**
 	* Checks if the value is a Boolean.
@@ -6780,10 +7188,13 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { isBoolean, assert } from 'Acid';
 	* assert(isBoolean(true), true);
+	* assert(isBoolean(false), true);
+	* assert(isBoolean(new Boolean(false)), false);
+	* assert(isBoolean({ constructor: Boolean }), false);
 	* assert([true, null].filter(isBoolean).length, 1);
 	*/
 	function isBoolean(source) {
-		return source?.constructor === Boolean;
+		return typeof source === "boolean";
 	}
 
 // source/types/isChild.js
@@ -6810,6 +7221,34 @@ node_path = __toESM(node_path, 1);
 	function isChild(sourceChild, targetParent) {
 		if (!sourceChild || !targetParent) return false;
 		return sourceChild instanceof targetParent;
+	}
+
+// source/types/isClass.js
+/**
+	* True for a class constructor, including built-ins such as Map.
+	* An arrow, a plain function, an async function, a generator, and a bound function are false.
+	* A class prototype cannot be rewritten.
+	*
+	* @function isClass
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True when `source` is a class.
+	*
+	* @example
+	* import { isClass, assert } from 'Acid';
+	* assert(isClass(class Sample {}), true);
+	* assert(isClass(Map), true);
+	* assert(isClass(function plain() {}), false);
+	* assert(isClass(async function asyncFn() {}), false);
+	* assert(isClass(function* generatorFn() {}), false);
+	* assert(isClass(() => {
+	* 	return null;
+	* }), false);
+	* assert(isClass(null), false);
+	*/
+	function isClass(source) {
+		if (isFunction(source) === false || source.prototype === void 0) return false;
+		return Object.getOwnPropertyDescriptor(source, "prototype")?.writable === false;
 	}
 
 // source/types/isError.js
@@ -6894,6 +7333,7 @@ node_path = __toESM(node_path, 1);
 // source/utilities/hasLength.js
 /**
 	* Checks if the value has length greater than 0.
+	* Null, undefined, a symbol, and a bigint are false.
 	*
 	* @function hasLength
 	* @category utility
@@ -6903,8 +7343,13 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { hasLength, assert } from 'Acid';
 	* assert(hasLength([1]), true);
+	* assert(hasLength(null), false);
+	* assert(hasLength('a'), true);
+	* assert(hasLength(''), false);
+	* assert(hasLength(1n), false);
 	*/
 	function hasLength(source) {
+		if (isUnkeyed(source)) return false;
 		return Boolean(source.length);
 	}
 
@@ -7013,6 +7458,26 @@ node_path = __toESM(node_path, 1);
 	*/
 	function isFalsy(source, returnIfTrue = true) {
 		return Boolean(source) === false && returnIfTrue;
+	}
+
+// source/types/isFile.js
+/**
+	* True for a browser File. False where the platform has no File.
+	*
+	* @function isFile
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True when `source` is a File.
+	*
+	* @example
+	* import { isFile, assert } from 'Acid';
+	* assert(isFile(null), false);
+	* assert(isFile({}), false);
+	* assert(isFile('a'), false);
+	*/
+	function isFile(source) {
+		const fileConstructor = globalThis.File;
+		return isFunction(fileConstructor) && source instanceof fileConstructor;
 	}
 
 // source/types/isFloat.js
@@ -7199,32 +7664,33 @@ node_path = __toESM(node_path, 1);
 		return false;
 	}
 
-// source/types/isMap.js
-/**
-	* Checks if the value is a Map. Subclasses of Map are included.
-	*
-	* @function isMap
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isMap, assert } from 'Acid';
-	* assert(isMap(new Map()), true);
-	* assert([new Map(), null].filter(isMap).length, 1);
-	*
-	* @example
-	* import { isMap, assert } from 'Acid';
-	* class TagMap extends Map {}
-	* assert(isMap(new TagMap()), true);
-	* assert(isMap({ constructor: Map }), false);
-	*/
-	function isMap(source) {
-		return source instanceof Map;
-	}
-
 // source/types/isNode.js
 	const isNodejs = !isUndefined(globalThis.process?.versions?.node);
+
+// source/types/isObject.js
+/**
+	* True for any non-null object, including arrays, dates, and maps.
+	* A function is not an object.
+	*
+	* @function isObject
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True when `source` is a non-null object.
+	*
+	* @example
+	* import { isObject, assert } from 'Acid';
+	* assert(isObject(null), false);
+	* assert(isObject(undefined), false);
+	* assert(isObject([]), true);
+	* assert(isObject({}), true);
+	* assert(isObject(new Date(0)), true);
+	* assert(isObject(new Map()), true);
+	* assert(isObject(function objectFn() {}), false);
+	* assert(isObject('a'), false);
+	*/
+	function isObject(source) {
+		return isNull(source) === false && typeof source === "object";
+	}
 
 // source/types/isParent.js
 /**
@@ -7251,23 +7717,29 @@ node_path = __toESM(node_path, 1);
 		return sourceParent instanceof targetChild;
 	}
 
-// source/types/isPrimitive.js
+// source/types/isPromiseLike.js
 /**
-	* Checks if an object is a primitive.
+	* True for a non-null object with a function `then`. A function is not thenable.
 	*
-	* @function isPrimitive
+	* @function isPromiseLike
 	* @category type
 	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - True or false.
+	* @returns {Boolean} - True when `source` is promise-like.
 	*
 	* @example
-	* import { isPrimitive, assert } from 'Acid';
-	* assert(isPrimitive(1), true);
-	* assert(isPrimitive(() => {}), false);
+	* import { isPromiseLike, assert } from 'Acid';
+	* assert(isPromiseLike({
+	* 	then() {
+	* 		return null;
+	* 	},
+	* }), true);
+	* assert(isPromiseLike(Promise.resolve(1)), true);
+	* assert(isPromiseLike(function thenableFn() {}), false);
+	* assert(isPromiseLike(null), false);
+	* assert(isPromiseLike({ then: 1 }), false);
 	*/
-	function isPrimitive(source) {
-		const sourceType = typeof source;
-		return noValue(source) || sourceType !== "object" && sourceType !== "function";
+	function isPromiseLike(source) {
+		return isObject(source) && isFunction(source.then);
 	}
 
 // source/types/isRelated.js
@@ -7334,30 +7806,6 @@ node_path = __toESM(node_path, 1);
 		return getType(source) === getType(other);
 	}
 
-// source/types/isSet.js
-/**
-	* Checks if the value is a Set. Subclasses of Set are included.
-	*
-	* @function isSet
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isSet, assert } from 'Acid';
-	* assert(isSet(new Set()), true);
-	* assert([new Set(), null].filter(isSet).length, 1);
-	*
-	* @example
-	* import { isSet, assert } from 'Acid';
-	* class TagSet extends Set {}
-	* assert(isSet(new TagSet()), true);
-	* assert(isSet({ constructor: Set }), false);
-	*/
-	function isSet(source) {
-		return source instanceof Set;
-	}
-
 // source/types/isTrue.js
 /**
 	* Check if a value equals true using strict comparison.
@@ -7376,31 +7824,6 @@ node_path = __toESM(node_path, 1);
 	*/
 	function isTrue(source) {
 		return source === true;
-	}
-
-// source/types/isU8.js
-/**
-	* Checks if the value is a Uint8Array.
-	*
-	* @function isU8
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isU8, assert } from 'Acid';
-	* assert(isU8(new Uint8Array()), true);
-	* assert([new Uint8Array(), null].filter(isU8).length, 1);
-	*
-	* @example
-	* import { isU8, assert } from 'Acid';
-	* class LocalUint8Array extends Uint8Array {}
-	* assert(isU8(new LocalUint8Array()), true);
-	* assert(isU8({ constructor: Uint8Array }), false);
-	* assert(isU8(Buffer.from('a')), true);
-	*/
-	function isU8(source) {
-		return source instanceof Uint8Array;
 	}
 
 // source/types/isU8C.js
@@ -7839,6 +8262,63 @@ node_path = __toESM(node_path, 1);
 	const structuredCloneSafe = globalThis.structuredClone;
 	function clone(source) {
 		return structuredCloneSafe(source);
+	}
+
+// source/utilities/cloneContainers.js
+/**
+	* Clone arrays and plain objects. A new Map or Set keeps the same entries.
+	* Functions, dates, regexes, typed arrays, and class instances are returned as themselves.
+	*
+	* @function cloneContainers
+	* @category utility
+	* @param {*} value - Value to clone.
+	* @returns {*} - A container the caller owns, or `value` when it is not one.
+	*
+	* @example
+	* import { cloneContainers, assert } from 'Acid';
+	* function readValue() {
+	* 	return 1;
+	* }
+	* assert(cloneContainers(readValue) === readValue, true);
+	* class Box {
+	* 	constructor() {
+	* 		this.n = 1;
+	* 	}
+	* }
+	* const box = new Box();
+	* assert(cloneContainers(box) === box, true);
+	* const source = [1, { a: 2 }];
+	* const cloned = cloneContainers(source);
+	* assert(cloned, [1, { a: 2 }]);
+	* assert(cloned === source, false);
+	* assert(cloned[1] === source[1], false);
+	* const entry = { a: 1 };
+	* const sourceMap = new Map([['k', entry]]);
+	* const clonedMap = cloneContainers(sourceMap);
+	* assert(clonedMap === sourceMap, false);
+	* assert(clonedMap.get('k') === entry, true);
+	*/
+	function cloneContainers(value) {
+		if (isObject(value) === false) return value;
+		if (isArray(value)) {
+			const clonedItems = new Array(value.length);
+			const itemCount = value.length;
+			for (let index = 0; index < itemCount; index++) clonedItems[index] = cloneContainers(value[index]);
+			return clonedItems;
+		}
+		if (isMap(value)) return new Map(value);
+		if (isSet(value)) return new Set(value);
+		if (isPlainObject(value)) {
+			const clonedObject = {};
+			const objectKeys = keys(value);
+			const keyCount = objectKeys.length;
+			for (let index = 0; index < keyCount; index++) {
+				const key = objectKeys[index];
+				clonedObject[key] = cloneContainers(value[key]);
+			}
+			return clonedObject;
+		}
+		return value;
 	}
 
 // source/utilities/compact.js
@@ -9403,6 +9883,40 @@ node_path = __toESM(node_path, 1);
 		return generatedLoop;
 	}
 
+// source/utilities/getOrInit.js
+/**
+	* The value stored at `key`, or the value `factory` returns and stores when the key is missing.
+	* A stored undefined is treated as missing.
+	*
+	* @function getOrInit
+	* @category utility
+	* @param {Map} map - The map to read and write.
+	* @param {*} key - The key to look up.
+	* @param {Function} factory - Called with no arguments when the key is missing.
+	* @returns {*} - The stored or newly built value.
+	*
+	* @example
+	* import { getOrInit, assert } from 'Acid';
+	* const store = new Map();
+	* let built = 0;
+	* function buildEntry() {
+	* 	built += 1;
+	* 	return built;
+	* }
+	* assert(getOrInit(store, 'a', buildEntry), 1);
+	* assert(getOrInit(store, 'a', buildEntry), 1);
+	* assert(built, 1);
+	* assert(getOrInit(store, 'b', buildEntry), 2);
+	*/
+	function getOrInit(map, key, factory) {
+		let entry = map.get(key);
+		if (entry === void 0) {
+			entry = factory();
+			map.set(key, entry);
+		}
+		return entry;
+	}
+
 // source/utilities/has.js
 	function containedInHolder(item, second, third, fourth, fifth, sixth) {
 		return has(sixth ?? fifth ?? fourth ?? third ?? second, item);
@@ -9686,6 +10200,73 @@ node_path = __toESM(node_path, 1);
 		intervals.clear();
 	}
 
+// source/utilities/isEqualPlain.js
+	function arraysMatch(source, target) {
+		const itemCount = source.length;
+		if (itemCount !== target.length) return false;
+		for (let index = 0; index < itemCount; index++) if (isEqualPlain(source[index], target[index]) === false) return false;
+		return true;
+	}
+	function plainObjectsMatch(source, target) {
+		const sourceKeys = keys(source);
+		const keyCount = sourceKeys.length;
+		if (keyCount !== keys(target).length) return false;
+		for (let index = 0; index < keyCount; index++) {
+			const key = sourceKeys[index];
+			if (Object.hasOwn(target, key) === false || isEqualPlain(source[key], target[key]) === false) return false;
+		}
+		return true;
+	}
+	/**
+	* Deep-compare arrays and plain objects with the `isEqual` leaf.
+	* Dates, maps, sets, and class instances match only by `===`.
+	*
+	* @function isEqualPlain
+	* @category utility
+	* @param {*} source - Source value.
+	* @param {*} target - Value to be compared.
+	* @returns {Boolean} - True when the two values match.
+	*
+	* @example
+	* import { isEqualPlain, assert } from 'Acid';
+	* assert(isEqualPlain(NaN, NaN), true);
+	* assert(isEqualPlain([NaN], [NaN]), true);
+	* assert(isEqualPlain({ a: NaN }, { a: NaN }), true);
+	* assert(isEqualPlain(0, -0), true);
+	* assert(isEqualPlain({ a: [1] }, { a: [1] }), true);
+	* assert(isEqualPlain(new Date(0), new Date(0)), false);
+	* assert(isEqualPlain(new Set([1]), new Set([1])), false);
+	* const sameDate = new Date(0);
+	* assert(isEqualPlain(sameDate, sameDate), true);
+	*/
+	function isEqualPlain(source, target) {
+		if (equalLeaf(source, target)) return true;
+		if (isArray(source) && isArray(target)) return arraysMatch(source, target);
+		if (isPlainObject(source) && isPlainObject(target)) return plainObjectsMatch(source, target);
+		return false;
+	}
+
+// source/utilities/joinPath.js
+/**
+	* Joins a parent path and a key with a dot. A falsy parent returns the key alone.
+	*
+	* @function joinPath
+	* @category utility
+	* @param {*} parentPath - The path already built. Falsy means there is no parent.
+	* @param {*} key - The next segment.
+	* @returns {String} - The joined path.
+	*
+	* @example
+	* import { joinPath, assert } from 'Acid';
+	* assert(joinPath('a', 'b'), 'a.b');
+	* assert(joinPath('', 'a'), 'a');
+	* assert(joinPath('a', 0), 'a.0');
+	*/
+	function joinPath(parentPath, key) {
+		if (parentPath) return `${parentPath}.${String(key)}`;
+		return String(key);
+	}
+
 // source/utilities/map.js
 	const mapLoops = Object.freeze({
 		array: mapArray,
@@ -9824,6 +10405,71 @@ node_path = __toESM(node_path, 1);
 			return mergeSource(target, currentSource);
 		});
 		return target;
+	}
+
+// source/utilities/mergeFresh.js
+	function assignOwnKeys(target, source) {
+		const sourceKeys = Object.keys(source);
+		const keyCount = sourceKeys.length;
+		for (let index = 0; index < keyCount; index++) {
+			const key = sourceKeys[index];
+			if (isUnsafeKey(key)) continue;
+			target[key] = source[key];
+		}
+	}
+	function unionSets(existing, incoming) {
+		const united = new Set(existing);
+		for (const item of incoming) united.add(item);
+		return united;
+	}
+	function mergeMaps(existing, incoming) {
+		const merged = new Map(existing);
+		for (const [key, value] of incoming) merged.set(key, value);
+		return merged;
+	}
+	/**
+	* Merge two values into a new tree. Plain objects recurse and incoming wins.
+	* Arrays concatenate, sets union, and maps merge. Unsafe keys are skipped.
+	* A mismatched pair returns the incoming value.
+	*
+	* @function mergeFresh
+	* @category utility
+	* @param {*} existing - Value already held.
+	* @param {*} incoming - Value being folded in.
+	* @returns {*} - A fresh container, or `incoming` when the kinds differ.
+	*
+	* @example
+	* import { mergeFresh, assert } from 'Acid';
+	* const original = [1, 2, 4];
+	* const merged = mergeFresh(original, [3]);
+	* assert(merged, [1, 2, 4, 3]);
+	* assert(merged === original, false);
+	* assert(original, [1, 2, 4]);
+	* const parsed = JSON.parse('{"__proto__":{"marker":1},"safe":2}');
+	* const fresh = mergeFresh({}, parsed);
+	* assert(Object.getPrototypeOf(fresh) === Object.prototype, true);
+	* assert(fresh.marker, undefined);
+	* assert(fresh, { safe: 2 });
+	* assert(mergeFresh(new Set([1]), new Set([1, 2])), new Set([1, 2]));
+	* assert(mergeFresh(new Map([['a', 1]]), new Map([['a', 2], ['b', 3]])), new Map([['a', 2], ['b', 3]]));
+	*/
+	function mergeFresh(existing, incoming) {
+		if (isPlainObject(existing) && isPlainObject(incoming)) {
+			const mergedObject = {};
+			assignOwnKeys(mergedObject, existing);
+			const incomingKeys = Object.keys(incoming);
+			const keyCount = incomingKeys.length;
+			for (let index = 0; index < keyCount; index++) {
+				const key = incomingKeys[index];
+				if (isUnsafeKey(key)) continue;
+				mergedObject[key] = mergeFresh(existing[key], incoming[key]);
+			}
+			return mergedObject;
+		}
+		if (isArray(existing) && isArray(incoming)) return existing.concat(incoming);
+		if (isSet(existing) && isSet(incoming)) return unionSets(existing, incoming);
+		if (isMap(existing) && isMap(incoming)) return mergeMaps(existing, incoming);
+		return incoming;
 	}
 
 // source/utilities/model.js
@@ -10102,6 +10748,15 @@ node_path = __toESM(node_path, 1);
 	* }
 	* const setHolder = set(new SetHolder(), 'config.extra', 2);
 	* assert(setHolder.store, { level: 1, extra: 2 });
+	*
+	* @example
+	* import { set, assert } from 'Acid';
+	* assert(set({ a: 'x' }, 'a.b', 1), { a: { b: 1 } });
+	* assert(set({}, 'a.0.b', 1), { a: [{ b: 1 }] });
+	* const protoTarget = {};
+	* set(protoTarget, '__proto__.x', 1);
+	* assert(protoTarget, {});
+	* assert(Object.prototype.x, undefined);
 	*/
 	function set(target, propertyString, value) {
 		if (!target) return target;
@@ -10112,7 +10767,7 @@ node_path = __toESM(node_path, 1);
 		for (let index = 0; index < lastIndex; index++) {
 			const key = pathArray[index];
 			const nextLink = link[key];
-			if (noValue(nextLink) || !Object.hasOwn(link, key) && isFunction(nextLink)) {
+			if (isPrimitive(nextLink) || !Object.hasOwn(link, key) && isFunction(nextLink)) {
 				const nextKey = pathArray[index + 1];
 				const container = numericKeyPattern.test(nextKey) ? [] : {};
 				link[key] = container;
@@ -10960,6 +11615,7 @@ exports.cacheNativeMethod = cacheNativeMethod;
 exports.calcProgress = calcProgress;
 exports.camelCase = camelCase;
 exports.ceilTo = ceilTo;
+exports.characterSetTest = characterSetTest;
 exports.chunk = chunk;
 exports.chunkString = chunkString;
 exports.clamp = clamp;
@@ -10971,6 +11627,7 @@ exports.clearIntervals = clearIntervals;
 exports.clearTimers = clearTimers;
 exports.clone = clone;
 exports.cloneArray = cloneArray;
+exports.cloneContainers = cloneContainers;
 exports.cloneType = cloneType;
 exports.compact = compact;
 exports.compactKeys = compactKeys;
@@ -11036,6 +11693,7 @@ exports.findIndexCache = findIndexCache;
 exports.findItem = findItem;
 exports.findLastIndex = findLastIndex;
 exports.findLastItem = findLastItem;
+exports.finiteOrNull = finiteOrNull;
 exports.first = first;
 exports.flatten = flatten;
 exports.flattenDeep = flattenDeep;
@@ -11072,13 +11730,16 @@ exports.getFilename = getFilename;
 exports.getHighest = getHighest;
 exports.getLowest = getLowest;
 exports.getNumberInsertIndex = getNumberInsertIndex;
+exports.getOrInit = getOrInit;
 exports.getParent = getParent;
 exports.getPropDesc = getPropertyDescriptor;
 exports.getPropertyDescriptor = getPropertyDescriptor;
 exports.getPropNames = getPropertyNames;
 exports.getPropertyNames = getPropertyNames;
+exports.getProto = getProto;
 exports.groupBy = groupBy;
 exports.has = has;
+exports.hasAnyKey = hasAnyKey;
 exports.hasAnyKeys = hasAnyKeys;
 exports.hasDot = hasDot;
 exports.hasKeys = hasKeys;
@@ -11106,6 +11767,7 @@ exports.invokeCollectionAsync = invokeCollectionAsync;
 exports.isArguments = isArguments;
 exports.isArray = isArray;
 exports.isArrayBuffer = isArrayBuffer;
+exports.isArrayEmpty = isArrayEmpty;
 exports.isArrayLike = isArrayLike;
 exports.isAsync = isAsync;
 exports.isAsyncGenerator = isAsyncGenerator;
@@ -11113,6 +11775,7 @@ exports.isBigInt = isBigInt;
 exports.isBoolean = isBoolean;
 exports.isBuffer = isBuffer;
 exports.isChild = isChild;
+exports.isClass = isClass;
 exports.isCloneable = isCloneable;
 exports.isConstructor = isType;
 exports.isType = isType;
@@ -11122,17 +11785,20 @@ exports.isDeno = isDeno;
 exports.isDirectoryPath = isDirectoryPath;
 exports.isEmpty = isEmpty;
 exports.isEqual = isEqual;
+exports.isEqualPlain = isEqualPlain;
 exports.isError = isError;
 exports.isEven = isEven;
 exports.isF32 = isF32;
 exports.isF64 = isF64;
 exports.isFalse = isFalse;
 exports.isFalsy = isFalsy;
+exports.isFile = isFile;
 exports.isFileCSS = isFileCSS;
 exports.isFileHTML = isFileHTML;
 exports.isFileJS = isFileJS;
 exports.isFileJSON = isFileJSON;
 exports.isFilePath = isFilePath;
+exports.isFiniteNumber = isFiniteNumber;
 exports.isFloat = isFloat;
 exports.isFunction = isFunction;
 exports.isGenerator = isGenerator;
@@ -11155,12 +11821,14 @@ exports.isNumber = isNumber;
 exports.isNumberEqual = isNumberEqual;
 exports.isNumberInRange = isNumberInRange;
 exports.isNumberNotInRange = isNumberNotInRange;
+exports.isObject = isObject;
 exports.isOdd = isOdd;
 exports.isParent = isParent;
 exports.isPlainObject = isPlainObject;
 exports.isPositive = isPositive;
 exports.isPrimitive = isPrimitive;
 exports.isPromise = isPromise;
+exports.isPromiseLike = isPromiseLike;
 exports.isRegex = isRegex;
 exports.isRelated = isRelated;
 exports.isSafeInt = isSafeInt;
@@ -11168,6 +11836,8 @@ exports.isSame = isSame;
 exports.isSameType = isSameType;
 exports.isSet = isSet;
 exports.isString = isString;
+exports.isStringEmpty = isStringEmpty;
+exports.isSymbol = isSymbol;
 exports.isTrue = isTrue;
 exports.isTruthy = isTruthy;
 exports.isTypeNameFactory = isTypeNameFactory;
@@ -11179,6 +11849,7 @@ exports.isU8C = isU8C;
 exports.isUndefined = isUndefined;
 exports.isUnsafeKey = isUnsafeKey;
 exports.isWeakMap = isWeakMap;
+exports.joinPath = joinPath;
 exports.jsonParse = jsonParse;
 exports.jsonParseNative = jsonParseNative;
 exports.jsonParseTry = jsonParseTry;
@@ -11201,6 +11872,7 @@ exports.max = max;
 exports.mean = mean;
 exports.median = median;
 exports.merge = merge;
+exports.mergeFresh = mergeFresh;
 exports.min = min;
 exports.model = modelAccessor;
 exports.multiply = multiply;
@@ -11296,6 +11968,7 @@ exports.timesAsync = timesAsync;
 exports.timesMap = timesMap;
 exports.timesMapAsync = timesMapAsync;
 exports.toArray = toArray;
+exports.toBase64Url = toBase64Url;
 exports.toPath = toPath;
 exports.toggle = toggle;
 exports.tokenize = tokenize;
