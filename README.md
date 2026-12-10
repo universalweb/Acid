@@ -126,7 +126,7 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 
 ## What's new in 4.0
 
-- **Breaking.** `isDom` is `isNumber(source?.nodeType)`. A NodeList, a plain object, a number, and a string are not DOM nodes.
+- **Breaking.** `isDom` is true for a DOM node, a NodeList, or an HTMLCollection. `isDomNode` is any Node. `isDomElement` is an Element, including SVG and MathML. A numeric `nodeType` alone, a plain object, a number, and a string are not.
 - Loop helpers that had no extra-argument parameter now take a trailing `additionalArg`, passed to the callback as its last argument, and no existing parameter moved. `forOf` and `forOfAsync` still do not take it.
 - The primary names are `BufferPolyfill`, `getPropertyNames`, `getPropertyDescriptor`, and `defineProperty`. `BUFFER`, `getPropNames`, `getPropDesc`, and `defProp` remain as deprecated aliases. `hasProp` is unchanged.
 - The same build ships as `Acid`, `@universalweb/acid`, and `@universalweb/utilitylib`.
