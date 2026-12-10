@@ -19,8 +19,5 @@ export function isNodeShape(source) {
 	return isString(source.nodeName);
 }
 export function isElementShape(source) {
-	if (source?.nodeType !== 1) {
-		return false;
-	}
-	return isString(source.tagName) || isString(source.localName);
+	return isNodeShape(source) && source.nodeType === 1 && (isString(source.tagName) || isString(source.localName));
 }
