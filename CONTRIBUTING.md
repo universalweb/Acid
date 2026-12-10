@@ -79,9 +79,11 @@ An `@example` block is a test. `pnpm test` runs each one and prints how many pas
 
 Maintainers only. The version lives in the root package.json. The build copies it into `pkg/package.json`. One version ships under three names.
 
+`pnpm changelog` rewrites CHANGELOG.md, so the release notes for a version live in the README.
+
 - `pnpm release:dry` builds and prints the publishes.
 - `pnpm release` publishes to npm.
-- `pnpm publish:github` pushes the committed `pkg/` tree to `universalweb/utilitylib` main.
+- `pnpm publish:github` commit-trees the committed `pkg/` folder onto `universalweb/utilitylib` main and pushes that commit. It does not publish a second source tree.
 
 The root package is private. Publish from `pkg/` only.
 

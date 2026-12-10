@@ -21,7 +21,7 @@ Modern, modular, async-first JavaScript utility library.
 
 - **No runtime dependencies.** The published package lists none.
 - **One function per file.** Each function is its own module under `source/`.
-- **Async loops.** `map`, `filter`, `each`, and `every` walk an array or an object. The async walks are separate functions, such as `mapAsyncArray` and `mapAsyncObject`.
+- **Sync and async loops.** `map`, `filter`, `each` and `every` walk arrays and objects, with async counterparts such as `mapAsyncArray` and `mapAsyncObject`.
 - **ES module and UMD, minified.** Node.js and the browser each ship a minified ES module and a minified UMD build.
 - **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 533 examples in 318 files.
 - **Browser and Node.js builds.** The browser bundles contain no `node:` imports. Filesystem functions are on the Node.js entry.
@@ -59,17 +59,17 @@ const rows = [
 	{ name: 'Cal', team: 'docs' },
 ];
 const byTeam = groupBy(rows, (row) => row.team);
-// {"core":[{"name":"Ada","team":"core"},{"name":"Bea","team":"core"}],"docs":[{"name":"Cal","team":"docs"}]}
+// { core: [{ name: 'Ada', team: 'core' }, { name: 'Bea', team: 'core' }], docs: [{ name: 'Cal', team: 'docs' }] }
 const pages = chunk(['Ada', 'Bea', 'Cal'], 2);
-// [["Ada","Bea"],["Cal"]]
+// [['Ada', 'Bea'], ['Cal']]
 const profile = pick(rows[0], ['name', 'team']);
-// {"name":"Ada","team":"core"}
+// { name: 'Ada', team: 'core' }
 const field = camelCase('team name');
-// "teamName"
+// 'teamName'
 const score = clamp(12, 0, 10);
 // 10
 const ids = unique([3, 1, 3, 2]);
-// [3,1,2]
+// [3, 1, 2]
 const plain = isPlainObject(profile);
 // true
 ```
@@ -126,13 +126,10 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 
 ## What's new in 4.0
 
-`pnpm changelog` rewrites CHANGELOG.md, so these notes stay in the README.
-
 - **Breaking.** `isDom` is `isNumber(source?.nodeType)`. A NodeList, a plain object, a number, and a string are not DOM nodes.
-- Loops that had no channel take a trailing `additionalArg`. Parameters that already existed stay where they were. `forOf` and `forOfAsync` do not take that channel.
+- Loop helpers that had no extra-argument parameter now take a trailing `additionalArg`, passed to the callback as its last argument, and no existing parameter moved. `forOf` and `forOfAsync` still do not take it.
 - The primary names are `BufferPolyfill`, `getPropertyNames`, `getPropertyDescriptor`, and `defineProperty`. `BUFFER`, `getPropNames`, `getPropDesc`, and `defProp` remain as deprecated aliases. `hasProp` is unchanged.
-- One build publishes as `@universalweb/utilitylib`, `Acid`, and `@universalweb/acid`. `pkg/` is that folder. The `universalweb/utilitylib` main branch is a commit-tree of `pkg/`.
-- The docs site is the compiled bundle in `docs/`, built from `site/`.
+- The same build ships as `Acid`, `@universalweb/acid`, and `@universalweb/utilitylib`.
 
 ## License
 
