@@ -1,3 +1,4 @@
+import { isString } from '../types/isString.js';
 import { restString } from './range.js';
 const getWords = /\w+/g;
 /**
@@ -13,8 +14,13 @@ const getWords = /\w+/g;
  * import { upperFirstLetter, assert } from 'Acid';
  * assert(upperFirstLetter('upper'), 'U');
  * assert(upperFirstLetter(''), '');
+ * assert(upperFirstLetter(null), '');
+ * assert(upperFirstLetter(1), '');
  */
 export function upperFirstLetter(string) {
+	if (!isString(string)) {
+		return '';
+	}
 	return string[0]?.toUpperCase() ?? '';
 }
 /**
@@ -30,8 +36,13 @@ export function upperFirstLetter(string) {
  * import { upperFirst, assert } from 'Acid';
  * assert(upperFirst('upper'), 'Upper');
  * assert(upperFirst(''), '');
+ * assert(upperFirst(null), '');
+ * assert(upperFirst(1), '');
  */
 export function upperFirst(string) {
+	if (!isString(string)) {
+		return '';
+	}
 	return upperFirstLetter(string) + restString(string);
 }
 /**
@@ -47,8 +58,13 @@ export function upperFirst(string) {
  * import { upperFirstOnly, assert } from 'Acid';
  * assert(upperFirstOnly('upper'), 'Upper');
  * assert(upperFirstOnly(''), '');
+ * assert(upperFirstOnly(null), '');
+ * assert(upperFirstOnly(1), '');
  */
 export function upperFirstOnly(string) {
+	if (!isString(string)) {
+		return '';
+	}
 	return upperFirstLetter(string) + restString(string).toLowerCase();
 }
 /**
@@ -64,8 +80,13 @@ export function upperFirstOnly(string) {
  * import { upperFirstAll, assert } from 'Acid';
  * assert(upperFirstAll('uPPer'), 'UPPer');
  * assert(upperFirstAll(''), '');
+ * assert(upperFirstAll(null), '');
+ * assert(upperFirstAll(1), '');
  */
 export function upperFirstAll(string) {
+	if (!isString(string)) {
+		return '';
+	}
 	return string.replaceAll(getWords, upperFirst);
 }
 /**
@@ -81,7 +102,12 @@ export function upperFirstAll(string) {
  * import { upperFirstOnlyAll, assert } from 'Acid';
  * assert(upperFirstOnlyAll('this is'), 'This Is');
  * assert(upperFirstOnlyAll(''), '');
+ * assert(upperFirstOnlyAll(null), '');
+ * assert(upperFirstOnlyAll(1), '');
  */
 export function upperFirstOnlyAll(string) {
+	if (!isString(string)) {
+		return '';
+	}
 	return string.replaceAll(getWords, upperFirstOnly);
 }
