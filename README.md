@@ -23,7 +23,7 @@ Modern, modular, async-first JavaScript utility library.
 - **One function per file.** Each function is its own module under `source/`.
 - **Sync and async loops.** `map`, `filter`, `each` and `every` walk arrays and objects, with async counterparts such as `mapAsyncArray` and `mapAsyncObject`.
 - **ES module and UMD, minified.** Node.js and the browser each ship a minified ES module and a minified UMD build.
-- **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 533 examples in 318 files.
+- **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 563 examples in 345 files.
 - **Browser and Node.js builds.** The browser bundles contain no `node:` imports. Filesystem functions are on the Node.js entry.
 
 ## Install
@@ -126,9 +126,15 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 
 ## What's new in 4.0
 
-- **Breaking.** `isDom` is true for a DOM node, a NodeList, or an HTMLCollection. `isDomNode` is any Node. `isDomElement` is an Element, including SVG and MathML. A numeric `nodeType` alone, a plain object, a number, and a string are not.
+- **Breaking.** `isDom` is true for a DOM node, a NodeList, or an HTMLCollection. `isDomNode` is any Node. `isDomElement` is an Element, including SVG and MathML. `isElement` is a deprecated name for `isDomElement`. A numeric `nodeType` alone, a plain object, a number, and a string are not.
+- **Breaking.** `isString`, `isNumber`, `isBoolean`, and `isBigInt` follow `typeof`. A boxed value is false. `NaN` is still a number.
+- **Breaking.** `clamp` is numbers only. A non-number or `NaN` returns `NaN`. `Infinity` moves to the nearer bound.
+- **Breaking.** `get` returns `undefined` for a primitive root. An empty path, `''` or `[]`, returns the target.
+- **Breaking.** `keys`, `hasKeys`, `hasAnyKey`, `hasLength`, and `hasProp` return the empty answer for `null`, `undefined`, a symbol, and a bigint. They do not throw. `keys` returns `[]`. The `has*` checks return `false`. `hasKeys({})` with no path is still true.
+- **Breaking.** `isEqual` compares a Map or a Set: same size, and values compared the same way. Map keys use `has`.
+- `isEqualPlain`, `cloneContainers`, `mergeFresh`, and `isArrayEmpty` are new. So are `isObject`, `isSymbol`, `isPromiseLike`, `isFiniteNumber`, `isClass`, `isFile`, `finiteOrNull`, `isStringEmpty`, `hasAnyKey`, `getProto`, `joinPath`, `getOrInit`, `toBase64Url`, `characterSetTest`, `createElementFromHTML`, `resolveTarget`, `isHTMLElement`, `isShadowRoot`, and `isCSSStyleSheet`.
 - Loop helpers that had no extra-argument parameter now take a trailing `additionalArg`, passed to the callback as its last argument, and no existing parameter moved. `forOf` and `forOfAsync` still do not take it.
-- The primary names are `BufferPolyfill`, `getPropertyNames`, `getPropertyDescriptor`, and `defineProperty`. `BUFFER`, `getPropNames`, `getPropDesc`, and `defProp` remain as deprecated aliases. `hasProp` is unchanged.
+- The primary names are `BufferPolyfill`, `getPropertyNames`, `getPropertyDescriptor`, and `defineProperty`. `BUFFER`, `getPropNames`, `getPropDesc`, and `defProp` remain as deprecated aliases. `hasProp` keeps its name.
 - The same build ships as `Acid`, `@universalweb/acid`, and `@universalweb/utilitylib`.
 
 ## License
