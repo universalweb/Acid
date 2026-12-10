@@ -1,3 +1,4 @@
+export * from './finiteOrNull.js';
 export * from './isEven.js';
 export * from './isNegative.js';
 export * from './isNumberEqual.js';

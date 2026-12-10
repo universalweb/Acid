@@ -12,6 +12,8 @@ export * from './everyAsync.js';
 export * from './filter.js';
 export * from './filterAsync.js';
 export * from './getEntries.js';
+export * from './getProto.js';
+export * from './hasAnyKey.js';
 export * from './hasKeys.js';
 export * from './invert.js';
 export * from './isMatch.js';
