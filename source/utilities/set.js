@@ -1,7 +1,7 @@
 import { isUnsafeKey } from '../internal/unsafeKey.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
-import { noValue } from '../types/noValue.js';
+import { isPrimitive } from '../types/isPrimitive.js';
 import { toPath } from './toPath.js';
 const numericKeyPattern = /^\d+$/;
 /**
@@ -56,6 +56,15 @@ const numericKeyPattern = /^\d+$/;
  * }
  * const setHolder = set(new SetHolder(), 'config.extra', 2);
  * assert(setHolder.store, { level: 1, extra: 2 });
+ *
+ * @example
+ * import { set, assert } from 'Acid';
+ * assert(set({ a: 'x' }, 'a.b', 1), { a: { b: 1 } });
+ * assert(set({}, 'a.0.b', 1), { a: [{ b: 1 }] });
+ * const protoTarget = {};
+ * set(protoTarget, '__proto__.x', 1);
+ * assert(protoTarget, {});
+ * assert(Object.prototype.x, undefined);
  */
 export function set(target, propertyString, value) {
 	if (!target) {
@@ -70,7 +79,8 @@ export function set(target, propertyString, value) {
 	for (let index = 0; index < lastIndex; index++) {
 		const key = pathArray[index];
 		const nextLink = link[key];
-		if (noValue(nextLink) || (!Object.hasOwn(link, key) && isFunction(nextLink))) {
+		// A primitive cannot hold the next key, so the next container replaces it.
+		if (isPrimitive(nextLink) || (!Object.hasOwn(link, key) && isFunction(nextLink))) {
 			const nextKey = pathArray[index + 1];
 			const container = numericKeyPattern.test(nextKey) ? [] : {};
 			link[key] = container;

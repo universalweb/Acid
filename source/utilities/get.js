@@ -1,9 +1,20 @@
 import { everyArray } from '../arrays/every.js';
 import { hasValue } from '../types/hasValue.js';
 import { isArray } from '../types/isArray.js';
+import { isMap } from '../types/isMap.js';
+import { isPrimitive } from '../types/isPrimitive.js';
+import { isSet } from '../types/isSet.js';
 import { toPath } from './toPath.js';
 function followLink(item, index, pathArray, pathLength, cursor) {
-	cursor.link = cursor.link[item];
+	// A Set is the value. It is not a membership test.
+	if (isSet(cursor.link)) {
+		return false;
+	}
+	if (isMap(cursor.link)) {
+		cursor.link = cursor.link.get(item);
+	} else {
+		cursor.link = cursor.link[item];
+	}
 	return hasValue(cursor.link);
 }
 /**
@@ -24,10 +35,20 @@ function followLink(item, index, pathArray, pathLength, cursor) {
  *   }
  * };
  * assert(get('post.like[2]', objectTarget), 'c');
+ * const nested = { a: { b: 2 } };
+ * assert(get('a.b', nested), 2);
+ * assert(get('a', null), undefined);
+ * assert(get('a', 0), undefined);
+ * assert(get('', nested) === nested, true);
+ * assert(get([], nested) === nested, true);
+ * assert(get('a', new Map([['a', 1]])), 1);
  */
 export function get(propertyString, target) {
-	if (!target) {
-		return false;
+	if (propertyString === '' || (isArray(propertyString) && propertyString.length === 0)) {
+		return target;
+	}
+	if (isPrimitive(target)) {
+		return undefined;
 	}
 	const cursor = {
 		link: target,
