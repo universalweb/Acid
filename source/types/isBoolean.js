@@ -9,8 +9,11 @@
  * @example
  * import { isBoolean, assert } from 'Acid';
  * assert(isBoolean(true), true);
+ * assert(isBoolean(false), true);
+ * assert(isBoolean(new Boolean(false)), false);
+ * assert(isBoolean({ constructor: Boolean }), false);
  * assert([true, null].filter(isBoolean).length, 1);
  */
 export function isBoolean(source) {
-	return source?.constructor === Boolean;
+	return typeof source === 'boolean';
 }

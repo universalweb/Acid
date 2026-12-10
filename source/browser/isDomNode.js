@@ -24,6 +24,11 @@ import { isNodeShape, isRealmInstance } from './domKind.js';
  * assert(isDomNode({ nodeType: 1.5, nodeName: 'X' }), false);
  * assert(isDomNode({ nodeType: '1', nodeName: 'DIV' }), false);
  * assert(isDomNode({
+ * 	nodeType: 1,
+ * 	nodeName: { constructor: String },
+ * 	tagName: 'DIV',
+ * }), false);
+ * assert(isDomNode({
  * 	length: 0,
  * 	[Symbol.toStringTag]: 'NodeList',
  * }), false);

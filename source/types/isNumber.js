@@ -9,10 +9,14 @@
  * @example
  * import { isNumber, assert } from 'Acid';
  * assert(isNumber(1), true);
+ * assert(isNumber(NaN), true);
+ * assert(isNumber(new Number(1)), false);
+ * assert(isNumber({ constructor: Number }), false);
+ * assert(isNumber('1'), false);
  * assert([1, null].filter(isNumber).length, 1);
  */
 export function isNumber(source) {
-	return source?.constructor === Number;
+	return typeof source === 'number';
 }
 /**
  * Checks if the value is not a number.

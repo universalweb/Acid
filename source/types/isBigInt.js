@@ -9,8 +9,10 @@
  * @example
  * import { isBigInt, assert } from 'Acid';
  * assert(isBigInt(BigInt(123)), true);
+ * assert(isBigInt(1n), true);
+ * assert(isBigInt(Object(1n)), false);
  * assert([BigInt(123), null].filter(isBigInt).length, 1);
  */
 export function isBigInt(source) {
-	return source?.constructor === BigInt;
+	return typeof source === 'bigint';
 }

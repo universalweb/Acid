@@ -9,11 +9,15 @@
  * @example
  * import { isString, assert } from 'Acid';
  * assert(isString('hello'), true);
+ * assert(isString('a'), true);
+ * assert(isString(new String('a')), false);
+ * assert(isString({ constructor: String }), false);
+ * assert(isString(Object.create(String.prototype)), false);
  * assert(['hello', 1].filter(isString).length, 1);
  * assert(isString(1), false);
  */
 export function isString(source) {
-	return source?.constructor === String;
+	return typeof source === 'string';
 }
 /**
  * Checks if the value is not a string.
