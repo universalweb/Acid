@@ -1,3 +1,4 @@
+import { isUnkeyed } from './isUnkeyed.js';
 /**
  * Returns an array of all properties (enumerable or not) found directly upon a given object.
  *
@@ -65,11 +66,19 @@ export { defineProperty as defProp };
  *
  * @function hasProp
  * @category object
- * @ignoreTest
  * @param {Object} source - The target object.
  * @param {String|Symbol} property - The property key to check.
  * @returns {Boolean} - True when `property` exists as an own key.
+ *
+ * @example
+ * import { hasProp, assert } from 'Acid';
+ * assert(hasProp(null, 'a'), false);
+ * assert(hasProp({ a: 1 }, 'a'), true);
+ * assert(hasProp(1n, 'a'), false);
  */
 export function hasProp(source, property) {
+	if (isUnkeyed(source)) {
+		return false;
+	}
 	return Object.hasOwn(source, property);
 }

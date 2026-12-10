@@ -1,4 +1,5 @@
 import { everyArray } from '../arrays/every.js';
+import { isUnkeyed } from '../internal/isUnkeyed.js';
 import { get } from '../utilities/get.js';
 import { toPath } from '../utilities/toPath.js';
 const hasOwn = Object.hasOwn;
@@ -35,10 +36,13 @@ function matchKeyPath(property, index, properties, propertyCount, source) {
  * import { hasKeys, assert } from 'Acid';
  * assert(hasKeys({ a: { b: 1 } }, 'a.b'), true);
  * assert(hasKeys({ a: { b: 1 } }, 'a.c'), false);
+ * assert(hasKeys(null, 'a'), false);
+ * assert(hasKeys({}), true);
+ * assert(hasKeys({ a: 1 }, 'a'), true);
  */
 export function hasKeys(source, ...properties) {
-	if (!source) {
-		return;
+	if (isUnkeyed(source)) {
+		return false;
 	}
 	return everyArray(properties, matchKeyPath, source);
 }

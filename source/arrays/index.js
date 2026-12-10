@@ -23,6 +23,7 @@ export * from './getNumberInsertIndex.js';
 export * from './initial.js';
 export * from './intersect.js';
 export * from './invoke.js';
+export * from './isArrayEmpty.js';
 export * from './isMatch.js';
 export * from './largest.js';
 export * from './last.js';

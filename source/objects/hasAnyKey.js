@@ -1,7 +1,7 @@
-import { noValue } from '../types/noValue.js';
+import { isUnkeyed } from '../internal/isUnkeyed.js';
 /**
  * True when `source` has at least one own enumerable key.
- * Null and undefined are false.
+ * Null, undefined, a symbol, and a bigint are false.
  *
  * @function hasAnyKey
  * @category object
@@ -18,9 +18,10 @@ import { noValue } from '../types/noValue.js';
  * const holder = Object.create(null);
  * holder.a = 1;
  * assert(hasAnyKey(holder), true);
+ * assert(hasAnyKey(1n), false);
  */
 export function hasAnyKey(source) {
-	if (noValue(source)) {
+	if (isUnkeyed(source)) {
 		return false;
 	}
 	return Object.keys(source).length > 0;
