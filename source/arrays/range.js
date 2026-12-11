@@ -1,3 +1,4 @@
+import { isUndefined } from '../types/isUndefined.js';
 /**
  * Appends numbers counting up from start until end (excluded).
  *
@@ -38,13 +39,13 @@ export function rangeDown(start, end, step, sourceArray) {
 	return sourceArray;
 }
 /**
- * Create a numbered list of integers.
+ * Create a numbered list of integers. With only one number, counts from 0 toward it.
  *
  * @function range
  * @category array
  * @type {Function}
- * @param {Number} start - Value which determines the start of the range.
- * @param {Number} end - Value which determines the end of the range.
+ * @param {Number} start - Value which determines the start of the range, or its end when end is undefined.
+ * @param {Number} [end] - Value which determines the end of the range (excluded).
  * @param {Number} step - Value used to step between integers. Anything not above 0 adds nothing.
  * @returns {Array} - An array of integers.
  *
@@ -56,14 +57,25 @@ export function rangeDown(start, end, step, sourceArray) {
  * import { range, assert } from 'Acid';
  * assert(range(0, 5, 0), []);
  * assert(range(0, 5, Number.NaN), []);
+ *
+ * @example
+ * import { range, assert } from 'Acid';
+ * assert(range(5), [0, 1, 2, 3, 4]);
+ * assert(range(-3), [0, -1, -2]);
+ * assert(range(0), []);
+ * assert(range(), []);
  */
 export function range(start, end, step = 1, sourceArray = []) {
 	if (!(step > 0)) {
 		return sourceArray;
 	}
-	if (start < end) {
-		return rangeUp(start, end, step, sourceArray);
+	// A lone number is the end; recursing instead would never stop for range().
+	const startsAtZero = isUndefined(end);
+	const rangeStart = startsAtZero ? 0 : start;
+	const rangeEnd = startsAtZero ? start : end;
+	if (rangeStart < rangeEnd) {
+		return rangeUp(rangeStart, rangeEnd, step, sourceArray);
 	} else {
-		return rangeDown(start, end, step, sourceArray);
+		return rangeDown(rangeStart, rangeEnd, step, sourceArray);
 	}
 }

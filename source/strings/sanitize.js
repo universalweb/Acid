@@ -4,6 +4,14 @@ const lessThanRegex = /</g;
 const moreThanRegex = />/g;
 const doubleQuoteRegex = /"/g;
 const singleQuoteRegex = /'/g;
+const htmlEntityRegex = /&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/gi;
+const namedHtmlEntities = new Map([
+	['amp', '&'],
+	['lt', '<'],
+	['gt', '>'],
+	['quot', '"'],
+]);
+const MAX_CODE_POINT = 0x10FFFF;
 /**
  * Raw URL decoder.
  *
@@ -54,6 +62,41 @@ export function htmlEntities(string) {
 		.replaceAll(moreThanRegex, '&gt;')
 		.replaceAll(doubleQuoteRegex, '&quot;')
 		.replaceAll(singleQuoteRegex, '&#39;');
+}
+function decodeCodePoint(entity, codePoint) {
+	if (codePoint <= MAX_CODE_POINT) {
+		return String.fromCodePoint(codePoint);
+	}
+	return entity;
+}
+function decodeHtmlEntity(entity, decimal, hex, entityName) {
+	if (decimal) {
+		return decodeCodePoint(entity, Number.parseInt(decimal, 10));
+	}
+	if (hex) {
+		return decodeCodePoint(entity, Number.parseInt(hex, 16));
+	}
+	return namedHtmlEntities.get(entityName) ?? entity;
+}
+/**
+ * Decodes the entities htmlEntities writes (`&amp;` `&lt;` `&gt;` `&quot;` `&#39;`) plus any decimal or hex numeric reference. One left-to-right pass never re-reads its own output, so `&amp;` is effectively decoded last: `&amp;lt;` becomes `&lt;`, not `<`. Unknown names and code points past U+10FFFF stay as written.
+ *
+ * @function decodeHtmlEntities
+ * @category string
+ * @type {Function}
+ * @param {String} string - String to be decoded.
+ * @returns {String} - Decoded string.
+ *
+ * @example
+ * import { decodeHtmlEntities, htmlEntities, assert } from 'Acid';
+ * assert(decodeHtmlEntities('&lt;b&gt; &quot;hi&quot; &#39;x&#x27; &#65;&#x42;'), `<b> "hi" 'x' AB`);
+ * assert(decodeHtmlEntities('&amp;lt;'), '&lt;');
+ * assert(decodeHtmlEntities('&nope; &#x110000; & alone'), '&nope; &#x110000; & alone');
+ * const source = `<a href="x">Tom & 'Jerry'</a>`;
+ * assert(decodeHtmlEntities(htmlEntities(source)), source);
+ */
+export function decodeHtmlEntities(string) {
+	return string.replaceAll(htmlEntityRegex, decodeHtmlEntity);
 }
 /**
  * Executes rawURLDecode followd by htmlEntities methods on a string.

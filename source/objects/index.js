@@ -4,6 +4,7 @@ export * from './compactMap.js';
 export * from './compactMapAsync.js';
 export * from './consolidate.js';
 export * from './copy.js';
+export * from './deepFreeze.js';
 export * from './defaults.js';
 export * from './each.js';
 export * from './eachAsync.js';
