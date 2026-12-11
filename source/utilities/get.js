@@ -15,7 +15,14 @@ function followLink(item, index, pathArray, pathLength, cursor) {
 	} else {
 		cursor.link = cursor.link[item];
 	}
-	return hasValue(cursor.link);
+	if (hasValue(cursor.link)) {
+		return true;
+	}
+	// A nullish link with segments left means the path does not exist; only the last segment's own value is returned as is.
+	if (index < pathLength - 1) {
+		cursor.link = undefined;
+	}
+	return false;
 }
 /**
  * Returns property on an object.
@@ -42,6 +49,12 @@ function followLink(item, index, pathArray, pathLength, cursor) {
  * assert(get('', nested) === nested, true);
  * assert(get([], nested) === nested, true);
  * assert(get('a', new Map([['a', 1]])), 1);
+ *
+ * @example
+ * import { get, assert } from 'Acid';
+ * assert(get('a.b', {a: null}), undefined);
+ * assert(get('a.b.c', {a: {b: null}}), undefined);
+ * assert(get('a', {a: null}), null);
  */
 export function get(propertyString, target) {
 	if (propertyString === '' || (isArray(propertyString) && propertyString.length === 0)) {

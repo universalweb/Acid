@@ -1,5 +1,5 @@
 /**
- * Returns a clone of the source object with the plucked properties.
+ * Returns a clone of the source object with the plucked properties. A whitelisted key the source does not have is left out.
  *
  * @function pick
  * @type {Function}
@@ -12,6 +12,11 @@
  * @example
  * import { pick, assert } from 'Acid';
  * assert(pick({a:1, b:2, c:3}, ['a','b']), {a:1, b:2});
+ *
+ * @example
+ * import { pick, assert } from 'Acid';
+ * assert(pick({a: 1}, ['b']), {});
+ * assert(pick({a: undefined}, ['a']), {a: undefined});
  */
 export function pick(source, whitelist, target = {}) {
 	if (!source) {
@@ -20,10 +25,14 @@ export function pick(source, whitelist, target = {}) {
 	if (!whitelist) {
 		return target;
 	}
+	// Object() boxes a primitive source so the in check cannot throw.
+	const sourceObject = Object(source);
 	const propertyCount = whitelist.length;
 	for (let index = 0; index < propertyCount; index++) {
 		const propertyName = whitelist[index];
-		target[propertyName] = source[propertyName];
+		if (propertyName in sourceObject) {
+			target[propertyName] = source[propertyName];
+		}
 	}
 	return target;
 }

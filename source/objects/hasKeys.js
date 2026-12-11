@@ -54,7 +54,7 @@ export function hasKeys(source, ...properties) {
  * @type {Function}
  * @param {Object} source - Source object to check for keys.
  * @param {Array} properties - List of strings to check.
- * @returns {Boolean|undefined} - Returns true or false.
+ * @returns {Boolean} - Returns true or false. Nullish, symbol, and bigint sources return false.
  *
  * @example
  * import { hasAnyKeys, assert } from 'Acid';
@@ -66,10 +66,15 @@ export function hasKeys(source, ...properties) {
  * assert(hasAnyKeys({ a: { b: 1 } }, 'a.b'), true);
  * assert(hasAnyKeys({ a: { b: 1 } }, 'a.c'), false);
  * assert(hasAnyKeys({ '': 1 }, ''), true);
+ *
+ * @example
+ * import { hasAnyKeys, assert } from 'Acid';
+ * assert(hasAnyKeys(null, 'a'), false);
+ * assert(hasAnyKeys(undefined, 'a'), false);
  */
 export function hasAnyKeys(source, ...properties) {
-	if (!source) {
-		return;
+	if (isUnkeyed(source)) {
+		return false;
 	}
 	const propertyCount = properties.length;
 	for (let index = 0; index < propertyCount; index++) {

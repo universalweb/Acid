@@ -1,9 +1,10 @@
 import { restString } from '../strings/range.js';
+import { isFunction } from '../types/isFunction.js';
 const dotString = '.';
 const poundString = '#';
 const classTest = /^.[\w_-]+$/;
 const tagTest = /^[A-Za-z]+$/;
-const regexSpace = /\s/;
+const idTest = /^#[\w-]+$/;
 /**
  * Wrapper around getElementsByClassName.
  *
@@ -83,12 +84,32 @@ export function querySelectorAll(selectors, context = document) {
  * @example
  * selector('#node');
  * // => <div id="node"></div>
+ *
+ * @example
+ * import { selector, assert } from 'Acid';
+ * const stubContext = {
+ * 	getElementById(id) {
+ * 		return `id:${id}`;
+ * 	},
+ * 	querySelectorAll(selectors) {
+ * 		return `all:${selectors}`;
+ * 	},
+ * };
+ * const elementLikeContext = {
+ * 	querySelectorAll(selectors) {
+ * 		return `all:${selectors}`;
+ * 	},
+ * };
+ * assert(selector('#main', stubContext), 'id:main');
+ * assert(selector('#main.active', stubContext), 'all:#main.active');
+ * assert(selector('#main', elementLikeContext), 'all:#main');
  */
 export function selector(select, context = document) {
 	const firstLetter = select[0];
 	switch (firstLetter) {
 		case poundString: {
-			if (!regexSpace.test(select)) {
+			// An Element context has no getElementById, so it takes the querySelectorAll path.
+			if (idTest.test(select) && isFunction(context.getElementById)) {
 				return getById(restString(select), context);
 			}
 			break;

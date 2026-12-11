@@ -41,15 +41,30 @@ export function rightString(string, index = 1) {
  * @category string
  * @type {Function}
  * @param {String} string - String to chunked.
- * @param {Number} [size] - The max string length per chunk.
- * @returns {Array} - An array with strings that are <= size parameter.
+ * @param {Number} [size] - The max string length per chunk, in UTF-16 code units. Truncated; below 1, NaN or missing counts as 1.
+ * @returns {Array} - An array with strings that are <= size parameter. An empty string returns [].
  *
  * @example
  * import { chunkString, assert } from 'Acid';
  * assert(chunkString('chunk', 2), ['ch', 'un', 'k']);
+ *
+ * @example
+ * import { chunkString, assert } from 'Acid';
+ * assert(chunkString('', 2), []);
+ * assert(chunkString('abc'), ['a', 'b', 'c']);
+ * assert(chunkString('abc', 0), ['a', 'b', 'c']);
+ * assert(chunkString('a\nbc', 2), ['a\n', 'bc']);
  */
 export function chunkString(string, size) {
-	return string.match(new RegExp(`(.|[\r\n]){1,${size}}`, 'g'));
+	const wholeSize = Math.trunc(size);
+	// NaN fails the comparison too, so a missing or non-numeric size falls back to 1.
+	const chunkSize = wholeSize >= 1 ? wholeSize : 1;
+	const stringLength = string.length;
+	const chunks = [];
+	for (let index = 0; index < stringLength; index += chunkSize) {
+		chunks.push(string.slice(index, index + chunkSize));
+	}
+	return chunks;
 }
 /**
  * Truncates everything before the index starting from the right.
@@ -64,9 +79,14 @@ export function chunkString(string, size) {
  * @example
  * import { initialString, assert } from 'Acid';
  * assert(initialString('initialString', 2), 'initialStri');
+ *
+ * @example
+ * import { initialString, assert } from 'Acid';
+ * assert(initialString('abc', 0), 'abc');
+ * assert(initialString('abc', 5), '');
  */
 export function initialString(string, index = 1) {
-	return string.slice(0, index * -1);
+	return string.slice(0, Math.max(string.length - index, 0));
 }
 /**
  * Truncates everything after a index.
