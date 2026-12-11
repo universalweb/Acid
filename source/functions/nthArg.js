@@ -10,10 +10,14 @@
  * @example
  * import { nthArg, assert } from 'Acid';
  * assert(nthArg(1)('a', 'b'), 'b');
+ *
+ * @example
+ * import { nthArg, assert } from 'Acid';
+ * assert(nthArg(-1)(1, 2, 3), 3);
  */
 export function nthArg(index = 0) {
 	return (...args) => {
-		return args[index];
+		return args.at(index);
 	};
 }
 

@@ -1,10 +1,11 @@
+import { isArray } from '../types/isArray.js';
 /**
  * Removes all occurrences of the passed in items from the array and returns the array. This mutates the given array. Clone the array if you desire to avoid mutation.
  *
  * @function remove
  * @category array
  * @param {Array} array - Array to be mutated.
- * @param {String|Array} removeThese - Items to remove from the array.
+ * @param {*|Array} removeThese - Items to remove from the array. An array is a set of values; anything else is one value.
  * @returns {Array} - The array this method was called on.
  *
  * @example
@@ -23,13 +24,19 @@
  * assert(remove([1, 1], [1]), []);
  * assert(remove([1, 2], [9]), [1, 2]);
  * assert(remove([1, 1, 2, 1], [1]), [2]);
+ *
+ * @example
+ * import { remove, assert } from 'Acid';
+ * assert(remove(['a', 'ab', 'c'], 'ab'), ['a', 'c']);
+ * assert(remove([1, 2, 3], 2), [1, 3]);
  */
 export function remove(array, removeThese) {
+	const removals = isArray(removeThese) ? new Set(removeThese) : new Set([removeThese]);
 	const arrayLength = array.length;
 	let writeIndex = 0;
 	for (let index = 0; index < arrayLength; index++) {
 		const item = array[index];
-		if (removeThese.includes(item)) {
+		if (removals.has(item)) {
 			continue;
 		}
 		array[writeIndex] = item;

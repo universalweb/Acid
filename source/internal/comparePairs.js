@@ -1,24 +1,22 @@
-// Source container -> Set of target containers a deep compare (isEqual, isEqualPlain) is walking right now.
-// Module-level so the reentrant path isEqual -> propertyMatch -> isEqual sees the same pairs.
-const activePairs = new Map();
+// The (source, target) container pairs a deep compare (isEqual, isEqualPlain) is walking right now, as two parallel stacks.
+// Module-level so the reentrant path isEqual -> propertyMatch -> isEqual sees the same pairs; arrays keep a call allocation-free.
+const activeSources = [];
+const activeTargets = [];
 function enterPair(source, target) {
-	const targets = activePairs.get(source);
-	if (targets) {
-		if (targets.has(target)) {
+	const topIndex = activeSources.length - 1;
+	for (let index = topIndex; index >= 0; index--) {
+		if (activeSources[index] === source && activeTargets[index] === target) {
 			return false;
 		}
-		targets.add(target);
-		return true;
 	}
-	activePairs.set(source, new Set([target]));
+	activeSources.push(source);
+	activeTargets.push(target);
 	return true;
 }
-function leavePair(source, target) {
-	const targets = activePairs.get(source);
-	targets.delete(target);
-	if (targets.size === 0) {
-		activePairs.delete(source);
-	}
+// comparePair releases in a finally, so the pair being left is always the top of the stack.
+function leavePair() {
+	activeSources.pop();
+	activeTargets.pop();
 }
 // Not exported from internal/index.js, so the docs walk skips this block. The example stays for the suite.
 /**
@@ -53,6 +51,6 @@ export function comparePair(source, target, compare, extra) {
 	try {
 		return compare(source, target, extra);
 	} finally {
-		leavePair(source, target);
+		leavePair();
 	}
 }

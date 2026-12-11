@@ -1,5 +1,6 @@
+import { isNumberInRange } from './isNumberInRange.js';
 /**
- * Checks if a number is within a range.
+ * Checks if a number is outside a range: the complement of isNumberInRange, so a number equal to either end is outside.
  *
  * @function isNumberNotInRange
  * @category number
@@ -13,7 +14,12 @@
  * import { isNumberNotInRange, assert } from 'Acid';
  * assert(isNumberNotInRange(1, 0, 2), false);
  * assert(isNumberNotInRange(1, 2, 5), true);
+ *
+ * @example
+ * import { isNumberNotInRange, assert } from 'Acid';
+ * assert(isNumberNotInRange(5, 5, 10), true);
+ * assert(isNumberNotInRange(10, 5, 10), true);
  */
 export function isNumberNotInRange(source, start, end) {
-	return source < start || source > end;
+	return !isNumberInRange(source, start, end);
 }

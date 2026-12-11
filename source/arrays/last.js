@@ -1,5 +1,7 @@
+import { takeRight } from './takeRight.js';
 /**
  * Extracts item(s) from an array starting from the last item in the array.
+ * With no count it returns the last item; a count past the length returns the whole array.
  *
  * @function last
  * @type {Function}
@@ -11,9 +13,12 @@
  * @example
  * import { last, assert } from 'Acid';
  * assert(last([1, 2, 3, 4, 5] , 2), [4, 5]);
+ *
+ * @example
+ * import { last, assert } from 'Acid';
+ * assert(last([1, 2, 3], 5), [1, 2, 3]);
+ * assert(last([1, 2, 3]), 3);
  */
 export function last(array, indexFrom) {
-	const arrayLength = array.length;
-	return (indexFrom) ? array.slice(arrayLength - indexFrom, arrayLength) : array.at(-1);
+	return (indexFrom) ? takeRight(array, indexFrom) : array.at(-1);
 }
-

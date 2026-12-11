@@ -1,22 +1,14 @@
+import { compareSortKeys } from '../internal/compareSortKeys.js';
 export function sortCollectionDescendingFilter(previous, next, propertyName, ifMatch) {
 	const previousKey = previous[propertyName];
 	const nextKey = next[propertyName];
 	if (previousKey === nextKey && ifMatch) {
 		return ifMatch(previous, next, propertyName);
 	}
-	if (!nextKey) {
-		return -1;
-	} else if (!previousKey) {
-		return 1;
-	} else if (previousKey < nextKey) {
-		return 1;
-	} else if (previousKey > nextKey) {
-		return -1;
-	}
-	return 0;
+	return compareSortKeys(nextKey, previousKey);
 }
 /**
- * Sorts an array in place using a key in descending order.
+ * Sorts an array in place using a key in descending order. Items whose key is null or undefined sort last.
  *
  * @function sortCollectionDescending
  * @category collection
@@ -32,6 +24,11 @@ export function sortCollectionDescendingFilter(previous, next, propertyName, ifM
  * const collect = [{id: 0}, {id: 1}];
  * const prop = 'id';
  * assert(sortCollectionDescending(collect, prop), result);
+ *
+ * @example
+ * import { sortCollectionDescending, assert } from 'Acid';
+ * assert(sortCollectionDescending([{id: 0}, {id: -1}, {id: 2}]), [{id: 2}, {id: 0}, {id: -1}]);
+ * assert(sortCollectionDescending([{id: null}, {id: 2}, {id: 0}]), [{id: 2}, {id: 0}, {id: null}]);
  */
 export function sortCollectionDescending(collection, propertyName = 'id', ifMatch) {
 	return collection.sort((previous, next) => {

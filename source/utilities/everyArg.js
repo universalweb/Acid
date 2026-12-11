@@ -43,9 +43,17 @@ function runEveryArgAsync(methods, args) {
  * const allPositive = everyArg(isPositive);
  * assert(await allPositive(1, 2), true);
  * assert(await allPositive(1, -1), false);
+ *
+ * @example
+ * import { everyArg, isString, assert } from 'Acid';
+ * const stringIsX = everyArg(isString, async function isX(value) {
+ * 	return value === 'x';
+ * });
+ * assert(await stringIsX('a'), false);
+ * assert(await stringIsX('x'), true);
  */
 export function everyArg(...methods) {
-	if (isAsync(methods[0])) {
+	if (methods.some(isAsync)) {
 		return async (...args) => {
 			return runEveryArgAsync(methods, args);
 		};

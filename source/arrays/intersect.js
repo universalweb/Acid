@@ -1,3 +1,4 @@
+import { unique } from './unique.js';
 /**
  * Returns a new array of items present in every input array (set intersection). Pre-builds a `Set` per comparator so each membership check is O(1) instead of O(n).
  *
@@ -10,17 +11,23 @@
  * @example
  * import { intersection, assert } from 'Acid';
  * assert(intersection([1, 2, 3], [2, 3, 4]), [2, 3]);
+ *
+ * @example
+ * import { intersection, assert } from 'Acid';
+ * assert(intersection([1, 1, 2], [1, 2]), [1, 2]);
+ * assert(intersection([1, 1, 2]), [1, 2]);
  */
 export function intersection(array, ...arrays) {
 	const arraysLength = arrays.length;
 	if (arraysLength === 0) {
-		return [...array];
+		return unique(array);
 	}
 	const comparatorSets = new Array(arraysLength);
 	for (let comparatorIndex = 0; comparatorIndex < arraysLength; comparatorIndex++) {
 		comparatorSets[comparatorIndex] = new Set(arrays[comparatorIndex]);
 	}
 	const result = [];
+	const emitted = new Set();
 	const arrayLength = array.length;
 	for (let itemIndex = 0; itemIndex < arrayLength; itemIndex++) {
 		const item = array[itemIndex];
@@ -31,7 +38,8 @@ export function intersection(array, ...arrays) {
 				break;
 			}
 		}
-		if (presentInAll) {
+		if (presentInAll && !emitted.has(item)) {
+			emitted.add(item);
 			result.push(item);
 		}
 	}
