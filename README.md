@@ -23,7 +23,7 @@ Modern, modular, async-first JavaScript utility library.
 - **One function per file.** Each function is its own module under `source/`.
 - **Sync and async loops.** `map`, `filter`, `each` and `every` walk arrays and objects, with async counterparts such as `mapAsyncArray` and `mapAsyncObject`.
 - **ES module and UMD, minified.** Node.js and the browser each ship a minified ES module and a minified UMD build.
-- **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 562 examples in 344 files.
+- **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 630 examples in 351 files.
 - **Browser and Node.js builds.** The browser bundles contain no `node:` imports. Filesystem functions are on the Node.js entry.
 
 ## Install
@@ -136,6 +136,17 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 - Loop helpers that had no extra-argument parameter now take a trailing `additionalArg`, passed to the callback as its last argument, and no existing parameter moved. `forOf` and `forOfAsync` still do not take it.
 - The primary names are `BufferPolyfill`, `getPropertyNames`, `getPropertyDescriptor`, and `defineProperty`. `BUFFER`, `getPropNames`, `getPropDesc`, and `defProp` remain as deprecated aliases. `hasProp` keeps its name.
 - The same build ships as `Acid`, `@universalweb/acid`, and `@universalweb/utilitylib`.
+- **Breaking.** `takeRight` and `last` with a count above the length return the whole array. `zip` and `unZip` use the longest input, missing cells are `undefined`, and `zip()` returns `[]`. `intersection` returns each shared value once, also for a single array. `remove` with a non-array removes that one value, so a string no longer matches substrings. `unique(list, true)` keeps a leading `undefined`.
+- **Breaking.** `sortCollectionAscending` and `sortCollectionDescending` treat only `null` and `undefined` as missing. `0`, negatives, and `''` sort by value.
+- **Breaking.** `isNumberNotInRange` is the complement of `isNumberInRange`, so its boundaries and `NaN` are true. `roundTo`, `floorTo`, and `ceilTo` shift through the exponent: `roundTo(1.005, 2)` is `1.01`. `range(5)` counts 0 to 4. It was `[]`. `subtractAll([])` is `0`.
+- **Breaking.** `escapeRegex` escapes only regex syntax characters and `/`, so its output is valid under the `u` flag. `,`, `#`, `-`, and whitespace are no longer escaped.
+- **Breaking.** `getFileExtension` reads the base name. No dot, or a dotfile, returns `''`. It was the whole name. `getFilename` accepts backslash separators.
+- **Breaking.** `camelCase` splits camel humps like `kebabCase` and `snakeCase`. `chunkString` follows `chunk`'s size rule: `chunkString('abc')` is `['a', 'b', 'c']` and `''` is `[]`. `truncate` and `truncateRight` cut hard when no space is found.
+- **Breaking.** `get` returns `undefined` when a `null` or `undefined` link has path segments left. `pick` copies only keys the source has. `consolidate` skips `null` and `undefined` values, as documented, and no longer copies symbol keys. `hasAnyKeys` and `isMatchObject` return `false` for a nullish side. `merge` replaces a primitive target value instead of throwing.
+- **Breaking.** `everyArg` returns a promise when any predicate is async. It checked only the first.
+- **Breaking. Security.** Object writers keep a `"__proto__"` key from data as an own property instead of replacing the result's prototype: `mapObject`, `filterObject`, `mapValues`, `mapKeys`, `pick`, `zipObject`, `invert`, `defaults`, `consolidate`, `compact`, `cloneContainers`, `countBy`, `keyBy`, `parseQuery`, and the `forMap` family. `countBy` and `parseQuery` count `constructor` or `toString` keys from zero.
+- `isEqual` and `isEqualPlain` handle cyclic structures. `chunk` with holes, `compact(null)`, and `LRUCache` with capacity 0 no longer misbehave. `sanitize` no longer throws on a malformed percent sequence. `copyFolder` creates its destination. `isEqual` on Sets and typed arrays, and the insert-index functions, are much faster.
+- `pascalCase`, `uniqueBy`, `decodeHtmlEntities`, `deepFreeze`, and `mapConcurrent` are new. `groupBy` accepts a property name. `getHighest` and `getLowest` accept a function.
 
 ## License
 

@@ -22,7 +22,7 @@ async function copyToPath(sourceFolder, destinationFolder, file) {
  * @returns {Promise<true>} - Resolves true once every entry is copied.
  *
  * @example
- * import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+ * import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
  * import { tmpdir } from 'node:os';
  * import { join } from 'node:path';
  * import { assert, copyFolder, readText } from 'Acid';
@@ -30,10 +30,13 @@ async function copyToPath(sourceFolder, destinationFolder, file) {
  * await writeFile(join(sourceFolder, 'top.txt'), 'top');
  * await mkdir(join(sourceFolder, 'inner'));
  * await writeFile(join(sourceFolder, 'inner', 'note.txt'), 'hi');
- * const destinationFolder = join(`${sourceFolder}-copy`, 'missing');
+ * const copyRoot = `${sourceFolder}-copy`;
+ * const destinationFolder = join(copyRoot, 'missing');
  * assert(await copyFolder(sourceFolder, destinationFolder), true);
  * assert(await readText(join(destinationFolder, 'top.txt')), 'top');
  * assert(await readText(join(destinationFolder, 'inner', 'note.txt')), 'hi');
+ * await rm(sourceFolder, { recursive: true, force: true });
+ * await rm(copyRoot, { recursive: true, force: true });
  */
 export async function copyFolder(sourceFolder, destinationFolder) {
 	await mkdir(destinationFolder, {
