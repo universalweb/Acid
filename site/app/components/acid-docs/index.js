@@ -64,6 +64,7 @@ import {
 	MARK_SRC,
 	NPM_HREF,
 	overviewNavItems,
+	UWC_HREF,
 } from '../../catalog.js';
 const DOCS_URL = 'data/docs.json';
 function returnNull() {
@@ -125,6 +126,7 @@ export class UIAcidDocs extends AppShell {
 		],
 		brandWordmark: 'Acid',
 		footerCaption: 'A modern, modular, async-focused JavaScript utility library.',
+		footerCredit: 'Built with UWC',
 	};
 	categories = [];
 	/* The route can publish before the catalog arrives. The place waits here and is applied once the records exist. */
@@ -343,6 +345,9 @@ export class UIAcidDocs extends AppShell {
 						${this.list('footerColumns', this.footerColumnRow)}
 					</ui-grid>
 					<ui-meta-list slot="bottom" .state.items=${this.state.footerMeta} .state.separator=${'·'}></ui-meta-list>
+					<a slot="bottom" data-interactive href=${UWC_HREF} target="_blank" rel="noopener noreferrer">
+						<ui-text .state.variant=${'mono'} .state.tone=${'muted'}>${this.state.footerCredit}</ui-text>
+					</a>
 				</ui-footer>
 			</ui-app-layout>
 			<div class="docs-command">
