@@ -34,8 +34,7 @@
 import 'uwc/breadcrumbs/index.js';
 import 'uwc/outline-scroller/index.js';
 import 'uwc/text/index.js';
-import { routerStore, WebComponent } from 'uwc';
-import { nextFrame } from 'uwc/core/lifecycle/scheduler.js';
+import { afterPaint, routerStore, WebComponent } from 'uwc';
 import { functionCountText } from '../../catalog.js';
 import { UIAcidDocEntry } from '../acid-doc-entry/index.js';
 function entryKeyFor(entries, anchor) {
@@ -123,7 +122,7 @@ export class UIAcidCategory extends WebComponent {
 	 */
 	async showPlace() {
 		await this.awaitChildren('whenMounted');
-		await nextFrame();
+		await afterPaint();
 		const anchor = this.stores.router.query?.fn;
 		if (!anchor) {
 			this.scrollIntoView({
