@@ -1,3 +1,4 @@
+import { assignOwnProperty } from '../internal/writeResult.js';
 import { keys } from '../objects/keys.js';
 import { isPlainObject } from '../types/isPlainObject.js';
 import { isTruthy } from '../types/isTruthy.js';
@@ -19,6 +20,14 @@ import { noValue } from '../types/noValue.js';
  * import { compact, assert } from 'Acid';
  * assert(compact(null), []);
  * assert(compact(undefined), []);
+ *
+ * @example
+ * import { compact, assert } from 'Acid';
+ * const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+ * const result = compact(source);
+ * assert(Object.getPrototypeOf(result) === Object.prototype, true);
+ * assert(Object.hasOwn(result, '__proto__'), true);
+ * assert(result.polluted, undefined);
  */
 export function compact(source) {
 	if (noValue(source)) {
@@ -32,7 +41,7 @@ export function compact(source) {
 			const keyName = sourceKeys[index];
 			const item = source[keyName];
 			if (isTruthy(item)) {
-				targetObject[keyName] = item;
+				assignOwnProperty(targetObject, keyName, item);
 			}
 		}
 		return targetObject;

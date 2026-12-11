@@ -1,3 +1,4 @@
+import { assignOwnProperty } from '../internal/writeResult.js';
 import { isArray } from '../types/isArray.js';
 import { noValue } from '../types/noValue.js';
 /**
@@ -14,6 +15,14 @@ import { noValue } from '../types/noValue.js';
  * @example
  * import { parseQuery, assert } from 'Acid';
  * assert(parseQuery('?a=1&b=2'), {a: '1', b: '2'});
+ *
+ * @example
+ * import { parseQuery, assert } from 'Acid';
+ * assert(parseQuery('?constructor=1&toString=2&a=1&a=2'), {constructor: '1', toString: '2', a: ['1', '2']});
+ * const result = parseQuery('?__proto__=x');
+ * assert(Object.getPrototypeOf(result) === Object.prototype, true);
+ * assert(Object.hasOwn(result, '__proto__'), true);
+ * assert(result['__proto__'], 'x');
  */
 export function parseQuery(source) {
 	const input = source ?? globalThis.location?.search ?? '';
@@ -23,11 +32,11 @@ export function parseQuery(source) {
 		key,
 		value,
 	] of params) {
-		if (key in result) {
+		if (Object.hasOwn(result, key)) {
 			const existing = result[key];
-			result[key] = isArray(existing) ? [...existing, value] : [existing, value];
+			assignOwnProperty(result, key, isArray(existing) ? [...existing, value] : [existing, value]);
 		} else {
-			result[key] = value;
+			assignOwnProperty(result, key, value);
 		}
 	}
 	return result;

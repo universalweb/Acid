@@ -14,11 +14,25 @@ export function appendValue(results, value, isAddResults) {
 		results.push(value);
 	}
 }
+// A data key '__proto__' written with = runs the inherited setter: it swaps the target's prototype or is dropped.
+// defineProperty makes it an ordinary own entry; every other key keeps plain assignment.
+export function assignOwnProperty(target, key, value) {
+	if (String(key) === '__proto__') {
+		Object.defineProperty(target, key, {
+			value,
+			writable: true,
+			enumerable: true,
+			configurable: true,
+		});
+	} else {
+		target[key] = value;
+	}
+}
 export function assignEntry(results, key, value, hasSetMethod) {
 	if (hasSetMethod) {
 		results.set(key, value);
 	} else {
-		results[key] = value;
+		assignOwnProperty(results, key, value);
 	}
 }
 export function appendDefinedValue(results, value, isAddResults) {

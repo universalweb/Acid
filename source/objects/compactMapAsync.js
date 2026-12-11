@@ -1,3 +1,4 @@
+import { assignOwnProperty } from '../internal/writeResult.js';
 import { hasValue } from '../types/hasValue.js';
 import { returnValue } from '../utilities/returnValue.js';
 import { keys } from './keys.js';
@@ -37,6 +38,14 @@ import { keys } from './keys.js';
  * const mapped = await compactMapAsyncObject({ a: 1 }, returnExtra, target, { tag: '!' }, 'extra');
  * assert(mapped === target, true);
  * assert(mapped, { a: 'extra!' });
+ *
+ * @example
+ * import { compactMapAsyncObject, assert } from 'Acid';
+ * const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+ * const result = await compactMapAsyncObject(source);
+ * assert(Object.getPrototypeOf(result) === Object.prototype, true);
+ * assert(Object.hasOwn(result, '__proto__'), true);
+ * assert(result.polluted, undefined);
  */
 export async function compactMapAsyncObject(source, iteratee = returnValue, results = {}, thisCall, additionalArg) {
 	if (!source) {
@@ -49,7 +58,7 @@ export async function compactMapAsyncObject(source, iteratee = returnValue, resu
 			const key = objectKeys[index];
 			const result = await iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
 			if (hasValue(result)) {
-				results[key] = result;
+				assignOwnProperty(results, key, result);
 			}
 		}
 	} else {
@@ -57,7 +66,7 @@ export async function compactMapAsyncObject(source, iteratee = returnValue, resu
 			const key = objectKeys[index];
 			const result = await iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
 			if (hasValue(result)) {
-				results[key] = result;
+				assignOwnProperty(results, key, result);
 			}
 		}
 	}

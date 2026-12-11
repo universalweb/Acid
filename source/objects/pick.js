@@ -1,3 +1,4 @@
+import { assignOwnProperty } from '../internal/writeResult.js';
 /**
  * Returns a clone of the source object with the plucked properties. A whitelisted key the source does not have is left out.
  *
@@ -17,6 +18,14 @@
  * import { pick, assert } from 'Acid';
  * assert(pick({a: 1}, ['b']), {});
  * assert(pick({a: undefined}, ['a']), {a: undefined});
+ *
+ * @example
+ * import { pick, assert } from 'Acid';
+ * const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+ * const result = pick(source, ['__proto__', 'a']);
+ * assert(Object.getPrototypeOf(result) === Object.prototype, true);
+ * assert(Object.hasOwn(result, '__proto__'), true);
+ * assert(result.polluted, undefined);
  */
 export function pick(source, whitelist, target = {}) {
 	if (!source) {
@@ -31,7 +40,7 @@ export function pick(source, whitelist, target = {}) {
 	for (let index = 0; index < propertyCount; index++) {
 		const propertyName = whitelist[index];
 		if (propertyName in sourceObject) {
-			target[propertyName] = source[propertyName];
+			assignOwnProperty(target, propertyName, source[propertyName]);
 		}
 	}
 	return target;

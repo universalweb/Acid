@@ -1,3 +1,4 @@
+import { chunkSize } from '../internal/chunkSize.js';
 import { noValue } from '../types/noValue.js';
 /**
  * Chunks an array according to a user defined number.
@@ -27,9 +28,7 @@ export function chunk(array, size = 1) {
 	if (noValue(array)) {
 		return chunked;
 	}
-	const wholeSize = Math.trunc(size);
-	// NaN fails the comparison too, so a non-numeric size falls back to 1.
-	const chunkSize = wholeSize >= 1 ? wholeSize : 1;
+	const itemsPerChunk = chunkSize(size);
 	const arrayLength = array.length;
 	let keptCount = 0;
 	let currentChunk;
@@ -37,7 +36,7 @@ export function chunk(array, size = 1) {
 		if (!(index in array)) {
 			continue;
 		}
-		if (keptCount % chunkSize === 0) {
+		if (keptCount % itemsPerChunk === 0) {
 			currentChunk = [];
 			chunked.push(currentChunk);
 		}

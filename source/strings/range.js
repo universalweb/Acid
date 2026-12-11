@@ -1,3 +1,4 @@
+import { chunkSize } from '../internal/chunkSize.js';
 /**
  * Inserts text into a string at a given position.
  *
@@ -56,13 +57,11 @@ export function rightString(string, index = 1) {
  * assert(chunkString('a\nbc', 2), ['a\n', 'bc']);
  */
 export function chunkString(string, size) {
-	const wholeSize = Math.trunc(size);
-	// NaN fails the comparison too, so a missing or non-numeric size falls back to 1.
-	const chunkSize = wholeSize >= 1 ? wholeSize : 1;
+	const unitsPerChunk = chunkSize(size);
 	const stringLength = string.length;
 	const chunks = [];
-	for (let index = 0; index < stringLength; index += chunkSize) {
-		chunks.push(string.slice(index, index + chunkSize));
+	for (let index = 0; index < stringLength; index += unitsPerChunk) {
+		chunks.push(string.slice(index, index + unitsPerChunk));
 	}
 	return chunks;
 }

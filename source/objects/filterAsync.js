@@ -1,3 +1,4 @@
+import { assignOwnProperty } from '../internal/writeResult.js';
 import { keys } from './keys.js';
 /**
  * Iterates through the calling object and creates an object with all elements that pass the test implemented by the iteratee.
@@ -29,6 +30,17 @@ import { keys } from './keys.js';
  * 	return item === additionalArg;
  * }
  * assert(await filterAsyncObject({ a: 1, b: 2 }, itemMatchesExtra, {}, 2), { b: 2 });
+ *
+ * @example
+ * import { filterAsyncObject, assert } from 'Acid';
+ * async function keepAll() {
+ * 	return true;
+ * }
+ * const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+ * const result = await filterAsyncObject(source, keepAll);
+ * assert(Object.getPrototypeOf(result) === Object.prototype, true);
+ * assert(Object.hasOwn(result, '__proto__'), true);
+ * assert(result.polluted, undefined);
  */
 export async function filterAsyncObject(source, iteratee, results = {}, additionalArg) {
 	if (!source) {
@@ -40,7 +52,7 @@ export async function filterAsyncObject(source, iteratee, results = {}, addition
 		const key = objectKeys[index];
 		const item = source[key];
 		if (await iteratee(item, key, results, source, propertyCount, objectKeys, additionalArg) === true) {
-			results[key] = item;
+			assignOwnProperty(results, key, item);
 		}
 	}
 	return results;

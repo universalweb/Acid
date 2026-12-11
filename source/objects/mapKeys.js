@@ -1,3 +1,4 @@
+import { assignOwnProperty } from '../internal/writeResult.js';
 import { keys } from './keys.js';
 /**
  * Returns a new object where each key is transformed by the iteratee.
@@ -12,6 +13,17 @@ import { keys } from './keys.js';
  * @example
  * import { mapKeys, assert } from 'Acid';
  * assert(mapKeys({a: 1}, (value, key) => key.toUpperCase()), {A: 1});
+ *
+ * @example
+ * import { mapKeys, assert } from 'Acid';
+ * function keepKey(value, key) {
+ * 	return key;
+ * }
+ * const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+ * const result = mapKeys(source, keepKey);
+ * assert(Object.getPrototypeOf(result) === Object.prototype, true);
+ * assert(Object.hasOwn(result, '__proto__'), true);
+ * assert(result.polluted, undefined);
  */
 export function mapKeys(source, iteratee) {
 	const result = {};
@@ -20,7 +32,7 @@ export function mapKeys(source, iteratee) {
 	for (let index = 0; index < sourceKeyCount; index++) {
 		const key = sourceKeys[index];
 		const value = source[key];
-		result[iteratee(value, key, source)] = value;
+		assignOwnProperty(result, iteratee(value, key, source), value);
 	}
 	return result;
 }
