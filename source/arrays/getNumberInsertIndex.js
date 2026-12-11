@@ -1,5 +1,7 @@
+import { upperBoundIndex } from '../internal/upperBoundIndex.js';
 /**
  * What index should the number be inserted at to keep a sorted array still sorted.
+ * A binary search: the index after any items equal to the target. A NaN target returns 0.
  *
  * @function getNumberInsertIndex
  * @category array
@@ -17,19 +19,15 @@
  * assert(getNumberInsertIndex([], 4), 0);
  * assert(getNumberInsertIndex([5, 6], 1), 0);
  * assert(getNumberInsertIndex([5, 6], 9), 2);
+ *
+ * @example
+ * import { getNumberInsertIndex, assert } from 'Acid';
+ * assert(getNumberInsertIndex([1, 3, 3, 5], 3), 3);
+ * assert(getNumberInsertIndex([1, 3, 3, 5], 0), 0);
+ * assert(getNumberInsertIndex([1, 3, 3, 5], 9), 4);
+ * assert(getNumberInsertIndex([1, 3], NaN), 0);
+ * assert(getNumberInsertIndex(null, 1), 0);
  */
 export function getNumberInsertIndex(source, target) {
-	let insertIndex = 0;
-	if (!source) {
-		return insertIndex;
-	}
-	const sourceLength = source.length;
-	for (let index = 0; index < sourceLength; index++) {
-		if (target >= source[index]) {
-			insertIndex = index + 1;
-		} else {
-			break;
-		}
-	}
-	return insertIndex;
+	return upperBoundIndex(source, target);
 }

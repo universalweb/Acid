@@ -1,5 +1,7 @@
+import { upperBoundIndex } from '../internal/upperBoundIndex.js';
 /**
  * What index should the object be inserted at to keep a sorted array still sorted.
+ * A binary search on propertyName: the index after any items whose value equals the target's.
  *
  * @function getCollectionInsertIndex
  * @category array
@@ -17,19 +19,17 @@
  * import { getCollectionInsertIndex, assert } from 'Acid';
  * assert(getCollectionInsertIndex([], { a: 2 }, 'a'), 0);
  * assert(getCollectionInsertIndex([{ a: 1 }], { a: 9 }, 'a'), 1);
+ *
+ * @example
+ * import { getCollectionInsertIndex, assert } from 'Acid';
+ * assert(getCollectionInsertIndex([{v: 1}, {v: 3}, {v: 3}, {v: 5}], {v: 3}, 'v'), 3);
+ * assert(getCollectionInsertIndex([{v: 1}, {v: 3}, {v: 3}, {v: 5}], {v: 0}, 'v'), 0);
+ * assert(getCollectionInsertIndex([{v: 1}, {v: 3}], {v: NaN}, 'v'), 0);
+ * assert(getCollectionInsertIndex(null, {v: 1}, 'v'), 0);
  */
 export function getCollectionInsertIndex(source, target, propertyName) {
-	let insertIndex = 0;
 	if (!source) {
-		return insertIndex;
+		return 0;
 	}
-	const sourceLength = source.length;
-	for (let index = 0; index < sourceLength; index++) {
-		if (target[propertyName] >= source[index][propertyName]) {
-			insertIndex = index + 1;
-		} else {
-			break;
-		}
-	}
-	return insertIndex;
+	return upperBoundIndex(source, target[propertyName], propertyName);
 }

@@ -8,6 +8,7 @@ import { isBuffer } from '../types/isBuffer.js';
 import { isDate } from '../types/isDate.js';
 import { isMap } from '../types/isMap.js';
 import { isPlainObject } from '../types/isPlainObject.js';
+import { isPrimitive } from '../types/isPrimitive.js';
 import { isRegex } from '../types/isRegex.js';
 import { isSet } from '../types/isSet.js';
 import { isTypedArray } from '../types/isTypedArray.js';
@@ -19,6 +20,16 @@ function isEqualToTargetItem(item, index, source, sourceLength, target) {
 }
 function arrayItemsMatch(source, target) {
 	return everyArray(source, isEqualToTargetItem, target);
+}
+// Typed-array elements and bytes are numbers or bigints, so the leaf is the whole compare; equalLeaf keeps NaN equal to NaN.
+function numericItemsMatch(source, target) {
+	const itemCount = source.length;
+	for (let index = 0; index < itemCount; index++) {
+		if (equalLeaf(source[index], target[index]) === false) {
+			return false;
+		}
+	}
+	return true;
 }
 // The kinds are the exact constructors; SharedArrayBuffer is looked up lazily because a bare reference throws where it is not exposed.
 function isBinaryContainer(source) {
@@ -46,7 +57,7 @@ function isEqualBinary(source, target) {
 	if (!byteLength) {
 		return true;
 	}
-	return everyArray(getByteWindow(source), isEqualToTargetItem, getByteWindow(target));
+	return numericItemsMatch(getByteWindow(source), getByteWindow(target));
 }
 function isEqualMap(source, target) {
 	if (isMap(target) === false || source.size !== target.size) {
@@ -62,20 +73,26 @@ function isEqualMap(source, target) {
 	}
 	return true;
 }
-function isEqualSet(source, target) {
-	if (isSet(target) === false || source.size !== target.size) {
-		return false;
-	}
-	const pending = Array.from(target);
-	const pendingCount = pending.length;
-	const used = new Array(pendingCount);
+function collectObjectItems(source) {
+	const objectItems = [];
 	for (const item of source) {
+		if (isPrimitive(item) === false) {
+			objectItems.push(item);
+		}
+	}
+	return objectItems;
+}
+function objectItemsPair(sourceObjects, targetObjects) {
+	const objectCount = targetObjects.length;
+	const used = new Array(objectCount);
+	for (let sourceIndex = 0; sourceIndex < objectCount; sourceIndex++) {
+		const item = sourceObjects[sourceIndex];
 		let matched = false;
-		for (let index = 0; index < pendingCount; index++) {
+		for (let index = 0; index < objectCount; index++) {
 			if (used[index]) {
 				continue;
 			}
-			if (isEqual(item, pending[index])) {
+			if (isEqual(item, targetObjects[index])) {
 				used[index] = true;
 				matched = true;
 				break;
@@ -86,6 +103,31 @@ function isEqualSet(source, target) {
 		}
 	}
 	return true;
+}
+/*
+	A primitive is isEqual only to the identical primitive (=== or both NaN: SameValueZero, the rule Set.has uses), so primitives are
+	matched with target.has. With equal sizes, all source primitives present and equal object counts, the primitives match exactly
+	and only the object items need the pairwise deep compare.
+*/
+function isEqualSet(source, target) {
+	if (isSet(target) === false || source.size !== target.size) {
+		return false;
+	}
+	const sourceObjects = [];
+	for (const item of source) {
+		if (isPrimitive(item)) {
+			if (target.has(item) === false) {
+				return false;
+			}
+		} else {
+			sourceObjects.push(item);
+		}
+	}
+	const targetObjects = collectObjectItems(target);
+	if (sourceObjects.length !== targetObjects.length) {
+		return false;
+	}
+	return objectItemsPair(sourceObjects, targetObjects);
 }
 /**
  * Performs a deep comparison between two values.
@@ -151,6 +193,16 @@ function isEqualSet(source, target) {
  * cyclicTarget.self = cyclicTarget;
  * assert(isEqual(cyclicSource, cyclicTarget), true);
  * assert(isEqual(cyclicSource, { self: {} }), false);
+ *
+ * @example
+ * import { isEqual, assert } from 'Acid';
+ * assert(isEqual(new Set([1, 'a', {x: 1}]), new Set([{x: 1}, 'a', 1])), true);
+ * assert(isEqual(new Set([1, {x: 1}]), new Set([1, {x: 2}])), false);
+ * assert(isEqual(new Set([NaN]), new Set([NaN])), true);
+ * assert(isEqual(new Set([1, {x: 1}]), new Set([2, {x: 1}])), false);
+ * assert(isEqual(new Float64Array([NaN, 1]), new Float64Array([NaN, 1])), true);
+ * assert(isEqual(new Float64Array([0]), new Float64Array([-0])), true);
+ * assert(isEqual(new BigInt64Array([1n]), new BigInt64Array([1n])), true);
  */
 export function isEqual(source, target) {
 	if (equalLeaf(source, target)) {
@@ -175,7 +227,7 @@ export function isEqual(source, target) {
 		return getType(source) === getType(target) && isEqualBinary(source, target);
 	}
 	if (isTypedArray(source)) {
-		return getType(source) === getType(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
+		return getType(source) === getType(target) && source.length === target.length && numericItemsMatch(source, target);
 	}
 	if (isArray(source)) {
 		return isArray(target) && source.length === target.length && comparePair(source, target, arrayItemsMatch);

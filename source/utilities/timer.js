@@ -13,10 +13,11 @@ import { TimerRegistry } from '../internal/timerRegistry.js';
  */
 export class Timers extends TimerRegistry {
 	static fire(entry) {
+		// The timer has fired, so removing first cancels nothing and a throwing callable cannot leave its id behind.
+		entry.registry.remove(entry.id);
 		// Called unbound, so callable never receives the entry as this.
 		const { callable } = entry;
 		callable(...entry.args);
-		entry.registry.remove(entry.id);
 	}
 	cancel(id) {
 		clearTimeout(id);
