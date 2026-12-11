@@ -1,11 +1,11 @@
 /**
- * Extracts all items in array except the first and last item.
+ * Extracts all items in the array except the first item.
  *
  * @function rest
  * @type {Function}
  * @category array
  * @param {Array} array - Array to be sliced.
- * @returns {Array} - Returns the aggregated array.
+ * @returns {Array} - Returns a new array without the first item.
  *
  * @example
  * import { rest, assert } from 'Acid';

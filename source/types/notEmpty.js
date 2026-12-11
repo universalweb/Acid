@@ -5,7 +5,7 @@ import { isArray } from './isArray.js';
 import { isPlainObject } from './isPlainObject.js';
 import { isString } from './isString.js';
 /**
- * Checks if the value is empty.
+ * Checks if the value is not empty: a string or array with items, a plain object with keys, or any other value that is not null or undefined.
  *
  * @function notEmpty
  * @category type

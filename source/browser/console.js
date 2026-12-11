@@ -26,10 +26,12 @@ export const themes = {
  */
 export function cnsl(value, themeName) {
 	const data = isString(value) ? value : stringify(value);
+	const theme = Object.hasOwn(themes, themeName) ? themes[themeName] : '';
+	const style = `${theme}font-size:13px;padding:2px 5px;border-radius:2px;`;
 	if (themeName === 'alert' || themeName === 'warning') {
-		return console.trace(`%c${data}`, `${themes[themeName]}font-size:13px;padding:2px 5px;border-radius:2px;`);
+		return console.trace(`%c${data}`, style);
 	}
-	console.log(`%c${data}`, `${themes[themeName]}font-size:13px;padding:2px 5px;border-radius:2px;`);
+	console.log(`%c${data}`, style);
 }
 /**
  * Create color themes for cnsl method.

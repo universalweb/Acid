@@ -6,7 +6,7 @@
  * @type {Function}
  * @async
  * @param {Array} source - Array that will be looped through.
- * @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
+ * @param {Function} iteratee - Async function passed item, index, the results array of pending promises, array length, and additionalArg.
  * @param {*} thisBind - Object to use as the "this" within the function.
  * @param {*} additionalArg - An object to be given each time to the iteratee.
  * @returns {Promise|Array|undefined} - An array of the same calling array's type.

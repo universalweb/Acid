@@ -1,4 +1,5 @@
-/** Checks if the value is undefined.
+/**
+ * Checks if the value is undefined.
  *
  * @function isUndefined
  * @category type

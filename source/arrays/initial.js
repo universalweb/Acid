@@ -5,7 +5,7 @@
  * @category array
  * @type {Function}
  * @param {Array} array - Array to have items extracted from.
- * @returns {Array} - Returns a completely flattened array.
+ * @returns {Array} - Returns a new array without the last item.
  *
  * @example
  * import { initial, assert } from 'Acid';

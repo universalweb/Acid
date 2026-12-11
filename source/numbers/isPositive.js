@@ -1,5 +1,5 @@
 /**
- * Checks if a number is negative & returns true or false.
+ * Checks if a number is positive & returns true or false.
  *
  * @function isPositive
  * @category number

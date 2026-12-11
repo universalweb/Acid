@@ -1,5 +1,4 @@
 import { eachArray } from '../arrays/each.js';
-import { eachObject } from '../objects/each.js';
 import { keys } from '../objects/keys.js';
 import { hasValue } from '../types/hasValue.js';
 import { isTrue } from '../types/isTrue.js';
@@ -21,11 +20,6 @@ const agentFlags = {};
 export function isAgent(source) {
 	return (hasValue(source)) ? agentFlags[source] : keys(agentFlags);
 }
-function storeTrueFlag(value, key) {
-	if (isTrue(value)) {
-		agentFlags[key] = value;
-	}
-}
 function storeBrand(value) {
 	agentFlags[value.brand] = value.version;
 }
@@ -34,12 +28,15 @@ function storeToken(item) {
 }
 const userAgent = globalThis.navigator?.userAgentData;
 if (userAgent) {
-	eachObject(userAgent, storeTrueFlag);
+	// userAgentData exposes mobile as a prototype getter, so an own-key walk never sees it.
+	if (isTrue(userAgent.mobile)) {
+		agentFlags.mobile = true;
+	}
 	eachArray(userAgent.brands, storeBrand);
 } else if (globalThis.navigator?.userAgent) {
 	let userAgentNormalized = globalThis.navigator.userAgent.toLowerCase();
 	userAgentNormalized = userAgentNormalized.replaceAll('_', '.');
-	userAgentNormalized = userAgentNormalized.replaceAll(/[#_,;()]/g, '');
+	userAgentNormalized = userAgentNormalized.replaceAll(/[#,;()]/g, '');
 	const userAgentSplit = userAgentNormalized.split(/ |\//);
 	eachArray(userAgentSplit, storeToken);
 }

@@ -11,14 +11,25 @@ const singleQuoteRegex = /'/g;
  * @category string
  * @type {Function}
  * @param {String} string - String to be replaced.
- * @returns {String} - Converted string into the decoded URI Component .
+ * @returns {String} - The decoded string, or the input unchanged when it holds a malformed UTF-8 sequence.
  *
  * @example
  * import { rawURLDecode, assert } from 'Acid';
  * assert(rawURLDecode('Lucy%20saw%20diamonds%20in%20the%20sky.'), 'Lucy saw diamonds in the sky.');
+ *
+ * @example
+ * import { rawURLDecode, sanitize, assert } from 'Acid';
+ * assert(rawURLDecode('%E0%A4%A'), '%E0%A4%A');
+ * assert(sanitize('%E0%A4%A<'), '%E0%A4%A&lt;');
  */
 export function rawURLDecode(string) {
-	return decodeURIComponent(string.replaceAll(rawURLDecodeRegex, '%25'));
+	const escaped = string.replaceAll(rawURLDecodeRegex, '%25');
+	try {
+		return decodeURIComponent(escaped);
+	} catch {
+		// Best-effort boundary: a malformed UTF-8 sequence (URIError) cannot be detected before decoding, so the input is returned undecoded.
+		return string;
+	}
 }
 /**
  * Replaced sensitive characters with their matching html entity.

@@ -26,5 +26,6 @@ export function download(source, filename, mime = 'application/octet-stream') {
 	document.body.appendChild(link);
 	link.click();
 	link.remove();
-	URL.revokeObjectURL(url);
+	// Revoking in the same task as click() can cancel the download in some browsers.
+	setTimeout(URL.revokeObjectURL, 0, url);
 }
