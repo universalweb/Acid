@@ -1,3 +1,4 @@
+import { comparePair } from '../internal/comparePairs.js';
 import { keys } from '../objects/keys.js';
 import { isArray } from '../types/isArray.js';
 import { isPlainObject } from '../types/isPlainObject.js';
@@ -31,6 +32,7 @@ function plainObjectsMatch(source, target) {
 /**
  * Deep-compare arrays and plain objects with the `isEqual` leaf.
  * Dates, maps, sets, and class instances match only by `===`.
+ * A cyclic structure is safe: a pair met again while it is still being compared counts as equal.
  *
  * @function isEqualPlain
  * @category utility
@@ -49,16 +51,25 @@ function plainObjectsMatch(source, target) {
  * assert(isEqualPlain(new Set([1]), new Set([1])), false);
  * const sameDate = new Date(0);
  * assert(isEqualPlain(sameDate, sameDate), true);
+ *
+ * @example
+ * import { isEqualPlain, assert } from 'Acid';
+ * const cyclicPlainSource = {};
+ * cyclicPlainSource.self = cyclicPlainSource;
+ * const cyclicPlainTarget = {};
+ * cyclicPlainTarget.self = cyclicPlainTarget;
+ * assert(isEqualPlain(cyclicPlainSource, cyclicPlainTarget), true);
+ * assert(isEqualPlain(cyclicPlainSource, { self: {} }), false);
  */
 export function isEqualPlain(source, target) {
 	if (equalLeaf(source, target)) {
 		return true;
 	}
 	if (isArray(source) && isArray(target)) {
-		return arraysMatch(source, target);
+		return comparePair(source, target, arraysMatch);
 	}
 	if (isPlainObject(source) && isPlainObject(target)) {
-		return plainObjectsMatch(source, target);
+		return comparePair(source, target, plainObjectsMatch);
 	}
 	return false;
 }

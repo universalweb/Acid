@@ -1,7 +1,7 @@
 /**
  * Fixed-size LRU (least recently used) cache backed by Map insertion order.
  * Reading or writing a key marks it as most recently used. When capacity is exceeded,
- * the oldest entry is evicted.
+ * the oldest entry is evicted. A capacity below 1 stores nothing.
  *
  * @class LRUCache
  * @category class
@@ -13,6 +13,13 @@
  * cache.set('b', 2);
  * cache.set('c', 3);
  * assert(cache.has('a'), false);
+ *
+ * @example
+ * import { LRUCache, assert } from 'Acid';
+ * const emptyCache = LRUCache.create(0);
+ * assert(emptyCache.set('a', 1), emptyCache);
+ * assert(emptyCache.size, 0);
+ * assert(emptyCache.has('a'), false);
  */
 export class LRUCache {
 	static create(capacity = 100) {
@@ -32,6 +39,9 @@ export class LRUCache {
 		return value;
 	}
 	set(key, value) {
+		if (this.capacity < 1) {
+			return this;
+		}
 		if (this.store.has(key)) {
 			this.store.delete(key);
 		} else if (this.store.size >= this.capacity) {

@@ -2,13 +2,14 @@ import { isUnsafeKey } from '../internal/unsafeKey.js';
 import { isArray } from '../types/isArray.js';
 import { isFunction } from '../types/isFunction.js';
 import { isPlainObject } from '../types/isPlainObject.js';
+import { isPrimitive } from '../types/isPrimitive.js';
 import { each } from './each.js';
 function mergeEntry(target, sourceItem, sourceKey) {
 	if (isUnsafeKey(sourceKey)) {
 		return;
 	}
 	const targetValue = target[sourceKey];
-	if (targetValue && (Object.hasOwn(target, sourceKey) || !isFunction(targetValue))) {
+	if (!isPrimitive(targetValue) && (Object.hasOwn(target, sourceKey) || !isFunction(targetValue))) {
 		if (isPlainObject(sourceItem) || isArray(sourceItem)) {
 			return merge(targetValue, sourceItem);
 		}
@@ -22,6 +23,7 @@ function mergeSource(target, currentSource) {
 }
 /**
  * Recursively deep assign a target object with a source object. The source objects values are assigned onto the target object's matching properties.
+ * A primitive target value is replaced by the source value, never walked into.
  * The keys `__proto__`, `constructor` and `prototype` are skipped. An inherited function such as `toString` is never walked into; the source value becomes an own property instead.
  *
  * @function merge
@@ -61,6 +63,12 @@ function mergeSource(target, currentSource) {
  * }
  * const mergeHolder = merge(new MergeHolder(), { config: { extra: 2 } });
  * assert(mergeHolder.store, { level: 1, extra: 2 });
+ *
+ * @example
+ * import { merge, assert } from 'Acid';
+ * assert(merge({ a: 1 }, { a: { b: 2 } }), { a: { b: 2 } });
+ * assert(merge({ a: 'x' }, { a: [1] }), { a: [1] });
+ * assert(merge({ a: { b: 1 } }, { a: { c: 2 } }), { a: { b: 1, c: 2 } });
  */
 export function merge(target, ...sources) {
 	each(sources, (currentSource) => {

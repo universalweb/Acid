@@ -1,4 +1,5 @@
 import { everyArray } from '../arrays/every.js';
+import { comparePair } from '../internal/comparePairs.js';
 import { keys } from '../objects/keys.js';
 import { getType } from '../types/getType.js';
 import { hasValue } from '../types/hasValue.js';
@@ -15,6 +16,9 @@ import { equalLeaf } from './equalLeaf.js';
 import { propertyMatch } from './propertyMatch.js';
 function isEqualToTargetItem(item, index, source, sourceLength, target) {
 	return isEqual(item, target[index]);
+}
+function arrayItemsMatch(source, target) {
+	return everyArray(source, isEqualToTargetItem, target);
 }
 // The kinds are the exact constructors; SharedArrayBuffer is looked up lazily because a bare reference throws where it is not exposed.
 function isBinaryContainer(source) {
@@ -88,6 +92,7 @@ function isEqualSet(source, target) {
  * Arrays equal only arrays, and a typed array equals only a typed array of the same type.
  * Supports plain objects, arrays, maps, sets, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
  * Binary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.
+ * A cyclic structure is safe: a pair of containers met again while it is still being compared counts as equal.
  *
  * @function isEqual
  * @type {Function}
@@ -137,6 +142,15 @@ function isEqualSet(source, target) {
  * assert(isEqual(new Set([1]), new Set([1])), true);
  * assert(isEqual(new Set([1]), new Set([1, 2])), false);
  * assert(isEqual(new Map([['a', 1]]), new Map([['a', 1]])), true);
+ *
+ * @example
+ * import { isEqual, assert } from 'Acid';
+ * const cyclicSource = {};
+ * cyclicSource.self = cyclicSource;
+ * const cyclicTarget = {};
+ * cyclicTarget.self = cyclicTarget;
+ * assert(isEqual(cyclicSource, cyclicTarget), true);
+ * assert(isEqual(cyclicSource, { self: {} }), false);
  */
 export function isEqual(source, target) {
 	if (equalLeaf(source, target)) {
@@ -164,7 +178,7 @@ export function isEqual(source, target) {
 		return getType(source) === getType(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
 	}
 	if (isArray(source)) {
-		return isArray(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
+		return isArray(target) && source.length === target.length && comparePair(source, target, arrayItemsMatch);
 	}
 	if (isPlainObject(source)) {
 		if (!isPlainObject(target)) {
@@ -174,13 +188,13 @@ export function isEqual(source, target) {
 		if (sourceKeys.length !== keys(target).length) {
 			return false;
 		}
-		return propertyMatch(source, target, sourceKeys);
+		return comparePair(source, target, propertyMatch, sourceKeys);
 	}
 	if (isMap(source)) {
-		return isEqualMap(source, target);
+		return comparePair(source, target, isEqualMap);
 	}
 	if (isSet(source)) {
-		return isEqualSet(source, target);
+		return comparePair(source, target, isEqualSet);
 	}
 	return false;
 }
