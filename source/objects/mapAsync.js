@@ -1,7 +1,7 @@
 /**
  * Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
  *
- * @function mapObjectAsync
+ * @function mapAsyncObject
  * @category object
  * @type {Function}
  * @param {Object|Function} source - Object that will be looped through.
@@ -10,7 +10,7 @@
  * @returns {Object|Function|undefined} - An object of the same calling object's type.
  *
  * @example
- * import { mapAsyncObject, assert } from '@universalweb/acid';
+ * import { mapAsyncObject, assert } from 'Acid';
  * assert(await mapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
  *   return item;
  * }), {a: 1, b: undefined, c: 3});

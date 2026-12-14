@@ -48,3 +48,5 @@ Thumbs.db
 
 .claude/*
 .playwright-mcp/
+.installation0/
+*.private.md
