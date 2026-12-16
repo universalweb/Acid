@@ -51,7 +51,7 @@ function selectLoop(loops, source, asyncFlag) {
  * 	[map, arraySource, three, false, 'map array'],
  * 	[map, arraySource, three, true, 'map array async'],
  * 	[map, objectSource, three, false, 'map object'],
- * 	// map with an async iteratee and an object source is omitted: mapAsyncObject does not take the channel, and source/objects/mapAsync.js stays untouched.
+ * 	[map, objectSource, three, true, 'map object async'],
  * 	[compactMap, arraySource, three, false, 'compactMap array'],
  * 	[compactMap, arraySource, three, true, 'compactMap array async'],
  * 	[compactMap, objectSource, three, false, 'compactMap object'],
