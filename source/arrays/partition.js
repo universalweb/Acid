@@ -1,4 +1,3 @@
-import { hasValue } from '../types/hasValue.js';
 /**
  * Split array into two arrays: one whose elements all satisfy predicate and one whose elements all do not satisfy predicate.
  *
@@ -28,6 +27,13 @@ import { hasValue } from '../types/hasValue.js';
  * }
  * assert(partition(['a', 'b'], isFirstIndex), [['a'], ['b']]);
  * assert(partition(null, isFirstIndex), [[], []]);
+ *
+ * @example
+ * import { partition, assert } from 'Acid';
+ * function isNotZero(item) {
+ * 	return item !== 0;
+ * }
+ * assert(partition([null, 1, undefined, 0], isNotZero), [[null, 1, undefined], [0]]);
  */
 export function partition(array, predicate) {
 	const accepted = [];
@@ -37,10 +43,7 @@ export function partition(array, predicate) {
 		for (let index = 0; index < arrayLength; index++) {
 			const item = array[index];
 			if (predicate(item, index)) {
-				// A passing null or undefined item belongs to neither list.
-				if (hasValue(item)) {
-					accepted.push(item);
-				}
+				accepted.push(item);
 			} else {
 				rejected.push(item);
 			}
