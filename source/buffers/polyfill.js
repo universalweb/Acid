@@ -256,6 +256,7 @@ export class BufferPolyfill extends Uint8Array {
 export { BufferPolyfill as BUFFER };
 /**
  * Installs `BufferPolyfill` as `globalThis.Buffer` when no Buffer implementation is already present. Returns the active Buffer (existing or shim).
+ * Importing Acid never installs it: libraries read a global Buffer as "running in Node", so browser code that wants one calls this once, at startup.
  *
  * @function installBufferPolyfill
  * @category buffer
@@ -271,4 +272,3 @@ export function installBufferPolyfill() {
 	globalThis.Buffer ||= BufferPolyfill;
 	return globalThis.Buffer;
 }
-installBufferPolyfill();
