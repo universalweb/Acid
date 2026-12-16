@@ -23,7 +23,7 @@ Modern, modular, async-first JavaScript utility library.
 - **One function per file.** Each function is its own module under `source/`.
 - **Sync and async loops.** `map`, `filter`, `each` and `every` walk arrays and objects, with async counterparts such as `mapAsyncArray` and `mapAsyncObject`.
 - **ES module and UMD, minified.** Node.js and the browser each ship a minified ES module and a minified UMD build.
-- **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 630 examples in 351 files.
+- **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 633 examples in 351 files.
 - **Browser and Node.js builds.** The browser bundles contain no `node:` imports. Filesystem functions are on the Node.js entry.
 
 ## Install
@@ -144,7 +144,10 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 - **Breaking.** `camelCase` splits camel humps like `kebabCase` and `snakeCase`. `chunkString` follows `chunk`'s size rule: `chunkString('abc')` is `['a', 'b', 'c']` and `''` is `[]`. `truncate` and `truncateRight` cut hard when no space is found.
 - **Breaking.** `get` returns `undefined` when a `null` or `undefined` link has path segments left. `pick` copies only keys the source has. `consolidate` skips `null` and `undefined` values, as documented, and no longer copies symbol keys. `hasAnyKeys` and `isMatchObject` return `false` for a nullish side. `merge` replaces a primitive target value instead of throwing.
 - **Breaking.** `everyArg` returns a promise when any predicate is async. It checked only the first.
-- **Breaking. Security.** Object writers keep a `"__proto__"` key from data as an own property instead of replacing the result's prototype: `mapObject`, `filterObject`, `mapValues`, `mapKeys`, `pick`, `zipObject`, `invert`, `defaults`, `consolidate`, `compact`, `cloneContainers`, `countBy`, `keyBy`, `parseQuery`, and the `forMap` family. `countBy` and `parseQuery` count `constructor` or `toString` keys from zero.
+- **Breaking. Security.** Object writers keep a `"__proto__"` key from data as an own property instead of replacing the result's prototype: `mapObject`, `mapAsyncObject`, `filterObject`, `mapValues`, `mapKeys`, `pick`, `zipObject`, `invert`, `defaults`, `consolidate`, `compact`, `cloneContainers`, `countBy`, `keyBy`, `parseQuery`, and the `forMap` family. `countBy` and `parseQuery` count `constructor` or `toString` keys from zero.
+- **Breaking.** `partition` keeps `null` and `undefined` items that pass the predicate in the accepted list.
+- **Breaking.** The browser entry no longer installs `globalThis.Buffer`, which libraries read as running in Node. Call `installBufferPolyfill()` once to opt in.
+- **Breaking.** `mapAsyncObject` takes `thisCall` and `additionalArg` like `mapObject`, so `map` with an async iteratee passes them for an object too.
 - `isEqual` and `isEqualPlain` handle cyclic structures. `chunk` with holes, `compact(null)`, and `LRUCache` with capacity 0 no longer misbehave. `sanitize` no longer throws on a malformed percent sequence. `copyFolder` creates its destination. `isEqual` on Sets and typed arrays, and the insert-index functions, are much faster.
 - `pascalCase`, `uniqueBy`, `decodeHtmlEntities`, `deepFreeze`, and `mapConcurrent` are new. `groupBy` accepts a property name. `getHighest` and `getLowest` accept a function.
 
