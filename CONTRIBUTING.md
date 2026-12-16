@@ -24,7 +24,8 @@ pnpm lint
 | `source/` | The library. One function per file. |
 | `site/` | The docs site source. |
 | `docs/` | Generated output for GitHub Pages. |
-| `pkg/` | The publish folder. The build writes it. |
+| `pkg/` | GitHub child repo for `@universalweb/utilitylib`. The build updates its files and leaves `.git` in place. This repo ignores the folder. |
+| `npm/` | The npm package. The build writes it, and this repo commits it. |
 | `bin/` | Build, test, serve, and publish scripts. |
 | `server/` | The local static server for `docs/`. |
 
@@ -33,7 +34,7 @@ pnpm lint
 | Script | What it does |
 | --- | --- |
 | `preinstall` | Stops an install that is not pnpm. |
-| `build` | Bundles the library, writes the docs data, bundles the site when UWC is present, and stages `pkg/`. |
+| `build` | Bundles the library, writes the docs data, bundles the site when UWC is present, and updates `pkg/` and `npm/` file by file. |
 | `dev` | Rebuilds when `source/` or `site/` changes, then serves `docs/`. |
 | `serve` | Serves `docs/` on 127.0.0.1:8890. It does not rebuild. |
 | `test` | Runs every JSDoc `@example` under `source/`. |
@@ -41,8 +42,8 @@ pnpm lint
 | `changelog` | Regenerates CHANGELOG.md from the commits and stages that file. |
 | `bumpVersion` | Runs `pnpm version patch --force`. |
 | `release:dry` | Builds, then prints the three npm publishes. It pushes nothing. |
-| `release` | Builds and publishes `pkg/` as `@universalweb/utilitylib`, `Acid`, and `@universalweb/acid`. |
-| `publish:github` | Reads the committed `pkg/` tree, commit-trees it onto `universalweb/utilitylib` main, and pushes. It refuses when `pkg/` is dirty. |
+| `release` | Builds and publishes `npm/` as `@universalweb/acid`, `Acid`, and `@universalweb/utilitylib`. |
+| `publish:github` | Commits the publish files in the `pkg/` child repo and pushes that repo to `universalweb/utilitylib` main. |
 
 `node bin/publish.js --github --dry-run` prints that commit and does not push. Do not publish from a pull request.
 
@@ -77,15 +78,15 @@ An `@example` block is a test. `pnpm test` runs each one and prints how many pas
 
 ## Releasing
 
-Maintainers only. The version lives in the root package.json. The build copies it into `pkg/package.json`. One version ships under three names.
+Maintainers only. The version lives in the root package.json. The build copies it into `pkg/package.json` and `npm/package.json`. One version ships under three names.
 
 `pnpm changelog` rewrites CHANGELOG.md, so the release notes for a version live in the README.
 
-- `pnpm release:dry` builds and prints the publishes.
-- `pnpm release` publishes to npm.
-- `pnpm publish:github` commit-trees the committed `pkg/` folder onto `universalweb/utilitylib` main and pushes that commit. It does not publish a second source tree.
+- `pnpm release:dry` builds and prints the publishes from `npm/`.
+- `pnpm release` publishes `npm/` to npm.
+- `pnpm publish:github` commits the publish files in the `pkg/` child repo and pushes that repo. It does not publish a second source tree.
 
-The root package is private. Publish from `pkg/` only.
+The root package is private. `pkg/` stays a child repo and is gitignored here. Publish the npm names from `npm/`.
 
 ## Pull requests
 

@@ -2,9 +2,9 @@
 	publish.js
 	Author: Thomas Marchi
 	Date: 2026-12-09
-	Publishes pkg/ under three npm names, or fast-forwards that tree onto
-	universalweb/utilitylib main. --dry-run prints the result and pushes nothing.
-	--github reads the committed pkg/ tree and refuses when that folder is dirty.
+	Publishes npm/ under the npm names, or commits the pkg/ child repo and
+	pushes it to universalweb/utilitylib main. --dry-run prints the result and
+	pushes nothing. --github uses the child repo at pkg/, not a tree in this repo.
 */
 import { execFile } from 'node:child_process';
 import {
@@ -17,19 +17,25 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { build, gitRepository } from './build.js';
+import {
+	build,
+	GITHUB_PACKAGE,
+	gitRepository,
+	NPM_PACKAGE,
+	PUBLISH_OUTPUT_PATHS,
+} from './build.js';
 const execFileAsync = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, '..');
-const PKG = path.join(ROOT, 'pkg');
-const UTILITYLIB_REMOTE = 'https://github.com/universalweb/utilitylib.git';
+const PKG = path.join(ROOT, GITHUB_PACKAGE.directory);
+const NPM = path.join(ROOT, NPM_PACKAGE.directory);
 const PUBLISH_COPIES = Object.freeze([
 	Object.freeze({
 		name: 'Acid',
-		repository: 'git+https://github.com/universalweb/Acid.git',
+		repository: NPM_PACKAGE.repository,
 	}),
 	Object.freeze({
-		name: '@universalweb/acid',
-		repository: 'git+https://github.com/universalweb/Acid.git',
+		name: GITHUB_PACKAGE.name,
+		repository: GITHUB_PACKAGE.repository,
 	}),
 ]);
 function runCommand(file, args, cwd) {
@@ -83,7 +89,7 @@ async function publishDirectory(directory, dryRun) {
 async function publishNamedCopy(copy, dryRun) {
 	const directory = await mkdtemp(path.join(tmpdir(), 'acid-publish-'));
 	try {
-		await cp(PKG, directory, {
+		await cp(NPM, directory, {
 			recursive: true,
 		});
 		const manifestPath = path.join(directory, 'package.json');
@@ -104,61 +110,54 @@ async function publishNpm(dryRun) {
 	if (process.exitCode) {
 		return;
 	}
-	await publishDirectory(PKG, dryRun);
+	await publishDirectory(NPM, dryRun);
 	const copyCount = PUBLISH_COPIES.length;
 	for (let index = 0; index < copyCount; index++) {
 		await publishNamedCopy(PUBLISH_COPIES[index], dryRun);
 	}
 }
-async function pkgDirty() {
-	const result = await runCommand('git', [
-		'status',
-		'--porcelain',
-		'--',
-		'pkg',
-	], ROOT);
-	return result.stdout.length > 0;
-}
 function githubMessage(version, sourceCommit) {
 	return `@universalweb/utilitylib ${version}\n\nSource-Commit: ${sourceCommit}\n`;
 }
+function githubCommitPaths() {
+	const commitPaths = PUBLISH_OUTPUT_PATHS.slice();
+	commitPaths.push('pnpm-lock.yaml');
+	return commitPaths;
+}
 async function publishGithub(dryRun) {
-	if (await pkgDirty()) {
-		console.error('pkg/ has uncommitted changes');
-		process.exitCode = 1;
+	const commitPaths = githubCommitPaths();
+	const status = await runCommand('git', [
+		'status',
+		'--porcelain',
+		'--',
+		...commitPaths,
+	], PKG);
+	if (status.stdout.length === 0) {
+		console.log('pkg child repo publish files are unchanged');
 		return;
 	}
-	printCommand(await runCommand('git', [
-		'fetch',
-		UTILITYLIB_REMOTE,
-		'main',
-	], ROOT));
-	const sourceCommit = (await runCommand('git', ['rev-parse', 'HEAD'], ROOT)).stdout.trim();
-	const fetched = (await runCommand('git', ['rev-parse', 'FETCH_HEAD'], ROOT)).stdout.trim();
-	const tree = (await runCommand('git', ['rev-parse', `${sourceCommit}:pkg`], ROOT)).stdout.trim();
+	console.log(status.stdout.trimEnd());
+	if (dryRun) {
+		console.log('dry-run: not committing or pushing the pkg child repo');
+		return;
+	}
 	const manifest = JSON.parse(await readFile(path.join(PKG, 'package.json'), 'utf8'));
-	const created = (await runCommand('git', [
-		'commit-tree',
-		tree,
-		'-p',
-		fetched,
+	const sourceCommit = (await runCommand('git', ['rev-parse', 'HEAD'], ROOT)).stdout.trim();
+	await runCommand('git', [
+		'add',
+		'--',
+		...commitPaths,
+	], PKG);
+	await runCommand('git', [
+		'commit',
 		'-m',
 		githubMessage(manifest.version, sourceCommit),
-	], ROOT)).stdout.trim();
-	const commitParent = (await runCommand('git', ['rev-parse', `${created}^`], ROOT)).stdout.trim();
-	console.log(`commit ${created}`);
-	console.log(`parent ${commitParent}`);
-	console.log(`fetched main ${fetched}`);
-	console.log(`parent is fetched main: ${commitParent === fetched}`);
-	if (dryRun) {
-		console.log('dry-run: not pushing');
-		return;
-	}
+	], PKG);
 	printCommand(await runCommand('git', [
 		'push',
-		UTILITYLIB_REMOTE,
-		`${created}:refs/heads/main`,
-	], ROOT));
+		'origin',
+		'HEAD:main',
+	], PKG));
 }
 async function main() {
 	const flags = readFlags(process.argv);

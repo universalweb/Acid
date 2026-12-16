@@ -4,8 +4,9 @@
 	Date: 2026-12-07
 	Acid build. Bundles source/ with Rolldown into build/, copies the bundles and writes
 	the docs data into docs/, bundles the docs site when the UWC compiler is present,
-	and stages pkg/ from an empty folder: the artifacts, the license and docs,
-	a package.json generated from the root manifest, and the publish .gitignore and .npmrc.
+	and updates the files inside pkg/ and npm/. pkg/ is a child repo, so the
+	stage replaces those files and leaves .git, .gitignore, and .npmrc in place.
+	npm/ is the committed npm package and receives no git metadata.
 */
 import {
 	access,
@@ -124,14 +125,19 @@ const PUBLISH_ARTIFACTS = Object.freeze([
 ]);
 /* Nested so module/*.js stays ESM while the package root stays the UMD require entry. */
 const MODULE_PACKAGE = '{\n\t"type": "module"\n}\n';
-const PUBLISH_DIR = 'pkg';
-/* Kept across the empty-folder stage. The copies under pkg/ are wiped with it. */
-const PUBLISH_KEEP_FILES = Object.freeze([
-	'.gitignore',
-	'.npmrc',
-]);
-const PUBLISH_NAME = '@universalweb/utilitylib';
-const PUBLISH_REPOSITORY = 'git+https://github.com/universalweb/utilitylib.git';
+/* Zero dependencies. pnpm --frozen-lockfile still requires this file. Written only when missing, so a child-repo lockfile is left alone. */
+const EMPTY_PNPM_LOCK = 'lockfileVersion: \'9.0\'\n\nsettings:\n  autoInstallPeers: true\n  excludeLinksFromLockfile: false\n\nimporters:\n\n  .: {}\n';
+export const GITHUB_PACKAGE = Object.freeze({
+	directory: 'pkg',
+	name: '@universalweb/utilitylib',
+	repository: 'git+https://github.com/universalweb/utilitylib.git',
+});
+export const NPM_PACKAGE = Object.freeze({
+	directory: 'npm',
+	name: '@universalweb/acid',
+	repository: 'git+https://github.com/universalweb/Acid.git',
+	repositoryDirectory: 'npm',
+});
 const PUBLISH_FILES = Object.freeze([
 	'index.js',
 	'basic.js',
@@ -141,6 +147,13 @@ const PUBLISH_FILES = Object.freeze([
 	'module/browser/index.js',
 	'module/package.json',
 ]);
+const publishOutputPaths = [];
+const artifactCount = PUBLISH_ARTIFACTS.length;
+for (let artifactIndex = 0; artifactIndex < artifactCount; artifactIndex++) {
+	publishOutputPaths.push(PUBLISH_ARTIFACTS[artifactIndex][1]);
+}
+publishOutputPaths.push('module/package.json', 'package.json');
+export const PUBLISH_OUTPUT_PATHS = Object.freeze(publishOutputPaths);
 const DOCS_DATA_FILE = 'docs/data/docs.json';
 function rootPath(relativePath) {
 	return path.join(ROOT, relativePath);
@@ -231,15 +244,19 @@ export function gitRepository(url) {
 	repository.type = 'git';
 	return repository;
 }
-function publishManifest(rootRecord) {
+function publishManifest(rootRecord, packageRecord) {
+	const repository = gitRepository(packageRecord.repository);
+	if (packageRecord.repositoryDirectory) {
+		repository.directory = packageRecord.repositoryDirectory;
+	}
 	return {
-		name: PUBLISH_NAME,
+		name: packageRecord.name,
 		version: rootRecord.version,
 		description: rootRecord.description,
 		keywords: rootRecord.keywords,
 		homepage: rootRecord.homepage,
 		bugs: rootRecord.bugs,
-		repository: gitRepository(PUBLISH_REPOSITORY),
+		repository,
 		license: rootRecord.license,
 		exports: {
 			'.': {
@@ -260,39 +277,53 @@ function publishManifest(rootRecord) {
 	};
 }
 /**
- * Copies the publish .gitignore and .npmrc into a fresh pkg/.
- * The templates live outside pkg/ because the stage deletes that folder first.
+ * Writes the empty pnpm lockfile when the folder does not already have one.
  *
- * @function writePublishKeepFiles
- * @param {String} destination - Absolute pkg/ directory.
+ * @function ensurePnpmLock
+ * @param {String} destination - Absolute package directory.
  * @returns {Promise<void>}
  */
-async function writePublishKeepFiles(destination) {
-	const keepCount = PUBLISH_KEEP_FILES.length;
-	for (let keepIndex = 0; keepIndex < keepCount; keepIndex++) {
-		const fileName = PUBLISH_KEEP_FILES[keepIndex];
-		await copyFile(rootPath(path.join('bin', 'templates', 'publish', fileName)), path.join(destination, fileName));
+async function ensurePnpmLock(destination) {
+	const lockPath = path.join(destination, 'pnpm-lock.yaml');
+	try {
+		await access(lockPath);
+	} catch {
+		await writeFile(lockPath, EMPTY_PNPM_LOCK);
 	}
 }
 /**
- * Writes pkg/ from an empty folder. The manifest is generated from the root package.json.
- * .gitignore and .npmrc are copied back from bin/templates/publish/.
+ * Replaces the publish artifacts and package.json inside one folder.
+ * Existing files the stage does not write, including a child .git, stay put.
+ *
+ * @function stageDirectory
+ * @param {Object} packageRecord - Folder name, package name, and repository.
+ * @param {Object} rootRecord - Root package.json.
+ * @param {Boolean} keepLock - Write pnpm-lock.yaml when it is missing.
+ * @returns {Promise<void>}
+ */
+async function stageDirectory(packageRecord, rootRecord, keepLock) {
+	const destination = rootPath(packageRecord.directory);
+	await mkdir(destination, {
+		recursive: true,
+	});
+	await copyPairs(PUBLISH_ARTIFACTS, destination);
+	await writeFile(path.join(destination, 'module', 'package.json'), MODULE_PACKAGE);
+	await writeFile(path.join(destination, 'package.json'), `${JSON.stringify(publishManifest(rootRecord, packageRecord), null, '\t')}\n`);
+	if (keepLock) {
+		await ensurePnpmLock(destination);
+	}
+}
+/**
+ * Updates pkg/ and npm/ file by file. pkg/ keeps its child repo.
+ * npm/ is the package committed in this repo.
  *
  * @function stagePublishFolder
  * @returns {Promise<void>}
  */
 export async function stagePublishFolder() {
-	const destination = rootPath(PUBLISH_DIR);
-	await rm(destination, {
-		recursive: true,
-		force: true,
-	});
-	await mkdir(destination);
-	await writePublishKeepFiles(destination);
-	await copyPairs(PUBLISH_ARTIFACTS, destination);
-	await writeFile(path.join(destination, 'module', 'package.json'), MODULE_PACKAGE);
 	const rootRecord = JSON.parse(await readFile(rootPath('package.json'), 'utf8'));
-	await writeFile(path.join(destination, 'package.json'), `${JSON.stringify(publishManifest(rootRecord), null, '\t')}\n`);
+	await stageDirectory(GITHUB_PACKAGE, rootRecord, true);
+	await stageDirectory(NPM_PACKAGE, rootRecord, false);
 }
 async function uwcRoot() {
 	if (process.env.UWC_ROOT) {
@@ -364,7 +395,7 @@ export async function buildSite() {
 	}
 }
 /**
- * Runs the whole build: bundles, docs, the site when UWC is present, then pkg/.
+ * Runs the whole build: bundles, docs, the site when UWC is present, then pkg/ and npm/.
  *
  * @function build
  * @returns {Promise<void>}

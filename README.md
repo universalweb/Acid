@@ -114,7 +114,7 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 
 ## Entry points
 
-`pkg/package.json` resolves the package like this.
+`npm/package.json` resolves the npm package like this. `pkg/` is the GitHub child repo and is not part of this repository.
 
 | How you load it | File |
 | --- | --- |
