@@ -5,7 +5,7 @@
 	Acid build. Bundles source/ with Rolldown into build/, copies the bundles and writes
 	the docs data into docs/, bundles the docs site when the UWC compiler is present,
 	and stages pkg/ from an empty folder: the artifacts, the license and docs,
-	and a package.json generated from the root manifest.
+	a package.json generated from the root manifest, and the publish .gitignore and .npmrc.
 */
 import {
 	access,
@@ -125,6 +125,11 @@ const PUBLISH_ARTIFACTS = Object.freeze([
 /* Nested so module/*.js stays ESM while the package root stays the UMD require entry. */
 const MODULE_PACKAGE = '{\n\t"type": "module"\n}\n';
 const PUBLISH_DIR = 'pkg';
+/* Kept across the empty-folder stage. The copies under pkg/ are wiped with it. */
+const PUBLISH_KEEP_FILES = Object.freeze([
+	'.gitignore',
+	'.npmrc',
+]);
 const PUBLISH_NAME = '@universalweb/utilitylib';
 const PUBLISH_REPOSITORY = 'git+https://github.com/universalweb/utilitylib.git';
 const PUBLISH_FILES = Object.freeze([
@@ -255,7 +260,23 @@ function publishManifest(rootRecord) {
 	};
 }
 /**
+ * Copies the publish .gitignore and .npmrc into a fresh pkg/.
+ * The templates live outside pkg/ because the stage deletes that folder first.
+ *
+ * @function writePublishKeepFiles
+ * @param {String} destination - Absolute pkg/ directory.
+ * @returns {Promise<void>}
+ */
+async function writePublishKeepFiles(destination) {
+	const keepCount = PUBLISH_KEEP_FILES.length;
+	for (let keepIndex = 0; keepIndex < keepCount; keepIndex++) {
+		const fileName = PUBLISH_KEEP_FILES[keepIndex];
+		await copyFile(rootPath(path.join('bin', 'templates', 'publish', fileName)), path.join(destination, fileName));
+	}
+}
+/**
  * Writes pkg/ from an empty folder. The manifest is generated from the root package.json.
+ * .gitignore and .npmrc are copied back from bin/templates/publish/.
  *
  * @function stagePublishFolder
  * @returns {Promise<void>}
@@ -267,6 +288,7 @@ export async function stagePublishFolder() {
 		force: true,
 	});
 	await mkdir(destination);
+	await writePublishKeepFiles(destination);
 	await copyPairs(PUBLISH_ARTIFACTS, destination);
 	await writeFile(path.join(destination, 'module', 'package.json'), MODULE_PACKAGE);
 	const rootRecord = JSON.parse(await readFile(rootPath('package.json'), 'utf8'));
