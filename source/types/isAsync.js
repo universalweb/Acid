@@ -1,4 +1,4 @@
-import { getTypeName } from './getTypeName.js';
+const asyncFunction = (async () => {}).constructor;
 /**
  * Checks if an object is an async function.
  *
@@ -13,5 +13,5 @@ import { getTypeName } from './getTypeName.js';
  * assert([async() => {}, null].filter(isAsync).length, 1);
  */
 export function isAsync(source) {
-	return getTypeName(source) === 'AsyncFunction';
+	return source?.constructor === asyncFunction;
 }

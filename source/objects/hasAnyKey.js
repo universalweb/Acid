@@ -6,7 +6,7 @@ import { isUnkeyed } from '../internal/isUnkeyed.js';
  * @function hasAnyKey
  * @category object
  * @param {*} source - Object to be checked.
- * @returns {Boolean} - True when `Object.keys(source)` is not empty.
+ * @returns {Boolean} - True when `source` has an own enumerable key.
  *
  * @example
  * import { hasAnyKey, assert } from 'Acid';
@@ -24,5 +24,10 @@ export function hasAnyKey(source) {
 	if (isUnkeyed(source)) {
 		return false;
 	}
-	return Object.keys(source).length > 0;
+	for (const key in source) {
+		if (Object.hasOwn(source, key)) {
+			return true;
+		}
+	}
+	return false;
 }
