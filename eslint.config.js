@@ -46,7 +46,6 @@ export default [
 			'docs/*.js',
 			'docs/assets/**',
 			'docs/data/**',
-			'acid/**',
 			'npm/**',
 			'pkg/**',
 		],

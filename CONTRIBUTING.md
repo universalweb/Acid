@@ -25,7 +25,6 @@ pnpm lint
 | `site/` | The docs site source. |
 | `docs/` | Generated output for GitHub Pages. |
 | `pkg/` | GitHub child repo for `@universalweb/utilitylib`. The build updates its files and leaves `.git` in place. This repo ignores the folder. |
-| `acid/` | GitHub child repo for `https://github.com/universalweb/Acid`. The build updates its files and leaves `.git` in place. This repo ignores the folder. |
 | `npm/universalweb-acid/` | The committed npm package `@universalweb/acid`. |
 | `npm/Acid/` | The committed npm package `Acid`. The name is case-sensitive. |
 | `bin/` | Build, test, serve, and publish scripts. |
@@ -36,7 +35,7 @@ pnpm lint
 | Script | What it does |
 | --- | --- |
 | `preinstall` | Stops an install that is not pnpm. |
-| `build` | Bundles the library, writes the docs data, bundles the site when UWC is present, and updates the four publish folders file by file. |
+| `build` | Bundles the library, writes the docs data, bundles the site when UWC is present, and updates the two npm folders and `pkg/` file by file. |
 | `dev` | Rebuilds when `source/` or `site/` changes, then serves `docs/`. |
 | `serve` | Serves `docs/` on 127.0.0.1:8890. It does not rebuild. |
 | `test` | Runs every JSDoc `@example` under `source/`. |
@@ -45,7 +44,7 @@ pnpm lint
 | `bumpVersion` | Runs `pnpm version patch --force`. |
 | `release:dry` | Builds, then prints the npm publishes. It pushes nothing. |
 | `release` | Builds and publishes `npm/universalweb-acid` and `npm/Acid`. |
-| `publish:github` | Commits the publish files in `pkg/` and `acid/`, then pushes those child repos. |
+| `publish:github` | Commits the publish files in `pkg/` and pushes that child repo to `universalweb/utilitylib`. |
 
 `node bin/publish.js --github --dry-run` prints that commit and does not push. Do not publish from a pull request.
 
@@ -86,9 +85,9 @@ Maintainers only. The version lives in the root package.json. The build copies t
 
 - `pnpm release:dry` builds and prints the publishes from `npm/universalweb-acid` and `npm/Acid`.
 - `pnpm release` publishes those two folders to npm.
-- `pnpm publish:github` commits the publish files in the `pkg/` and `acid/` child repos and pushes both.
+- `pnpm publish:github` commits the publish files in the `pkg/` child repo and pushes it to `universalweb/utilitylib`.
 
-The root package is private. `pkg/` and `acid/` stay child repos and are gitignored here.
+The root package is private. This repository is `universalweb/Acid`. `pkg/` stays the utilitylib child repo and is gitignored here.
 
 ## Pull requests
 

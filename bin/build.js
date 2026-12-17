@@ -4,8 +4,8 @@
 	Date: 2026-12-07
 	Acid build. Bundles source/ with Rolldown into build/, copies the bundles and writes
 	the docs data into docs/, bundles the docs site when the UWC compiler is present,
-	and updates four publish folders file by file. pkg/ is the utilitylib
-	child repo. acid/ is the universalweb/Acid child repo. Both keep .git.
+	and updates three publish folders file by file. pkg/ is the utilitylib
+	child repo and keeps .git. This repo is already universalweb/Acid.
 	npm/universalweb-acid and npm/Acid are the committed npm packages.
 */
 import {
@@ -132,12 +132,6 @@ export const PUBLISH_PACKAGES = Object.freeze([
 		directory: 'pkg',
 		name: '@universalweb/utilitylib',
 		repository: 'git+https://github.com/universalweb/utilitylib.git',
-		childRepo: true,
-	}),
-	Object.freeze({
-		directory: 'acid',
-		name: '@universalweb/acid',
-		repository: 'git+https://github.com/universalweb/Acid.git',
 		childRepo: true,
 	}),
 	Object.freeze({

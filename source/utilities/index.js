@@ -44,6 +44,7 @@ export * from './inSync.js';
 export * from './interval.js';
 export * from './isEqual.js';
 export * from './isEqualPlain.js';
+export * from './isLength.js';
 export * from './joinPath.js';
 export * from './json.js';
 export * from './map.js';

@@ -2,9 +2,9 @@
 	publish.js
 	Author: Thomas Marchi
 	Date: 2026-12-09
-	Publishes npm/universalweb-acid and npm/Acid, or commits the child repos
-	pkg/ and acid/ and pushes them to GitHub. --dry-run prints the result and
-	pushes nothing.
+	Publishes npm/universalweb-acid and npm/Acid, or commits the pkg/
+	child repo and pushes it to universalweb/utilitylib. --dry-run prints the
+	result and pushes nothing.
 */
 import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';

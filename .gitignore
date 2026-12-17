@@ -51,7 +51,5 @@ Thumbs.db
 .installation0/
 pkg/
 pkg/*
-/acid/
-/acid/*
 *.private.md
 AGENTS.md
