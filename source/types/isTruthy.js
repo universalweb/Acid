@@ -1,18 +1,18 @@
 /**
- * Check if a value is isTruthy which is anything but false, null, 0, "", undefined, and NaN.
+ * Check if a value is truthy. False, null, 0, "", undefined, and NaN are false.
+ * One argument, so it is safe as a loop predicate.
  *
  * @function isTruthy
  * @category type
- * @type {Function}
- * @param {*} source - Item to be isTruthy checked.
- * @param {*} [returnIfTrue = true] - Item to be returned if item is isTruthy.
- * @returns {Boolean|*} - Returns true if the item is isTruthy or returnIfTrue if provided otherwise returns false.
+ * @param {*} source - Item to check.
+ * @returns {Boolean} - True when the item is truthy.
  *
  * @example
  * import { isTruthy, assert } from 'Acid';
  * assert(isTruthy(1), true);
  * assert(isTruthy(0), false);
+ * assert([1, 0, 2].filter(isTruthy), [1, 2]);
  */
-export function isTruthy(source, returnIfTrue = true) {
-	return Boolean(source) && returnIfTrue;
+export function isTruthy(source) {
+	return Boolean(source);
 }
