@@ -1,24 +1,23 @@
 import { isSafeInt } from '../types/isSafeInt.js';
 /**
- * Checks if `source.length` is a valid array-like length.
- * `0` is valid. A length must be an integer from `0` through `Number.MAX_SAFE_INTEGER`.
- * Null, undefined, a symbol, and a bigint are false.
+ * Checks if `value` is a valid array-like length.
+ * `0` is valid. The value must be an integer from `0` through `Number.MAX_SAFE_INTEGER`.
  *
  * @function isLength
  * @category utility
- * @param {*} source - Value whose length is checked.
+ * @param {*} value - Value to test as a length.
  * @returns {Boolean} - Returns true or false.
  *
  * @example
  * import { isLength, assert } from 'Acid';
- * assert(isLength([]), true);
- * assert(isLength(''), true);
- * assert(isLength([1]), true);
+ * assert(isLength(0), true);
+ * assert(isLength(3), true);
+ * assert(isLength(-1), false);
+ * assert(isLength(1.5), false);
+ * assert(isLength('3'), false);
+ * assert(isLength([]), false);
  * assert(isLength(null), false);
- * assert(isLength({ length: -1 }), false);
- * assert(isLength({ length: 1.5 }), false);
  */
-export function isLength(source) {
-	const sourceLength = source?.length;
-	return isSafeInt(sourceLength) && sourceLength >= 0;
+export function isLength(value) {
+	return isSafeInt(value) && value >= 0;
 }

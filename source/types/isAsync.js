@@ -1,6 +1,6 @@
-const asyncFunction = (async () => {}).constructor;
 /**
  * Checks if an object is an async function.
+ * The constructor name matches across realms. An async generator is not an async function.
  *
  * @function isAsync
  * @category type
@@ -13,5 +13,5 @@ const asyncFunction = (async () => {}).constructor;
  * assert([async() => {}, null].filter(isAsync).length, 1);
  */
 export function isAsync(source) {
-	return source?.constructor === asyncFunction;
+	return source?.constructor?.name === 'AsyncFunction';
 }
