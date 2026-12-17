@@ -114,7 +114,7 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 
 ## Entry points
 
-`npm/universalweb-acid/package.json` is `@universalweb/acid`. `npm/Acid/package.json` is the case-sensitive package `Acid`. `pkg/` is the `@universalweb/utilitylib` GitHub child repo. `acid/` is the `universalweb/Acid` GitHub child repo. Neither child repo is part of this repository.
+`npm/universalweb-acid/package.json` is `@universalweb/acid`. `npm/Acid/package.json` is the case-sensitive package `Acid`. `pkg/` is the `@universalweb/utilitylib` GitHub child repo. This repository is already `universalweb/Acid`.
 
 | How you load it | File |
 | --- | --- |

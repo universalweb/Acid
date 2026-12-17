@@ -32,9 +32,93 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 node_path = __toESM(node_path, 1);
 
+// source/internal/chunkSize.js
+/**
+	* Normalizes a chunk size: truncated to an integer, and anything below 1 (NaN and a missing size included) counts as 1.
+	*
+	* @param {*} size - Requested chunk size.
+	* @returns {Number} - A whole chunk size of at least 1.
+	*/
+	function chunkSize(size) {
+		const wholeSize = Math.trunc(size);
+		return wholeSize >= 1 ? wholeSize : 1;
+	}
+
+// source/types/isNull.js
+/**
+	* Checks if the value is null.
+	*
+	* @function isNull
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isNull, assert } from 'Acid';
+	* assert(isNull(null), true);
+	*/
+	function isNull(source) {
+		return source === null;
+	}
+
+// source/types/isUndefined.js
+/**
+	* Checks if the value is undefined.
+	*
+	* @function isUndefined
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isUndefined, assert } from 'Acid';
+	* assert(isUndefined(undefined), true);
+	*/
+	function isUndefined(source) {
+		return source === void 0;
+	}
+
+// source/types/hasValue.js
+/**
+	* Checks if the value is not null or undefined.
+	*
+	* @function hasValue
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { hasValue, assert } from 'Acid';
+	* assert(hasValue(1), true);
+	*/
+	function hasValue(source) {
+		return !isUndefined(source) && !isNull(source);
+	}
+
+// source/types/noValue.js
+/**
+	* Checks if an object is null or undefined.
+	*
+	* @function noValue
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { noValue, assert } from 'Acid';
+	* assert(noValue(null), true);
+	* assert(noValue(undefined), true);
+	* assert(noValue(1), false);
+	* assert(noValue(0), false);
+	*/
+	function noValue(source) {
+		return !hasValue(source);
+	}
+
 // source/arrays/chunk.js
 /**
 	* Chunks an array according to a user defined number.
+	* Holes are skipped, so each chunk holds size kept items. A size below 1 counts as 1 and a fractional size is truncated.
 	*
 	* @function chunk
 	* @category array
@@ -46,18 +130,30 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { chunk, assert } from 'Acid';
 	* assert(chunk([1,2,3], 1), [[1],[2],[3]]);
+	*
+	* @example
+	* import { chunk, assert } from 'Acid';
+	* assert(chunk([, 1, 2], 2), [[1, 2]]);
+	* assert(chunk([1, , 2, 3], 2), [[1, 2], [3]]);
+	* assert(chunk([1, 2, 3], 0), [[1], [2], [3]]);
+	* assert(chunk([1, 2, 3], 2.5), [[1, 2], [3]]);
+	* assert(chunk(null), []);
 	*/
 	function chunk(array, size = 1) {
 		const chunked = [];
-		let chunkIndex = 0;
+		if (noValue(array)) return chunked;
+		const itemsPerChunk = chunkSize(size);
 		const arrayLength = array.length;
+		let keptCount = 0;
+		let currentChunk;
 		for (let index = 0; index < arrayLength; index++) {
 			if (!(index in array)) continue;
-			if (!(index % size)) {
-				chunked.push([]);
-				if (index) chunkIndex++;
+			if (keptCount % itemsPerChunk === 0) {
+				currentChunk = [];
+				chunked.push(currentChunk);
 			}
-			chunked[chunkIndex].push(array[index]);
+			currentChunk.push(array[index]);
+			keptCount++;
 		}
 		return chunked;
 	}
@@ -97,56 +193,6 @@ node_path = __toESM(node_path, 1);
 	*/
 	function cloneArray(source) {
 		return source.slice();
-	}
-
-// source/types/isNull.js
-/**
-	* Checks if the value is null.
-	*
-	* @function isNull
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isNull, assert } from 'Acid';
-	* assert(isNull(null), true);
-	*/
-	function isNull(source) {
-		return source === null;
-	}
-
-// source/types/isUndefined.js
-/** Checks if the value is undefined.
-	*
-	* @function isUndefined
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isUndefined, assert } from 'Acid';
-	* assert(isUndefined(undefined), true);
-	*/
-	function isUndefined(source) {
-		return source === void 0;
-	}
-
-// source/types/hasValue.js
-/**
-	* Checks if the value is not null or undefined.
-	*
-	* @function hasValue
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { hasValue, assert } from 'Acid';
-	* assert(hasValue(1), true);
-	*/
-	function hasValue(source) {
-		return !isUndefined(source) && !isNull(source);
 	}
 
 // source/utilities/returnValue.js
@@ -268,7 +314,7 @@ node_path = __toESM(node_path, 1);
 	* @type {Function}
 	* @async
 	* @param {Array} source - Array that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, index, the newly created array, calling array, and array length.
+	* @param {Function} iteratee - Async function passed item, index, the results array of pending promises, array length, and additionalArg.
 	* @param {*} thisBind - Object to use as the "this" within the function.
 	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Promise|Array|undefined} - An array of the same calling array's type.
@@ -764,9 +810,34 @@ node_path = __toESM(node_path, 1);
 		return source.flat(1e400);
 	}
 
+// source/internal/upperBoundIndex.js
+/**
+	* Binary search for the upper bound in a sorted array: the index of the first item greater than targetValue, so equal items stay before it.
+	* A NaN target fails every >= test and settles at 0, the same answer the linear scan gave.
+	*
+	* @param {Array} source - Array sorted ascending by the compared value.
+	* @param {*} targetValue - Value to find the insert index for.
+	* @param {String} [propertyName] - When given, each item is compared by item[propertyName]; otherwise by the item itself.
+	* @returns {Number} - The insert index. A falsy source returns 0.
+	*/
+	function upperBoundIndex(source, targetValue, propertyName) {
+		if (!source) return 0;
+		const readsProperty = hasValue(propertyName);
+		let lowIndex = 0;
+		let highIndex = source.length;
+		while (lowIndex < highIndex) {
+			const middleIndex = lowIndex + highIndex >>> 1;
+			const item = source[middleIndex];
+			if (targetValue >= (readsProperty ? item[propertyName] : item)) lowIndex = middleIndex + 1;
+			else highIndex = middleIndex;
+		}
+		return lowIndex;
+	}
+
 // source/arrays/getNumberInsertIndex.js
 /**
 	* What index should the number be inserted at to keep a sorted array still sorted.
+	* A binary search: the index after any items equal to the target. A NaN target returns 0.
 	*
 	* @function getNumberInsertIndex
 	* @category array
@@ -784,14 +855,17 @@ node_path = __toESM(node_path, 1);
 	* assert(getNumberInsertIndex([], 4), 0);
 	* assert(getNumberInsertIndex([5, 6], 1), 0);
 	* assert(getNumberInsertIndex([5, 6], 9), 2);
+	*
+	* @example
+	* import { getNumberInsertIndex, assert } from 'Acid';
+	* assert(getNumberInsertIndex([1, 3, 3, 5], 3), 3);
+	* assert(getNumberInsertIndex([1, 3, 3, 5], 0), 0);
+	* assert(getNumberInsertIndex([1, 3, 3, 5], 9), 4);
+	* assert(getNumberInsertIndex([1, 3], NaN), 0);
+	* assert(getNumberInsertIndex(null, 1), 0);
 	*/
 	function getNumberInsertIndex(source, target) {
-		let insertIndex = 0;
-		if (!source) return insertIndex;
-		const sourceLength = source.length;
-		for (let index = 0; index < sourceLength; index++) if (target >= source[index]) insertIndex = index + 1;
-		else break;
-		return insertIndex;
+		return upperBoundIndex(source, target);
 	}
 
 // source/arrays/initial.js
@@ -802,7 +876,7 @@ node_path = __toESM(node_path, 1);
 	* @category array
 	* @type {Function}
 	* @param {Array} array - Array to have items extracted from.
-	* @returns {Array} - Returns a completely flattened array.
+	* @returns {Array} - Returns a new array without the last item.
 	*
 	* @example
 	* import { initial, assert } from 'Acid';
@@ -810,6 +884,36 @@ node_path = __toESM(node_path, 1);
 	*/
 	function initial(array) {
 		return array.slice(0, array.length - 1);
+	}
+
+// source/arrays/unique.js
+	function onlyUnique(value, index, array) {
+		return array.indexOf(value) === index;
+	}
+	function sortUnique(item, index, array) {
+		return index === 0 || item !== array[index - 1];
+	}
+	/**
+	* Filters the array down to unique elements. Default path uses a `Set` — O(n). When `isSorted` is true, walks once comparing each item to the previous — O(n) with no extra allocation.
+	*
+	* @function unique
+	* @category array
+	* @type {Function}
+	* @param {Array} source - The array to be filtered.
+	* @param {Boolean} [isSorted] - Hint that the input is already sorted so the no-alloc path applies.
+	* @returns {Array} - The filtered array.
+	*
+	* @example
+	* import { unique, assert } from 'Acid';
+	* assert(unique([1, 2, 2, 4]), [1, 2, 4]);
+	*
+	* @example
+	* import { unique, assert } from 'Acid';
+	* assert(unique([undefined, 1, 1, 2], true), [undefined, 1, 2]);
+	*/
+	function unique(source, isSorted) {
+		if (isSorted) return source.filter(sortUnique);
+		return [...new Set(source)];
 	}
 
 // source/arrays/intersect.js
@@ -825,13 +929,19 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { intersection, assert } from 'Acid';
 	* assert(intersection([1, 2, 3], [2, 3, 4]), [2, 3]);
+	*
+	* @example
+	* import { intersection, assert } from 'Acid';
+	* assert(intersection([1, 1, 2], [1, 2]), [1, 2]);
+	* assert(intersection([1, 1, 2]), [1, 2]);
 	*/
 	function intersection(array, ...arrays) {
 		const arraysLength = arrays.length;
-		if (arraysLength === 0) return [...array];
+		if (arraysLength === 0) return unique(array);
 		const comparatorSets = new Array(arraysLength);
 		for (let comparatorIndex = 0; comparatorIndex < arraysLength; comparatorIndex++) comparatorSets[comparatorIndex] = new Set(arrays[comparatorIndex]);
 		const result = [];
+		const emitted = /* @__PURE__ */ new Set();
 		const arrayLength = array.length;
 		for (let itemIndex = 0; itemIndex < arrayLength; itemIndex++) {
 			const item = array[itemIndex];
@@ -840,7 +950,10 @@ node_path = __toESM(node_path, 1);
 				presentInAll = false;
 				break;
 			}
-			if (presentInAll) result.push(item);
+			if (presentInAll && !emitted.has(item)) {
+				emitted.add(item);
+				result.push(item);
+			}
 		}
 		return result;
 	}
@@ -892,6 +1005,54 @@ node_path = __toESM(node_path, 1);
 		return isArray(source) && source.length === 0;
 	}
 
+// source/internal/comparePairs.js
+	const activeSources = [];
+	const activeTargets = [];
+	function enterPair(source, target) {
+		const topIndex = activeSources.length - 1;
+		for (let index = topIndex; index >= 0; index--) if (activeSources[index] === source && activeTargets[index] === target) return false;
+		activeSources.push(source);
+		activeTargets.push(target);
+		return true;
+	}
+	function leavePair() {
+		activeSources.pop();
+		activeTargets.pop();
+	}
+	/**
+	* Runs `compare(source, target, extra)` with the pair marked as in progress.
+	* A pair already in progress counts as equal, which ends the walk of a cyclic structure.
+	* The pair is released in a finally, so a throwing getter cannot leave it marked.
+	*
+	* @param {Object} source - Source container.
+	* @param {Object} target - Target container.
+	* @param {Function} compare - Deep compare for the two containers, called as compare(source, target, extra).
+	* @param {*} extra - Third argument forwarded to compare.
+	* @returns {Boolean} - True when the pair is already in progress, otherwise what compare returns.
+	*
+	* @example
+	* import { isEqual, assert } from 'Acid';
+	* const cyclicMapSource = new Map();
+	* cyclicMapSource.set('self', cyclicMapSource);
+	* const cyclicMapTarget = new Map();
+	* cyclicMapTarget.set('self', cyclicMapTarget);
+	* assert(isEqual(cyclicMapSource, cyclicMapTarget), true);
+	* const cyclicListSource = [];
+	* cyclicListSource.push(cyclicListSource);
+	* const cyclicListTarget = [];
+	* cyclicListTarget.push(cyclicListTarget);
+	* assert(isEqual(cyclicListSource, cyclicListTarget), true);
+	* assert(isEqual(cyclicListSource, [[1]]), false);
+	*/
+	function comparePair(source, target, compare, extra) {
+		if (enterPair(source, target) === false) return true;
+		try {
+			return compare(source, target, extra);
+		} finally {
+			leavePair();
+		}
+	}
+
 // source/types/isBigInt.js
 /**
 	* Checks if the value is a BigInt.
@@ -929,26 +1090,6 @@ node_path = __toESM(node_path, 1);
 	*/
 	function isSymbol(source) {
 		return typeof source === "symbol";
-	}
-
-// source/types/noValue.js
-/**
-	* Checks if an object is null or undefined.
-	*
-	* @function noValue
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { noValue, assert } from 'Acid';
-	* assert(noValue(null), true);
-	* assert(noValue(undefined), true);
-	* assert(noValue(1), false);
-	* assert(noValue(0), false);
-	*/
-	function noValue(source) {
-		return !hasValue(source);
 	}
 
 // source/internal/isUnkeyed.js
@@ -1086,6 +1227,25 @@ node_path = __toESM(node_path, 1);
 		return prototype === null || prototype === Object.prototype;
 	}
 
+// source/types/isPrimitive.js
+/**
+	* Checks if an object is a primitive.
+	*
+	* @function isPrimitive
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True or false.
+	*
+	* @example
+	* import { isPrimitive, assert } from 'Acid';
+	* assert(isPrimitive(1), true);
+	* assert(isPrimitive(() => {}), false);
+	*/
+	function isPrimitive(source) {
+		const sourceType = typeof source;
+		return noValue(source) || sourceType !== "object" && sourceType !== "function";
+	}
+
 // source/types/isRegex.js
 /**
 	* Checks if the value is a RegExp.
@@ -1203,6 +1363,14 @@ node_path = __toESM(node_path, 1);
 	function isEqualToTargetItem(item, index, source, sourceLength, target) {
 		return isEqual(item, target[index]);
 	}
+	function arrayItemsMatch(source, target) {
+		return everyArray(source, isEqualToTargetItem, target);
+	}
+	function numericItemsMatch(source, target) {
+		const itemCount = source.length;
+		for (let index = 0; index < itemCount; index++) if (equalLeaf(source[index], target[index]) === false) return false;
+		return true;
+	}
 	function isBinaryContainer(source) {
 		const kind = getType(source);
 		if (kind === ArrayBuffer) return true;
@@ -1217,23 +1385,27 @@ node_path = __toESM(node_path, 1);
 		const byteLength = source.byteLength;
 		if (byteLength !== target.byteLength) return false;
 		if (!byteLength) return true;
-		return everyArray(getByteWindow(source), isEqualToTargetItem, getByteWindow(target));
+		return numericItemsMatch(getByteWindow(source), getByteWindow(target));
 	}
 	function isEqualMap(source, target) {
 		if (isMap(target) === false || source.size !== target.size) return false;
 		for (const [key, value] of source) if (target.has(key) === false || isEqual(value, target.get(key)) === false) return false;
 		return true;
 	}
-	function isEqualSet(source, target) {
-		if (isSet(target) === false || source.size !== target.size) return false;
-		const pending = Array.from(target);
-		const pendingCount = pending.length;
-		const used = new Array(pendingCount);
-		for (const item of source) {
+	function collectObjectItems(source) {
+		const objectItems = [];
+		for (const item of source) if (isPrimitive(item) === false) objectItems.push(item);
+		return objectItems;
+	}
+	function objectItemsPair(sourceObjects, targetObjects) {
+		const objectCount = targetObjects.length;
+		const used = new Array(objectCount);
+		for (let sourceIndex = 0; sourceIndex < objectCount; sourceIndex++) {
+			const item = sourceObjects[sourceIndex];
 			let matched = false;
-			for (let index = 0; index < pendingCount; index++) {
+			for (let index = 0; index < objectCount; index++) {
 				if (used[index]) continue;
-				if (isEqual(item, pending[index])) {
+				if (isEqual(item, targetObjects[index])) {
 					used[index] = true;
 					matched = true;
 					break;
@@ -1243,11 +1415,22 @@ node_path = __toESM(node_path, 1);
 		}
 		return true;
 	}
+	function isEqualSet(source, target) {
+		if (isSet(target) === false || source.size !== target.size) return false;
+		const sourceObjects = [];
+		for (const item of source) if (isPrimitive(item)) {
+			if (target.has(item) === false) return false;
+		} else sourceObjects.push(item);
+		const targetObjects = collectObjectItems(target);
+		if (sourceObjects.length !== targetObjects.length) return false;
+		return objectItemsPair(sourceObjects, targetObjects);
+	}
 	/**
 	* Performs a deep comparison between two values.
 	* Arrays equal only arrays, and a typed array equals only a typed array of the same type.
 	* Supports plain objects, arrays, maps, sets, typed arrays, buffers, ArrayBuffers, SharedArrayBuffers, DataViews, dates, and regexes.
 	* Binary data is compared byte by byte and only against the same kind: a Buffer, a typed array, an ArrayBuffer and a DataView never equal each other.
+	* A cyclic structure is safe: a pair of containers met again while it is still being compared counts as equal.
 	*
 	* @function isEqual
 	* @type {Function}
@@ -1297,6 +1480,25 @@ node_path = __toESM(node_path, 1);
 	* assert(isEqual(new Set([1]), new Set([1])), true);
 	* assert(isEqual(new Set([1]), new Set([1, 2])), false);
 	* assert(isEqual(new Map([['a', 1]]), new Map([['a', 1]])), true);
+	*
+	* @example
+	* import { isEqual, assert } from 'Acid';
+	* const cyclicSource = {};
+	* cyclicSource.self = cyclicSource;
+	* const cyclicTarget = {};
+	* cyclicTarget.self = cyclicTarget;
+	* assert(isEqual(cyclicSource, cyclicTarget), true);
+	* assert(isEqual(cyclicSource, { self: {} }), false);
+	*
+	* @example
+	* import { isEqual, assert } from 'Acid';
+	* assert(isEqual(new Set([1, 'a', {x: 1}]), new Set([{x: 1}, 'a', 1])), true);
+	* assert(isEqual(new Set([1, {x: 1}]), new Set([1, {x: 2}])), false);
+	* assert(isEqual(new Set([NaN]), new Set([NaN])), true);
+	* assert(isEqual(new Set([1, {x: 1}]), new Set([2, {x: 1}])), false);
+	* assert(isEqual(new Float64Array([NaN, 1]), new Float64Array([NaN, 1])), true);
+	* assert(isEqual(new Float64Array([0]), new Float64Array([-0])), true);
+	* assert(isEqual(new BigInt64Array([1n]), new BigInt64Array([1n])), true);
 	*/
 	function isEqual(source, target) {
 		if (equalLeaf(source, target)) return true;
@@ -1306,16 +1508,16 @@ node_path = __toESM(node_path, 1);
 		if (isDate(source)) return isDate(target) && source.getTime() === target.getTime();
 		if (isRegex(source)) return isRegex(target) && source.source === target.source && source.flags === target.flags;
 		if (isBinaryContainer(source)) return getType(source) === getType(target) && isEqualBinary(source, target);
-		if (isTypedArray(source)) return getType(source) === getType(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
-		if (isArray(source)) return isArray(target) && source.length === target.length && everyArray(source, isEqualToTargetItem, target);
+		if (isTypedArray(source)) return getType(source) === getType(target) && source.length === target.length && numericItemsMatch(source, target);
+		if (isArray(source)) return isArray(target) && source.length === target.length && comparePair(source, target, arrayItemsMatch);
 		if (isPlainObject(source)) {
 			if (!isPlainObject(target)) return false;
 			const sourceKeys = keys(source);
 			if (sourceKeys.length !== keys(target).length) return false;
-			return propertyMatch(source, target, sourceKeys);
+			return comparePair(source, target, propertyMatch, sourceKeys);
 		}
-		if (isMap(source)) return isEqualMap(source, target);
-		if (isSet(source)) return isEqualSet(source, target);
+		if (isMap(source)) return comparePair(source, target, isEqualMap);
+		if (isSet(source)) return comparePair(source, target, isEqualSet);
 		return false;
 	}
 
@@ -1385,9 +1587,35 @@ node_path = __toESM(node_path, 1);
 		return result;
 	}
 
+// source/arrays/takeRight.js
+/**
+	* Returns a shallow copy of the array up to an amount starting from the right. An amount past the length returns the whole array.
+	*
+	* @function takeRight
+	* @category array
+	* @type {Function}
+	* @param {Array} source - The source array to take right from.
+	* @param {Array} [indexRight = 1] - Zero-based index from the right to begin extraction.
+	* @returns {Array} - The aggregated array.
+	*
+	* @example
+	* import { takeRight, assert } from 'Acid';
+	* assert(takeRight([1,2,3], 2), [2, 3]);
+	*
+	* @example
+	* import { takeRight, assert } from 'Acid';
+	* assert(takeRight([1, 2, 3], 5), [1, 2, 3]);
+	* assert(takeRight([1, 2, 3], 3), [1, 2, 3]);
+	*/
+	function takeRight(source, indexRight = 1) {
+		const arrayLength = source.length;
+		return source.slice(Math.max(arrayLength - indexRight, 0), arrayLength);
+	}
+
 // source/arrays/last.js
 /**
 	* Extracts item(s) from an array starting from the last item in the array.
+	* With no count it returns the last item; a count past the length returns the whole array.
 	*
 	* @function last
 	* @type {Function}
@@ -1399,10 +1627,14 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { last, assert } from 'Acid';
 	* assert(last([1, 2, 3, 4, 5] , 2), [4, 5]);
+	*
+	* @example
+	* import { last, assert } from 'Acid';
+	* assert(last([1, 2, 3], 5), [1, 2, 3]);
+	* assert(last([1, 2, 3]), 3);
 	*/
 	function last(array, indexFrom) {
-		const arrayLength = array.length;
-		return indexFrom ? array.slice(arrayLength - indexFrom, arrayLength) : array.at(-1);
+		return indexFrom ? takeRight(array, indexFrom) : array.at(-1);
 	}
 
 // source/arrays/map.js
@@ -1484,6 +1716,84 @@ node_path = __toESM(node_path, 1);
 		if (hasValue(thisCall)) for (let index = 0; index < arrayLength; index++) results[index] = await iteratee.call(thisCall, source[index], index, results, source, arrayLength, additionalArg);
 		else for (let index = 0; index < arrayLength; index++) results[index] = await iteratee(source[index], index, results, source, arrayLength, additionalArg);
 		return results;
+	}
+
+// source/arrays/mapConcurrent.js
+	async function runWorker(state) {
+		while (state.nextIndex < state.itemCount && !state.failed) {
+			const index = state.nextIndex;
+			state.nextIndex++;
+			try {
+				state.results[index] = await state.iteratee(state.source[index], index, state.source);
+			} catch (error) {
+				state.failed = true;
+				throw error;
+			}
+		}
+	}
+	/**
+	* Maps an array through an async iteratee with at most limit calls in flight at once. Results keep source order. Rejects with the first rejection and starts no new calls after it; calls already running are not cancelled.
+	*
+	* @function mapConcurrent
+	* @category array
+	* @type {Function}
+	* @async
+	* @param {Array} source - Array to map.
+	* @param {Function} iteratee - Async function passed item, index, and source.
+	* @param {Number} [limit = 4] - Maximum calls in flight. Anything below 1 counts as 1.
+	* @returns {Promise<Array>} - The mapped values in source order. A nullish source resolves [].
+	*
+	* @example
+	* import { mapConcurrent, delay, assert } from 'Acid';
+	* let inFlight = 0;
+	* let peak = 0;
+	* async function slowDouble(item) {
+	* 	inFlight++;
+	* 	peak = Math.max(peak, inFlight);
+	* 	await delay(item);
+	* 	inFlight--;
+	* 	return item * 2;
+	* }
+	* assert(await mapConcurrent([30, 10, 20, 5, 15], slowDouble, 2), [60, 20, 40, 10, 30]);
+	* assert(peak, 2);
+	* assert(await mapConcurrent(null, slowDouble), []);
+	*
+	* @example
+	* import { mapConcurrent, delay, assert } from 'Acid';
+	* let started = 0;
+	* async function failSecond(item, index) {
+	* 	started++;
+	* 	if (index === 1) {
+	* 		throw new Error('stop');
+	* 	}
+	* 	await delay(5);
+	* 	return item;
+	* }
+	* let message;
+	* try {
+	* 	await mapConcurrent([1, 2, 3, 4], failSecond, 0);
+	* } catch (error) {
+	* 	message = error.message;
+	* }
+	* assert(message, 'stop');
+	* assert(started, 2);
+	*/
+	async function mapConcurrent(source, iteratee, limit = 4) {
+		if (noValue(source)) return [];
+		const itemCount = source.length;
+		const state = {
+			source,
+			iteratee,
+			itemCount,
+			nextIndex: 0,
+			failed: false,
+			results: []
+		};
+		const workerCount = Math.min(limit >= 1 ? Math.floor(limit) : 1, itemCount);
+		const workers = [];
+		for (let workerIndex = 0; workerIndex < workerCount; workerIndex++) workers.push(runWorker(state));
+		await Promise.all(workers);
+		return state.results;
 	}
 
 // source/arrays/mapRight.js
@@ -1574,6 +1884,13 @@ node_path = __toESM(node_path, 1);
 	* }
 	* assert(partition(['a', 'b'], isFirstIndex), [['a'], ['b']]);
 	* assert(partition(null, isFirstIndex), [[], []]);
+	*
+	* @example
+	* import { partition, assert } from 'Acid';
+	* function isNotZero(item) {
+	* 	return item !== 0;
+	* }
+	* assert(partition([null, 1, undefined, 0], isNotZero), [[null, 1, undefined], [0]]);
 	*/
 	function partition(array, predicate) {
 		const accepted = [];
@@ -1582,9 +1899,8 @@ node_path = __toESM(node_path, 1);
 			const arrayLength = array.length;
 			for (let index = 0; index < arrayLength; index++) {
 				const item = array[index];
-				if (predicate(item, index)) {
-					if (hasValue(item)) accepted.push(item);
-				} else rejected.push(item);
+				if (predicate(item, index)) accepted.push(item);
+				else rejected.push(item);
 			}
 		}
 		return [accepted, rejected];
@@ -1627,13 +1943,13 @@ node_path = __toESM(node_path, 1);
 		return sourceArray;
 	}
 	/**
-	* Create a numbered list of integers.
+	* Create a numbered list of integers. With only one number, counts from 0 toward it.
 	*
 	* @function range
 	* @category array
 	* @type {Function}
-	* @param {Number} start - Value which determines the start of the range.
-	* @param {Number} end - Value which determines the end of the range.
+	* @param {Number} start - Value which determines the start of the range, or its end when end is undefined.
+	* @param {Number} [end] - Value which determines the end of the range (excluded).
 	* @param {Number} step - Value used to step between integers. Anything not above 0 adds nothing.
 	* @returns {Array} - An array of integers.
 	*
@@ -1645,11 +1961,21 @@ node_path = __toESM(node_path, 1);
 	* import { range, assert } from 'Acid';
 	* assert(range(0, 5, 0), []);
 	* assert(range(0, 5, Number.NaN), []);
+	*
+	* @example
+	* import { range, assert } from 'Acid';
+	* assert(range(5), [0, 1, 2, 3, 4]);
+	* assert(range(-3), [0, -1, -2]);
+	* assert(range(0), []);
+	* assert(range(), []);
 	*/
 	function range(start, end, step = 1, sourceArray = []) {
 		if (!(step > 0)) return sourceArray;
-		if (start < end) return rangeUp(start, end, step, sourceArray);
-		else return rangeDown(start, end, step, sourceArray);
+		const startsAtZero = isUndefined(end);
+		const rangeStart = startsAtZero ? 0 : start;
+		const rangeEnd = startsAtZero ? start : end;
+		if (rangeStart < rangeEnd) return rangeUp(rangeStart, rangeEnd, step, sourceArray);
+		else return rangeDown(rangeStart, rangeEnd, step, sourceArray);
 	}
 
 // source/arrays/remove.js
@@ -1659,7 +1985,7 @@ node_path = __toESM(node_path, 1);
 	* @function remove
 	* @category array
 	* @param {Array} array - Array to be mutated.
-	* @param {String|Array} removeThese - Items to remove from the array.
+	* @param {*|Array} removeThese - Items to remove from the array. An array is a set of values; anything else is one value.
 	* @returns {Array} - The array this method was called on.
 	*
 	* @example
@@ -1678,13 +2004,19 @@ node_path = __toESM(node_path, 1);
 	* assert(remove([1, 1], [1]), []);
 	* assert(remove([1, 2], [9]), [1, 2]);
 	* assert(remove([1, 1, 2, 1], [1]), [2]);
+	*
+	* @example
+	* import { remove, assert } from 'Acid';
+	* assert(remove(['a', 'ab', 'c'], 'ab'), ['a', 'c']);
+	* assert(remove([1, 2, 3], 2), [1, 3]);
 	*/
 	function remove(array, removeThese) {
+		const removals = isArray(removeThese) ? new Set(removeThese) : /* @__PURE__ */ new Set([removeThese]);
 		const arrayLength = array.length;
 		let writeIndex = 0;
 		for (let index = 0; index < arrayLength; index++) {
 			const item = array[index];
-			if (removeThese.includes(item)) continue;
+			if (removals.has(item)) continue;
 			array[writeIndex] = item;
 			writeIndex++;
 		}
@@ -1733,13 +2065,13 @@ node_path = __toESM(node_path, 1);
 
 // source/arrays/rest.js
 /**
-	* Extracts all items in array except the first and last item.
+	* Extracts all items in the array except the first item.
 	*
 	* @function rest
 	* @type {Function}
 	* @category array
 	* @param {Array} array - Array to be sliced.
-	* @returns {Array} - Returns the aggregated array.
+	* @returns {Array} - Returns a new array without the first item.
 	*
 	* @example
 	* import { rest, assert } from 'Acid';
@@ -1757,14 +2089,18 @@ node_path = __toESM(node_path, 1);
 	* @type {Function}
 	* @category array
 	* @param {Array} source - Array to be sliced.
-	* @param {Number} amount - Amount from the right.
+	* @param {Number} [amount = 0] - Amount from the right.
 	* @returns {*} - Returns the object at the evaluated position.
 	*
 	* @example
 	* import { right, assert } from 'Acid';
 	* assert(right([1, 2, 3, 4, 5], 1), 4);
+	*
+	* @example
+	* import { right, assert } from 'Acid';
+	* assert(right([1, 2, 3]), 3);
 	*/
-	function right(source, amount) {
+	function right(source, amount = 0) {
 		return source[source.length - 1 - amount];
 	}
 
@@ -2019,26 +2355,6 @@ node_path = __toESM(node_path, 1);
 		return source.slice(0, endIndex);
 	}
 
-// source/arrays/takeRight.js
-/**
-	* Returns a shallow copy of the array up to an amount starting from the right.
-	*
-	* @function takeRight
-	* @category array
-	* @type {Function}
-	* @param {Array} source - The source array to take right from.
-	* @param {Array} [indexRight = 1] - Zero-based index from the right to begin extraction.
-	* @returns {Array} - The aggregated array.
-	*
-	* @example
-	* import { takeRight, assert } from 'Acid';
-	* assert(takeRight([1,2,3], 2), [2, 3]);
-	*/
-	function takeRight(source, indexRight = 1) {
-		const arrayLength = source.length;
-		return source.slice(arrayLength - indexRight, arrayLength);
-	}
-
 // source/arrays/union.js
 /**
 	* Computes the union of the passed-in arrays: unique items, in first-seen order, from any of the inputs. Backed by native `.flat(Infinity)` + `Set`.
@@ -2057,30 +2373,62 @@ node_path = __toESM(node_path, 1);
 		return [...new Set(arrays.flat(1e400))];
 	}
 
-// source/arrays/unique.js
-	function onlyUnique(value, index, array) {
-		return array.indexOf(value) === index;
-	}
-	function sortUnique(item, index, array) {
-		return item !== array[index - 1];
-	}
-	/**
-	* Filters the array down to unique elements. Default path uses a `Set` — O(n). When `isSorted` is true, walks once comparing each item to the previous — O(n) with no extra allocation.
+// source/types/isFunction.js
+/**
+	* Checks if the value is a function.
 	*
-	* @function unique
+	* @function isFunction
+	* @category type
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isFunction, assert } from 'Acid';
+	* assert(isFunction(() => {}), true);
+	* assert(isFunction(class {}), true);
+	* assert(isFunction(Object.create(Function.prototype)), false);
+	* assert(isFunction(null), false);
+	*/
+	function isFunction(source) {
+		return typeof source === "function";
+	}
+
+// source/arrays/uniqueBy.js
+/**
+	* Keeps the first item for each key, where the key comes from an iteratee or a property name. Keys are compared with a Set (SameValueZero), so NaN matches NaN.
+	*
+	* @function uniqueBy
 	* @category array
 	* @type {Function}
 	* @param {Array} source - The array to be filtered.
-	* @param {Boolean} [isSorted] - Hint that the input is already sorted so the no-alloc path applies.
-	* @returns {Array} - The filtered array.
+	* @param {Function|String} iteratee - Function passed item and index that returns the key, or a property name read from each item.
+	* @returns {Array} - A new array holding the first item for each key. A nullish source returns [].
 	*
 	* @example
-	* import { unique, assert } from 'Acid';
-	* assert(unique([1, 2, 2, 4]), [1, 2, 4]);
+	* import { uniqueBy, assert } from 'Acid';
+	* assert(uniqueBy([{id: 1, n: 'a'}, {id: 1, n: 'b'}, {id: 2}], 'id'), [{id: 1, n: 'a'}, {id: 2}]);
+	* assert(uniqueBy(null, 'id'), []);
+	*
+	* @example
+	* import { uniqueBy, assert } from 'Acid';
+	* assert(uniqueBy([1.1, 1.9, NaN, 2.5, NaN], Math.floor), [1.1, NaN, 2.5]);
+	* assert(uniqueBy([null, {id: 1}, undefined], 'id'), [null, {id: 1}]);
 	*/
-	function unique(source, isSorted) {
-		if (isSorted) return source.filter(sortUnique);
-		return [...new Set(source)];
+	function uniqueBy(source, iteratee) {
+		const result = [];
+		if (noValue(source)) return result;
+		const iterateeIsFunction = isFunction(iteratee);
+		const seenKeys = /* @__PURE__ */ new Set();
+		const itemCount = source.length;
+		for (let index = 0; index < itemCount; index++) {
+			const item = source[index];
+			const key = iterateeIsFunction ? iteratee(item, index) : item?.[iteratee];
+			if (!seenKeys.has(key)) {
+				seenKeys.add(key);
+				result.push(item);
+			}
+		}
+		return result;
 	}
 
 // source/arrays/untilFalse.js
@@ -2309,19 +2657,28 @@ node_path = __toESM(node_path, 1);
 	}
 
 // source/arrays/zip.js
+	function longestLength(arrays, columnCount) {
+		let longest = 0;
+		for (let columnIndex = 0; columnIndex < columnCount; columnIndex++) {
+			const columnLength = arrays[columnIndex]?.length ?? 0;
+			if (columnLength > longest) longest = columnLength;
+		}
+		return longest;
+	}
 	function transpose(arrays) {
-		const rowCount = arrays[0].length;
-		const columnCount = arrays.length;
+		const columnCount = arrays?.length ?? 0;
+		const rowCount = longestLength(arrays, columnCount);
 		const rows = [];
 		for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
 			const row = [];
-			for (let columnIndex = 0; columnIndex < columnCount; columnIndex++) row.push(arrays[columnIndex][rowIndex]);
+			for (let columnIndex = 0; columnIndex < columnCount; columnIndex++) row.push(arrays[columnIndex]?.[rowIndex]);
 			rows.push(row);
 		}
 		return rows;
 	}
 	/**
 	* Merges together the values of each of the arrays with the values at the corresponding position.
+	* The longest array sets the length; a missing cell is undefined and a nullish array counts as empty.
 	*
 	* @function zip
 	* @type {Function}
@@ -2332,6 +2689,13 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { zip, assert } from 'Acid';
 	* assert(zip(['a', 'b'], [1, 2], [true, false]), [['a', 1, true], ['b', 2, false]]);
+	*
+	* @example
+	* import { zip, unZip, assert } from 'Acid';
+	* assert(zip(), []);
+	* assert(unZip([]), []);
+	* assert(zip([1, 2], [3, 4, 5]), [[1, 3], [2, 4], [undefined, 5]]);
+	* assert(zip(null, [1]), [[undefined, 1]]);
 	*/
 	function zip(...arrays) {
 		return transpose(arrays);
@@ -2359,26 +2723,6 @@ node_path = __toESM(node_path, 1);
 		return transpose(source);
 	}
 
-// source/types/isFunction.js
-/**
-	* Checks if the value is a function.
-	*
-	* @function isFunction
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - Returns true or false.
-	*
-	* @example
-	* import { isFunction, assert } from 'Acid';
-	* assert(isFunction(() => {}), true);
-	* assert(isFunction(class {}), true);
-	* assert(isFunction(Object.create(Function.prototype)), false);
-	* assert(isFunction(null), false);
-	*/
-	function isFunction(source) {
-		return typeof source === "function";
-	}
-
 // source/buffers/clear.js
 /**
 	* Zero-fills a Buffer in place and returns it.
@@ -2401,6 +2745,7 @@ node_path = __toESM(node_path, 1);
 // source/buffers/ensure.js
 /**
 	* Ensures the source is a Buffer if not the source is used to create a buffer using Buffer.from else if there's no source an empty Buffer is returned with Buffer.alloc(0). Keep in mind not all objects can be used to create a Buffer.
+	* Without a global Buffer (a browser that has not called installBufferPolyfill()) it returns an Error instead of throwing.
 	*
 	* @function ensureBuffer
 	* @category buffer
@@ -2811,7 +3156,7 @@ node_path = __toESM(node_path, 1);
 /**
 	* Fixed-size LRU (least recently used) cache backed by Map insertion order.
 	* Reading or writing a key marks it as most recently used. When capacity is exceeded,
-	* the oldest entry is evicted.
+	* the oldest entry is evicted. A capacity below 1 stores nothing.
 	*
 	* @class LRUCache
 	* @category class
@@ -2823,6 +3168,13 @@ node_path = __toESM(node_path, 1);
 	* cache.set('b', 2);
 	* cache.set('c', 3);
 	* assert(cache.has('a'), false);
+	*
+	* @example
+	* import { LRUCache, assert } from 'Acid';
+	* const emptyCache = LRUCache.create(0);
+	* assert(emptyCache.set('a', 1), emptyCache);
+	* assert(emptyCache.size, 0);
+	* assert(emptyCache.has('a'), false);
 	*/
 	var LRUCache = class LRUCache {
 		static create(capacity = 100) {
@@ -2840,6 +3192,7 @@ node_path = __toESM(node_path, 1);
 			return value;
 		}
 		set(key, value) {
+			if (this.capacity < 1) return this;
 			if (this.store.has(key)) this.store.delete(key);
 			else if (this.store.size >= this.capacity) {
 				const oldest = this.store.keys().next().value;
@@ -2862,11 +3215,39 @@ node_path = __toESM(node_path, 1);
 		}
 	};
 
+// source/internal/writeResult.js
+	function isAddCollection(results) {
+		return isFunction(results.add) && !isFunction(results.push);
+	}
+	function appendValue(results, value, isAddResults) {
+		if (isAddResults) results.add(value);
+		else results.push(value);
+	}
+	function assignOwnProperty(target, key, value) {
+		if (String(key) === "__proto__") Object.defineProperty(target, key, {
+			value,
+			writable: true,
+			enumerable: true,
+			configurable: true
+		});
+		else target[key] = value;
+	}
+	function assignEntry(results, key, value, hasSetMethod) {
+		if (hasSetMethod) results.set(key, value);
+		else assignOwnProperty(results, key, value);
+	}
+	function appendDefinedValue(results, value, isAddResults) {
+		if (hasValue(value)) appendValue(results, value, isAddResults);
+	}
+	function assignDefinedEntry(results, key, value, hasSetMethod) {
+		if (hasValue(value)) assignEntry(results, key, value, hasSetMethod);
+	}
+
 // source/collection/countBy.js
 	function tallyItem(counts, iteratee, item) {
 		const result = iteratee(item);
-		counts[result] ||= 0;
-		counts[result]++;
+		const runningCount = Object.hasOwn(counts, result) ? counts[result] : 0;
+		assignOwnProperty(counts, result, runningCount + 1);
 	}
 	/**
 	* Creates an object composed of keys generated from the results of running each element of collection through iteratee.
@@ -2881,6 +3262,14 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { countBy, assert } from 'Acid';
 	* assert(countBy([{a:1}, {a:3}], (item) => { return 'a';}), {a: 2});
+	*
+	* @example
+	* import { countBy, returnValue, assert } from 'Acid';
+	* assert(countBy(['constructor', 'a', 'toString', 'constructor'], returnValue), {constructor: 2, a: 1, toString: 1});
+	* const result = countBy(['__proto__', 'a'], returnValue);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result['__proto__'], 1);
 	*/
 	function countBy(collection, iteratee) {
 		const object = {};
@@ -2892,22 +3281,22 @@ node_path = __toESM(node_path, 1);
 
 // source/types/isTruthy.js
 /**
-	* Check if a value is isTruthy which is anything but false, null, 0, "", undefined, and NaN.
+	* Check if a value is truthy. False, null, 0, "", undefined, and NaN are false.
+	* One argument, so it is safe as a loop predicate.
 	*
 	* @function isTruthy
 	* @category type
-	* @type {Function}
-	* @param {*} source - Item to be isTruthy checked.
-	* @param {*} [returnIfTrue = true] - Item to be returned if item is isTruthy.
-	* @returns {Boolean|*} - Returns true if the item is isTruthy or returnIfTrue if provided otherwise returns false.
+	* @param {*} source - Item to check.
+	* @returns {Boolean} - True when the item is truthy.
 	*
 	* @example
 	* import { isTruthy, assert } from 'Acid';
 	* assert(isTruthy(1), true);
 	* assert(isTruthy(0), false);
+	* assert([1, 0, 2].filter(isTruthy), [1, 2]);
 	*/
-	function isTruthy(source, returnIfTrue = true) {
-		return Boolean(source) && returnIfTrue;
+	function isTruthy(source) {
+		return Boolean(source);
 	}
 
 // source/collection/countByPresence.js
@@ -3061,6 +3450,7 @@ node_path = __toESM(node_path, 1);
 // source/collection/getCollectionInsertIndex.js
 /**
 	* What index should the object be inserted at to keep a sorted array still sorted.
+	* A binary search on propertyName: the index after any items whose value equals the target's.
 	*
 	* @function getCollectionInsertIndex
 	* @category array
@@ -3078,24 +3468,28 @@ node_path = __toESM(node_path, 1);
 	* import { getCollectionInsertIndex, assert } from 'Acid';
 	* assert(getCollectionInsertIndex([], { a: 2 }, 'a'), 0);
 	* assert(getCollectionInsertIndex([{ a: 1 }], { a: 9 }, 'a'), 1);
+	*
+	* @example
+	* import { getCollectionInsertIndex, assert } from 'Acid';
+	* assert(getCollectionInsertIndex([{v: 1}, {v: 3}, {v: 3}, {v: 5}], {v: 3}, 'v'), 3);
+	* assert(getCollectionInsertIndex([{v: 1}, {v: 3}, {v: 3}, {v: 5}], {v: 0}, 'v'), 0);
+	* assert(getCollectionInsertIndex([{v: 1}, {v: 3}], {v: NaN}, 'v'), 0);
+	* assert(getCollectionInsertIndex(null, {v: 1}, 'v'), 0);
 	*/
 	function getCollectionInsertIndex(source, target, propertyName) {
-		let insertIndex = 0;
-		if (!source) return insertIndex;
-		const sourceLength = source.length;
-		for (let index = 0; index < sourceLength; index++) if (target[propertyName] >= source[index][propertyName]) insertIndex = index + 1;
-		else break;
-		return insertIndex;
+		if (!source) return 0;
+		return upperBoundIndex(source, target[propertyName], propertyName);
 	}
 
 // source/internal/pickByProperty.js
 	function pickByProperty(collection, propertyName, pickHighest) {
+		const readsWithFunction = isFunction(propertyName);
 		const collectionLength = collection.length;
 		let pickedItem;
 		let pickedValue;
 		for (let index = 0; index < collectionLength; index++) {
 			const item = collection[index];
-			const value = item?.[propertyName];
+			const value = readsWithFunction ? propertyName(item) : item?.[propertyName];
 			if (hasValue(value) && !Number.isNaN(value) && (noValue(pickedValue) || (pickHighest ? value > pickedValue : value < pickedValue))) {
 				pickedItem = item;
 				pickedValue = value;
@@ -3112,7 +3506,7 @@ node_path = __toESM(node_path, 1);
 	* @category collection
 	* @type {Function}
 	* @param {Array} collection - Collection to search.
-	* @param {String} [propertyName = 'id'] - Property whose value is compared.
+	* @param {String|Function} [propertyName = 'id'] - Property whose value is compared, or a function given the item that returns the value.
 	* @returns {Object|undefined} - The item with the highest value, or undefined when no item has one.
 	*
 	* @example
@@ -3124,6 +3518,13 @@ node_path = __toESM(node_path, 1);
 	* assert(getHighest([{}, {id: 0}]), {id: 0});
 	* assert(getHighest([{id: NaN}, {id: 2}, {id: 1}]), {id: 2});
 	* assert(getHighest([{id: 2, tag: 'a'}, {id: 2, tag: 'b'}]), {id: 2, tag: 'a'});
+	*
+	* @example
+	* import { getHighest, assert } from 'Acid';
+	* function readDepth(item) {
+	* 	return item.a.b;
+	* }
+	* assert(getHighest([{a: {b: 1}}, {a: {b: 3}}], readDepth), {a: {b: 3}});
 	*/
 	function getHighest(collection, propertyName = "id") {
 		return pickByProperty(collection, propertyName, true);
@@ -3137,7 +3538,7 @@ node_path = __toESM(node_path, 1);
 	* @category collection
 	* @type {Function}
 	* @param {Array} collection - Collection to search.
-	* @param {String} [propertyName = 'id'] - Property whose value is compared.
+	* @param {String|Function} [propertyName = 'id'] - Property whose value is compared, or a function given the item that returns the value.
 	* @returns {Object|undefined} - The item with the lowest value, or undefined when no item has one.
 	*
 	* @example
@@ -3149,28 +3550,51 @@ node_path = __toESM(node_path, 1);
 	* assert(getLowest([{id: 2}, {}, {id: 0}]), {id: 0});
 	* assert(getLowest([{id: NaN}, {id: 2}, {id: 1}]), {id: 1});
 	* assert(getLowest([]), undefined);
+	*
+	* @example
+	* import { getLowest, assert } from 'Acid';
+	* function readDepth(item) {
+	* 	return item.a.b;
+	* }
+	* assert(getLowest([{a: {b: 3}}, {a: {b: NaN}}, {a: {b: 1}}], readDepth), {a: {b: 1}});
 	*/
 	function getLowest(collection, propertyName = "id") {
 		return pickByProperty(collection, propertyName, false);
 	}
 
 // source/collection/groupBy.js
-/**
-	* Creates an object composed of keys generated from `iteratee(item)`, where each key maps to the array of items that produced it. Insertion order is preserved. Backed by native `Object.groupBy` (ES2024 / Node 21+ / Safari 17.4+).
+	function readProperty(item, propertyName) {
+		return item?.[propertyName];
+	}
+	/**
+	* Creates an object composed of keys generated from `iteratee(item)` or the item's value at a property name, where each key maps to the array of items that produced it. Insertion order is preserved. Backed by native `Object.groupBy` (ES2024 / Node 21+ / Safari 17.4+), so the result has a null prototype.
 	*
 	* @function groupBy
 	* @category collection
 	* @type {Function}
 	* @param {Array} collection - Array of items.
-	* @param {Function} iteratee - Maps an item to its bucket key.
-	* @returns {Object} - The grouped buckets, keyed by iteratee output.
+	* @param {Function|String} iteratee - Maps an item to its bucket key, or a property name read from each item.
+	* @returns {Object} - The grouped buckets, keyed by iteratee output. A nullish collection returns an empty null-prototype object.
 	*
 	* @example
 	* import { groupBy, assert } from 'Acid';
 	* assert(groupBy([6.1, 4.2, 6.3], Math.floor), { '4': [4.2], '6': [6.1, 6.3] });
+	*
+	* @example
+	* import { groupBy, assert } from 'Acid';
+	* const grouped = groupBy([{t: 'a'}, {t: 'b'}, {t: 'a'}], 't');
+	* assert(grouped.a, [{t: 'a'}, {t: 'a'}]);
+	* assert(grouped.b, [{t: 'b'}]);
+	* const empty = groupBy(null, 't');
+	* assert(Object.getPrototypeOf(empty) === null, true);
+	* assert(Object.keys(empty).length, 0);
 	*/
 	function groupBy(collection, iteratee) {
-		return Object.groupBy(collection, iteratee);
+		if (noValue(collection)) return Object.create(null);
+		if (isFunction(iteratee)) return Object.groupBy(collection, iteratee);
+		return Object.groupBy(collection, (item) => {
+			return readProperty(item, iteratee);
+		});
 	}
 
 // source/collection/keyBy.js
@@ -3183,21 +3607,30 @@ node_path = __toESM(node_path, 1);
 	* @type {Function}
 	* @param {Array} collection - Array of objects.
 	* @param {Function|String} iteratee - Function returning the key, or a property name.
-	* @returns {Object} - Object indexed by the resolved key.
+	* @returns {Object} - Object indexed by the resolved key. A nullish collection returns {}.
 	*
 	* @example
 	* import { keyBy, assert } from 'Acid';
 	* const result = keyBy([{id: 'a'}, {id: 'b'}], 'id');
 	* assert(result, {a: {id: 'a'}, b: {id: 'b'}});
+	*
+	* @example
+	* import { keyBy, assert } from 'Acid';
+	* assert(keyBy(null, 'id'), {});
+	* const keyed = keyBy([{id: '__proto__', polluted: true}, {id: 'a'}], 'id');
+	* assert(Object.getPrototypeOf(keyed) === Object.prototype, true);
+	* assert(Object.hasOwn(keyed, '__proto__'), true);
+	* assert(keyed.polluted, undefined);
 	*/
 	function keyBy(collection, iteratee) {
 		const accumulator = {};
+		if (noValue(collection)) return accumulator;
 		const iterateeIsFunction = isFunction(iteratee);
 		const itemCount = collection.length;
 		for (let index = 0; index < itemCount; index++) {
 			const item = collection[index];
 			const key = iterateeIsFunction ? iteratee(item, index, collection) : item[iteratee];
-			accumulator[key] = item;
+			assignOwnProperty(accumulator, key, item);
 		}
 		return accumulator;
 	}
@@ -3470,19 +3903,32 @@ node_path = __toESM(node_path, 1);
 		});
 	}
 
+// source/internal/compareSortKeys.js
+/**
+	* Ascending sort comparison of two keys; only null and undefined count as missing and sort first.
+	* Called with the keys swapped, it is the descending comparison with missing keys last.
+	*
+	* @param {*} previousKey - Key of the earlier item.
+	* @param {*} nextKey - Key of the later item.
+	* @returns {Number} - Negative, zero, or positive for Array.prototype.sort. Two missing keys compare 0.
+	*/
+	function compareSortKeys(previousKey, nextKey) {
+		if (noValue(nextKey)) return noValue(previousKey) ? 0 : 1;
+		if (noValue(previousKey)) return -1;
+		if (previousKey < nextKey) return -1;
+		if (previousKey > nextKey) return 1;
+		return 0;
+	}
+
 // source/collection/sortCollectionAscending.js
 	function sortCollectionAscendingFilter(previous, next, propertyName, ifMatch) {
 		const previousKey = previous[propertyName];
 		const nextKey = next[propertyName];
 		if (previousKey === nextKey && ifMatch) return ifMatch(previous, next, propertyName);
-		if (!nextKey) return 1;
-		else if (!previousKey) return -1;
-		else if (previousKey < nextKey) return -1;
-		else if (previousKey > nextKey) return 1;
-		return 0;
+		return compareSortKeys(previousKey, nextKey);
 	}
 	/**
-	* Sorts an array in place using a key in ascending order.
+	* Sorts an array in place using a key in ascending order. Items whose key is null or undefined sort first.
 	*
 	* @function sortCollectionAscending
 	* @category collection
@@ -3498,6 +3944,11 @@ node_path = __toESM(node_path, 1);
 	* const collect = [{id: 1}, {id: 0}];
 	* const prop = 'id';
 	* assert(sortCollectionAscending(collect, prop), result);
+	*
+	* @example
+	* import { sortCollectionAscending, assert } from 'Acid';
+	* assert(sortCollectionAscending([{id: 0}, {id: -1}, {id: 2}]), [{id: -1}, {id: 0}, {id: 2}]);
+	* assert(sortCollectionAscending([{id: 2}, {id: null}, {id: 0}]), [{id: null}, {id: 0}, {id: 2}]);
 	*/
 	function sortCollectionAscending(collection, propertyName = "id", ifMatch) {
 		return collection.sort((previous, next) => {
@@ -3510,14 +3961,10 @@ node_path = __toESM(node_path, 1);
 		const previousKey = previous[propertyName];
 		const nextKey = next[propertyName];
 		if (previousKey === nextKey && ifMatch) return ifMatch(previous, next, propertyName);
-		if (!nextKey) return -1;
-		else if (!previousKey) return 1;
-		else if (previousKey < nextKey) return 1;
-		else if (previousKey > nextKey) return -1;
-		return 0;
+		return compareSortKeys(nextKey, previousKey);
 	}
 	/**
-	* Sorts an array in place using a key in descending order.
+	* Sorts an array in place using a key in descending order. Items whose key is null or undefined sort last.
 	*
 	* @function sortCollectionDescending
 	* @category collection
@@ -3533,6 +3980,11 @@ node_path = __toESM(node_path, 1);
 	* const collect = [{id: 0}, {id: 1}];
 	* const prop = 'id';
 	* assert(sortCollectionDescending(collect, prop), result);
+	*
+	* @example
+	* import { sortCollectionDescending, assert } from 'Acid';
+	* assert(sortCollectionDescending([{id: 0}, {id: -1}, {id: 2}]), [{id: 2}, {id: 0}, {id: -1}]);
+	* assert(sortCollectionDescending([{id: null}, {id: 2}, {id: 0}]), [{id: 2}, {id: 0}, {id: null}]);
 	*/
 	function sortCollectionDescending(collection, propertyName = "id", ifMatch) {
 		return collection.sort((previous, next) => {
@@ -3540,38 +3992,56 @@ node_path = __toESM(node_path, 1);
 		});
 	}
 
-// source/files/getExtension.js
-/**
-	* Return the file extension.
-	*
-	* @function getFileExtension
-	* @category file
-	* @param {*} source - Object to be checked.
-	* @returns {String|undefined} - Returns the extension.
-	*
-	* @example
-	* import { getFileExtension, assert } from 'Acid';
-	* assert(getFileExtension('test.js'),'js');
-	*/
-	function getFileExtension(source) {
-		if (source) return source.substring(source.lastIndexOf(".") + 1);
-	}
-
 // source/files/getFilename.js
 /**
-	* Return the file extension.
+	* Returns the base name of a path: the text after its last `/` or `\\` separator.
 	*
 	* @function getFilename
 	* @category file
-	* @param {*} source - Object to be checked.
-	* @returns {String|undefined} - Returns the extension.
+	* @param {*} source - Path to read the file name from.
+	* @returns {String|undefined} - Returns the file name, or undefined for a falsy source.
 	*
 	* @example
 	* import { getFilename, assert } from 'Acid';
 	* assert(getFilename('./universalweb/test.js'),'test.js');
+	*
+	* @example
+	* import { getFilename, assert } from 'Acid';
+	* assert(getFilename('C:\\dir\\a.txt'), 'a.txt');
 	*/
 	function getFilename(source) {
-		if (source) return source.substring(source.lastIndexOf("/") + 1);
+		if (source) return source.substring(Math.max(source.lastIndexOf("/"), source.lastIndexOf("\\")) + 1);
+	}
+
+// source/files/getExtension.js
+/**
+	* Return the file extension: the text after the last `.` of the base name.
+	* A base name with no dot, or whose only dot is its first character, has no extension and returns ''.
+	*
+	* @function getFileExtension
+	* @category file
+	* @param {*} source - Path to read the extension from.
+	* @returns {String|undefined} - Returns the extension, or undefined for a falsy source.
+	*
+	* @example
+	* import { getFileExtension, assert } from 'Acid';
+	* assert(getFileExtension('test.js'),'js');
+	*
+	* @example
+	* import { getFileExtension, assert } from 'Acid';
+	* assert(getFileExtension('x.tar.gz'), 'gz');
+	* assert(getFileExtension('file'), '');
+	* assert(getFileExtension('a.b/c'), '');
+	* assert(getFileExtension('.bashrc'), '');
+	* assert(getFileExtension('dir/.env.local'), 'local');
+	* assert(getFileExtension(''), undefined);
+	*/
+	function getFileExtension(source) {
+		if (source) {
+			const filename = getFilename(source);
+			const dotIndex = filename.lastIndexOf(".");
+			return dotIndex > 0 ? filename.substring(dotIndex + 1) : "";
+		}
 	}
 
 // source/regexps/testPattern.js
@@ -3876,9 +4346,9 @@ node_path = __toESM(node_path, 1);
 	*/
 	var Timers = class Timers extends TimerRegistry {
 		static fire(entry) {
+			entry.registry.remove(entry.id);
 			const { callable } = entry;
 			callable(...entry.args);
-			entry.registry.remove(entry.id);
 		}
 		cancel(id) {
 			clearTimeout(id);
@@ -4365,10 +4835,14 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { nthArg, assert } from 'Acid';
 	* assert(nthArg(1)('a', 'b'), 'b');
+	*
+	* @example
+	* import { nthArg, assert } from 'Acid';
+	* assert(nthArg(-1)(1, 2, 3), 3);
 	*/
 	function nthArg(index = 0) {
 		return (...args) => {
-			return args[index];
+			return args.at(index);
 		};
 	}
 
@@ -4453,6 +4927,14 @@ node_path = __toESM(node_path, 1);
 	* }
 	* assert(mapObject({ a: 1 }, describeCall, {}, { tag: 'bound' }, 'extra'), { a: '1,a,1,1,a,extra,bound' });
 	* assert(mapObject(null, describeCall), undefined);
+	*
+	* @example
+	* import { mapObject, returnValue, assert } from 'Acid';
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = mapObject(source, returnValue);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function mapObject(source, iteratee, results = {}, thisCall, additionalArg) {
 		if (!source) return;
@@ -4460,11 +4942,11 @@ node_path = __toESM(node_path, 1);
 		const propertyCount = objectKeys.length;
 		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
-			results[key] = iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+			assignOwnProperty(results, key, iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg));
 		}
 		else for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
-			results[key] = iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
+			assignOwnProperty(results, key, iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg));
 		}
 		return results;
 	}
@@ -4685,25 +5167,6 @@ node_path = __toESM(node_path, 1);
 		};
 	}
 
-// source/types/isPrimitive.js
-/**
-	* Checks if an object is a primitive.
-	*
-	* @function isPrimitive
-	* @category type
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - True or false.
-	*
-	* @example
-	* import { isPrimitive, assert } from 'Acid';
-	* assert(isPrimitive(1), true);
-	* assert(isPrimitive(() => {}), false);
-	*/
-	function isPrimitive(source) {
-		const sourceType = typeof source;
-		return noValue(source) || sourceType !== "object" && sourceType !== "function";
-	}
-
 // source/utilities/toPath.js
 	const regexToPath = /\.|\[/;
 	/**
@@ -4728,7 +5191,9 @@ node_path = __toESM(node_path, 1);
 		if (isSet(cursor.link)) return false;
 		if (isMap(cursor.link)) cursor.link = cursor.link.get(item);
 		else cursor.link = cursor.link[item];
-		return hasValue(cursor.link);
+		if (hasValue(cursor.link)) return true;
+		if (index < pathLength - 1) cursor.link = void 0;
+		return false;
 	}
 	/**
 	* Returns property on an object.
@@ -4755,6 +5220,12 @@ node_path = __toESM(node_path, 1);
 	* assert(get('', nested) === nested, true);
 	* assert(get([], nested) === nested, true);
 	* assert(get('a', new Map([['a', 1]])), 1);
+	*
+	* @example
+	* import { get, assert } from 'Acid';
+	* assert(get('a.b', {a: null}), undefined);
+	* assert(get('a.b.c', {a: {b: null}}), undefined);
+	* assert(get('a', {a: null}), null);
 	*/
 	function get(propertyString, target) {
 		if (propertyString === "" || isArray(propertyString) && propertyString.length === 0) return target;
@@ -5184,10 +5655,13 @@ node_path = __toESM(node_path, 1);
 
 // source/math/roundTo.js
 	const { round, floor, ceil } = Math;
+	function shiftDecimal(value, places) {
+		const [mantissa, exponent = "0"] = String(value).split("e");
+		return Number(`${mantissa}e${Number(exponent) + places}`);
+	}
 	function withPrecision(method, value, decimals) {
-		if (!decimals) return method(value);
-		const factor = 10 ** decimals;
-		return method(value * factor) / factor;
+		if (!decimals || !Number.isFinite(value)) return method(value);
+		return shiftDecimal(method(shiftDecimal(value, decimals)), -decimals);
 	}
 	/**
 	* Rounds a number to the given number of decimals.
@@ -5202,6 +5676,13 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { roundTo, assert } from 'Acid';
 	* assert(roundTo(1.2345, 2), 1.23);
+	*
+	* @example
+	* import { roundTo, assert } from 'Acid';
+	* assert(roundTo(1.005, 2), 1.01);
+	* assert(roundTo(1234.5678, -2), 1200);
+	* assert(roundTo(1e-7, 8), 1e-7);
+	* assert(roundTo(Infinity, 2), Infinity);
 	*/
 	function roundTo(value, decimals = 0) {
 		return withPrecision(round, value, decimals);
@@ -5219,6 +5700,11 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { floorTo, assert } from 'Acid';
 	* assert(floorTo(1.99, 1), 1.9);
+	*
+	* @example
+	* import { floorTo, assert } from 'Acid';
+	* assert(floorTo(4.35, 2), 4.35);
+	* assert(floorTo(1.1, 1), 1.1);
 	*/
 	function floorTo(value, decimals = 0) {
 		return withPrecision(floor, value, decimals);
@@ -5236,6 +5722,10 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { ceilTo, assert } from 'Acid';
 	* assert(ceilTo(1.21, 1), 1.3);
+	*
+	* @example
+	* import { ceilTo, assert } from 'Acid';
+	* assert(ceilTo(1.1, 1), 1.1);
 	*/
 	function ceilTo(value, decimals = 0) {
 		return withPrecision(ceil, value, decimals);
@@ -5325,13 +5815,20 @@ node_path = __toESM(node_path, 1);
 	* @category math
 	* @type {Function}
 	* @param {Number[]} source - Array of numbers.
-	* @returns {Number} - Returns the final difference.
+	* @returns {Number} - Returns the final difference. An empty or missing array returns 0.
 	*
 	* @example
 	* import { subtractAll, assert } from 'Acid';
 	* assert(subtractAll([10, 1, 2, 3]), 4);
+	*
+	* @example
+	* import { subtractAll, assert } from 'Acid';
+	* assert(subtractAll([]), 0);
+	* assert(subtractAll(), 0);
+	* assert(subtractAll([10, 2, 3]), 5);
 	*/
 	function subtractAll(source) {
+		if (!source?.length) return 0;
 		return source.reduce(subtract);
 	}
 
@@ -5483,7 +5980,7 @@ node_path = __toESM(node_path, 1);
 
 // source/numbers/isNumberNotInRange.js
 /**
-	* Checks if a number is within a range.
+	* Checks if a number is outside a range: the complement of isNumberInRange, so a number equal to either end is outside.
 	*
 	* @function isNumberNotInRange
 	* @category number
@@ -5497,9 +5994,14 @@ node_path = __toESM(node_path, 1);
 	* import { isNumberNotInRange, assert } from 'Acid';
 	* assert(isNumberNotInRange(1, 0, 2), false);
 	* assert(isNumberNotInRange(1, 2, 5), true);
+	*
+	* @example
+	* import { isNumberNotInRange, assert } from 'Acid';
+	* assert(isNumberNotInRange(5, 5, 10), true);
+	* assert(isNumberNotInRange(10, 5, 10), true);
 	*/
 	function isNumberNotInRange(source, start, end) {
-		return source < start || source > end;
+		return !isNumberInRange(source, start, end);
 	}
 
 // source/numbers/isOdd.js
@@ -5524,7 +6026,7 @@ node_path = __toESM(node_path, 1);
 
 // source/numbers/isPositive.js
 /**
-	* Checks if a number is negative & returns true or false.
+	* Checks if a number is positive & returns true or false.
 	*
 	* @function isPositive
 	* @category number
@@ -5622,6 +6124,14 @@ node_path = __toESM(node_path, 1);
 	* const mapped = compactMapObject({ a: 1 }, returnExtra, target, { tag: '!' }, 'extra');
 	* assert(mapped === target, true);
 	* assert(mapped, { a: 'extra!' });
+	*
+	* @example
+	* import { compactMapObject, assert } from 'Acid';
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = compactMapObject(source);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function compactMapObject(source, iteratee = returnValue, results = {}, thisCall, additionalArg) {
 		if (!source) return results;
@@ -5630,12 +6140,12 @@ node_path = __toESM(node_path, 1);
 		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
 			const result = iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
-			if (hasValue(result)) results[key] = result;
+			if (hasValue(result)) assignOwnProperty(results, key, result);
 		}
 		else for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
 			const result = iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
-			if (hasValue(result)) results[key] = result;
+			if (hasValue(result)) assignOwnProperty(results, key, result);
 		}
 		return results;
 	}
@@ -5677,6 +6187,14 @@ node_path = __toESM(node_path, 1);
 	* const mapped = await compactMapAsyncObject({ a: 1 }, returnExtra, target, { tag: '!' }, 'extra');
 	* assert(mapped === target, true);
 	* assert(mapped, { a: 'extra!' });
+	*
+	* @example
+	* import { compactMapAsyncObject, assert } from 'Acid';
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = await compactMapAsyncObject(source);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	async function compactMapAsyncObject(source, iteratee = returnValue, results = {}, thisCall, additionalArg) {
 		if (!source) return results;
@@ -5685,12 +6203,12 @@ node_path = __toESM(node_path, 1);
 		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
 			const result = await iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg);
-			if (hasValue(result)) results[key] = result;
+			if (hasValue(result)) assignOwnProperty(results, key, result);
 		}
 		else for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
 			const result = await iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg);
-			if (hasValue(result)) results[key] = result;
+			if (hasValue(result)) assignOwnProperty(results, key, result);
 		}
 		return results;
 	}
@@ -5698,6 +6216,7 @@ node_path = __toESM(node_path, 1);
 // source/objects/consolidate.js
 /**
 	* Copy the values (which are not undefined or null) of all enumerable own properties from one or more source objects to a new object. It will return a new object.
+	* Sources are copied in order, so a later non-nullish value replaces an earlier one.
 	*
 	* @function consolidate
 	* @category object
@@ -5707,9 +6226,21 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { consolidate, assert } from 'Acid';
 	* assert(consolidate({b: 2}, {a: 1}), {b: 2, a: 1});
+	*
+	* @example
+	* import { consolidate, assert } from 'Acid';
+	* assert(consolidate({a: 1}, {a: null, b: undefined, c: 2}), {a: 1, c: 2});
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = consolidate(source);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function consolidate(...sources) {
-		return objectAssign({}, ...sources);
+		const result = {};
+		const sourceCount = sources.length;
+		for (let sourceIndex = 0; sourceIndex < sourceCount; sourceIndex++) compactMapObject(sources[sourceIndex], returnValue, result);
+		return result;
 	}
 
 // source/objects/copy.js
@@ -5730,10 +6261,46 @@ node_path = __toESM(node_path, 1);
 		return { ...target };
 	}
 
+// source/objects/deepFreeze.js
+/**
+	* Freezes arrays and plain objects, then their own property values, recursively. Other objects (Date, Map, class instances) are left unfrozen and not walked. A container that is already frozen is not walked again, which also ends cycles. Primitives pass through.
+	*
+	* @function deepFreeze
+	* @category object
+	* @type {Function}
+	* @param {*} source - Value to freeze.
+	* @returns {*} - The same source.
+	*
+	* @example
+	* import { deepFreeze, assert } from 'Acid';
+	* const nested = {list: [1, {deep: true}], when: new Date(0)};
+	* nested.self = nested;
+	* assert(deepFreeze(nested) === nested, true);
+	* assert(Object.isFrozen(nested.list), true);
+	* assert(Object.isFrozen(nested.list[1]), true);
+	* assert(Object.isFrozen(nested.when), false);
+	* assert(deepFreeze(5), 5);
+	*
+	* @example
+	* import { deepFreeze, assert } from 'Acid';
+	* const inner = {};
+	* deepFreeze(Object.freeze({inner}));
+	* assert(Object.isFrozen(inner), false);
+	*/
+	function deepFreeze(source) {
+		if ((isArray(source) || isPlainObject(source)) && !Object.isFrozen(source)) {
+			Object.freeze(source);
+			const ownKeys = Reflect.ownKeys(source);
+			const keyCount = ownKeys.length;
+			for (let index = 0; index < keyCount; index++) deepFreeze(source[ownKeys[index]]);
+		}
+		return source;
+	}
+
 // source/objects/defaults.js
 /**
 	* Returns a new object that fills missing keys on `target` from later source objects.
-	* Existing keys on `target` (other than undefined) are preserved.
+	* Existing own keys on `target` (other than undefined) are preserved; an inherited member such as `constructor` does not count as existing.
 	*
 	* @function defaults
 	* @category object
@@ -5745,6 +6312,15 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { defaults, assert } from 'Acid';
 	* assert(defaults({a: 1}, {a: 2, b: 2}), {a: 1, b: 2});
+	*
+	* @example
+	* import { defaults, assert } from 'Acid';
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = defaults({}, source);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
+	* assert(defaults({}, {constructor: 1}), {constructor: 1});
 	*/
 	function defaults(target, ...sources) {
 		const result = { ...target };
@@ -5755,7 +6331,7 @@ node_path = __toESM(node_path, 1);
 			const sourceKeyCount = sourceKeys.length;
 			for (let index = 0; index < sourceKeyCount; index++) {
 				const key = sourceKeys[index];
-				if (isUndefined(result[key])) result[key] = source[key];
+				if (!Object.hasOwn(result, key) || isUndefined(result[key])) assignOwnProperty(result, key, source[key]);
 			}
 		}
 		return result;
@@ -5883,6 +6459,17 @@ node_path = __toESM(node_path, 1);
 	* 	return item === additionalArg;
 	* }
 	* assert(filterObject({ a: 1, b: 2 }, itemMatchesExtra, {}, 2), { b: 2 });
+	*
+	* @example
+	* import { filterObject, assert } from 'Acid';
+	* function keepAll() {
+	* 	return true;
+	* }
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = filterObject(source, keepAll);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function filterObject(source, iteratee, results = {}, additionalArg) {
 		if (!source) return results;
@@ -5891,7 +6478,7 @@ node_path = __toESM(node_path, 1);
 		for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
 			const item = source[key];
-			if (iteratee(item, key, results, source, propertyCount, objectKeys, additionalArg) === true) results[key] = item;
+			if (iteratee(item, key, results, source, propertyCount, objectKeys, additionalArg) === true) assignOwnProperty(results, key, item);
 		}
 		return results;
 	}
@@ -5927,6 +6514,17 @@ node_path = __toESM(node_path, 1);
 	* 	return item === additionalArg;
 	* }
 	* assert(await filterAsyncObject({ a: 1, b: 2 }, itemMatchesExtra, {}, 2), { b: 2 });
+	*
+	* @example
+	* import { filterAsyncObject, assert } from 'Acid';
+	* async function keepAll() {
+	* 	return true;
+	* }
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = await filterAsyncObject(source, keepAll);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	async function filterAsyncObject(source, iteratee, results = {}, additionalArg) {
 		if (!source) return results;
@@ -5935,7 +6533,7 @@ node_path = __toESM(node_path, 1);
 		for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
 			const item = source[key];
-			if (await iteratee(item, key, results, source, propertyCount, objectKeys, additionalArg) === true) results[key] = item;
+			if (await iteratee(item, key, results, source, propertyCount, objectKeys, additionalArg) === true) assignOwnProperty(results, key, item);
 		}
 		return results;
 	}
@@ -5966,7 +6564,7 @@ node_path = __toESM(node_path, 1);
 	* @function hasAnyKey
 	* @category object
 	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - True when `Object.keys(source)` is not empty.
+	* @returns {Boolean} - True when `source` has an own enumerable key.
 	*
 	* @example
 	* import { hasAnyKey, assert } from 'Acid';
@@ -5982,7 +6580,8 @@ node_path = __toESM(node_path, 1);
 	*/
 	function hasAnyKey(source) {
 		if (isUnkeyed(source)) return false;
-		return Object.keys(source).length > 0;
+		for (const key in source) if (Object.hasOwn(source, key)) return true;
+		return false;
 	}
 
 // source/objects/hasKeys.js
@@ -6032,7 +6631,7 @@ node_path = __toESM(node_path, 1);
 	* @type {Function}
 	* @param {Object} source - Source object to check for keys.
 	* @param {Array} properties - List of strings to check.
-	* @returns {Boolean|undefined} - Returns true or false.
+	* @returns {Boolean} - Returns true or false. Nullish, symbol, and bigint sources return false.
 	*
 	* @example
 	* import { hasAnyKeys, assert } from 'Acid';
@@ -6044,9 +6643,14 @@ node_path = __toESM(node_path, 1);
 	* assert(hasAnyKeys({ a: { b: 1 } }, 'a.b'), true);
 	* assert(hasAnyKeys({ a: { b: 1 } }, 'a.c'), false);
 	* assert(hasAnyKeys({ '': 1 }, ''), true);
+	*
+	* @example
+	* import { hasAnyKeys, assert } from 'Acid';
+	* assert(hasAnyKeys(null, 'a'), false);
+	* assert(hasAnyKeys(undefined, 'a'), false);
 	*/
 	function hasAnyKeys(source, ...properties) {
-		if (!source) return;
+		if (isUnkeyed(source)) return false;
 		const propertyCount = properties.length;
 		for (let index = 0; index < propertyCount; index++) if (hasKeyPath(source, properties[index])) return true;
 		return false;
@@ -6066,6 +6670,13 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { invert, assert } from 'Acid';
 	* assert(invert({a:1}), {1:'a'});
+	*
+	* @example
+	* import { invert, assert } from 'Acid';
+	* const result = invert({a: '__proto__'});
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result['__proto__'], 'a');
 	*/
 	function invert(source, target = {}) {
 		if (!source) return;
@@ -6073,7 +6684,7 @@ node_path = __toESM(node_path, 1);
 		const keyCount = sourceKeys.length;
 		for (let index = 0; index < keyCount; index++) {
 			const key = sourceKeys[index];
-			target[source[key]] = key;
+			assignOwnProperty(target, source[key], key);
 		}
 		return target;
 	}
@@ -6096,9 +6707,16 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { isMatchObject, assert } from 'Acid';
 	* assert(isMatchObject({}, {}), true);
+	*
+	* @example
+	* import { isMatchObject, assert } from 'Acid';
+	* assert(isMatchObject(null, {}), false);
+	* assert(isMatchObject({}, undefined), false);
+	* assert(isMatchObject(null, null), true);
 	*/
 	function isMatchObject(source, target) {
 		if (source === target) return true;
+		if (noValue(source) || noValue(target)) return false;
 		const sourceKeys = keys(source);
 		const targetKeys = keys(target);
 		const keyCount = sourceKeys.length;
@@ -6114,27 +6732,51 @@ node_path = __toESM(node_path, 1);
 /**
 	* Asynchronously iterates through the calling object and creates an object with the results of the iteratee on every element in the calling object.
 	*
-	* @function mapObjectAsync
+	* @function mapAsyncObject
 	* @category object
 	* @type {Function}
 	* @param {Object|Function} source - Object that will be looped through.
-	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, and array of keys.
+	* @param {Function} iteratee - Transformation function which is passed item, key, the newly created object, calling object, key count, array of keys, and additionalArg.
 	* @param {Object|Function} [results = {}] - Object that will be used to assign results.
+	* @param {*} thisCall - An object to be given each time to the iteratee.
+	* @param {*} additionalArg - An object to be given each time to the iteratee.
 	* @returns {Object|Function|undefined} - An object of the same calling object's type.
 	*
 	* @example
-	* import { mapAsyncObject, assert } from '@universalweb/acid';
+	* import { mapAsyncObject, assert } from 'Acid';
 	* assert(await mapAsyncObject({a: 1, b: undefined, c: 3}, (item) => {
 	*   return item;
 	* }), {a: 1, b: undefined, c: 3});
+	*
+	* @example
+	* import { mapAsyncObject, assert } from 'Acid';
+	* async function copyItem(item) {
+	* 	return item;
+	* }
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = await mapAsyncObject(source, copyItem);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
+	*
+	* @example
+	* import { map, assert } from 'Acid';
+	* async function addBase(item, key, results, source, count, keyList, offset) {
+	* 	return item + this.base + offset;
+	* }
+	* assert(await map({a: 1}, addBase, {}, {base: 10}, 5), {a: 16});
 	*/
-	async function mapAsyncObject(source, iteratee, results = {}) {
+	async function mapAsyncObject(source, iteratee, results = {}, thisCall, additionalArg) {
 		if (!source) return;
-		const objectKeys = Object.keys(source);
+		const objectKeys = keys(source);
 		const propertyCount = objectKeys.length;
-		for (let index = 0; index < propertyCount; index++) {
+		if (hasValue(thisCall)) for (let index = 0; index < propertyCount; index++) {
 			const key = objectKeys[index];
-			results[key] = await iteratee(source[key], key, results, source, propertyCount, objectKeys);
+			assignOwnProperty(results, key, await iteratee.call(thisCall, source[key], key, results, source, propertyCount, objectKeys, additionalArg));
+		}
+		else for (let index = 0; index < propertyCount; index++) {
+			const key = objectKeys[index];
+			assignOwnProperty(results, key, await iteratee(source[key], key, results, source, propertyCount, objectKeys, additionalArg));
 		}
 		return results;
 	}
@@ -6153,6 +6795,17 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { mapKeys, assert } from 'Acid';
 	* assert(mapKeys({a: 1}, (value, key) => key.toUpperCase()), {A: 1});
+	*
+	* @example
+	* import { mapKeys, assert } from 'Acid';
+	* function keepKey(value, key) {
+	* 	return key;
+	* }
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = mapKeys(source, keepKey);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function mapKeys(source, iteratee) {
 		const result = {};
@@ -6161,7 +6814,7 @@ node_path = __toESM(node_path, 1);
 		for (let index = 0; index < sourceKeyCount; index++) {
 			const key = sourceKeys[index];
 			const value = source[key];
-			result[iteratee(value, key, source)] = value;
+			assignOwnProperty(result, iteratee(value, key, source), value);
 		}
 		return result;
 	}
@@ -6180,6 +6833,14 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { mapValues, assert } from 'Acid';
 	* assert(mapValues({a: 1, b: 2}, (value) => value * 10), {a: 10, b: 20});
+	*
+	* @example
+	* import { mapValues, returnValue, assert } from 'Acid';
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = mapValues(source, returnValue);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function mapValues(source, iteratee) {
 		const result = {};
@@ -6187,7 +6848,7 @@ node_path = __toESM(node_path, 1);
 		const sourceKeyCount = sourceKeys.length;
 		for (let index = 0; index < sourceKeyCount; index++) {
 			const key = sourceKeys[index];
-			result[key] = iteratee(source[key], key, source);
+			assignOwnProperty(result, key, iteratee(source[key], key, source));
 		}
 		return result;
 	}
@@ -6239,7 +6900,7 @@ node_path = __toESM(node_path, 1);
 
 // source/objects/pick.js
 /**
-	* Returns a clone of the source object with the plucked properties.
+	* Returns a clone of the source object with the plucked properties. A whitelisted key the source does not have is left out.
 	*
 	* @function pick
 	* @type {Function}
@@ -6252,14 +6913,28 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { pick, assert } from 'Acid';
 	* assert(pick({a:1, b:2, c:3}, ['a','b']), {a:1, b:2});
+	*
+	* @example
+	* import { pick, assert } from 'Acid';
+	* assert(pick({a: 1}, ['b']), {});
+	* assert(pick({a: undefined}, ['a']), {a: undefined});
+	*
+	* @example
+	* import { pick, assert } from 'Acid';
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = pick(source, ['__proto__', 'a']);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function pick(source, whitelist, target = {}) {
 		if (!source) return;
 		if (!whitelist) return target;
+		const sourceObject = Object(source);
 		const propertyCount = whitelist.length;
 		for (let index = 0; index < propertyCount; index++) {
 			const propertyName = whitelist[index];
-			target[propertyName] = source[propertyName];
+			if (propertyName in sourceObject) assignOwnProperty(target, propertyName, source[propertyName]);
 		}
 		return target;
 	}
@@ -6306,11 +6981,18 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { zipObject, assert } from 'Acid';
 	* assert(zipObject(['a', 'b'], [1, 2]), { a: 1, b: 2 });
+	*
+	* @example
+	* import { zipObject, assert } from 'Acid';
+	* const result = zipObject(['__proto__', 'a'], [{polluted: true}, 1]);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function zipObject(properties, values) {
 		const source = {};
 		const propertyCount = properties?.length ?? 0;
-		for (let index = 0; index < propertyCount; index++) source[properties[index]] = values[index];
+		for (let index = 0; index < propertyCount; index++) assignOwnProperty(source, properties[index], values[index]);
 		return source;
 	}
 	/**
@@ -6335,9 +7017,10 @@ node_path = __toESM(node_path, 1);
 	}
 
 // source/regexps/escapeRegex.js
-	const escapeRegexRegex = /[()[\]{}*+?^$|#.,/\\\s-]/g;
+	const escapeRegexRegex = /[\\^$.*+?()[\]{}|/]/g;
 	/**
 	* Returns a regex-safe version of a string with special characters escaped.
+	* Only regex syntax characters and `/` are escaped, so the result is also valid under the `u` flag.
 	*
 	* @function escapeRegex
 	* @category regex
@@ -6348,6 +7031,10 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { escapeRegex, assert } from 'Acid';
 	* assert(escapeRegex('.+'), '\\.\\+');
+	*
+	* @example
+	* import { escapeRegex, assert } from 'Acid';
+	* assert(new RegExp(escapeRegex('a, b#c-d (x)'), 'u').test('a, b#c-d (x)'), true);
 	*/
 	function escapeRegex(source) {
 		return source.replaceAll(escapeRegexRegex, "\\$&");
@@ -6401,10 +7088,16 @@ node_path = __toESM(node_path, 1);
 		return CHARACTER_SET_TESTS.get(characterSet) ?? null;
 	}
 
+// source/internal/spaceWords.js
+	const capitalRunPattern = /([A-Z]+)/g;
+	const separatorPattern = /[ _-]+/g;
+	function spaceWords(source) {
+		return source.replace(capitalRunPattern, " $1").replace(separatorPattern, " ").trim();
+	}
+
 // source/strings/camelCase.js
-	const normalizeCase = /[ _-]+/g;
-	/**
-	* Converts a string into Camel case format.
+/**
+	* Converts a string into Camel case format. Words split the same way as lowerCase and kebabCase, camel humps included.
 	*
 	* @function camelCase
 	* @category string
@@ -6421,9 +7114,15 @@ node_path = __toESM(node_path, 1);
 	* assert(camelCase('  hello_world-FOO '), 'helloWorldFoo');
 	* assert(camelCase(''), '');
 	* assert(camelCase('-lead'), 'lead');
+	*
+	* @example
+	* import { camelCase, assert } from 'Acid';
+	* assert(camelCase('helloWorld'), 'helloWorld');
+	* assert(camelCase('HelloWorld'), 'helloWorld');
+	* assert(camelCase('XMLHttp request'), 'xmlhttpRequest');
 	*/
 	function camelCase(source) {
-		const words = source.replaceAll(normalizeCase, " ").trim().split(" ");
+		const words = spaceWords(source).split(" ");
 		const wordCount = words.length;
 		let result = words[0].toLowerCase();
 		for (let wordIndex = 1; wordIndex < wordCount; wordIndex++) {
@@ -6431,13 +7130,6 @@ node_path = __toESM(node_path, 1);
 			result += word[0].toUpperCase() + word.slice(1).toLowerCase();
 		}
 		return result;
-	}
-
-// source/internal/spaceWords.js
-	const capitalRunPattern = /([A-Z]+)/g;
-	const separatorPattern = /[ _-]+/g;
-	function spaceWords(source) {
-		return source.replace(capitalRunPattern, " $1").replace(separatorPattern, " ").trim();
 	}
 
 // source/strings/lowerCase.js
@@ -6486,97 +7178,6 @@ node_path = __toESM(node_path, 1);
 		return lowerCase(source).replaceAll(spacePattern$1, "-");
 	}
 
-// source/strings/snakeCase.js
-	const spacePattern = /[ ]+/g;
-	/**
-	* Converts a string into single space separated words in snake case.
-	*
-	* @function snakeCase
-	* @category string
-	* @type {Function}
-	* @param {String} source - String to be converted into snake case.
-	* @returns {String} - Converted string in Snake case.
-	*
-	* @example
-	* import { snakeCase, assert } from 'Acid';
-	* assert(snakeCase('snake case'), 'snake_case');
-	*
-	* @example
-	* import { snakeCase, assert } from 'Acid';
-	* assert(snakeCase('Hello World_fooBar-baz'), 'hello_world_foo_bar_baz');
-	*/
-	function snakeCase(source) {
-		return lowerCase(source).replaceAll(spacePattern, "_");
-	}
-
-// source/strings/upperCase.js
-/**
-	* Converts a string into single space separated words in uppercase.
-	*
-	* @function upperCase
-	* @category string
-	* @type {Function}
-	* @param {String} source - String to be converted into upper case.
-	* @returns {String} - Converted string in upper case.
-	*
-	* @example
-	* import { upperCase, assert } from 'Acid';
-	* assert(upperCase('upper-case'), 'UPPER CASE');
-	* assert(upperCase('upper_case'), 'UPPER CASE');
-	*
-	* @example
-	* import { upperCase, assert } from 'Acid';
-	* assert(upperCase('Hello World_fooBar-baz'), 'HELLO WORLD FOO BAR BAZ');
-	*/
-	function upperCase(source) {
-		return spaceWords(source).toUpperCase();
-	}
-
-// source/strings/isStringEmpty.js
-/**
-	* True when `source` is a string whose trimmed value is empty.
-	*
-	* @function isStringEmpty
-	* @category string
-	* @param {*} source - Object to be checked.
-	* @returns {Boolean} - True for '' or a whitespace-only string.
-	*
-	* @example
-	* import { isStringEmpty, assert } from 'Acid';
-	* assert(isStringEmpty(''), true);
-	* assert(isStringEmpty(' '), true);
-	* assert(isStringEmpty(' \n '), true);
-	* assert(isStringEmpty('a'), false);
-	* assert(isStringEmpty(null), false);
-	* assert(isStringEmpty(1), false);
-	*/
-	function isStringEmpty(source) {
-		return isString(source) && source.trim() === "";
-	}
-
-// source/strings/randomString.js
-	const defaultAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-	/**
-	* Generates a non-cryptographic random string. Do not use for security-sensitive identifiers.
-	*
-	* @function randomString
-	* @category string
-	* @type {Function}
-	* @param {Number} stringLength - Length of the string to generate.
-	* @param {String} [alphabet] - Optional alphabet to draw characters from. Defaults to alphanumerics.
-	* @returns {String} - Random string of the given length.
-	*
-	* @example
-	* import { randomString, assert } from 'Acid';
-	* assert(randomString(8).length, 8);
-	*/
-	function randomString(stringLength, alphabet = defaultAlphabet) {
-		const max = alphabet.length;
-		let result = "";
-		for (let index = 0; index < stringLength; index++) result += alphabet[Math.floor(Math.random() * max)];
-		return result;
-	}
-
 // source/strings/range.js
 /**
 	* Inserts text into a string at a given position.
@@ -6621,15 +7222,26 @@ node_path = __toESM(node_path, 1);
 	* @category string
 	* @type {Function}
 	* @param {String} string - String to chunked.
-	* @param {Number} [size] - The max string length per chunk.
-	* @returns {Array} - An array with strings that are <= size parameter.
+	* @param {Number} [size] - The max string length per chunk, in UTF-16 code units. Truncated; below 1, NaN or missing counts as 1.
+	* @returns {Array} - An array with strings that are <= size parameter. An empty string returns [].
 	*
 	* @example
 	* import { chunkString, assert } from 'Acid';
 	* assert(chunkString('chunk', 2), ['ch', 'un', 'k']);
+	*
+	* @example
+	* import { chunkString, assert } from 'Acid';
+	* assert(chunkString('', 2), []);
+	* assert(chunkString('abc'), ['a', 'b', 'c']);
+	* assert(chunkString('abc', 0), ['a', 'b', 'c']);
+	* assert(chunkString('a\nbc', 2), ['a\n', 'bc']);
 	*/
 	function chunkString(string, size) {
-		return string.match(new RegExp(`(.|[\r\n]){1,${size}}`, "g"));
+		const unitsPerChunk = chunkSize(size);
+		const stringLength = string.length;
+		const chunks = [];
+		for (let index = 0; index < stringLength; index += unitsPerChunk) chunks.push(string.slice(index, index + unitsPerChunk));
+		return chunks;
 	}
 	/**
 	* Truncates everything before the index starting from the right.
@@ -6644,9 +7256,14 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { initialString, assert } from 'Acid';
 	* assert(initialString('initialString', 2), 'initialStri');
+	*
+	* @example
+	* import { initialString, assert } from 'Acid';
+	* assert(initialString('abc', 0), 'abc');
+	* assert(initialString('abc', 5), '');
 	*/
 	function initialString(string, index = 1) {
-		return string.slice(0, index * -1);
+		return string.slice(0, Math.max(string.length - index, 0));
 	}
 	/**
 	* Truncates everything after a index.
@@ -6664,208 +7281,6 @@ node_path = __toESM(node_path, 1);
 	*/
 	function restString(string, index = 1) {
 		return string.substring(index);
-	}
-
-// source/strings/replace.js
-/**
-	* Replaces all occurrences of strings in an array with a value.
-	*
-	* @function replaceList
-	* @category string
-	* @type {Function}
-	* @param {String} string - String to be replaced.
-	* @param {Array} words - Strings to replace.
-	* @param {String} value - The match replacement.
-	* @returns {String} - The string with the replacement.
-	*
-	* @example
-	* import { replaceList, assert } from 'Acid';
-	* assert(replaceList('user name was user.', ['user'], 'this'), 'this name was this.');
-	*
-	* @example
-	* import { replaceList, assert } from 'Acid';
-	* assert(replaceList('catx xdog', ['cat', 'dog'], 'X'), 'catx xdog');
-	* assert(replaceList('axb a.b', ['a.b'], 'X'), 'axb X');
-	*/
-	function replaceList(string, words, value) {
-		const alternation = words.map(escapeRegex).join("|");
-		return string.replace(new RegExp(`\\b(?:${alternation})\\b`, "gi"), value);
-	}
-
-// source/strings/sanitize.js
-	const rawURLDecodeRegex = /%(?![\da-f]{2})/gi;
-	const andRegex = /&/g;
-	const lessThanRegex = /</g;
-	const moreThanRegex = />/g;
-	const doubleQuoteRegex = /"/g;
-	const singleQuoteRegex = /'/g;
-	/**
-	* Raw URL decoder.
-	*
-	* @function rawURLDecode
-	* @category string
-	* @type {Function}
-	* @param {String} string - String to be replaced.
-	* @returns {String} - Converted string into the decoded URI Component .
-	*
-	* @example
-	* import { rawURLDecode, assert } from 'Acid';
-	* assert(rawURLDecode('Lucy%20saw%20diamonds%20in%20the%20sky.'), 'Lucy saw diamonds in the sky.');
-	*/
-	function rawURLDecode(string) {
-		return decodeURIComponent(string.replaceAll(rawURLDecodeRegex, "%25"));
-	}
-	/**
-	* Replaced sensitive characters with their matching html entity.
-	*
-	* @function htmlEntities
-	* @category string
-	* @type {Function}
-	* @param {String} string - String to be replaced.
-	* @returns {String} - Replaced string.
-	*
-	* @example
-	* import { htmlEntities, assert } from 'Acid';
-	* assert(htmlEntities(`<script>console.log('Lucy & diamonds.')<\/script>`), `&lt;script&gt;console.log(&#39;Lucy &amp; diamonds.&#39;)&lt;/script&gt;`);
-	*
-	* @example
-	* import { htmlEntities, assert } from 'Acid';
-	* assert(htmlEntities("' onmouseover='x"), '&#39; onmouseover=&#39;x');
-	*/
-	function htmlEntities(string) {
-		return string.replaceAll(andRegex, "&amp;").replaceAll(lessThanRegex, "&lt;").replaceAll(moreThanRegex, "&gt;").replaceAll(doubleQuoteRegex, "&quot;").replaceAll(singleQuoteRegex, "&#39;");
-	}
-	/**
-	* Executes rawURLDecode followd by htmlEntities methods on a string.
-	*
-	* @function sanitize
-	* @category string
-	* @type {Function}
-	* @param {String} string - String to be replaced.
-	* @returns {String} - Replaced string.
-	*
-	* @example
-	* import { sanitize, assert } from 'Acid';
-	* assert(sanitize(`<script>console.log('Lucy%20&%20diamonds.')<\/script>`),`&lt;script&gt;console.log(&#39;Lucy &amp; diamonds.&#39;)&lt;/script&gt;`);
-	*/
-	function sanitize(string) {
-		return htmlEntities(rawURLDecode(string));
-	}
-
-// source/strings/slugify.js
-	const diacriticsRegex = /[̀-ͯ]/g;
-	const nonAlnumRegex = /[^a-z0-9]+/g;
-	const trimDashRegex = /^-+|-+$/g;
-	/**
-	* Converts a string into a URL-safe slug. Lowercases, strips diacritics,
-	* replaces non-alphanumeric runs with a separator, and trims leading/trailing separators.
-	*
-	* @function slugify
-	* @category string
-	* @type {Function}
-	* @param {String} source - String to slugify.
-	* @param {String} [separator='-'] - Replacement for non-alphanumeric runs.
-	* @returns {String} - Slugified string.
-	*
-	* @example
-	* import { slugify, assert } from 'Acid';
-	* assert(slugify('Héllo World!'), 'hello-world');
-	*
-	* @example
-	* import { slugify, assert } from 'Acid';
-	* assert(slugify('Hello World', '.'), 'hello.world');
-	* assert(slugify('..Hello World..', '.'), 'hello.world');
-	* assert(slugify('a b', '+'), 'a+b');
-	*/
-	function slugify(source, separator = "-") {
-		const replaced = source.normalize("NFKD").replaceAll(diacriticsRegex, "").toLowerCase().replaceAll(nonAlnumRegex, separator);
-		if (separator === "-") return replaced.replaceAll(trimDashRegex, "");
-		const escaped = escapeRegex(separator);
-		return replaced.replaceAll(new RegExp(`^${escaped}+|${escaped}+$`, "g"), "");
-	}
-
-// source/strings/tokenize.js
-	const tokenizeRegEx = /\S+/g;
-	const wordsRegEx = /\w+/g;
-	/**
-	* Break string by non-white space characters matches.
-	*
-	* @function tokenize
-	* @type {Function}
-	* @category string
-	* @param {String} string - String to be broken up.
-	* @returns {Array} - Array of words without white space characters.
-	*
-	* @example
-	* import { tokenize, assert } from 'Acid';
-	* assert(tokenize('I am Acid!'), ['I', 'am', 'Acid!']);
-	*/
-	function tokenize(string) {
-		return string.match(tokenizeRegEx) || [];
-	}
-	/**
-	* Break string into word matches.
-	*
-	* @function words
-	* @type {Function}
-	* @category string
-	* @param {String} string - String to be broken up.
-	* @returns {Array} - Array of words with word characters only.
-	*
-	* @example
-	* import { words, assert } from 'Acid';
-	* assert(words('I am Acid!'), ["I", "am", "Acid"]);
-	*/
-	function words(string) {
-		return string.match(wordsRegEx) || [];
-	}
-
-// source/strings/truncate.js
-	function truncateDown(string, maxLength, stringLength) {
-		let index = stringLength - maxLength;
-		for (; index < stringLength && index >= 0; index--) if (string[index] === " ") break;
-		return string.slice(0, index).trim();
-	}
-	function truncateUp(string, maxLength, stringLength) {
-		let index = maxLength;
-		for (; index < stringLength && index > 0; index++) if (string[index] === " ") break;
-		return string.substring(index, stringLength).trim();
-	}
-	/**
-	* Truncates the string, accounting for word placement and character count.
-	*
-	* @function truncate
-	* @type {Function}
-	* @category string
-	* @param {String} string - String to be truncated.
-	* @param {Number} maxLength - The desired max length of the string.
-	* @returns {String} - The mutated string.
-	*
-	* @example
-	* import { truncate, assert } from 'Acid';
-	* assert(truncate('Where is Lucy?', 2), 'Where is');
-	*/
-	function truncate(string, maxLength) {
-		const stringLength = string.length;
-		return stringLength > maxLength ? truncateDown(string, maxLength, stringLength) : string;
-	}
-	/**
-	* Truncates the string, accounting for word placement and character count from the right.
-	*
-	* @function truncateRight
-	* @type {Function}
-	* @category string
-	* @param {String} string - String to be truncated.
-	* @param {Number} maxLength - The desired max length of the string.
-	* @returns {String} - The mutated string.
-	*
-	* @example
-	* import { truncateRight, assert } from 'Acid';
-	* assert(truncateRight('Where is Lucy?', 6), 'Lucy?');
-	*/
-	function truncateRight(string, maxLength) {
-		const stringLength = string.length;
-		return stringLength > maxLength ? truncateUp(string, maxLength, stringLength) : string;
 	}
 
 // source/strings/typography.js
@@ -6969,6 +7384,371 @@ node_path = __toESM(node_path, 1);
 	function upperFirstOnlyAll(string) {
 		if (!isString(string)) return "";
 		return string.replaceAll(getWords, upperFirstOnly);
+	}
+
+// source/strings/pascalCase.js
+/**
+	* Converts a string into Pascal case format: camelCase with the first letter upper-cased.
+	*
+	* @function pascalCase
+	* @category string
+	* @type {Function}
+	* @param {String} source - String to be converted into Pascal case.
+	* @returns {String} - Converted string in Pascal case.
+	*
+	* @example
+	* import { pascalCase, assert } from 'Acid';
+	* assert(pascalCase('hello world'), 'HelloWorld');
+	* assert(pascalCase('helloWorld'), 'HelloWorld');
+	* assert(pascalCase('  hello_world-FOO '), 'HelloWorldFoo');
+	* assert(pascalCase(''), '');
+	*/
+	function pascalCase(source) {
+		return upperFirst(camelCase(source));
+	}
+
+// source/strings/snakeCase.js
+	const spacePattern = /[ ]+/g;
+	/**
+	* Converts a string into single space separated words in snake case.
+	*
+	* @function snakeCase
+	* @category string
+	* @type {Function}
+	* @param {String} source - String to be converted into snake case.
+	* @returns {String} - Converted string in Snake case.
+	*
+	* @example
+	* import { snakeCase, assert } from 'Acid';
+	* assert(snakeCase('snake case'), 'snake_case');
+	*
+	* @example
+	* import { snakeCase, assert } from 'Acid';
+	* assert(snakeCase('Hello World_fooBar-baz'), 'hello_world_foo_bar_baz');
+	*/
+	function snakeCase(source) {
+		return lowerCase(source).replaceAll(spacePattern, "_");
+	}
+
+// source/strings/upperCase.js
+/**
+	* Converts a string into single space separated words in uppercase.
+	*
+	* @function upperCase
+	* @category string
+	* @type {Function}
+	* @param {String} source - String to be converted into upper case.
+	* @returns {String} - Converted string in upper case.
+	*
+	* @example
+	* import { upperCase, assert } from 'Acid';
+	* assert(upperCase('upper-case'), 'UPPER CASE');
+	* assert(upperCase('upper_case'), 'UPPER CASE');
+	*
+	* @example
+	* import { upperCase, assert } from 'Acid';
+	* assert(upperCase('Hello World_fooBar-baz'), 'HELLO WORLD FOO BAR BAZ');
+	*/
+	function upperCase(source) {
+		return spaceWords(source).toUpperCase();
+	}
+
+// source/strings/isStringEmpty.js
+/**
+	* True when `source` is a string whose trimmed value is empty.
+	*
+	* @function isStringEmpty
+	* @category string
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True for '' or a whitespace-only string.
+	*
+	* @example
+	* import { isStringEmpty, assert } from 'Acid';
+	* assert(isStringEmpty(''), true);
+	* assert(isStringEmpty(' '), true);
+	* assert(isStringEmpty(' \n '), true);
+	* assert(isStringEmpty('a'), false);
+	* assert(isStringEmpty(null), false);
+	* assert(isStringEmpty(1), false);
+	*/
+	function isStringEmpty(source) {
+		return isString(source) && source.trim() === "";
+	}
+
+// source/strings/randomString.js
+	const defaultAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+	/**
+	* Generates a non-cryptographic random string. Do not use for security-sensitive identifiers.
+	*
+	* @function randomString
+	* @category string
+	* @type {Function}
+	* @param {Number} stringLength - Length of the string to generate.
+	* @param {String} [alphabet] - Optional alphabet to draw characters from. Defaults to alphanumerics.
+	* @returns {String} - Random string of the given length.
+	*
+	* @example
+	* import { randomString, assert } from 'Acid';
+	* assert(randomString(8).length, 8);
+	*/
+	function randomString(stringLength, alphabet = defaultAlphabet) {
+		const max = alphabet.length;
+		let result = "";
+		for (let index = 0; index < stringLength; index++) result += alphabet[Math.floor(Math.random() * max)];
+		return result;
+	}
+
+// source/strings/replace.js
+/**
+	* Replaces all occurrences of strings in an array with a value.
+	*
+	* @function replaceList
+	* @category string
+	* @type {Function}
+	* @param {String} string - String to be replaced.
+	* @param {Array} words - Strings to replace.
+	* @param {String} value - The match replacement.
+	* @returns {String} - The string with the replacement.
+	*
+	* @example
+	* import { replaceList, assert } from 'Acid';
+	* assert(replaceList('user name was user.', ['user'], 'this'), 'this name was this.');
+	*
+	* @example
+	* import { replaceList, assert } from 'Acid';
+	* assert(replaceList('catx xdog', ['cat', 'dog'], 'X'), 'catx xdog');
+	* assert(replaceList('axb a.b', ['a.b'], 'X'), 'axb X');
+	*/
+	function replaceList(string, words, value) {
+		const alternation = words.map(escapeRegex).join("|");
+		return string.replace(new RegExp(`\\b(?:${alternation})\\b`, "gi"), value);
+	}
+
+// source/strings/sanitize.js
+	const rawURLDecodeRegex = /%(?![\da-f]{2})/gi;
+	const andRegex = /&/g;
+	const lessThanRegex = /</g;
+	const moreThanRegex = />/g;
+	const doubleQuoteRegex = /"/g;
+	const singleQuoteRegex = /'/g;
+	const htmlEntityRegex = /&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/gi;
+	const namedHtmlEntities = /* @__PURE__ */ new Map([
+		["amp", "&"],
+		["lt", "<"],
+		["gt", ">"],
+		["quot", "\""]
+	]);
+	const MAX_CODE_POINT = 1114111;
+	/**
+	* Raw URL decoder.
+	*
+	* @function rawURLDecode
+	* @category string
+	* @type {Function}
+	* @param {String} string - String to be replaced.
+	* @returns {String} - The decoded string, or the input unchanged when it holds a malformed UTF-8 sequence.
+	*
+	* @example
+	* import { rawURLDecode, assert } from 'Acid';
+	* assert(rawURLDecode('Lucy%20saw%20diamonds%20in%20the%20sky.'), 'Lucy saw diamonds in the sky.');
+	*
+	* @example
+	* import { rawURLDecode, sanitize, assert } from 'Acid';
+	* assert(rawURLDecode('%E0%A4%A'), '%E0%A4%A');
+	* assert(sanitize('%E0%A4%A<'), '%E0%A4%A&lt;');
+	*/
+	function rawURLDecode(string) {
+		const escaped = string.replaceAll(rawURLDecodeRegex, "%25");
+		try {
+			return decodeURIComponent(escaped);
+		} catch {
+			return string;
+		}
+	}
+	/**
+	* Replaced sensitive characters with their matching html entity.
+	*
+	* @function htmlEntities
+	* @category string
+	* @type {Function}
+	* @param {String} string - String to be replaced.
+	* @returns {String} - Replaced string.
+	*
+	* @example
+	* import { htmlEntities, assert } from 'Acid';
+	* assert(htmlEntities(`<script>console.log('Lucy & diamonds.')<\/script>`), `&lt;script&gt;console.log(&#39;Lucy &amp; diamonds.&#39;)&lt;/script&gt;`);
+	*
+	* @example
+	* import { htmlEntities, assert } from 'Acid';
+	* assert(htmlEntities("' onmouseover='x"), '&#39; onmouseover=&#39;x');
+	*/
+	function htmlEntities(string) {
+		return string.replaceAll(andRegex, "&amp;").replaceAll(lessThanRegex, "&lt;").replaceAll(moreThanRegex, "&gt;").replaceAll(doubleQuoteRegex, "&quot;").replaceAll(singleQuoteRegex, "&#39;");
+	}
+	function decodeCodePoint(entity, codePoint) {
+		if (codePoint <= MAX_CODE_POINT) return String.fromCodePoint(codePoint);
+		return entity;
+	}
+	function decodeHtmlEntity(entity, decimal, hex, entityName) {
+		if (decimal) return decodeCodePoint(entity, Number.parseInt(decimal, 10));
+		if (hex) return decodeCodePoint(entity, Number.parseInt(hex, 16));
+		return namedHtmlEntities.get(entityName) ?? entity;
+	}
+	/**
+	* Decodes the entities htmlEntities writes (`&amp;` `&lt;` `&gt;` `&quot;` `&#39;`) plus any decimal or hex numeric reference. One left-to-right pass never re-reads its own output, so `&amp;` is effectively decoded last: `&amp;lt;` becomes `&lt;`, not `<`. Unknown names and code points past U+10FFFF stay as written.
+	*
+	* @function decodeHtmlEntities
+	* @category string
+	* @type {Function}
+	* @param {String} string - String to be decoded.
+	* @returns {String} - Decoded string.
+	*
+	* @example
+	* import { decodeHtmlEntities, htmlEntities, assert } from 'Acid';
+	* assert(decodeHtmlEntities('&lt;b&gt; &quot;hi&quot; &#39;x&#x27; &#65;&#x42;'), `<b> "hi" 'x' AB`);
+	* assert(decodeHtmlEntities('&amp;lt;'), '&lt;');
+	* assert(decodeHtmlEntities('&nope; &#x110000; & alone'), '&nope; &#x110000; & alone');
+	* const source = `<a href="x">Tom & 'Jerry'</a>`;
+	* assert(decodeHtmlEntities(htmlEntities(source)), source);
+	*/
+	function decodeHtmlEntities(string) {
+		return string.replaceAll(htmlEntityRegex, decodeHtmlEntity);
+	}
+	/**
+	* Executes rawURLDecode followd by htmlEntities methods on a string.
+	*
+	* @function sanitize
+	* @category string
+	* @type {Function}
+	* @param {String} string - String to be replaced.
+	* @returns {String} - Replaced string.
+	*
+	* @example
+	* import { sanitize, assert } from 'Acid';
+	* assert(sanitize(`<script>console.log('Lucy%20&%20diamonds.')<\/script>`),`&lt;script&gt;console.log(&#39;Lucy &amp; diamonds.&#39;)&lt;/script&gt;`);
+	*/
+	function sanitize(string) {
+		return htmlEntities(rawURLDecode(string));
+	}
+
+// source/strings/slugify.js
+	const diacriticsRegex = /[̀-ͯ]/g;
+	const nonAlnumRegex = /[^a-z0-9]+/g;
+	const trimDashRegex = /^-+|-+$/g;
+	/**
+	* Converts a string into a URL-safe slug. Lowercases, strips diacritics,
+	* replaces non-alphanumeric runs with a separator, and trims leading/trailing separators.
+	*
+	* @function slugify
+	* @category string
+	* @type {Function}
+	* @param {String} source - String to slugify.
+	* @param {String} [separator='-'] - Replacement for non-alphanumeric runs.
+	* @returns {String} - Slugified string.
+	*
+	* @example
+	* import { slugify, assert } from 'Acid';
+	* assert(slugify('Héllo World!'), 'hello-world');
+	*
+	* @example
+	* import { slugify, assert } from 'Acid';
+	* assert(slugify('Hello World', '.'), 'hello.world');
+	* assert(slugify('..Hello World..', '.'), 'hello.world');
+	* assert(slugify('a b', '+'), 'a+b');
+	*/
+	function slugify(source, separator = "-") {
+		const replaced = source.normalize("NFKD").replaceAll(diacriticsRegex, "").toLowerCase().replaceAll(nonAlnumRegex, separator);
+		if (separator === "-") return replaced.replaceAll(trimDashRegex, "");
+		const escaped = escapeRegex(separator);
+		return replaced.replaceAll(new RegExp(`^${escaped}+|${escaped}+$`, "g"), "");
+	}
+
+// source/strings/tokenize.js
+	const tokenizeRegEx = /\S+/g;
+	const wordsRegEx = /\w+/g;
+	/**
+	* Break string by non-white space characters matches.
+	*
+	* @function tokenize
+	* @type {Function}
+	* @category string
+	* @param {String} string - String to be broken up.
+	* @returns {Array} - Array of words without white space characters.
+	*
+	* @example
+	* import { tokenize, assert } from 'Acid';
+	* assert(tokenize('I am Acid!'), ['I', 'am', 'Acid!']);
+	*/
+	function tokenize(string) {
+		return string.match(tokenizeRegEx) || [];
+	}
+	/**
+	* Break string into word matches.
+	*
+	* @function words
+	* @type {Function}
+	* @category string
+	* @param {String} string - String to be broken up.
+	* @returns {Array} - Array of words with word characters only.
+	*
+	* @example
+	* import { words, assert } from 'Acid';
+	* assert(words('I am Acid!'), ["I", "am", "Acid"]);
+	*/
+	function words(string) {
+		return string.match(wordsRegEx) || [];
+	}
+
+// source/strings/truncate.js
+	function truncateDown(string, maxLength, stringLength) {
+		const hardCut = stringLength - maxLength;
+		if (hardCut >= stringLength) return string.trim();
+		const spaceIndex = string.lastIndexOf(" ", hardCut);
+		return string.slice(0, spaceIndex === -1 ? hardCut : spaceIndex).trim();
+	}
+	function truncateUp(string, maxLength) {
+		if (maxLength <= 0) return string.trim();
+		const spaceIndex = string.indexOf(" ", maxLength);
+		return string.slice(spaceIndex === -1 ? maxLength : spaceIndex).trim();
+	}
+	/**
+	* Drops at least maxLength characters from the end of the string, then backs up to the previous space so no word is cut, and trims the result. With no space before that point it cuts exactly there. A string no longer than maxLength is returned unchanged.
+	*
+	* @function truncate
+	* @type {Function}
+	* @category string
+	* @param {String} string - String to be truncated.
+	* @param {Number} maxLength - The minimum number of characters to drop from the end before backing up to a word boundary.
+	* @returns {String} - The truncated string.
+	*
+	* @example
+	* import { truncate, assert } from 'Acid';
+	* assert(truncate('Where is Lucy?', 2), 'Where is');
+	* assert(truncate('abcdef', 2), 'abcd');
+	* assert(truncate(' a b ', 0), 'a b');
+	*/
+	function truncate(string, maxLength) {
+		const stringLength = string.length;
+		return stringLength > maxLength ? truncateDown(string, maxLength, stringLength) : string;
+	}
+	/**
+	* Drops at least maxLength characters from the start of the string, then moves forward to the next space so no word is cut, and trims the result. With no space after that point it cuts exactly there. A string no longer than maxLength is returned unchanged.
+	*
+	* @function truncateRight
+	* @type {Function}
+	* @category string
+	* @param {String} string - String to be truncated.
+	* @param {Number} maxLength - The minimum number of characters to drop from the start before moving forward to a word boundary.
+	* @returns {String} - The truncated string.
+	*
+	* @example
+	* import { truncateRight, assert } from 'Acid';
+	* assert(truncateRight('Where is Lucy?', 6), 'Lucy?');
+	* assert(truncateRight('abcdef', 2), 'cdef');
+	* assert(truncateRight(' a b ', 0), 'a b');
+	*/
+	function truncateRight(string, maxLength) {
+		return string.length > maxLength ? truncateUp(string, maxLength) : string;
 	}
 
 // source/types/cloneType.js
@@ -7124,6 +7904,7 @@ node_path = __toESM(node_path, 1);
 // source/types/isAsync.js
 /**
 	* Checks if an object is an async function.
+	* The constructor name matches across realms. An async generator is not an async function.
 	*
 	* @function isAsync
 	* @category type
@@ -7136,7 +7917,7 @@ node_path = __toESM(node_path, 1);
 	* assert([async() => {}, null].filter(isAsync).length, 1);
 	*/
 	function isAsync(source) {
-		return getTypeName(source) === "AsyncFunction";
+		return source?.constructor?.name === "AsyncFunction";
 	}
 
 // source/types/isAsyncGenerator.js
@@ -7331,8 +8112,8 @@ node_path = __toESM(node_path, 1);
 	* assert(hasLength(1n), false);
 	*/
 	function hasLength(source) {
-		if (isUnkeyed(source)) return false;
-		return Boolean(source.length);
+		const sourceLength = source?.length;
+		return isNumber(sourceLength) && sourceLength > 0;
 	}
 
 // source/types/isEmpty.js
@@ -7424,21 +8205,41 @@ node_path = __toESM(node_path, 1);
 
 // source/types/isFalsy.js
 /**
-	* Check if a value is isFalsy which are false, null, 0, "", undefined, and NaN.
+	* Check if a value is falsy. False, null, 0, "", undefined, and NaN are true.
+	* One argument, so it is safe as a loop predicate.
 	*
 	* @function isFalsy
 	* @category type
-	* @type {Function}
-	* @param {*} source - Item to be isFalsy checked.
-	* @param {*} [returnIfTrue = true] - Item to be returned if item is isFalsy.
-	* @returns {Boolean|*} - Returns true if the item is isFalsy or returnIfTrue if provided otherwise returns false.
+	* @param {*} source - Item to check.
+	* @returns {Boolean} - True when the item is falsy.
 	*
 	* @example
 	* import { isFalsy, assert } from 'Acid';
 	* assert(isFalsy(0), true);
 	* assert(isFalsy(1), false);
+	* assert([0, 1, ''].filter(isFalsy), [0, '']);
 	*/
-	function isFalsy(source, returnIfTrue = true) {
+	function isFalsy(source) {
+		return Boolean(source) === false;
+	}
+
+// source/types/isFalsyReturn.js
+/**
+	* Returns `returnIfTrue` when `source` is falsy, otherwise false.
+	* `isFalsy` stays the loop predicate.
+	*
+	* @function isFalsyReturn
+	* @category type
+	* @param {*} source - Item to check.
+	* @param {*} returnIfTrue - Value returned when `source` is falsy.
+	* @returns {*} - `returnIfTrue` or false.
+	*
+	* @example
+	* import { isFalsyReturn, assert } from 'Acid';
+	* assert(isFalsyReturn(0, 'empty'), 'empty');
+	* assert(isFalsyReturn(1, 'empty'), false);
+	*/
+	function isFalsyReturn(source, returnIfTrue) {
 		return Boolean(source) === false && returnIfTrue;
 	}
 
@@ -7630,7 +8431,7 @@ node_path = __toESM(node_path, 1);
 
 // source/types/isKindAsync.js
 /**
-	* Checks if an object is a kind of async object such as async function, promise, or generator.
+	* Checks if an object is a kind of async object such as async function, promise, generator, or async generator.
 	*
 	* @function isKindAsync
 	* @category type
@@ -7640,9 +8441,13 @@ node_path = __toESM(node_path, 1);
 	* @example
 	* import { isKindAsync, assert } from 'Acid';
 	* assert(isKindAsync(async() => {}), true);
+	*
+	* @example
+	* import { isKindAsync, assert } from 'Acid';
+	* assert(isKindAsync(async function* run() {}), true);
 	*/
 	function isKindAsync(source) {
-		if (source) return isPromise(source) || isAsync(source) || isGenerator(source);
+		if (source) return isPromise(source) || isAsync(source) || isGenerator(source) || isAsyncGenerator(source);
 		return false;
 	}
 
@@ -7808,6 +8613,26 @@ node_path = __toESM(node_path, 1);
 		return source === true;
 	}
 
+// source/types/isTruthyReturn.js
+/**
+	* Returns `returnIfTrue` when `source` is truthy, otherwise false.
+	* `isTruthy` stays the loop predicate.
+	*
+	* @function isTruthyReturn
+	* @category type
+	* @param {*} source - Item to check.
+	* @param {*} returnIfTrue - Value returned when `source` is truthy.
+	* @returns {*} - `returnIfTrue` or false.
+	*
+	* @example
+	* import { isTruthyReturn, assert } from 'Acid';
+	* assert(isTruthyReturn(1, 'yes'), 'yes');
+	* assert(isTruthyReturn(0, 'yes'), false);
+	*/
+	function isTruthyReturn(source, returnIfTrue) {
+		return Boolean(source) && returnIfTrue;
+	}
+
 // source/types/isU8C.js
 /**
 	* Checks if the value is a Uint8ClampedArray.
@@ -7906,7 +8731,7 @@ node_path = __toESM(node_path, 1);
 
 // source/types/notEmpty.js
 /**
-	* Checks if the value is empty.
+	* Checks if the value is not empty: a string or array with items, a plain object with keys, or any other value that is not null or undefined.
 	*
 	* @function notEmpty
 	* @category type
@@ -8279,6 +9104,14 @@ node_path = __toESM(node_path, 1);
 	* const clonedMap = cloneContainers(sourceMap);
 	* assert(clonedMap === sourceMap, false);
 	* assert(clonedMap.get('k') === entry, true);
+	*
+	* @example
+	* import { cloneContainers, assert } from 'Acid';
+	* const pollutedSource = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const clonedPolluted = cloneContainers(pollutedSource);
+	* assert(Object.getPrototypeOf(clonedPolluted) === Object.prototype, true);
+	* assert(Object.hasOwn(clonedPolluted, '__proto__'), true);
+	* assert(clonedPolluted.polluted, undefined);
 	*/
 	function cloneContainers(value) {
 		if (isObject(value) === false) return value;
@@ -8296,7 +9129,7 @@ node_path = __toESM(node_path, 1);
 			const keyCount = objectKeys.length;
 			for (let index = 0; index < keyCount; index++) {
 				const key = objectKeys[index];
-				clonedObject[key] = cloneContainers(value[key]);
+				assignOwnProperty(clonedObject, key, cloneContainers(value[key]));
 			}
 			return clonedObject;
 		}
@@ -8311,13 +9144,27 @@ node_path = __toESM(node_path, 1);
 	* @category utility
 	* @type {Function}
 	* @param {Array|Object} source - Array or Object to be compacted.
-	* @returns {Array|Object} - A new object or array containing the filtered values.
+	* @returns {Array|Object} - A new object or array containing the filtered values. A nullish source returns an empty array.
 	*
 	* @example
 	* import { compact, assert } from 'Acid';
 	* assert(compact([1,'B', 'Cat', false, null, 0 , '', undefined, NaN]), [1, 'B', 'Cat']);
+	*
+	* @example
+	* import { compact, assert } from 'Acid';
+	* assert(compact(null), []);
+	* assert(compact(undefined), []);
+	*
+	* @example
+	* import { compact, assert } from 'Acid';
+	* const source = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}');
+	* const result = compact(source);
+	* assert(Object.getPrototypeOf(result) === Object.prototype, true);
+	* assert(Object.hasOwn(result, '__proto__'), true);
+	* assert(result.polluted, undefined);
 	*/
 	function compact(source) {
+		if (noValue(source)) return [];
 		if (isPlainObject(source)) {
 			const sourceKeys = keys(source);
 			const sourceKeysLength = sourceKeys.length;
@@ -8325,13 +9172,11 @@ node_path = __toESM(node_path, 1);
 			for (let index = 0; index < sourceKeysLength; index++) {
 				const keyName = sourceKeys[index];
 				const item = source[keyName];
-				if (isTruthy(item)) targetObject[keyName] = item;
+				if (isTruthy(item)) assignOwnProperty(targetObject, keyName, item);
 			}
 			return targetObject;
 		}
-		return source.filter((item) => {
-			return isTruthy(item);
-		});
+		return source.filter(Boolean);
 	}
 
 // source/internal/isAnyGenerator.js
@@ -8379,7 +9224,7 @@ node_path = __toESM(node_path, 1);
 	* 	[map, arraySource, three, false, 'map array'],
 	* 	[map, arraySource, three, true, 'map array async'],
 	* 	[map, objectSource, three, false, 'map object'],
-	* 	// map with an async iteratee and an object source is omitted: mapAsyncObject does not take the channel, and source/objects/mapAsync.js stays untouched.
+	* 	[map, objectSource, three, true, 'map object async'],
 	* 	[compactMap, arraySource, three, false, 'compactMap array'],
 	* 	[compactMap, arraySource, three, true, 'compactMap array async'],
 	* 	[compactMap, objectSource, three, false, 'compactMap object'],
@@ -8417,25 +9262,6 @@ node_path = __toESM(node_path, 1);
 // source/internal/isValueCollection.js
 	function isValueCollection(source) {
 		return isArray(source) || isSet(source) || isTypedArray(source);
-	}
-
-// source/internal/writeResult.js
-	function isAddCollection(results) {
-		return isFunction(results.add) && !isFunction(results.push);
-	}
-	function appendValue(results, value, isAddResults) {
-		if (isAddResults) results.add(value);
-		else results.push(value);
-	}
-	function assignEntry(results, key, value, hasSetMethod) {
-		if (hasSetMethod) results.set(key, value);
-		else results[key] = value;
-	}
-	function appendDefinedValue(results, value, isAddResults) {
-		if (hasValue(value)) appendValue(results, value, isAddResults);
-	}
-	function assignDefinedEntry(results, key, value, hasSetMethod) {
-		if (hasValue(value)) assignEntry(results, key, value, hasSetMethod);
 	}
 
 // source/utilities/forOfCompactMap.js
@@ -9091,9 +9917,17 @@ node_path = __toESM(node_path, 1);
 	* const allPositive = everyArg(isPositive);
 	* assert(await allPositive(1, 2), true);
 	* assert(await allPositive(1, -1), false);
+	*
+	* @example
+	* import { everyArg, isString, assert } from 'Acid';
+	* const stringIsX = everyArg(isString, async function isX(value) {
+	* 	return value === 'x';
+	* });
+	* assert(await stringIsX('a'), false);
+	* assert(await stringIsX('x'), true);
 	*/
 	function everyArg(...methods) {
-		if (isAsync(methods[0])) return async (...args) => {
+		if (methods.some(isAsync)) return async (...args) => {
 			return runEveryArgAsync(methods, args);
 		};
 		return (...args) => {
@@ -9495,6 +10329,26 @@ node_path = __toESM(node_path, 1);
 	}
 
 // source/utilities/forEach.js
+/**
+	* Calls the source's own forEach method with the callback and returns the source, so the call can be chained.
+	*
+	* @function forEach
+	* @category utility
+	* @type {Function}
+	* @param {Array|Set|Map|Object} source - Any value with a forEach method.
+	* @param {Function} callback - Function passed to source.forEach.
+	* @returns {*} - Returns the source.
+	*
+	* @example
+	* import { forEach, assert } from 'Acid';
+	* const seen = [];
+	* function collect(item) {
+	* 	seen.push(item);
+	* }
+	* const source = [1, 2];
+	* assert(forEach(source, collect) === source, true);
+	* assert(seen, [1, 2]);
+	*/
 	function forEach(source, callback) {
 		source.forEach(callback);
 		return source;
@@ -10202,6 +11056,7 @@ node_path = __toESM(node_path, 1);
 	/**
 	* Deep-compare arrays and plain objects with the `isEqual` leaf.
 	* Dates, maps, sets, and class instances match only by `===`.
+	* A cyclic structure is safe: a pair met again while it is still being compared counts as equal.
 	*
 	* @function isEqualPlain
 	* @category utility
@@ -10220,12 +11075,45 @@ node_path = __toESM(node_path, 1);
 	* assert(isEqualPlain(new Set([1]), new Set([1])), false);
 	* const sameDate = new Date(0);
 	* assert(isEqualPlain(sameDate, sameDate), true);
+	*
+	* @example
+	* import { isEqualPlain, assert } from 'Acid';
+	* const cyclicPlainSource = {};
+	* cyclicPlainSource.self = cyclicPlainSource;
+	* const cyclicPlainTarget = {};
+	* cyclicPlainTarget.self = cyclicPlainTarget;
+	* assert(isEqualPlain(cyclicPlainSource, cyclicPlainTarget), true);
+	* assert(isEqualPlain(cyclicPlainSource, { self: {} }), false);
 	*/
 	function isEqualPlain(source, target) {
 		if (equalLeaf(source, target)) return true;
-		if (isArray(source) && isArray(target)) return arraysMatch(source, target);
-		if (isPlainObject(source) && isPlainObject(target)) return plainObjectsMatch(source, target);
+		if (isArray(source) && isArray(target)) return comparePair(source, target, arraysMatch);
+		if (isPlainObject(source) && isPlainObject(target)) return comparePair(source, target, plainObjectsMatch);
 		return false;
+	}
+
+// source/utilities/isLength.js
+/**
+	* Checks if `value` is a valid array-like length.
+	* `0` is valid. The value must be an integer from `0` through `Number.MAX_SAFE_INTEGER`.
+	*
+	* @function isLength
+	* @category utility
+	* @param {*} value - Value to test as a length.
+	* @returns {Boolean} - Returns true or false.
+	*
+	* @example
+	* import { isLength, assert } from 'Acid';
+	* assert(isLength(0), true);
+	* assert(isLength(3), true);
+	* assert(isLength(-1), false);
+	* assert(isLength(1.5), false);
+	* assert(isLength('3'), false);
+	* assert(isLength([]), false);
+	* assert(isLength(null), false);
+	*/
+	function isLength(value) {
+		return isSafeInt(value) && value >= 0;
 	}
 
 // source/utilities/joinPath.js
@@ -10330,7 +11218,7 @@ node_path = __toESM(node_path, 1);
 	function mergeEntry(target, sourceItem, sourceKey) {
 		if (isUnsafeKey(sourceKey)) return;
 		const targetValue = target[sourceKey];
-		if (targetValue && (Object.hasOwn(target, sourceKey) || !isFunction(targetValue))) {
+		if (!isPrimitive(targetValue) && (Object.hasOwn(target, sourceKey) || !isFunction(targetValue))) {
 			if (isPlainObject(sourceItem) || isArray(sourceItem)) return merge(targetValue, sourceItem);
 		}
 		target[sourceKey] = sourceItem;
@@ -10342,6 +11230,7 @@ node_path = __toESM(node_path, 1);
 	}
 	/**
 	* Recursively deep assign a target object with a source object. The source objects values are assigned onto the target object's matching properties.
+	* A primitive target value is replaced by the source value, never walked into.
 	* The keys `__proto__`, `constructor` and `prototype` are skipped. An inherited function such as `toString` is never walked into; the source value becomes an own property instead.
 	*
 	* @function merge
@@ -10381,6 +11270,12 @@ node_path = __toESM(node_path, 1);
 	* }
 	* const mergeHolder = merge(new MergeHolder(), { config: { extra: 2 } });
 	* assert(mergeHolder.store, { level: 1, extra: 2 });
+	*
+	* @example
+	* import { merge, assert } from 'Acid';
+	* assert(merge({ a: 1 }, { a: { b: 2 } }), { a: { b: 2 } });
+	* assert(merge({ a: 'x' }, { a: [1] }), { a: [1] });
+	* assert(merge({ a: { b: 1 } }, { a: { c: 2 } }), { a: { b: 1, c: 2 } });
 	*/
 	function merge(target, ...sources) {
 		each(sources, (currentSource) => {
@@ -11321,17 +12216,43 @@ node_path = __toESM(node_path, 1);
 		const destinationPath = node_path.default.join(destinationFolder, file);
 		await (0, node_fs_promises.copyFile)(sourcePath, destinationPath);
 	}
+	/**
+	* Recursively copies a folder's files and subfolders into a destination folder, creating the destination and any missing parents first. Symbolic links are followed and their targets copied.
+	*
+	* @function copyFolder
+	* @category filesystem
+	* @async
+	* @type {Function}
+	* @param {String} sourceFolder - Folder to copy from.
+	* @param {String} destinationFolder - Folder to copy into; created when missing.
+	* @returns {Promise<true>} - Resolves true once every entry is copied.
+	*
+	* @example
+	* import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+	* import { tmpdir } from 'node:os';
+	* import { join } from 'node:path';
+	* import { assert, copyFolder, readText } from 'Acid';
+	* const sourceFolder = await mkdtemp(join(tmpdir(), 'acid-copyFolder-'));
+	* await writeFile(join(sourceFolder, 'top.txt'), 'top');
+	* await mkdir(join(sourceFolder, 'inner'));
+	* await writeFile(join(sourceFolder, 'inner', 'note.txt'), 'hi');
+	* const copyRoot = `${sourceFolder}-copy`;
+	* const destinationFolder = join(copyRoot, 'missing');
+	* assert(await copyFolder(sourceFolder, destinationFolder), true);
+	* assert(await readText(join(destinationFolder, 'top.txt')), 'top');
+	* assert(await readText(join(destinationFolder, 'inner', 'note.txt')), 'hi');
+	* await rm(sourceFolder, { recursive: true, force: true });
+	* await rm(copyRoot, { recursive: true, force: true });
+	*/
 	async function copyFolder(sourceFolder, destinationFolder) {
+		await (0, node_fs_promises.mkdir)(destinationFolder, { recursive: true });
 		const entries = await (0, node_fs_promises.readdir)(sourceFolder, { withFileTypes: true });
 		const entryCount = entries.length;
 		for (let index = 0; index < entryCount; index++) {
 			const entry = entries[index];
 			const sourcePath = node_path.default.join(sourceFolder, entry.name);
-			if ((entry.isSymbolicLink() ? await (0, node_fs_promises.stat)(sourcePath) : entry).isDirectory()) {
-				const folderDestination = node_path.default.join(destinationFolder, entry.name);
-				await (0, node_fs_promises.mkdir)(folderDestination, { recursive: true });
-				await copyFolder(sourcePath, folderDestination);
-			} else await copyToPath(sourceFolder, destinationFolder, entry.name);
+			if ((entry.isSymbolicLink() ? await (0, node_fs_promises.stat)(sourcePath) : entry).isDirectory()) await copyFolder(sourcePath, node_path.default.join(destinationFolder, entry.name));
+			else await copyToPath(sourceFolder, destinationFolder, entry.name);
 		}
 		return true;
 	}
@@ -11635,7 +12556,9 @@ exports.currentFile = currentFile;
 exports.currentPath = currentPath;
 exports.curry = curry;
 exports.curryRight = curryRight;
+exports.decodeHtmlEntities = decodeHtmlEntities;
 exports.deduct = deduct;
+exports.deepFreeze = deepFreeze;
 exports.defProp = defineProperty;
 exports.defineProperty = defineProperty;
 exports.defaults = defaults;
@@ -11773,6 +12696,7 @@ exports.isF32 = isF32;
 exports.isF64 = isF64;
 exports.isFalse = isFalse;
 exports.isFalsy = isFalsy;
+exports.isFalsyReturn = isFalsyReturn;
 exports.isFile = isFile;
 exports.isFileCSS = isFileCSS;
 exports.isFileHTML = isFileHTML;
@@ -11789,6 +12713,7 @@ exports.isI8 = isI8;
 exports.isIndexable = isIndexable;
 exports.isIterable = isIterable;
 exports.isKindAsync = isKindAsync;
+exports.isLength = isLength;
 exports.isMap = isMap;
 exports.isMatchArray = isMatchArray;
 exports.isMatchObject = isMatchObject;
@@ -11821,6 +12746,7 @@ exports.isStringEmpty = isStringEmpty;
 exports.isSymbol = isSymbol;
 exports.isTrue = isTrue;
 exports.isTruthy = isTruthy;
+exports.isTruthyReturn = isTruthyReturn;
 exports.isTypeNameFactory = isTypeNameFactory;
 exports.isTypedArray = isTypedArray;
 exports.isU16 = isU16;
@@ -11844,6 +12770,7 @@ exports.map = map;
 exports.mapArray = mapArray;
 exports.mapAsyncArray = mapAsyncArray;
 exports.mapAsyncObject = mapAsyncObject;
+exports.mapConcurrent = mapConcurrent;
 exports.mapKeys = mapKeys;
 exports.mapObject = mapObject;
 exports.mapRightArray = mapRightArray;
@@ -11876,6 +12803,7 @@ exports.overAsync = overAsync;
 exports.overEvery = overEvery;
 exports.pair = pair;
 exports.partition = partition;
+exports.pascalCase = pascalCase;
 exports.pathExists = pathExists;
 exports.pick = pick;
 exports.pluck = pluck;
@@ -11960,6 +12888,7 @@ exports.unZipObject = unZipObject;
 exports.union = union;
 exports.uniqID = uniqID;
 exports.unique = unique;
+exports.uniqueBy = uniqueBy;
 exports.untilFalseArray = untilFalseArray;
 exports.untilTrueArray = untilTrueArray;
 exports.upperCase = upperCase;

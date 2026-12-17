@@ -1,4 +1,4 @@
-import { isUnkeyed } from '../internal/isUnkeyed.js';
+import { isNumber } from '../types/isNumber.js';
 /**
  * Checks if the value has length greater than 0.
  * Null, undefined, a symbol, and a bigint are false.
@@ -17,8 +17,6 @@ import { isUnkeyed } from '../internal/isUnkeyed.js';
  * assert(hasLength(1n), false);
  */
 export function hasLength(source) {
-	if (isUnkeyed(source)) {
-		return false;
-	}
-	return Boolean(source.length);
+	const sourceLength = source?.length;
+	return isNumber(sourceLength) && sourceLength > 0;
 }

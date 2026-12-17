@@ -205,6 +205,7 @@
 	--input-bg-readonly: oklch(0.972 0.004 260);
 	--input-border: oklch(0.2 0.01 260 / 0.18);
 	--input-border-hover: oklch(0.2 0.01 260 / 0.3);
+	--input-border-focus: oklch(0.2 0.01 260 / 0.45);
 	/* ── Panel header — sans chrome title, tracked uppercase ── */
 	--panel-header-padding: 0.65rem 0.9rem;
 	--panel-header-font-size: 0.8125rem;
@@ -262,9 +263,8 @@
 	--scroll-to-fill-hover: oklch(0.2 0.01 260 / 0.74);
 	--scroll-to-border: oklch(1 0 0 / 0.14);
 	--scroll-to-color: oklch(0.99 0.002 260);
-	/* Keyboard and field focus: an ink line and a soft ink ring. */
+	/* Keyboard focus: an ink line. */
 	--focus-ring-color: oklch(0.2 0.01 260 / 0.55);
-	--focus-ring-glow: oklch(0.2 0.01 260 / 0.1);
 	--green-hover: #15803d;
 	/* ── Icon chrome ── */
 	--icon-color: var(--text-offwhite);
@@ -281,7 +281,6 @@
 	--input-hover-glow: transparent;
 	--input-copied-bg: oklch(0.2 0.01 260 / 0.05);
 	--input-copied-border: oklch(0.2 0.01 260 / 0.32);
-	--input-error-glow: oklch(0.505 0.19 27.5 / 0.16);
 	/* ── Top Bar — white glass, one hairline ─────────── */
 	--topbar-bg: oklch(1 0 0 / 0.8);
 	--topbar-border: oklch(0.2 0.01 260 / 0.08);
