@@ -16,7 +16,7 @@
 	"repository": {
 		"url": "git+https://github.com/universalweb/Acid.git",
 		"type": "git",
-		"directory": "npm"
+		"directory": "npm/universalweb-acid"
 	},
 	"license": "ISC",
 	"exports": {

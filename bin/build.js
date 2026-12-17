@@ -4,9 +4,9 @@
 	Date: 2026-12-07
 	Acid build. Bundles source/ with Rolldown into build/, copies the bundles and writes
 	the docs data into docs/, bundles the docs site when the UWC compiler is present,
-	and updates the files inside pkg/ and npm/. pkg/ is a child repo, so the
-	stage replaces those files and leaves .git, .gitignore, and .npmrc in place.
-	npm/ is the committed npm package and receives no git metadata.
+	and updates four publish folders file by file. pkg/ is the utilitylib
+	child repo. acid/ is the universalweb/Acid child repo. Both keep .git.
+	npm/universalweb-acid and npm/Acid are the committed npm packages.
 */
 import {
 	access,
@@ -127,17 +127,32 @@ const PUBLISH_ARTIFACTS = Object.freeze([
 const MODULE_PACKAGE = '{\n\t"type": "module"\n}\n';
 /* Zero dependencies. pnpm --frozen-lockfile still requires this file. Written only when missing, so a child-repo lockfile is left alone. */
 const EMPTY_PNPM_LOCK = 'lockfileVersion: \'9.0\'\n\nsettings:\n  autoInstallPeers: true\n  excludeLinksFromLockfile: false\n\nimporters:\n\n  .: {}\n';
-export const GITHUB_PACKAGE = Object.freeze({
-	directory: 'pkg',
-	name: '@universalweb/utilitylib',
-	repository: 'git+https://github.com/universalweb/utilitylib.git',
-});
-export const NPM_PACKAGE = Object.freeze({
-	directory: 'npm',
-	name: '@universalweb/acid',
-	repository: 'git+https://github.com/universalweb/Acid.git',
-	repositoryDirectory: 'npm',
-});
+export const PUBLISH_PACKAGES = Object.freeze([
+	Object.freeze({
+		directory: 'pkg',
+		name: '@universalweb/utilitylib',
+		repository: 'git+https://github.com/universalweb/utilitylib.git',
+		childRepo: true,
+	}),
+	Object.freeze({
+		directory: 'acid',
+		name: '@universalweb/acid',
+		repository: 'git+https://github.com/universalweb/Acid.git',
+		childRepo: true,
+	}),
+	Object.freeze({
+		directory: 'npm/universalweb-acid',
+		name: '@universalweb/acid',
+		repository: 'git+https://github.com/universalweb/Acid.git',
+		repositoryDirectory: 'npm/universalweb-acid',
+	}),
+	Object.freeze({
+		directory: 'npm/Acid',
+		name: 'Acid',
+		repository: 'git+https://github.com/universalweb/Acid.git',
+		repositoryDirectory: 'npm/Acid',
+	}),
+]);
 const PUBLISH_FILES = Object.freeze([
 	'index.js',
 	'basic.js',
@@ -314,16 +329,36 @@ async function stageDirectory(packageRecord, rootRecord, keepLock) {
 	}
 }
 /**
- * Updates pkg/ and npm/ file by file. pkg/ keeps its child repo.
- * npm/ is the package committed in this repo.
+ * Copies pkg/.gitignore into a child repo that does not have one yet.
+ *
+ * @function ensureChildGitignore
+ * @param {String} destination - Absolute child-repo directory.
+ * @returns {Promise<void>}
+ */
+async function ensureChildGitignore(destination) {
+	const ignorePath = path.join(destination, '.gitignore');
+	try {
+		await access(ignorePath);
+	} catch {
+		await copyFile(rootPath(path.join('pkg', '.gitignore')), ignorePath);
+	}
+}
+/**
+ * Updates every publish folder from the root version. Child repos keep .git.
  *
  * @function stagePublishFolder
  * @returns {Promise<void>}
  */
 export async function stagePublishFolder() {
 	const rootRecord = JSON.parse(await readFile(rootPath('package.json'), 'utf8'));
-	await stageDirectory(GITHUB_PACKAGE, rootRecord, true);
-	await stageDirectory(NPM_PACKAGE, rootRecord, false);
+	const packageCount = PUBLISH_PACKAGES.length;
+	for (let packageIndex = 0; packageIndex < packageCount; packageIndex++) {
+		const packageRecord = PUBLISH_PACKAGES[packageIndex];
+		await stageDirectory(packageRecord, rootRecord, packageRecord.childRepo === true);
+		if (packageRecord.childRepo === true) {
+			await ensureChildGitignore(rootPath(packageRecord.directory));
+		}
+	}
 }
 async function uwcRoot() {
 	if (process.env.UWC_ROOT) {
@@ -395,7 +430,7 @@ export async function buildSite() {
 	}
 }
 /**
- * Runs the whole build: bundles, docs, the site when UWC is present, then pkg/ and npm/.
+ * Runs the whole build: bundles, docs, the site when UWC is present, then the publish folders.
  *
  * @function build
  * @returns {Promise<void>}

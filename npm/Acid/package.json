@@ -1,0 +1,46 @@
+{
+	"name": "Acid",
+	"version": "4.0.0",
+	"description": "Acidjs is a robust, modern, modular, & async focused Javascript utility library. Acidjs includes utilities for all environments: Web Browser, Nodejs, Deno, Web Workers, & Electron.",
+	"keywords": [
+		"Acid",
+		"utility",
+		"util",
+		"modules",
+		"stdlib"
+	],
+	"homepage": "https://acidjs.com",
+	"bugs": {
+		"url": "https://github.com/universalweb/Acid/issues"
+	},
+	"repository": {
+		"url": "git+https://github.com/universalweb/Acid.git",
+		"type": "git",
+		"directory": "npm/Acid"
+	},
+	"license": "ISC",
+	"exports": {
+		".": {
+			"node": {
+				"require": "./index.js",
+				"import": "./module/index.js"
+			},
+			"default": "./browser.js"
+		}
+	},
+	"main": "./index.js",
+	"module": "./module/index.js",
+	"browser": "./browser.js",
+	"files": [
+		"index.js",
+		"basic.js",
+		"browser.js",
+		"module/index.js",
+		"module/basic.js",
+		"module/browser/index.js",
+		"module/package.json"
+	],
+	"publishConfig": {
+		"access": "public"
+	}
+}

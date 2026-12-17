@@ -16,6 +16,7 @@
 		"docs/**",
 		"examples/**",
 		"node_modules/**",
+		"acid/**",
 		"npm/**",
 		"pkg/**"
 	]

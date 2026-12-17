@@ -13,7 +13,7 @@ Modern, modular, async-first JavaScript utility library.
 [![CI](https://img.shields.io/github/actions/workflow/status/universalweb/Acid/ci.yml?branch=master&label=CI)](https://github.com/universalweb/Acid/actions/workflows/ci.yml)
 [![ISC](https://img.shields.io/github/license/universalweb/Acid)](https://github.com/universalweb/Acid/blob/master/LICENSE)
 
-[Documentation](https://acidjs.com) · [Install](#install) · [Quick start](#quick-start) · [Browser](#in-the-browser) · [What's new](#whats-new-in-40) · [Contributing](https://github.com/universalweb/Acid/blob/master/CONTRIBUTING.md)
+[Documentation](https://acidjs.com) · [Install](#install) · [Quick start](#quick-start) · [Browser](#in-the-browser) · [Contributing](https://github.com/universalweb/Acid/blob/master/CONTRIBUTING.md)
 
 </div>
 
@@ -114,7 +114,7 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 
 ## Entry points
 
-`npm/package.json` resolves the npm package like this. `pkg/` is the GitHub child repo and is not part of this repository.
+`npm/universalweb-acid/package.json` is `@universalweb/acid`. `npm/Acid/package.json` is the case-sensitive package `Acid`. `pkg/` is the `@universalweb/utilitylib` GitHub child repo. `acid/` is the `universalweb/Acid` GitHub child repo. Neither child repo is part of this repository.
 
 | How you load it | File |
 | --- | --- |
@@ -123,33 +123,6 @@ The documentation site loads that module and also exposes `$`, `acid`, and `Acid
 | Browser, and any other environment | `browser.js` |
 
 `main`, `module`, and `browser` point at those same files.
-
-## What's new in 4.0
-
-- **Breaking.** `isDom` is true for a DOM node, a NodeList, or an HTMLCollection. `isDomNode` is any Node. `isDomElement` is an Element, including SVG and MathML. `isElement` is a deprecated name for `isDomElement`. A numeric `nodeType` alone, a plain object, a number, and a string are not.
-- **Breaking.** `isString`, `isNumber`, `isBoolean`, and `isBigInt` follow `typeof`. A boxed value is false. `NaN` is still a number.
-- **Breaking.** `clamp` is numbers only. A non-number or `NaN` returns `NaN`. `Infinity` moves to the nearer bound.
-- **Breaking.** `get` returns `undefined` for a primitive root. An empty path, `''` or `[]`, returns the target.
-- **Breaking.** `keys`, `hasKeys`, `hasAnyKey`, `hasLength`, and `hasProp` return the empty answer for `null`, `undefined`, a symbol, and a bigint. They do not throw. `keys` returns `[]`. The `has*` checks return `false`. `hasKeys({})` with no path is still true.
-- **Breaking.** `isEqual` compares a Map or a Set: same size, and values compared the same way. Map keys use `has`.
-- `isEqualPlain`, `cloneContainers`, `mergeFresh`, and `isArrayEmpty` are new. So are `isObject`, `isSymbol`, `isPromiseLike`, `isFiniteNumber`, `isClass`, `isFile`, `finiteOrNull`, `isStringEmpty`, `hasAnyKey`, `joinPath`, `getOrInit`, `toBase64Url`, `characterSetTest`, `createElementFromHTML`, `resolveTarget`, `isHTMLElement`, `isShadowRoot`, and `isCSSStyleSheet`.
-- Loop helpers that had no extra-argument parameter now take a trailing `additionalArg`, passed to the callback as its last argument, and no existing parameter moved. `forOf` and `forOfAsync` still do not take it.
-- The primary names are `BufferPolyfill`, `getPropertyNames`, `getPropertyDescriptor`, and `defineProperty`. `BUFFER`, `getPropNames`, `getPropDesc`, and `defProp` remain as deprecated aliases. `hasProp` keeps its name.
-- The same build ships as `Acid`, `@universalweb/acid`, and `@universalweb/utilitylib`.
-- **Breaking.** `takeRight` and `last` with a count above the length return the whole array. `zip` and `unZip` use the longest input, missing cells are `undefined`, and `zip()` returns `[]`. `intersection` returns each shared value once, also for a single array. `remove` with a non-array removes that one value, so a string no longer matches substrings. `unique(list, true)` keeps a leading `undefined`.
-- **Breaking.** `sortCollectionAscending` and `sortCollectionDescending` treat only `null` and `undefined` as missing. `0`, negatives, and `''` sort by value.
-- **Breaking.** `isNumberNotInRange` is the complement of `isNumberInRange`, so its boundaries and `NaN` are true. `roundTo`, `floorTo`, and `ceilTo` shift through the exponent: `roundTo(1.005, 2)` is `1.01`. `range(5)` counts 0 to 4. It was `[]`. `subtractAll([])` is `0`.
-- **Breaking.** `escapeRegex` escapes only regex syntax characters and `/`, so its output is valid under the `u` flag. `,`, `#`, `-`, and whitespace are no longer escaped.
-- **Breaking.** `getFileExtension` reads the base name. No dot, or a dotfile, returns `''`. It was the whole name. `getFilename` accepts backslash separators.
-- **Breaking.** `camelCase` splits camel humps like `kebabCase` and `snakeCase`. `chunkString` follows `chunk`'s size rule: `chunkString('abc')` is `['a', 'b', 'c']` and `''` is `[]`. `truncate` and `truncateRight` cut hard when no space is found.
-- **Breaking.** `get` returns `undefined` when a `null` or `undefined` link has path segments left. `pick` copies only keys the source has. `consolidate` skips `null` and `undefined` values, as documented, and no longer copies symbol keys. `hasAnyKeys` and `isMatchObject` return `false` for a nullish side. `merge` replaces a primitive target value instead of throwing.
-- **Breaking.** `everyArg` returns a promise when any predicate is async. It checked only the first.
-- **Breaking. Security.** Object writers keep a `"__proto__"` key from data as an own property instead of replacing the result's prototype: `mapObject`, `mapAsyncObject`, `filterObject`, `mapValues`, `mapKeys`, `pick`, `zipObject`, `invert`, `defaults`, `consolidate`, `compact`, `cloneContainers`, `countBy`, `keyBy`, `parseQuery`, and the `forMap` family. `countBy` and `parseQuery` count `constructor` or `toString` keys from zero.
-- **Breaking.** `partition` keeps `null` and `undefined` items that pass the predicate in the accepted list.
-- **Breaking.** The browser entry no longer installs `globalThis.Buffer`, which libraries read as running in Node. Call `installBufferPolyfill()` once to opt in.
-- **Breaking.** `mapAsyncObject` takes `thisCall` and `additionalArg` like `mapObject`, so `map` with an async iteratee passes them for an object too.
-- `isEqual` and `isEqualPlain` handle cyclic structures. `chunk` with holes, `compact(null)`, and `LRUCache` with capacity 0 no longer misbehave. `sanitize` no longer throws on a malformed percent sequence. `copyFolder` creates its destination. `isEqual` on Sets and typed arrays, and the insert-index functions, are much faster.
-- `pascalCase`, `uniqueBy`, `decodeHtmlEntities`, `deepFreeze`, and `mapConcurrent` are new. `groupBy` accepts a property name. `getHighest` and `getLowest` accept a function.
 
 ## License
 

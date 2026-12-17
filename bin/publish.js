@@ -2,42 +2,21 @@
 	publish.js
 	Author: Thomas Marchi
 	Date: 2026-12-09
-	Publishes npm/ under the npm names, or commits the pkg/ child repo and
-	pushes it to universalweb/utilitylib main. --dry-run prints the result and
-	pushes nothing. --github uses the child repo at pkg/, not a tree in this repo.
+	Publishes npm/universalweb-acid and npm/Acid, or commits the child repos
+	pkg/ and acid/ and pushes them to GitHub. --dry-run prints the result and
+	pushes nothing.
 */
 import { execFile } from 'node:child_process';
-import {
-	cp,
-	mkdtemp,
-	readFile,
-	rm,
-	writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import {
 	build,
-	GITHUB_PACKAGE,
-	gitRepository,
-	NPM_PACKAGE,
 	PUBLISH_OUTPUT_PATHS,
+	PUBLISH_PACKAGES,
 } from './build.js';
 const execFileAsync = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, '..');
-const PKG = path.join(ROOT, GITHUB_PACKAGE.directory);
-const NPM = path.join(ROOT, NPM_PACKAGE.directory);
-const PUBLISH_COPIES = Object.freeze([
-	Object.freeze({
-		name: 'Acid',
-		repository: NPM_PACKAGE.repository,
-	}),
-	Object.freeze({
-		name: GITHUB_PACKAGE.name,
-		repository: GITHUB_PACKAGE.repository,
-	}),
-]);
 function runCommand(file, args, cwd) {
 	return execFileAsync(file, args, {
 		cwd,
@@ -86,78 +65,73 @@ async function publishDirectory(directory, dryRun) {
 	console.log(`publishing ${manifest.name}${dryRun ? ' (dry-run)' : ''}`);
 	printCommand(await runCommand('pnpm', args, directory));
 }
-async function publishNamedCopy(copy, dryRun) {
-	const directory = await mkdtemp(path.join(tmpdir(), 'acid-publish-'));
-	try {
-		await cp(NPM, directory, {
-			recursive: true,
-		});
-		const manifestPath = path.join(directory, 'package.json');
-		const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-		manifest.name = copy.name;
-		manifest.repository = gitRepository(copy.repository);
-		await writeFile(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`);
-		await publishDirectory(directory, dryRun);
-	} finally {
-		await rm(directory, {
-			recursive: true,
-			force: true,
-		});
-	}
-}
 async function publishNpm(dryRun) {
 	await build();
 	if (process.exitCode) {
 		return;
 	}
-	await publishDirectory(NPM, dryRun);
-	const copyCount = PUBLISH_COPIES.length;
-	for (let index = 0; index < copyCount; index++) {
-		await publishNamedCopy(PUBLISH_COPIES[index], dryRun);
+	const packageCount = PUBLISH_PACKAGES.length;
+	for (let packageIndex = 0; packageIndex < packageCount; packageIndex++) {
+		const packageRecord = PUBLISH_PACKAGES[packageIndex];
+		if (packageRecord.childRepo === true) {
+			continue;
+		}
+		await publishDirectory(path.join(ROOT, packageRecord.directory), dryRun);
 	}
 }
-function githubMessage(version, sourceCommit) {
-	return `@universalweb/utilitylib ${version}\n\nSource-Commit: ${sourceCommit}\n`;
+function githubMessage(packageName, version, sourceCommit) {
+	return `${packageName} ${version}\n\nSource-Commit: ${sourceCommit}\n`;
 }
 function githubCommitPaths() {
 	const commitPaths = PUBLISH_OUTPUT_PATHS.slice();
-	commitPaths.push('pnpm-lock.yaml');
+	commitPaths.push('pnpm-lock.yaml', '.gitignore');
 	return commitPaths;
 }
-async function publishGithub(dryRun) {
+async function publishChildRepo(packageRecord, dryRun, sourceCommit) {
+	const directory = path.join(ROOT, packageRecord.directory);
 	const commitPaths = githubCommitPaths();
 	const status = await runCommand('git', [
 		'status',
 		'--porcelain',
 		'--',
 		...commitPaths,
-	], PKG);
+	], directory);
 	if (status.stdout.length === 0) {
-		console.log('pkg child repo publish files are unchanged');
+		console.log(`${packageRecord.directory} publish files are unchanged`);
 		return;
 	}
 	console.log(status.stdout.trimEnd());
 	if (dryRun) {
-		console.log('dry-run: not committing or pushing the pkg child repo');
+		console.log(`dry-run: not committing or pushing ${packageRecord.directory}`);
 		return;
 	}
-	const manifest = JSON.parse(await readFile(path.join(PKG, 'package.json'), 'utf8'));
-	const sourceCommit = (await runCommand('git', ['rev-parse', 'HEAD'], ROOT)).stdout.trim();
+	const manifest = JSON.parse(await readFile(path.join(directory, 'package.json'), 'utf8'));
 	await runCommand('git', [
 		'add',
 		'--',
 		...commitPaths,
-	], PKG);
+	], directory);
 	await runCommand('git', [
 		'commit',
 		'-m',
-		githubMessage(manifest.version, sourceCommit),
-	], PKG);
+		githubMessage(manifest.name, manifest.version, sourceCommit),
+	], directory);
 	printCommand(await runCommand('git', [
 		'push',
 		'origin',
 		'HEAD:main',
-	], PKG));
+	], directory));
+}
+async function publishGithub(dryRun) {
+	const sourceCommit = (await runCommand('git', ['rev-parse', 'HEAD'], ROOT)).stdout.trim();
+	const packageCount = PUBLISH_PACKAGES.length;
+	for (let packageIndex = 0; packageIndex < packageCount; packageIndex++) {
+		const packageRecord = PUBLISH_PACKAGES[packageIndex];
+		if (packageRecord.childRepo !== true) {
+			continue;
+		}
+		await publishChildRepo(packageRecord, dryRun, sourceCommit);
+	}
 }
 async function main() {
 	const flags = readFlags(process.argv);

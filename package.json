@@ -17,7 +17,7 @@
     "repository": {
         "type": "git",
         "url": "git+https://github.com/universalweb/Acid.git",
-        "directory": "npm"
+        "directory": "npm/universalweb-acid"
     },
     "company": "Universal Web",
     "readme": "README.md",

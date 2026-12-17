@@ -49,4 +49,9 @@ Thumbs.db
 .claude/*
 .playwright-mcp/
 .installation0/
+pkg/
+pkg/*
+/acid/
+/acid/*
 *.private.md
+AGENTS.md
