@@ -158,15 +158,18 @@ const PUBLISH_FILES = Object.freeze([
 	'module/browser/index.js',
 	'module/package.json',
 	'module/lib',
+	'skills',
+	'.npmignore',
 ]);
 const publishOutputPaths = [];
 const artifactCount = PUBLISH_ARTIFACTS.length;
 for (let artifactIndex = 0; artifactIndex < artifactCount; artifactIndex++) {
 	publishOutputPaths.push(PUBLISH_ARTIFACTS[artifactIndex][1]);
 }
-publishOutputPaths.push('module/package.json', 'package.json', 'module/lib');
+publishOutputPaths.push('module/package.json', 'package.json', 'module/lib', 'skills', '.npmignore');
 export const PUBLISH_OUTPUT_PATHS = Object.freeze(publishOutputPaths);
 const DOCS_DATA_FILE = 'docs/data/docs.json';
+const NPM_IGNORE = '.DS_Store\n.DS_Store?\n';
 function rootPath(relativePath) {
 	return path.join(ROOT, relativePath);
 }
@@ -332,6 +335,7 @@ async function listSourceFolders() {
 	folders.sort();
 	return folders;
 }
+const SKILL_SOURCE = path.resolve(ROOT, '../installation0/skills/js-lang/utilitylib');
 /* module/lib keeps the copies off module/browser/index.js, the browser bundle. The nested type:module covers them. */
 async function copySourceFolders(destination, folders) {
 	const libRoot = path.join(destination, 'module', 'lib');
@@ -347,6 +351,24 @@ async function copySourceFolders(destination, folders) {
 			filter: skipPublishJunk,
 		});
 	}
+}
+/* skills/utilitylib is the public skill. The js-lang tree stays private. */
+async function copySkills(destination) {
+	const skillFile = path.join(SKILL_SOURCE, 'SKILL.md');
+	try {
+		await access(skillFile);
+	} catch {
+		throw new Error(`Utilitylib skill missing at ${skillFile}`);
+	}
+	const skillsRoot = path.join(destination, 'skills');
+	await rm(skillsRoot, {
+		recursive: true,
+		force: true,
+	});
+	await cp(SKILL_SOURCE, path.join(skillsRoot, 'utilitylib'), {
+		recursive: true,
+		filter: skipPublishJunk,
+	});
 }
 /**
  * Replaces the publish artifacts and package.json inside one folder.
@@ -367,6 +389,8 @@ async function stageDirectory(packageRecord, rootRecord, keepLock, folders) {
 	await copyPairs(PUBLISH_ARTIFACTS, destination);
 	await writeFile(path.join(destination, 'module', 'package.json'), MODULE_PACKAGE);
 	await copySourceFolders(destination, folders);
+	await copySkills(destination);
+	await writeFile(path.join(destination, '.npmignore'), NPM_IGNORE);
 	await writeFile(path.join(destination, 'package.json'), `${JSON.stringify(publishManifest(rootRecord, packageRecord, folders), null, '\t')}\n`);
 	if (keepLock) {
 		await ensurePnpmLock(destination);

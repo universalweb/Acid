@@ -1,0 +1,43 @@
+# Object
+
+Part of [utilitylib](README.md). These names are public exports. Import them from `@universalweb/utilitylib`.
+
+- `assign`
+- `assignToObject`
+- `compactKeys`
+- `compactMapAsyncObject`
+- `compactMapObject`
+- `consolidate`
+- `copy`
+- `deepFreeze`
+- `defaults`
+- `defineProperty`
+- `eachAsyncObject`
+- `eachObject`
+- `everyAsyncObject`
+- `everyObject`
+- `filterAsyncObject`
+- `filterObject`
+- `getEntries`
+- `getPropertyDescriptor`
+- `getPropertyNames`
+- `hasAnyKey`
+- `hasAnyKeys`
+- `hasKeys`
+- `hasProp`
+- `invert`
+- `isMatchObject`
+- `isSame`
+- `keys`
+- `mapAsyncObject`
+- `mapKeys`
+- `mapObject`
+- `mapValues`
+- `objectAssign`
+- `objectEntries`
+- `objectSize`
+- `omit`
+- `pick`
+- `pluckObject`
+- `unZipObject`
+- `zipObject`

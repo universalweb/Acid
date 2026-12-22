@@ -57,13 +57,17 @@ async function publishDirectory(directory, dryRun) {
 		'publish',
 		'--access',
 		'public',
-		'--no-git-checks',
 	];
+	if (manifest.name.startsWith('@')) {
+		args.push('--@universalweb:registry=https://registry.npmjs.org');
+	} else {
+		args.push('--registry', 'https://registry.npmjs.org');
+	}
 	if (dryRun) {
 		args.push('--dry-run');
 	}
 	console.log(`publishing ${manifest.name}${dryRun ? ' (dry-run)' : ''}`);
-	printCommand(await runCommand('pnpm', args, directory));
+	printCommand(await runCommand('npm', args, directory));
 }
 async function publishNpm(dryRun) {
 	await build();
