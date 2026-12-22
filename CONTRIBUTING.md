@@ -23,6 +23,7 @@ pnpm lint
 | --- | --- |
 | `source/` | The library. One function per file. |
 | `site/` | The docs site source. |
+| `templates/skills/` | The source of the skill files for AI agents. The build writes each package's own name over `{{packageName}}`. Edit here, never in a package's `skills/` folder. |
 | `docs/` | Generated output for GitHub Pages. |
 | `pkg/` | GitHub child repo for `@universalweb/utilitylib`. The build updates its files and leaves `.git` in place. This repo ignores the folder. |
 | `npm/universalweb-acid/` | The committed npm package `@universalweb/acid`. |
@@ -35,7 +36,7 @@ pnpm lint
 | Script | What it does |
 | --- | --- |
 | `preinstall` | Stops an install that is not pnpm. |
-| `build` | Bundles the library, writes the docs data, bundles the site when UWC is present, copies each `source/` folder into the publish packages for direct import, and updates the two npm folders and `pkg/` file by file. |
+| `build` | Bundles the library, writes the docs data, bundles the site when UWC is present, copies each `source/` folder into the publish packages for direct import, renders the skill files for each package, and updates the two npm folders and `pkg/` file by file. |
 | `dev` | Rebuilds when `source/` or `site/` changes, then serves `docs/`. |
 | `serve` | Serves `docs/` on 127.0.0.1:8890. It does not rebuild. |
 | `test` | Runs every JSDoc `@example` under `source/`. |

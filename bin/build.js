@@ -4,9 +4,10 @@
 	Date: 2026-12-07
 	Acid build. Bundles source/ with Rolldown into build/, copies the bundles and writes
 	the docs data into docs/, bundles the docs site when the UWC compiler is present,
-	and updates three publish folders file by file. pkg/ is the utilitylib
-	child repo and keeps .git. This repo is already universalweb/Acid.
-	npm/universalweb-acid and npm/Acid are the committed npm packages.
+	and updates three publish folders file by file, each with the utilitylib skill
+	rendered for its package name. pkg/ is the utilitylib child repo and keeps .git.
+	This repo is already universalweb/Acid. npm/universalweb-acid and npm/Acid are the
+	committed npm packages.
 */
 import {
 	access,
@@ -335,7 +336,9 @@ async function listSourceFolders() {
 	folders.sort();
 	return folders;
 }
-const SKILL_SOURCE = path.resolve(ROOT, '../installation0/skills/js-lang/utilitylib');
+/* Under templates/, not a root skills/ folder: an agent that scans this repo must not load a copy with placeholders. */
+const SKILL_TEMPLATE = 'templates/skills/utilitylib';
+const PACKAGE_NAME_TOKEN = '{{packageName}}';
 /* module/lib keeps the copies off module/browser/index.js, the browser bundle. The nested type:module covers them. */
 async function copySourceFolders(destination, folders) {
 	const libRoot = path.join(destination, 'module', 'lib');
@@ -352,32 +355,26 @@ async function copySourceFolders(destination, folders) {
 		});
 	}
 }
-/* skills/utilitylib is the public skill. The js-lang tree stays private. */
-function assertUtilitylibOnly(entries) {
-	if (entries.length !== 1 || entries[0] !== 'utilitylib') {
-		throw new Error(`Publish skills must contain only utilitylib, found: ${entries.join(', ')}`);
-	}
-}
-async function copySkills(destination) {
-	if (path.basename(SKILL_SOURCE) !== 'utilitylib') {
-		throw new Error(`Skill source must be the utilitylib folder, found ${SKILL_SOURCE}`);
-	}
-	const skillFile = path.join(SKILL_SOURCE, 'SKILL.md');
-	try {
-		await access(skillFile);
-	} catch {
-		throw new Error(`Utilitylib skill missing at ${skillFile}`);
-	}
+/* Each package's skill names that package, so the import an agent copies from it resolves where it is installed. */
+async function renderSkills(destination, packageName) {
+	const templateRoot = rootPath(SKILL_TEMPLATE);
 	const skillsRoot = path.join(destination, 'skills');
+	const skillRoot = path.join(skillsRoot, path.basename(SKILL_TEMPLATE));
+	const entries = await readdir(templateRoot);
+	const fileNames = entries.filter(skipPublishJunk);
 	await rm(skillsRoot, {
 		recursive: true,
 		force: true,
 	});
-	await cp(SKILL_SOURCE, path.join(skillsRoot, 'utilitylib'), {
+	await mkdir(skillRoot, {
 		recursive: true,
-		filter: skipPublishJunk,
 	});
-	assertUtilitylibOnly(await readdir(skillsRoot));
+	const fileCount = fileNames.length;
+	for (let fileIndex = 0; fileIndex < fileCount; fileIndex++) {
+		const fileName = fileNames[fileIndex];
+		const template = await readFile(path.join(templateRoot, fileName), 'utf8');
+		await writeFile(path.join(skillRoot, fileName), template.replaceAll(PACKAGE_NAME_TOKEN, packageName));
+	}
 }
 /**
  * Replaces the publish artifacts and package.json inside one folder.
@@ -398,7 +395,7 @@ async function stageDirectory(packageRecord, rootRecord, keepLock, folders) {
 	await copyPairs(PUBLISH_ARTIFACTS, destination);
 	await writeFile(path.join(destination, 'module', 'package.json'), MODULE_PACKAGE);
 	await copySourceFolders(destination, folders);
-	await copySkills(destination);
+	await renderSkills(destination, packageRecord.name);
 	await writeFile(path.join(destination, '.npmignore'), NPM_IGNORE);
 	await writeFile(path.join(destination, 'package.json'), `${JSON.stringify(publishManifest(rootRecord, packageRecord, folders), null, '\t')}\n`);
 	if (keepLock) {

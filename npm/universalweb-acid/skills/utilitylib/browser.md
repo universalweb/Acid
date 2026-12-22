@@ -1,6 +1,6 @@
 # Browser
 
-Part of [utilitylib](README.md). These names are public exports. Import them from `@universalweb/utilitylib`.
+Part of [utilitylib](README.md). These names are public exports. Import them from `@universalweb/acid`.
 
 Browser entry only. The Node.js entry does not export these names.
 

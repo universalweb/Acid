@@ -1,11 +1,11 @@
 ---
-version: 5.4.0
-updated: 2026-12-22T04:00:00Z
+version: 5.5.0
+updated: 2026-12-22T20:26:54Z
 ---
 
 # utilitylib — the utility-first rules
 
-Read before writing or converting any type, nullish, boolean, length or emptiness check, or a loop helper, in a repo that depends on this library. The same build is installed three ways: npm `Acid`, npm `@universalweb/acid`, and GitHub or npm `@universalweb/utilitylib` (`pnpm add github:universalweb/utilitylib`). Never work from memory and never guess an export name. The binding lines are in [SKILL.md](SKILL.md).
+Read before writing or converting any type, nullish, boolean, length or emptiness check, or a loop helper, in a repo that depends on this library. The same build is installed three ways: npm `Acid`, npm `@universalweb/acid`, and GitHub or npm `@universalweb/utilitylib` (`pnpm add github:universalweb/utilitylib`). This copy ships with `@universalweb/acid`. Never work from memory and never guess an export name. The binding lines are in [SKILL.md](SKILL.md).
 
 > **A swap keeps behaviour unless you decide otherwise and say so.** Every row is **1:1** (a safe swap) or **CHANGES** (a decision, not a refactor). Never bulk-apply a CHANGES row.
 
@@ -16,15 +16,15 @@ If you read one section, read **Names that lie**. The tables match the Acid sour
 Print the predicates before you reach for a name, from a directory that resolves the package:
 
 ```bash
-node -e "import('@universalweb/utilitylib').then((m)=>console.log(Object.keys(m).filter((k)=>/^(is|has)/.test(k)).sort().join(' ')))"
+node -e "import('@universalweb/acid').then((m)=>console.log(Object.keys(m).filter((k)=>/^(is|has)/.test(k)).sort().join(' ')))"
 ```
 
 Drop the `filter` to see every export. The predicates include `isArray` `isString` `isNumber` `isFunction` `isBoolean` `isBigInt` `isPlainObject` `isMap` `isSet` `isDate` `isRegex` `isBuffer` `isTypedArray` `isPromise` `isEmpty` `hasValue` `hasKeys` `hasLength` `isLength` `isEqual`; the command prints the rest.
 
-The house import is named, from the package root, one per file. The specifier stays `@universalweb/utilitylib` for all three install names. Extend the existing utilitylib import; never add a second one, and never put a utilitylib name in another package's import.
+The import is named, from `@universalweb/acid`, one per file. Extend the existing `@universalweb/acid` import; never add a second one, and never put one of its names in another package's import.
 
 ```js
-import { isArray, isFunction, isNumber, isString } from '@universalweb/utilitylib';
+import { isArray, isFunction, isNumber, isString } from '@universalweb/acid';
 ```
 
 `source/index.js` is the Node.js entry. `source/browser.js` is the browser entry. Names that exist on only one entry are called out in that category file.
@@ -201,7 +201,7 @@ Bold cells: see `isEmpty` and `isLength` in Names that lie.
 
 ## Loop helpers
 
-An indexed `for` over an array, `for...of` only for an iterable without indexes, never `.forEach`. A utilitylib helper replaces a loop only where it states the intent more directly:
+An indexed `for` over an array, `for...of` only for an iterable without indexes, never `.forEach`. A helper from this library replaces a loop only where it states the intent more directly:
 
 - Sequential async: `eachAsyncArray`, `mapAsyncArray`. Parallel: `concurrent*`.
 - An object key walk: `eachObject`.
@@ -247,7 +247,7 @@ Iteratee slots, channel last:
 
 ## Converting at scale
 - A regex converter is unsound: it turns `(a || {}).enabled === true` into `(a || {}).isTrue(enabled)`, which lints clean when `enabled` is in scope. These helpers are never methods, so after any conversion a grep for a dot before a helper name (`.isTrue(`, `.isNull(`, `.hasValue(` …) must return nothing.
-- Scan every changed file for a utilitylib name inside another package's import (`import { existsSync, isNull } from 'node:fs'`): it parses, and every helper is `undefined` at runtime. Neither `node --check` nor a passing suite catches either case.
+- Scan every changed file for a `@universalweb/acid` name inside another package's import (`import { existsSync, isNull } from 'node:fs'`): it parses, and every helper is `undefined` at runtime. Neither `node --check` nor a passing suite catches either case.
 - Classify every candidate as 1:1 or CHANGES before editing; the CHANGES list is review, not work.
 - Count the frozen categories before and after; a mechanical sweep that moves one has gone wrong.
 - Compare eslint errors against HEAD, not against zero.
