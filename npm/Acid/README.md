@@ -6,6 +6,8 @@
 
 Modern, modular, async-first JavaScript utility library.
 
+Built for AI and human co-development, with skill files for agents in every package.
+
 400+ functions for browsers, Node.js, Deno, Web Workers, and Electron.
 
 [![Acid](https://img.shields.io/npm/v/Acid?label=Acid)](https://www.npmjs.com/package/Acid)
@@ -13,7 +15,7 @@ Modern, modular, async-first JavaScript utility library.
 [![CI](https://img.shields.io/github/actions/workflow/status/universalweb/Acid/ci.yml?branch=master&label=CI)](https://github.com/universalweb/Acid/actions/workflows/ci.yml)
 [![ISC](https://img.shields.io/github/license/universalweb/Acid)](https://github.com/universalweb/Acid/blob/master/LICENSE)
 
-[Documentation](https://acidjs.com) · [Install](#install) · [Quick start](#quick-start) · [Browser](#in-the-browser) · [Contributing](https://github.com/universalweb/Acid/blob/master/CONTRIBUTING.md)
+[Documentation](https://acidjs.com) · [Install](#install) · [Quick start](#quick-start) · [AI agents](#built-for-developers-and-ai-agents) · [Browser](#in-the-browser) · [Contributing](https://github.com/universalweb/Acid/blob/master/CONTRIBUTING.md)
 
 </div>
 
@@ -25,6 +27,28 @@ Modern, modular, async-first JavaScript utility library.
 - **ES module and UMD, minified.** Node.js and the browser each ship a minified ES module and a minified UMD build.
 - **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 633 examples in 351 files.
 - **Browser and Node.js builds.** The browser bundles contain no `node:` imports. Filesystem functions are on the Node.js entry.
+
+## Built for developers and AI agents
+
+Acid is a utility library for AI and human co-development. You and your coding agent build with the same functions, and every package ships the skill files that show an agent how to use them.
+
+**For developers.** Left alone, an agent writes a new `isEmpty` or `groupBy` wherever it needs one. Point it at Acid and it calls the function you already use, so there is less duplicate code to review.
+
+**For AI agents.** Read `SKILL.md` before you write a helper. It and the files beside it are plain Markdown:
+
+- **Every export is listed**, one file per category, so you never guess a name.
+- **Every replacement is marked.** 1:1 is a safe swap for the native code. CHANGES means the behavior differs, so decide before you swap.
+- **The traps are written down.** One table covers the names that mislead. Another shows what the common checks return for `null`, `0`, `''`, `NaN` and other edge values.
+
+To point an agent at the skill, add this to your `AGENTS.md` or `CLAUDE.md`:
+
+```md
+Use Acid for utility functions and import them from `Acid`.
+Before you write a check, a loop helper or any other utility,
+read `node_modules/Acid/skills/utilitylib/SKILL.md`.
+```
+
+If you installed `@universalweb/acid` or `@universalweb/utilitylib`, use that name in both places. You can also [read the skill on GitHub](https://github.com/universalweb/Acid/blob/master/npm/Acid/skills/utilitylib/SKILL.md).
 
 ## Install
 

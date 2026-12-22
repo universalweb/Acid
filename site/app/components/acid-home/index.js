@@ -1,16 +1,16 @@
 /**
- * <i0-component name="acid-home" tag="acid-home" version="1.0.1">
+ * <i0-component name="acid-home" tag="acid-home" version="1.1.0">
  *
  * NAME: acid-home
  * TAG: acid-home
- * VERSION: 1.0.1
+ * VERSION: 1.1.0
  *
  * ── DESCRIPTION ──────────────────────────────────────────────────────
  * acid-home — the Acid overview: the hero, the install routes (pnpm
  * installs @universalweb/acid from npm, Acid is the original
  * case-sensitive npm package, and GitHub installs
- * @universalweb/utilitylib straight from its repository), usage, and a
- * card for each function category.
+ * @universalweb/utilitylib straight from its repository), usage, the
+ * skill files for AI agents, and a card for each function category.
  * ─────────────────────────────────────────────────────────────────────
  *
  * ── USAGE (HTML) ─────────────────────────────────────────────────────
@@ -40,8 +40,17 @@ import 'uwc/icon/index.js';
 import 'uwc/image/index.js';
 import 'uwc/text/index.js';
 import { componentHTML, WebComponent } from 'uwc';
-import { GITHUB_HREF, MARK_SRC } from '../../catalog.js';
+import { GITHUB_HREF, MARK_SRC, SKILL_HREF } from '../../catalog.js';
 const USAGE_BODY = 'chunk([1, 2, 3, 4], 2); // [[1, 2], [3, 4]]\nisArray([]); // true';
+/* The lines a reader pastes into AGENTS.md or CLAUDE.md. The import name and the skill path both follow the installed package. */
+function agentSource(id, packageName) {
+	return {
+		id,
+		label: packageName,
+		language: 'md',
+		code: `Use Acid for utility functions and import them from \`${packageName}\`.\nBefore you write a check, a loop helper or any other utility,\nread \`node_modules/${packageName}/skills/utilitylib/SKILL.md\`.`,
+	};
+}
 function categoryCard(item) {
 	return componentHTML`
 		<a class="home-card" href=${item.href} data-direction="column" data-gap="xs">
@@ -63,7 +72,7 @@ export class UIAcidHome extends WebComponent {
 		cards: [],
 		statLine: '',
 		browseHref: '/',
-		tagline: 'A robust, modern, modular and async-focused JavaScript utility library for browsers, Node.js, Deno, Web Workers and Electron.',
+		tagline: 'A robust, modern, modular and async-focused JavaScript utility library for AI and human co-development, with skill files for agents. It runs in browsers, Node.js, Deno, Web Workers and Electron.',
 		installSources: [
 			{
 				id: 'pnpm',
@@ -103,6 +112,11 @@ export class UIAcidHome extends WebComponent {
 				language: 'js',
 				code: `import { chunk, isArray } from '@universalweb/utilitylib';\n\n${USAGE_BODY}`,
 			},
+		],
+		agentSources: [
+			agentSource('scoped', '@universalweb/acid'),
+			agentSource('og', 'Acid'),
+			agentSource('utilitylib', '@universalweb/utilitylib'),
 		],
 	};
 	/* Coming back to the overview opens it at its top; the content scroller keeps the last page's offset otherwise. */
@@ -151,6 +165,20 @@ export class UIAcidHome extends WebComponent {
 					<ui-code-block .state.sources=${this.state.usageSources} .state.highlight=${true}></ui-code-block>
 					<p class="home-note">Import functions by name. The package entry carries the core and Node.js filesystem functions; the browser build adds the Browser helpers. Each category page lists signatures, parameters, return values and an example.</p>
 					<p class="home-note">This page loads Acid, so you can open the console and try it as <code>$</code>, <code>acid</code> or <code>Acid</code>, or with <code>import('Acid')</code>.</p>
+				</section>
+				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="agents">
+					<h2 class="home-heading" id="agents"><ui-text .state.variant=${'h2'}>Built for developers and AI agents</ui-text></h2>
+					<p class="home-note">You and your coding agent build with the same functions, so there is less duplicate code to review. Every package ships skill files that show an agent how to use Acid. They are plain Markdown: they list every export by category, mark which native swaps are safe, and name the functions that behave differently than they look.</p>
+					<p class="home-note">Add these lines to your <code>AGENTS.md</code> or <code>CLAUDE.md</code>, and your agent knows to read the skill before it writes a helper.</p>
+					<ui-code-block .state.sources=${this.state.agentSources} .state.wrap=${true}></ui-code-block>
+					<div data-direction="row">
+						<ui-button
+							.state.text=${'Read the skill'}
+							.state.leadicon=${'github'}
+							.state.href=${SKILL_HREF}
+							.state.target=${'_blank'}
+							.state.variant=${'outline'}></ui-button>
+					</div>
 				</section>
 				<section class="home-section" data-direction="column" data-gap="sm" aria-labelledby="categories">
 					<h2 class="home-heading" id="categories"><ui-text .state.variant=${'h2'}>Categories</ui-text></h2>

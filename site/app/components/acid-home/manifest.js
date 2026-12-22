@@ -9,8 +9,8 @@ export const manifest = {
 	tag: `acid-home`,
 	className: `UIAcidHome`,
 	dirName: `acid-home`,
-	version: `1.0.1`,
-	description: `acid-home — the Acid overview: the hero, the install routes (pnpm installs @universalweb/acid from npm, Acid is the original case-sensitive npm package, and GitHub installs @universalweb/utilitylib straight from its repository), usage, and a card for each function category.`,
+	version: `1.1.0`,
+	description: `acid-home — the Acid overview: the hero, the install routes (pnpm installs @universalweb/acid from npm, Acid is the original case-sensitive npm package, and GitHub installs @universalweb/utilitylib straight from its repository), usage, the skill files for AI agents, and a card for each function category.`,
 	examples: [
 		{
 			title: `Basic`,
@@ -30,10 +30,10 @@ export const manifest = {
 	checksums: {
 		algo: `shake256-256`,
 		files: {
-			'README.md': `9a46771a759e514d3de1a83d03c55f86e3dba0c9890cbf1aba1bd0134dc48d01`,
+			'README.md': `50e814ac63247bb6beaf19ad99acebfc9baa5f3201bc0ec1d7320b9e4c264b8e`,
 			'index.css': `dc98e5dc65016fc7eb04c300e14448630bd223cff6ec15d2580d94439eb26b61`,
-			'index.js': `f848e9220acb27576da1a505e4eb101517a38032b8735874cedd659a160578a2`,
-			'manifest.js': `c09df6bc7901543554036c99f15c72315c41420b08f91e5205dc6418a7b6fc8f`,
+			'index.js': `30107ff85defa2c94e376c306a5516a7c0a01a74a1d3ed7ba63e35c89c7ee2fa`,
+			'manifest.js': `91ab28238e9e68cfdd023165108980e4b7f3e448654e07f0b1cbdb0f9791bad1`,
 		},
 	},
 };

@@ -11,6 +11,7 @@ export const GITHUB_HREF = 'https://github.com/universalweb/Acid';
 export const NPM_HREF = 'https://www.npmjs.com/package/Acid';
 export const SCOPED_NPM_HREF = 'https://www.npmjs.com/package/@universalweb/acid';
 export const UTILITYLIB_HREF = 'https://github.com/universalweb/utilitylib';
+export const SKILL_HREF = 'https://github.com/universalweb/Acid/blob/master/npm/Acid/skills/utilitylib/SKILL.md';
 export const UWC_HREF = 'https://uwc.installation0.com';
 export const SOURCE_BASE_URL = 'https://github.com/universalweb/Acid/blob/master/source/';
 /* One icon and one sentence per category, each drawn from the function names that category holds. */
