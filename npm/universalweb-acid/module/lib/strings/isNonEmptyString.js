@@ -1,7 +1,6 @@
 import { isString } from '../types/isString.js';
-import { isStringEmpty } from './isStringEmpty.js';
 /**
- * True when `source` is a string whose trimmed value is not empty.
+ * True when `source` is a string whose trimmed length is greater than 0.
  *
  * @function isNonEmptyString
  * @category string
@@ -20,5 +19,5 @@ import { isStringEmpty } from './isStringEmpty.js';
  * assert(isNonEmptyString(new String('a')), false);
  */
 export function isNonEmptyString(source) {
-	return isString(source) && !isStringEmpty(source);
+	return isString(source) && source.trim().length > 0;
 }

@@ -7419,6 +7419,30 @@ function upperCase(source) {
 	return spaceWords(source).toUpperCase();
 }
 
+// source/strings/isNonEmptyString.js
+/**
+* True when `source` is a string whose trimmed length is greater than 0.
+*
+* @function isNonEmptyString
+* @category string
+* @param {*} source - Object to be checked.
+* @returns {Boolean} - True for a string that still has characters after trim.
+*
+* @example
+* import { isNonEmptyString, assert } from 'Acid';
+* assert(isNonEmptyString('a'), true);
+* assert(isNonEmptyString(' a '), true);
+* assert(isNonEmptyString(''), false);
+* assert(isNonEmptyString(' '), false);
+* assert(isNonEmptyString(' \n '), false);
+* assert(isNonEmptyString(null), false);
+* assert(isNonEmptyString(1), false);
+* assert(isNonEmptyString(new String('a')), false);
+*/
+function isNonEmptyString(source) {
+	return isString(source) && source.trim().length > 0;
+}
+
 // source/strings/isStringEmpty.js
 /**
 * True when `source` is a string whose trimmed value is empty.
@@ -7439,30 +7463,6 @@ function upperCase(source) {
 */
 function isStringEmpty(source) {
 	return isString(source) && source.trim() === "";
-}
-
-// source/strings/isNonEmptyString.js
-/**
-* True when `source` is a string whose trimmed value is not empty.
-*
-* @function isNonEmptyString
-* @category string
-* @param {*} source - Object to be checked.
-* @returns {Boolean} - True for a string that still has characters after trim.
-*
-* @example
-* import { isNonEmptyString, assert } from 'Acid';
-* assert(isNonEmptyString('a'), true);
-* assert(isNonEmptyString(' a '), true);
-* assert(isNonEmptyString(''), false);
-* assert(isNonEmptyString(' '), false);
-* assert(isNonEmptyString(' \n '), false);
-* assert(isNonEmptyString(null), false);
-* assert(isNonEmptyString(1), false);
-* assert(isNonEmptyString(new String('a')), false);
-*/
-function isNonEmptyString(source) {
-	return isString(source) && !isStringEmpty(source);
 }
 
 // source/strings/randomString.js

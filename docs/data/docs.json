@@ -11840,7 +11840,7 @@
   {
     "name": "isNonEmptyString",
     "category": "string",
-    "description": "True when `source` is a string whose trimmed value is not empty.",
+    "description": "True when `source` is a string whose trimmed length is greater than 0.",
     "tags": [
       {
         "tag": "function",
