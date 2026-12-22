@@ -11,7 +11,9 @@
 import {
 	access,
 	copyFile,
+	cp,
 	mkdir,
+	readdir,
 	readFile,
 	rm,
 	writeFile,
@@ -155,13 +157,14 @@ const PUBLISH_FILES = Object.freeze([
 	'module/basic.js',
 	'module/browser/index.js',
 	'module/package.json',
+	'module/lib',
 ]);
 const publishOutputPaths = [];
 const artifactCount = PUBLISH_ARTIFACTS.length;
 for (let artifactIndex = 0; artifactIndex < artifactCount; artifactIndex++) {
 	publishOutputPaths.push(PUBLISH_ARTIFACTS[artifactIndex][1]);
 }
-publishOutputPaths.push('module/package.json', 'package.json');
+publishOutputPaths.push('module/package.json', 'package.json', 'module/lib');
 export const PUBLISH_OUTPUT_PATHS = Object.freeze(publishOutputPaths);
 const DOCS_DATA_FILE = 'docs/data/docs.json';
 function rootPath(relativePath) {
@@ -253,7 +256,25 @@ export function gitRepository(url) {
 	repository.type = 'git';
 	return repository;
 }
-function publishManifest(rootRecord, packageRecord) {
+function sourceExports(folders) {
+	const exportsMap = {
+		'.': {
+			node: {
+				require: './index.js',
+				import: './module/index.js',
+			},
+			default: './browser.js',
+		},
+	};
+	const folderCount = folders.length;
+	for (let folderIndex = 0; folderIndex < folderCount; folderIndex++) {
+		const folder = folders[folderIndex];
+		exportsMap[`./${folder}`] = `./module/lib/${folder}/index.js`;
+		exportsMap[`./${folder}/*`] = `./module/lib/${folder}/*`;
+	}
+	return exportsMap;
+}
+function publishManifest(rootRecord, packageRecord, folders) {
 	const repository = gitRepository(packageRecord.repository);
 	if (packageRecord.repositoryDirectory) {
 		repository.directory = packageRecord.repositoryDirectory;
@@ -267,15 +288,7 @@ function publishManifest(rootRecord, packageRecord) {
 		bugs: rootRecord.bugs,
 		repository,
 		license: rootRecord.license,
-		exports: {
-			'.': {
-				node: {
-					require: './index.js',
-					import: './module/index.js',
-				},
-				default: './browser.js',
-			},
-		},
+		exports: sourceExports(folders),
 		main: './index.js',
 		module: './module/index.js',
 		browser: './browser.js',
@@ -300,6 +313,41 @@ async function ensurePnpmLock(destination) {
 		await writeFile(lockPath, EMPTY_PNPM_LOCK);
 	}
 }
+function skipPublishJunk(sourcePath) {
+	return path.basename(sourcePath) !== '.DS_Store';
+}
+/* Directories under source/ only. basic.js, browser.js and index.js stay the bundles. */
+async function listSourceFolders() {
+	const entries = await readdir(rootPath('source'), {
+		withFileTypes: true,
+	});
+	const folders = [];
+	const entryCount = entries.length;
+	for (let entryIndex = 0; entryIndex < entryCount; entryIndex++) {
+		const entry = entries[entryIndex];
+		if (entry.isDirectory()) {
+			folders.push(entry.name);
+		}
+	}
+	folders.sort();
+	return folders;
+}
+/* module/lib keeps the copies off module/browser/index.js, the browser bundle. The nested type:module covers them. */
+async function copySourceFolders(destination, folders) {
+	const libRoot = path.join(destination, 'module', 'lib');
+	await rm(libRoot, {
+		recursive: true,
+		force: true,
+	});
+	const folderCount = folders.length;
+	for (let folderIndex = 0; folderIndex < folderCount; folderIndex++) {
+		const folder = folders[folderIndex];
+		await cp(rootPath(path.join('source', folder)), path.join(libRoot, folder), {
+			recursive: true,
+			filter: skipPublishJunk,
+		});
+	}
+}
 /**
  * Replaces the publish artifacts and package.json inside one folder.
  * Existing files the stage does not write, including a child .git, stay put.
@@ -308,16 +356,18 @@ async function ensurePnpmLock(destination) {
  * @param {Object} packageRecord - Folder name, package name, and repository.
  * @param {Object} rootRecord - Root package.json.
  * @param {Boolean} keepLock - Write pnpm-lock.yaml when it is missing.
+ * @param {String[]} folders - Source directories copied for direct import.
  * @returns {Promise<void>}
  */
-async function stageDirectory(packageRecord, rootRecord, keepLock) {
+async function stageDirectory(packageRecord, rootRecord, keepLock, folders) {
 	const destination = rootPath(packageRecord.directory);
 	await mkdir(destination, {
 		recursive: true,
 	});
 	await copyPairs(PUBLISH_ARTIFACTS, destination);
 	await writeFile(path.join(destination, 'module', 'package.json'), MODULE_PACKAGE);
-	await writeFile(path.join(destination, 'package.json'), `${JSON.stringify(publishManifest(rootRecord, packageRecord), null, '\t')}\n`);
+	await copySourceFolders(destination, folders);
+	await writeFile(path.join(destination, 'package.json'), `${JSON.stringify(publishManifest(rootRecord, packageRecord, folders), null, '\t')}\n`);
 	if (keepLock) {
 		await ensurePnpmLock(destination);
 	}
@@ -345,10 +395,11 @@ async function ensureChildGitignore(destination) {
  */
 export async function stagePublishFolder() {
 	const rootRecord = JSON.parse(await readFile(rootPath('package.json'), 'utf8'));
+	const folders = await listSourceFolders();
 	const packageCount = PUBLISH_PACKAGES.length;
 	for (let packageIndex = 0; packageIndex < packageCount; packageIndex++) {
 		const packageRecord = PUBLISH_PACKAGES[packageIndex];
-		await stageDirectory(packageRecord, rootRecord, packageRecord.childRepo === true);
+		await stageDirectory(packageRecord, rootRecord, packageRecord.childRepo === true, folders);
 		if (packageRecord.childRepo === true) {
 			await ensureChildGitignore(rootPath(packageRecord.directory));
 		}

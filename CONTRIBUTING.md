@@ -35,7 +35,7 @@ pnpm lint
 | Script | What it does |
 | --- | --- |
 | `preinstall` | Stops an install that is not pnpm. |
-| `build` | Bundles the library, writes the docs data, bundles the site when UWC is present, and updates the two npm folders and `pkg/` file by file. |
+| `build` | Bundles the library, writes the docs data, bundles the site when UWC is present, copies each `source/` folder into the publish packages for direct import, and updates the two npm folders and `pkg/` file by file. |
 | `dev` | Rebuilds when `source/` or `site/` changes, then serves `docs/`. |
 | `serve` | Serves `docs/` on 127.0.0.1:8890. It does not rebuild. |
 | `test` | Runs every JSDoc `@example` under `source/`. |

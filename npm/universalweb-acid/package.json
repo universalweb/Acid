@@ -26,7 +26,39 @@
 				"import": "./module/index.js"
 			},
 			"default": "./browser.js"
-		}
+		},
+		"./arrays": "./module/lib/arrays/index.js",
+		"./arrays/*": "./module/lib/arrays/*",
+		"./browser": "./module/lib/browser/index.js",
+		"./browser/*": "./module/lib/browser/*",
+		"./buffers": "./module/lib/buffers/index.js",
+		"./buffers/*": "./module/lib/buffers/*",
+		"./classes": "./module/lib/classes/index.js",
+		"./classes/*": "./module/lib/classes/*",
+		"./collection": "./module/lib/collection/index.js",
+		"./collection/*": "./module/lib/collection/*",
+		"./files": "./module/lib/files/index.js",
+		"./files/*": "./module/lib/files/*",
+		"./filesystem": "./module/lib/filesystem/index.js",
+		"./filesystem/*": "./module/lib/filesystem/*",
+		"./functions": "./module/lib/functions/index.js",
+		"./functions/*": "./module/lib/functions/*",
+		"./internal": "./module/lib/internal/index.js",
+		"./internal/*": "./module/lib/internal/*",
+		"./math": "./module/lib/math/index.js",
+		"./math/*": "./module/lib/math/*",
+		"./numbers": "./module/lib/numbers/index.js",
+		"./numbers/*": "./module/lib/numbers/*",
+		"./objects": "./module/lib/objects/index.js",
+		"./objects/*": "./module/lib/objects/*",
+		"./regexps": "./module/lib/regexps/index.js",
+		"./regexps/*": "./module/lib/regexps/*",
+		"./strings": "./module/lib/strings/index.js",
+		"./strings/*": "./module/lib/strings/*",
+		"./types": "./module/lib/types/index.js",
+		"./types/*": "./module/lib/types/*",
+		"./utilities": "./module/lib/utilities/index.js",
+		"./utilities/*": "./module/lib/utilities/*"
 	},
 	"main": "./index.js",
 	"module": "./module/index.js",
@@ -38,7 +70,8 @@
 		"module/index.js",
 		"module/basic.js",
 		"module/browser/index.js",
-		"module/package.json"
+		"module/package.json",
+		"module/lib"
 	],
 	"publishConfig": {
 		"access": "public"
