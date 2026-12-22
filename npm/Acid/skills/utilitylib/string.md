@@ -8,6 +8,7 @@ Part of [utilitylib](README.md). These names are public exports. Import them fro
 - `htmlEntities`
 - `initialString`
 - `insertInRange`
+- `isNonEmptyString`
 - `isStringEmpty`
 - `kebabCase`
 - `lowerCase`

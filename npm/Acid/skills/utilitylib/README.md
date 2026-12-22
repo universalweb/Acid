@@ -31,26 +31,26 @@ import { isArray, isFunction, isNumber, isString } from '@universalweb/utilityli
 
 ## Categories
 
-The public surface is 478 names, one file per category. A name written as `Class.method` is a documented method of that exported class, not an import. Re-probe a category file against `source/` after a behaviour change.
+The public surface is 479 names, one file per category. A name written as `Class.method` is a documented method of that exported class, not an import. Re-probe a category file against `source/` after a behaviour change.
 
-| Category | Names | File |
-| --- | --- | --- |
-| Array | 66 | [array.md](array.md) |
-| Object | 39 | [object.md](object.md) |
-| Collection | 25 | [collection.md](collection.md) |
-| String | 28 | [string.md](string.md) |
-| Number | 10 | [number.md](number.md) |
-| Math | 20 | [math.md](math.md) |
-| Type | 76 | [type.md](type.md) |
-| Function | 26 | [function.md](function.md) |
-| Utility | 99 | [utility.md](utility.md) |
-| Buffer | 7 | [buffer.md](buffer.md) |
-| Class | 5 | [class.md](class.md) |
-| Browser | 50 | [browser.md](browser.md) |
-| File | 6 | [file.md](file.md) |
-| Filesystem | 12 | [filesystem.md](filesystem.md) |
-| Regex | 5 | [regex.md](regex.md) |
-| Internal | 4 | [internal.md](internal.md) |
+| Category   | Names | File                           |
+| ---------- | ----- | ------------------------------ |
+| Array      | 66    | [array.md](array.md)           |
+| Object     | 39    | [object.md](object.md)         |
+| Collection | 25    | [collection.md](collection.md) |
+| String     | 29    | [string.md](string.md)         |
+| Number     | 10    | [number.md](number.md)         |
+| Math       | 20    | [math.md](math.md)             |
+| Type       | 76    | [type.md](type.md)             |
+| Function   | 26    | [function.md](function.md)     |
+| Utility    | 99    | [utility.md](utility.md)       |
+| Buffer     | 7     | [buffer.md](buffer.md)         |
+| Class      | 5     | [class.md](class.md)           |
+| Browser    | 50    | [browser.md](browser.md)       |
+| File       | 6     | [file.md](file.md)             |
+| Filesystem | 12    | [filesystem.md](filesystem.md) |
+| Regex      | 5     | [regex.md](regex.md)           |
+| Internal   | 4     | [internal.md](internal.md)     |
 
 ## Mechanical: 1:1, swap on sight
 
@@ -191,6 +191,7 @@ Bold cells: see `isEmpty` and `isLength` in Names that lie.
 | `isFiniteNumber(x)`              | `Number.isFinite`. `1` is `true`. `'1'`, `new Number(1)`, `NaN` and `Infinity` are `false`                                                                                                                                                                                                                                                                                |
 | `finiteOrNull(x)`                | `null` for nullish or `''`. Otherwise `Number(x)` when that is finite, else `null`. `finiteOrNull(' ')` is `0`. `finiteOrNull('12')` is `12`. `finiteOrNull(NaN)` and `finiteOrNull(Infinity)` are `null`                                                                                                                                                                 |
 | `isStringEmpty(x)`               | `isString(x)` and `trim()` is `''`. `''`, `' '` and `' \n '` are `true`. `'a'`, `null` and `1` are `false`. A boxed string is `false`                                                                                                                                                                                                                                     |
+| `isNonEmptyString(x)`            | `isString(x)` and `trim()` is not `''`. `'a'` and `' a '` are `true`. `''`, `' '`, `' \n '`, `null` and `1` are `false`. A boxed string is `false`. This is not `!isStringEmpty(x)`: a non-string is `false` for both                                                                                                                                                      |
 | `isArrayEmpty(x)`                | An array of length 0. `[]` is `true`. `null`, `{}` and `new Uint8Array()` are `false`                                                                                                                                                                                                                                                                                     |
 | `isEqualPlain(a, b)`             | The `isEqual` leaf (`===`, or both `NaN`), recursing only through arrays and plain objects. `isEqualPlain(NaN, NaN)`, `isEqualPlain([NaN], [NaN])`, `isEqualPlain({ a: NaN }, { a: NaN })`, `isEqualPlain(0, -0)` and `isEqualPlain({ a: [1] }, { a: [1] })` are `true`. Two `new Date(0)` are `false`. The same Date reference is `true`. Two `new Set([1])` are `false` |
 | `cloneContainers(x)`             | A new array or plain object, with children cloned the same way. A new Map or Set keeps the same entries. A function, a class instance, a Date, a RegExp or a typed array is returned as itself. `cloneContainers([1, { a: 2 }])` is a new array and a new inner object                                                                                                    |

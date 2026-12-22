@@ -7447,6 +7447,30 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return isString(source) && source.trim() === "";
 	}
 
+// source/strings/isNonEmptyString.js
+/**
+	* True when `source` is a string whose trimmed value is not empty.
+	*
+	* @function isNonEmptyString
+	* @category string
+	* @param {*} source - Object to be checked.
+	* @returns {Boolean} - True for a string that still has characters after trim.
+	*
+	* @example
+	* import { isNonEmptyString, assert } from 'Acid';
+	* assert(isNonEmptyString('a'), true);
+	* assert(isNonEmptyString(' a '), true);
+	* assert(isNonEmptyString(''), false);
+	* assert(isNonEmptyString(' '), false);
+	* assert(isNonEmptyString(' \n '), false);
+	* assert(isNonEmptyString(null), false);
+	* assert(isNonEmptyString(1), false);
+	* assert(isNonEmptyString(new String('a')), false);
+	*/
+	function isNonEmptyString(source) {
+		return isString(source) && !isStringEmpty(source);
+	}
+
 // source/strings/randomString.js
 	const defaultAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	/**
@@ -13964,6 +13988,7 @@ exports.isMatchObject = isMatchObject;
 exports.isNegative = isNegative;
 exports.isNodeList = isNodeList;
 exports.isNodejs = isNodejs;
+exports.isNonEmptyString = isNonEmptyString;
 exports.isNotArray = isNotArray;
 exports.isNotNumber = isNotNumber;
 exports.isNotString = isNotString;

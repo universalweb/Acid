@@ -353,7 +353,15 @@ async function copySourceFolders(destination, folders) {
 	}
 }
 /* skills/utilitylib is the public skill. The js-lang tree stays private. */
+function assertUtilitylibOnly(entries) {
+	if (entries.length !== 1 || entries[0] !== 'utilitylib') {
+		throw new Error(`Publish skills must contain only utilitylib, found: ${entries.join(', ')}`);
+	}
+}
 async function copySkills(destination) {
+	if (path.basename(SKILL_SOURCE) !== 'utilitylib') {
+		throw new Error(`Skill source must be the utilitylib folder, found ${SKILL_SOURCE}`);
+	}
 	const skillFile = path.join(SKILL_SOURCE, 'SKILL.md');
 	try {
 		await access(skillFile);
@@ -369,6 +377,7 @@ async function copySkills(destination) {
 		recursive: true,
 		filter: skipPublishJunk,
 	});
+	assertUtilitylibOnly(await readdir(skillsRoot));
 }
 /**
  * Replaces the publish artifacts and package.json inside one folder.

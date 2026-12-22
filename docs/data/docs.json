@@ -11838,6 +11838,40 @@
     "path": "strings/camelCase.js"
   },
   {
+    "name": "isNonEmptyString",
+    "category": "string",
+    "description": "True when `source` is a string whose trimmed value is not empty.",
+    "tags": [
+      {
+        "tag": "function",
+        "description": "isNonEmptyString"
+      },
+      {
+        "tag": "category",
+        "description": "string"
+      },
+      {
+        "tag": "param",
+        "type": "*",
+        "name": "source",
+        "description": "Object to be checked."
+      },
+      {
+        "tag": "returns",
+        "type": "Boolean",
+        "description": "- True for a string that still has characters after trim."
+      },
+      {
+        "tag": "example",
+        "description": "import { isNonEmptyString, assert } from 'Acid';\nassert(isNonEmptyString('a'), true);\nassert(isNonEmptyString(' a '), true);\nassert(isNonEmptyString(''), false);\nassert(isNonEmptyString(' '), false);\nassert(isNonEmptyString(' \\n '), false);\nassert(isNonEmptyString(null), false);\nassert(isNonEmptyString(1), false);\nassert(isNonEmptyString(new String('a')), false);"
+      }
+    ],
+    "examples": [
+      "import { isNonEmptyString, assert } from 'Acid';\nassert(isNonEmptyString('a'), true);\nassert(isNonEmptyString(' a '), true);\nassert(isNonEmptyString(''), false);\nassert(isNonEmptyString(' '), false);\nassert(isNonEmptyString(' \\n '), false);\nassert(isNonEmptyString(null), false);\nassert(isNonEmptyString(1), false);\nassert(isNonEmptyString(new String('a')), false);"
+    ],
+    "path": "strings/isNonEmptyString.js"
+  },
+  {
     "name": "isStringEmpty",
     "category": "string",
     "description": "True when `source` is a string whose trimmed value is empty.",

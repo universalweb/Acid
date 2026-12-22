@@ -1,4 +1,5 @@
 export * from './case.js';
+export * from './isNonEmptyString.js';
 export * from './isStringEmpty.js';
 export * from './randomString.js';
 export * from './range.js';
