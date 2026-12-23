@@ -4,10 +4,10 @@
 	Date: 2026-12-07
 	Acid build. Bundles source/ with Rolldown into build/, copies the bundles and writes
 	the docs data into docs/, bundles the docs site when the UWC compiler is present,
-	and updates three publish folders file by file, each with the utilitylib skill
-	rendered for its package name. pkg/ is the utilitylib child repo and keeps .git.
-	This repo is already universalweb/Acid. npm/universalweb-acid and npm/Acid are the
-	committed npm packages.
+	and updates three publish folders file by file, each with the README and the
+	utilitylib skill rendered from templates/ for its package name. pkg/ is the
+	utilitylib child repo and keeps .git. This repo is already universalweb/Acid.
+	npm/universalweb-acid and npm/Acid are the committed npm packages.
 */
 import {
 	access,
@@ -123,7 +123,6 @@ const PUBLISH_ARTIFACTS = Object.freeze([
 	['build/module/basic.js', 'module/basic.js'],
 	['build/module/browser/index.js', 'module/browser/index.js'],
 	['LICENSE', 'LICENSE'],
-	['README.md', 'README.md'],
 	['CHANGELOG.md', 'CHANGELOG.md'],
 ]);
 /* Nested so module/*.js stays ESM while the package root stays the UMD require entry. */
@@ -148,6 +147,7 @@ export const PUBLISH_PACKAGES = Object.freeze([
 		name: 'Acid',
 		repository: 'git+https://github.com/universalweb/Acid.git',
 		repositoryDirectory: 'npm/Acid',
+		rootReadme: true,
 	}),
 ]);
 const PUBLISH_FILES = Object.freeze([
@@ -167,7 +167,7 @@ const artifactCount = PUBLISH_ARTIFACTS.length;
 for (let artifactIndex = 0; artifactIndex < artifactCount; artifactIndex++) {
 	publishOutputPaths.push(PUBLISH_ARTIFACTS[artifactIndex][1]);
 }
-publishOutputPaths.push('module/package.json', 'package.json', 'module/lib', 'skills', '.npmignore');
+publishOutputPaths.push('README.md', 'module/package.json', 'package.json', 'module/lib', 'skills', '.npmignore');
 export const PUBLISH_OUTPUT_PATHS = Object.freeze(publishOutputPaths);
 const DOCS_DATA_FILE = 'docs/data/docs.json';
 const NPM_IGNORE = '.DS_Store\n.DS_Store?\n';
@@ -336,9 +336,11 @@ async function listSourceFolders() {
 	folders.sort();
 	return folders;
 }
+const README_TEMPLATE = 'templates/README.md';
 /* Under templates/, not a root skills/ folder: an agent that scans this repo must not load a copy with placeholders. */
 const SKILL_TEMPLATE = 'templates/skills/utilitylib';
 const PACKAGE_NAME_TOKEN = '{{packageName}}';
+const SKILL_URL_TOKEN = '{{skillUrl}}';
 /* module/lib keeps the copies off module/browser/index.js, the browser bundle. The nested type:module covers them. */
 async function copySourceFolders(destination, folders) {
 	const libRoot = path.join(destination, 'module', 'lib');
@@ -355,8 +357,19 @@ async function copySourceFolders(destination, folders) {
 		});
 	}
 }
-/* Each package's skill names that package, so the import an agent copies from it resolves where it is installed. */
-async function renderSkills(destination, packageName) {
+/* HEAD is the default branch on GitHub: master in Acid, main in utilitylib. */
+function skillUrl(packageRecord) {
+	const repositoryUrl = packageRecord.repository.replace(/^git\+|\.git$/g, '');
+	const skillFile = path.posix.join(packageRecord.repositoryDirectory ?? '', 'skills', path.basename(SKILL_TEMPLATE), 'SKILL.md');
+	return `${repositoryUrl}/blob/HEAD/${skillFile}`;
+}
+/* Each package's text names that package, so an import copied from it resolves where it is installed. */
+async function renderTemplate(templateFile, destinationFile, packageRecord) {
+	const template = await readFile(templateFile, 'utf8');
+	const rendered = template.replaceAll(PACKAGE_NAME_TOKEN, packageRecord.name).replaceAll(SKILL_URL_TOKEN, skillUrl(packageRecord));
+	await writeFile(destinationFile, rendered);
+}
+async function renderSkills(destination, packageRecord) {
 	const templateRoot = rootPath(SKILL_TEMPLATE);
 	const skillsRoot = path.join(destination, 'skills');
 	const skillRoot = path.join(skillsRoot, path.basename(SKILL_TEMPLATE));
@@ -372,8 +385,7 @@ async function renderSkills(destination, packageName) {
 	const fileCount = fileNames.length;
 	for (let fileIndex = 0; fileIndex < fileCount; fileIndex++) {
 		const fileName = fileNames[fileIndex];
-		const template = await readFile(path.join(templateRoot, fileName), 'utf8');
-		await writeFile(path.join(skillRoot, fileName), template.replaceAll(PACKAGE_NAME_TOKEN, packageName));
+		await renderTemplate(path.join(templateRoot, fileName), path.join(skillRoot, fileName), packageRecord);
 	}
 }
 /**
@@ -395,7 +407,8 @@ async function stageDirectory(packageRecord, rootRecord, keepLock, folders) {
 	await copyPairs(PUBLISH_ARTIFACTS, destination);
 	await writeFile(path.join(destination, 'module', 'package.json'), MODULE_PACKAGE);
 	await copySourceFolders(destination, folders);
-	await renderSkills(destination, packageRecord.name);
+	await renderTemplate(rootPath(README_TEMPLATE), path.join(destination, 'README.md'), packageRecord);
+	await renderSkills(destination, packageRecord);
 	await writeFile(path.join(destination, '.npmignore'), NPM_IGNORE);
 	await writeFile(path.join(destination, 'package.json'), `${JSON.stringify(publishManifest(rootRecord, packageRecord, folders), null, '\t')}\n`);
 	if (keepLock) {
@@ -430,6 +443,9 @@ export async function stagePublishFolder() {
 	for (let packageIndex = 0; packageIndex < packageCount; packageIndex++) {
 		const packageRecord = PUBLISH_PACKAGES[packageIndex];
 		await stageDirectory(packageRecord, rootRecord, packageRecord.childRepo === true, folders);
+		if (packageRecord.rootReadme === true) {
+			await renderTemplate(rootPath(README_TEMPLATE), rootPath('README.md'), packageRecord);
+		}
 		if (packageRecord.childRepo === true) {
 			await ensureChildGitignore(rootPath(packageRecord.directory));
 		}

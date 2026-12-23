@@ -1,3 +1,4 @@
+<!-- Built from templates/README.md in universalweb/Acid. Edit that file, not this one. -->
 <div align="center">
 
 <img src="https://acidjs.com/images/brand/acid-mark.svg" width="120" alt="Acid">
@@ -25,7 +26,7 @@ Built for AI and human co-development, with skill files for agents in every pack
 - **One function per file.** Each function is its own module under `source/`.
 - **Sync and async loops.** `map`, `filter`, `each` and `every` walk arrays and objects, with async counterparts such as `mapAsyncArray` and `mapAsyncObject`.
 - **ES module and UMD, minified.** Node.js and the browser each ship a minified ES module and a minified UMD build.
-- **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 633 examples in 351 files.
+- **Examples are the tests.** `pnpm test` runs the JSDoc `@example` blocks under `source/`: 637 examples in 355 files.
 - **Browser and Node.js builds.** The browser bundles contain no `node:` imports. Filesystem functions are on the Node.js entry.
 
 ## Built for developers and AI agents
@@ -43,12 +44,12 @@ Acid is a utility library for AI and human co-development. You and your coding a
 To point an agent at the skill, add this to your `AGENTS.md` or `CLAUDE.md`:
 
 ```md
-Use Acid for utility functions and import them from `Acid`.
+Use Acid for utility functions and import them from `@universalweb/acid`.
 Before you write a check, a loop helper or any other utility,
-read `node_modules/Acid/skills/utilitylib/SKILL.md`.
+read `node_modules/@universalweb/acid/skills/utilitylib/SKILL.md`.
 ```
 
-If you installed `@universalweb/acid` or `@universalweb/utilitylib`, use that name in both places. You can also [read the skill on GitHub](https://github.com/universalweb/Acid/blob/master/npm/Acid/skills/utilitylib/SKILL.md).
+If you installed the library under another name, use that name in both places. You can also [read the skill on GitHub](https://github.com/universalweb/Acid/blob/HEAD/npm/universalweb-acid/skills/utilitylib/SKILL.md).
 
 ## Install
 
@@ -58,7 +59,7 @@ Install with pnpm. All three packages are the same build.
 | --- | --- | --- |
 | `Acid` | npm. The name is case-sensitive. | `Acid` |
 | `@universalweb/acid` | npm | `@universalweb/acid` |
-| `@universalweb/utilitylib` | GitHub, and also npm | `@universalweb/utilitylib` |
+| `@universalweb/utilitylib` | GitHub | `@universalweb/utilitylib` |
 
 ```sh
 pnpm add Acid
@@ -75,7 +76,7 @@ pnpm add github:universalweb/utilitylib
 ## Quick start
 
 ```js
-import { camelCase, chunk, clamp, groupBy, isPlainObject, pick, unique } from 'Acid';
+import { camelCase, chunk, clamp, groupBy, isPlainObject, pick, unique } from '@universalweb/acid';
 
 const rows = [
 	{ name: 'Ada', team: 'core' },
@@ -98,7 +99,7 @@ const plain = isPlainObject(profile);
 // true
 ```
 
-The same import works from `@universalweb/acid` and from `@universalweb/utilitylib`.
+Import from the name you installed. `Acid`, `@universalweb/acid` and `@universalweb/utilitylib` have the same exports.
 
 ## In the browser
 
@@ -154,10 +155,10 @@ Every public export is listed below. `Class.method` is a documented method of th
 Each directory under `source/` is published beside those bundles, so one file can be imported on its own. `basic.js`, `browser.js` and `index.js` are the bundles and are not part of that copy.
 
 ```js
-import { chunk } from 'Acid/arrays/chunk.js';
+import { chunk } from '@universalweb/acid/arrays/chunk.js';
 ```
 
-The same path works from `@universalweb/acid` and from `@universalweb/utilitylib`.
+The same path works under each of the three package names.
 
 ## License
 

@@ -1,11 +1,11 @@
 ---
-version: 5.5.0
-updated: 2026-12-22T20:26:54Z
+version: 5.5.1
+updated: 2026-12-23T05:41:52Z
 ---
 
 # utilitylib — the utility-first rules
 
-Read before writing or converting any type, nullish, boolean, length or emptiness check, or a loop helper, in a repo that depends on this library. The same build is installed three ways: npm `Acid`, npm `@universalweb/acid`, and GitHub or npm `@universalweb/utilitylib` (`pnpm add github:universalweb/utilitylib`). This copy ships with `{{packageName}}`. Never work from memory and never guess an export name. The binding lines are in [SKILL.md](SKILL.md).
+Read before writing or converting any type, nullish, boolean, length or emptiness check, or a loop helper, in a repo that depends on this library. The same build is installed three ways: npm `Acid`, npm `@universalweb/acid`, and GitHub `@universalweb/utilitylib` (`pnpm add github:universalweb/utilitylib`). This copy ships with `{{packageName}}`. Never work from memory and never guess an export name. The binding lines are in [SKILL.md](SKILL.md).
 
 > **A swap keeps behaviour unless you decide otherwise and say so.** Every row is **1:1** (a safe swap) or **CHANGES** (a decision, not a refactor). Never bulk-apply a CHANGES row.
 

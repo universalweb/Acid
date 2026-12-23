@@ -1,7 +1,7 @@
 {
     "name": "@universalweb/acid",
     "private": true,
-	"version": "4.0.3",
+	"version": "4.0.4",
     "description": "Acidjs is a robust, modern, modular, & async focused Javascript utility library. Acidjs includes utilities for all environments: Web Browser, Nodejs, Deno, Web Workers, & Electron.",
     "keywords": [
         "Acid",
